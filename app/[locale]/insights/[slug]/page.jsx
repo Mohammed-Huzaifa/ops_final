@@ -1,3 +1,4 @@
+import Insights from '../../../../components/Insights/Insights'
 import { getPageData } from '../../../../lib/getPageData'
 
 export default async function InsightPage({ params }) {
@@ -12,19 +13,7 @@ export default async function InsightPage({ params }) {
   }
   
   return (
-    <div className="min-h-screen p-8">
-      <h1 className="text-4xl font-bold mb-4">
-        {pageData?.fields?.title || `Insight: ${slug}`}
-      </h1>
-      <p className="text-lg text-gray-600">Region: {locale?.toUpperCase()}</p>
-      {!pageData && (
-        <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <p className="text-yellow-800">
-            This insight page is using fallback content. Configure Contentful to see actual content.
-          </p>
-        </div>
-      )}
-    </div>
+    <Insights />
   )
 }
 

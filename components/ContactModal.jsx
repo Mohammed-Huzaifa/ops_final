@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-export default function ContactForm({ locale }) {
+export default function ContactModal({ locale }) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
