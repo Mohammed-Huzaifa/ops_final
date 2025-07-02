@@ -1,6 +1,7 @@
 import Home from '../../components/Home/Home'
 import { getContentfulClient } from '../../lib/contentful';
 
+
 export default async function HomePage({ params }) {
 
   // Try to fetch data from Contentful
