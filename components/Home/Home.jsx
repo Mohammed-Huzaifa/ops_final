@@ -1,17 +1,353 @@
-export default function Home({ }) {
-    return (
-        <div>
-            <h1>Home page</h1>
-            <video 
-                src="/ogbgcenter.mp4" 
-                controls 
-                autoPlay 
-                muted 
-                loop
-                style={{ width: '100%', maxWidth: '800px', margin: '20px 0' }}
-            >
-                Your browser does not support the video tag.
-            </video>
+"use client";
+
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+export default function Home({}) {
+  const videoRef = useRef(null);
+  const wrapperRef = useRef(null);
+  const logoWhiteRef = useRef(null);
+  const logoColorRef = useRef(null);
+  const hamburgerWhiteRef = useRef(null);
+  const hamburgerBlackRef = useRef(null);
+  const headerRef = useRef(null);
+
+  // New refs for the SVG mask section
+  const maskedVideoRef = useRef(null);
+  const maskContainerRef = useRef(null);
+  const textSectionRef = useRef(null);
+
+  useEffect(() => {
+    // Wait for DOM to be ready
+    if (typeof window !== "undefined" && videoRef.current) {
+      // Register ScrollTrigger plugin
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Create a timeline for synchronized animations
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: wrapperRef.current,
+          start: "top top",
+          end: () => `+=${window.innerHeight * 0.35}`, // 35% of viewport height instead of fixed 260px
+          scrub: true,
+          pin: wrapperRef.current,
+          pinSpacing: true,
+          invalidateOnRefresh: true, // Recalculate on resize
+        },
+      });
+
+      // Main animations remain the same...
+      tl.to(
+        videoRef.current,
+        {
+          scale: 0.85,
+          scaleY: 0.8,
+          y: () => window.innerHeight * 0.12, // 12% of viewport height instead of fixed 100px
+          ease: "none",
+        },
+        0
+      ) // Start at 0
+        .to(
+          logoWhiteRef.current,
+          {
+            opacity: 0,
+            ease: "none",
+          },
+          0
+        ) // Start at 0
+        .to(
+          logoColorRef.current,
+          {
+            opacity: 1,
+            ease: "none",
+          },
+          0
+        ) // Start at 0
+        .to(
+          hamburgerWhiteRef.current,
+          {
+            opacity: 0,
+            ease: "none",
+          },
+          0
+        ) // Start at 0
+        .to(
+          hamburgerBlackRef.current,
+          {
+            opacity: 1,
+            ease: "none",
+          },
+          0
+        ) // Start at 0
+        .to(
+          headerRef.current,
+          {
+            backgroundColor: "rgba(255, 255, 255, 0.8)",
+            backdropFilter: "blur(6px)",
+            WebkitBackdropFilter: "blur(6px)",
+            ease: "none",
+          },
+          1
+        ); // Start at the end (1 = 100% of timeline)
+
+      // Create a separate ScrollTrigger to maintain the background effect after the main animation
+      gsap.set(headerRef.current, {
+        scrollTrigger: {
+          trigger: wrapperRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: false,
+          onEnter: () => {
+            gsap.set(headerRef.current, {
+              backgroundColor: "rgba(255, 255, 255, 0.8)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+            });
+          },
+          onLeave: () => {
+            gsap.set(headerRef.current, {
+              backgroundColor: "rgba(255, 255, 255, 0.8)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+            });
+          },
+          onEnterBack: () => {
+            gsap.set(headerRef.current, {
+              backgroundColor: "rgba(255, 255, 255, 0.8)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+            });
+          },
+          onLeaveBack: () => {
+            gsap.set(headerRef.current, {
+              backgroundColor: "rgba(255, 255, 255, 0)",
+              backdropFilter: "blur(0px)",
+              WebkitBackdropFilter: "blur(0px)",
+            });
+          },
+        },
+      });
+
+      // ScrollTrigger for mask container animation - FIXED timing
+      if (maskContainerRef.current) {
+        // Set initial state
+        gsap.set(maskContainerRef.current, {
+          scale: 10, // 1000%
+          opacity: 0,
+        });
+
+        // Create ScrollTrigger for mask animation - starts after video animation completes
+        ScrollTrigger.create({
+          trigger: wrapperRef.current, // Use same trigger as main animation
+          start: () => `+=${window.innerWidth * 1}`, // Start after 30% of viewport height
+          end: () => `+=${window.innerWidth * 0.5}`, // Animation duration: 50% of viewport height
+          scrub: true,
+          onUpdate: (self) => {
+            // Calculate progress (0 to 1)
+            const progress = self.progress;
+
+            // Animate scale from 10 (1000%) to 1 (100%)
+            const scale = 10 - progress * 9;
+
+            // Animate opacity from 0 to 1
+            const opacity = progress;
+
+            // Apply animations
+            gsap.set(maskContainerRef.current, {
+              scale: scale,
+              opacity: opacity,
+            });
+          },
+          onComplete: () => {
+            // Ensure final state is set when animation completes
+            gsap.set(maskContainerRef.current, {
+              scale: 1,
+              opacity: 1,
+            });
+          },
+        });
+      }
+
+      // ScrollTrigger for text section fade up effect
+      if (textSectionRef.current) {
+        // Set initial state
+        gsap.set(textSectionRef.current, {
+          opacity: 0,
+          y: 50,
+        });
+
+        // Create ScrollTrigger for text animation
+        ScrollTrigger.create({
+          trigger: textSectionRef.current,
+          start: "top+=250 80%", // Start 300px after top of section reaches 80% down the viewport
+          end: "top 20%", // End when top of section is 20% down the viewport
+          scrub: false,
+          onEnter: () => {
+            gsap.to(textSectionRef.current, {
+              opacity: 1,
+              y: 0,
+              duration: 1,
+              ease: "power2.out",
+            });
+          },
+        });
+      }
+
+      ScrollTrigger.config({
+        autoRefreshEvents: "visibilitychange,DOMContentLoaded,load,resize",
+      });
+
+      // Cleanup function
+      return () => {
+        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      };
+    }
+  }, []);
+
+  return (
+    <>
+      <header
+        ref={headerRef}
+        className="fixed top-0 left-0 right-0 z-10 p-4 px-8 flex justify-between items-end h-[130px]"
+        style={{
+          backgroundColor: "rgba(255, 255, 255, 0)",
+          backdropFilter: "blur(0px)",
+          WebkitBackdropFilter: "blur(0px)",
+        }}
+      >
+        {/* Logo Container */}
+        <div className="relative">
+          <img
+            ref={logoWhiteRef}
+            src="/assets/images/logo-white.png"
+            alt="OpsGuru Logo"
+            className="h-[30px] w-[134px]"
+          />
+          <img
+            ref={logoColorRef}
+            src="/assets/images/logo-colour.png"
+            alt="OpsGuru Logo"
+            className="h-[30px] w-[134px] absolute top-0 left-0 opacity-0"
+          />
         </div>
-    )
+
+        {/* Hamburger Menu Container */}
+        <div className="relative">
+          <img
+            ref={hamburgerWhiteRef}
+            src="/assets/images/hamburger-white.png"
+            alt="Menu"
+            className="h-[16px] w-auto cursor-pointer"
+          />
+          <img
+            ref={hamburgerBlackRef}
+            src="/assets/images/hamburger-black.png"
+            alt="Menu"
+            className="h-[16px] w-auto cursor-pointer absolute top-0 left-0 opacity-0"
+          />
+        </div>
+      </header>
+      <section ref={wrapperRef} className="border border-blue-500">
+        <div
+          ref={videoRef}
+          className="w-full aspect-[9/16] overflow-hidden relative rounded-[32px] border border-green-500"
+          style={{
+            transform: "scale(1.04)",
+            transformOrigin: "center center",
+          }}
+        >
+          <video
+            src="/assets/videos/ogbgcenter.mp4"
+            autoPlay
+            muted
+            loop
+            className="w-full h-full object-cover object-center"
+          >
+            Your browser does not support the video tag.
+          </video>
+
+          {/* Overlay text in center */}
+          <div className="absolute top-1/2 left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-2 px-5 leading-tight">
+            <h2 className="text-[10vw] font-bold m-0">
+              Powering the Future of AI through Cloud Innovation
+            </h2>
+          </div>
+
+          {/* Contact Us button at bottom */}
+          <div className="absolute bottom-8 left-1/2 w-full mx-auto text-center transform -translate-x-1/2 z-2">
+            <button className="bg-white text-black border-none py-2 px-8 w-[90%] max-w-[250px] rounded-full text-base font-bold cursor-pointer shadow-lg transition-all duration-300 hover:bg-gray-100 hover:scale-105">
+              Contact Us
+            </button>
+          </div>
+        </div>
+
+        {/* SVG Video Mask Section */}
+        <div className="scale-[100%] mt-16 h-[400px] border border-red-500 bg-transparent flex items-center justify-center">
+          <div
+            ref={maskContainerRef}
+            className="relative w-[226px] h-[376px] select-none"
+          >
+            {/* Video element with CSS mask - positioned to match SVG exactly */}
+            <video
+              ref={maskedVideoRef}
+              className="absolute inset-0 w-full h-full object-cover"
+              autoPlay
+              loop
+              muted
+              playsInline
+              style={{
+                mask: "url(#logoMask)",
+                WebkitMask: "url(#logoMask)",
+                maskSize: "226px 376px",
+                WebkitMaskSize: "226px 376px",
+                maskRepeat: "no-repeat",
+                WebkitMaskRepeat: "no-repeat",
+                maskPosition: "center center",
+                WebkitMaskPosition: "center center",
+              }}
+              src="/assets/videos/ogbgcenter.mp4"
+            />
+
+            {/* SVG with mask definition using your logo */}
+            <svg
+              width="226"
+              height="376"
+              viewBox="0 0 226 376"
+              className="absolute inset-0 w-full h-full"
+            >
+              <defs>
+                {/* Define the mask using your updated logo SVG */}
+                <mask
+                  id="logoMask"
+                  maskUnits="userSpaceOnUse"
+                  x="0"
+                  y="0"
+                  width="226"
+                  height="376"
+                >
+                  {/* White reveals the video, black hides it */}
+                  <rect width="226" height="376" fill="black" />
+                  <path
+                    d="M225.679 162.818c0-61.767-50.134-111.856-111.958-111.856v49.743c34.375 0 62.257 27.856 62.257 62.2s-27.882 62.2-62.257 62.2c-34.376 0-62.257-27.856-62.257-62.2H1.676c0 61.768 50.135 111.857 111.958 111.857 61.824 0 111.958-50.089 111.958-111.857M51.984 88.077H1.676C1.676 39.89 40.814.789 89.043.789V51.05c-20.434 0-37.06 16.61-37.06 37.026ZM88.353 375.202c-48.23 0-87.367-39.103-87.367-87.288h49.788c0 20.675 16.798 37.545 37.579 37.545 20.781 0 37.579-16.783 37.579-37.545h49.788c0 48.185-39.138 87.288-87.367 87.288Z"
+                    fill="white"
+                  />
+                </mask>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div className="h-full border border-yellow-500 px-8 my-16">
+          <p ref={textSectionRef} className="text-[24px]">
+            Helping enterprises modernize, migrate, and manage on AWS by
+            specializing in data, cloud-native development, and GenAI
+            transformation.
+          </p>
+        </div>
+      </section>
+      <section className="bg-[#F8FBFB] rounded-[2rem] h-[500px] shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
+
+      </section>
+    </>
+  );
 }
