@@ -1,10 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import MobileMenu from "../MobileMenu";
+import { AnimatePresence } from "framer-motion";
+import { X, ArrowLeft, ArrowRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import ContactModal from "../ContactModal";
 
-export default function Home({}) {
+
+export default function Home({ headerData }) {
   const videoRef = useRef(null);
   const wrapperRef = useRef(null);
   const logoWhiteRef = useRef(null);
@@ -13,10 +20,35 @@ export default function Home({}) {
   const hamburgerBlackRef = useRef(null);
   const headerRef = useRef(null);
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   // New refs for the SVG mask section
   const maskedVideoRef = useRef(null);
   const maskContainerRef = useRef(null);
   const textSectionRef = useRef(null);
+  const [isOpenMenu, setIsOpenMenu] = useState(false);
+
+  const openMenu = () => setIsOpenMenu(true);
+  const [activeSubMenu, setActiveSubMenu] = useState(null);
+
+  const openSubMenu = (menu) => setActiveSubMenu(menu);
+
+  const goBack = () => setActiveSubMenu(null);
+
+  useEffect(() => {
+    if (isOpenMenu || isModalOpen) {
+      // Prevent scrolling
+      document.body.style.overflow = "hidden";
+    } else {
+      // Restore scrolling
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      // Cleanup when component unmounts
+      document.body.style.overflow = "";
+    };
+  }, [isOpenMenu, isModalOpen]);
 
   useEffect(() => {
     // Wait for DOM to be ready
@@ -236,18 +268,180 @@ export default function Home({}) {
         <div className="relative">
           <img
             ref={hamburgerWhiteRef}
+            onClick={() => openMenu()}
             src="/assets/images/hamburger-white.png"
             alt="Menu"
             className="h-[16px] w-auto cursor-pointer"
           />
           <img
             ref={hamburgerBlackRef}
+            onClick={() => openMenu()}
             src="/assets/images/hamburger-black.png"
             alt="Menu"
             className="h-[16px] w-auto cursor-pointer absolute top-0 left-0 opacity-0"
           />
         </div>
+
+        <div
+          className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${isOpenMenu ? "translate-x-0" : "translate-x-full"
+            }`}
+        >
+          {/* Top Bar */}
+          <div className="px-8 py-[18px] flex justify-between h-[130px] items-end mb-[90px]">
+            <img
+              src="/assets/images/logo-white.png"
+              alt="OpsGuru Logo"
+              className="h-[30px]"
+            />
+            <button onClick={() => { setActiveSubMenu(false); setIsOpenMenu(false) }}>
+              <Image
+                src="/assets/images/closeIcon.png"
+                alt="Close"
+                width={24}
+                height={24}
+                className="h-[24px] w-auto cursor-pointer"
+              />
+            </button>
+          </div>
+
+          <div className="flex-grow relative">
+            {/* MAIN NAV */}
+            <nav
+              className={`px-[38px] absolute inset-0 flex flex-col gap-y-6 text-3xl transition-opacity duration-300 ${activeSubMenu ? "opacity-0 pointer-events-none" : "opacity-100"
+                }`}
+            >
+              {headerData.menu.map((item, index) => (
+                <button
+                  key={index}
+                  onClick={() => openSubMenu(item.fields.heading)}
+                  className="flex mb-10 justify-start gap-x-8 items-center"
+                >
+                  <div className="text-[48px]">
+                    {item.fields.heading}
+                  </div>
+                  <Image
+                    src="/assets/images/arrowRight.png"
+                    alt="Menu"
+                    width={36}
+                    height={36}
+                    className="h-[36px] w-auto cursor-pointer"
+                  />
+                </button>
+              ))}
+              <button
+                className="flex mb-10 justify-start gap-x-8 items-center"
+              >
+                <div className="text-[48px]">
+                  Search
+                </div>
+                <Image
+                  src="/assets/images/searchIcon.png"
+                  alt="Menu"
+                  width={36}
+                  height={36}
+                  className="h-[36px] w-auto cursor-pointer"
+                />
+              </button>
+            </nav>
+
+            {/* SINGLE SUBMENU BLOCK */}
+            {headerData.menu.map((item, index) => (
+              activeSubMenu === item.fields.heading && (
+                <div
+                  key={index}
+                  className="px-[38px] absolute inset-0 flex flex-col gap-y-6 text-xl transition-opacity duration-300 opacity-100 pointer-events-auto"
+                >
+                  <button
+                    onClick={goBack}
+                    className="flex items-center gap-x-8 mb-4"
+                  >
+                    <Image
+                      src="/assets/images/arrowLeft.png"
+                      alt="Menu"
+                      width={36}
+                      height={36}
+                      className="h-[36px] w-auto cursor-pointer"
+                    />
+                    <span className="text-[48px]">{item.fields.heading}</span>
+                  </button>
+                  <ul className="flex flex-col mt-14 h-[390px] overflow-scroll">
+                    {item.fields.links.map((subItem, subIndex) => {
+                      switch (item.fields.heading) {
+                        case "Solutions":
+                          return (
+                            <Link
+                              className="flex text-[24px] mb-12 leading-[24px] gap-x-6"
+                              key={subIndex}
+                              href={subItem.fields.url}
+                            >
+                              <Image
+                                src={`https:${subItem.fields.icon.fields.file.url}`}
+                                alt={subItem.fields.heading}
+                                width={28}
+                                height={28}
+                                className="w-[28px] h-[28px]"
+                              />
+                              <div>{subItem.fields.heading}</div>
+                            </Link>
+                          );
+
+                        case "Industries":
+                          return (
+                            <Link
+                              className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                              key={subIndex}
+                              href={subItem.fields.url}
+                            >
+                              <div>{subItem.fields.heading}</div>
+                              <ArrowRight />
+                            </Link>
+                          );
+
+                        case "Partners":
+                          return (
+                            <Link
+                              className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                              key={subIndex}
+                              href={subItem.fields.url}
+                              target="_blank"
+                            >
+                              <div>{subItem.fields.heading}</div>
+                              <ArrowRight />
+                            </Link>
+                          );
+
+                        case "Insights":
+                          return (
+                            <Link
+                              className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                              key={subIndex}
+                              href={subItem.fields.url}
+                            >
+                              <div>{subItem.fields.heading}</div>
+                              <ArrowRight />
+                            </Link>
+                          );
+
+                        default:
+                          return null; // fallback if no match
+                      }
+                    })}
+                  </ul>
+                </div>
+              )
+            ))}
+          </div>
+
+          <button
+            onClick={() => { setIsOpenMenu(false); setIsModalOpen(true) }}
+            className="text-[20px] absolute mt-8 bottom-[44px] left-[50%] translate-x-[-50%] border border-white rounded-full w-[250px] h-[50px] justify-center self-start flex items-center gap-x-2"
+          >
+            Contact Us →
+          </button>
+        </div>
+
       </header>
+
       <section ref={wrapperRef} className="border border-blue-500">
         <div
           ref={videoRef}
@@ -348,6 +542,11 @@ export default function Home({}) {
       <section className="bg-[#F8FBFB] rounded-[2rem] h-[500px] shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
 
       </section>
+
+      <ContactModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </>
   );
 }

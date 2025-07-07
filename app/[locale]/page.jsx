@@ -8,8 +8,12 @@ export default async function HomePage({ params }) {
   const client = getContentfulClient();
   const res = await client.getEntries({ content_type: "homePage" });
 
+  const headerRes = await client.getEntries({ content_type: "navigationMenu", include: 3 });
+
+  console.log(headerRes.items[0].fields.menu[2].fields.links)
+
   return (
-    <Home />
+    <Home headerData={headerRes.items[0].fields} />
   )
 }
 
