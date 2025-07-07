@@ -6,8 +6,6 @@ export default async function SolutionPage({ params }) {
   const client = getContentfulClient();
   const res = await client.getEntries({ content_type: "solutionPage" });
 
-  console.log(res.items)
-
   // Find the matching page by slug or title
   const page = res.items.find(
     (item) => item.fields.slug === slug

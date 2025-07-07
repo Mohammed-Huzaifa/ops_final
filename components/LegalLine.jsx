@@ -1,4 +1,5 @@
 import Link from "next/link";
+import React from "react";
 
 export default function LegalLine({ locale, data }) {
     return (
@@ -9,17 +10,18 @@ export default function LegalLine({ locale, data }) {
 
             <div className="flex flex-col lg:flex-row space-y-[18px] lg:space-y-0 lg:space-x-4">
                 {data.childItems.map((item, index) => (
-                    <>
+                    <React.Fragment
+                        key={index}
+                    >
                         <Link
                             href={`${item.fields.url}`}
-                            key={index}
                             className="text-[12px] underline leading-[12px]"
                         >
                             {item.fields.heading}
                         </Link>
 
                         <div className={`max-lg:hidden h-[14px] w-[1px] bg-white ${index === 2 && 'hidden'}`}></div>
-                    </>
+                    </React.Fragment>
                 ))}
             </div>
         </div>
