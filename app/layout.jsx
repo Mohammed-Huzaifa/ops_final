@@ -1,6 +1,7 @@
 import Footer from '../components/Footer'
 import LegalLine from '../components/LegalLine';
 import { getContentfulClient } from '../lib/contentful';
+import { ContentfulProvider } from '../lib/ContentfulContext';
 import '../styles/globals.css'
 
 export const metadata = {
@@ -17,13 +18,14 @@ export default async function RootLayout({ children }) {
 
   const legalData = await client.getEntry("3ltHVrZlQbb3Z4c1z0KIwe");
 
-  console.log("LEGAL", legalData.fields.childItems[0].fields)
   return (
     <html lang="en">
       <body>
-        {children}
-        <Footer data={footerData.items[0].fields} />
-        <LegalLine data={legalData.fields} />
+        <ContentfulProvider>
+          {children}
+          <Footer data={footerData.items[0].fields} />
+          <LegalLine data={legalData.fields} />
+        </ContentfulProvider>
       </body>
     </html>
   )
