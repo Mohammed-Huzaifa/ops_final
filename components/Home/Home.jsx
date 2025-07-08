@@ -9,9 +9,16 @@ import { X, ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import ContactModal from "../ContactModal";
+import SolutionsMenu from "../NavigationMenus/Solutions";
+import IndustriesMenu from "../NavigationMenus/Industries";
 
 
-export default function Home({ headerData }) {
+export default function Home({
+  headerData,
+  contactData,
+  solutionsMenuData,
+  industriesMenuData
+}) {
   const videoRef = useRef(null);
   const wrapperRef = useRef(null);
   const logoWhiteRef = useRef(null);
@@ -31,12 +38,34 @@ export default function Home({ headerData }) {
   const openMenu = () => setIsOpenMenu(true);
   const [activeSubMenu, setActiveSubMenu] = useState(null);
 
+  const [activeMenu, setActiveMenu] = useState(null)
+  const [isMenuVisible, setIsMenuVisible] = useState(false)
+
   const openSubMenu = (menu) => setActiveSubMenu(menu);
 
   const goBack = () => setActiveSubMenu(null);
 
+  const handleNavClick = (menuName) => {
+    if (activeMenu === menuName) {
+      // Same menu clicked — close
+      setIsMenuVisible(false)
+      setTimeout(() => setActiveMenu(null), 500) // match duration
+    } else if (activeMenu) {
+      // Switching menus: close current, then open new
+      setIsMenuVisible(false)
+      setTimeout(() => {
+        setActiveMenu(menuName)
+        setIsMenuVisible(true)
+      }, 500) // match duration
+    } else {
+      // No menu open: open new
+      setActiveMenu(menuName)
+      setIsMenuVisible(true)
+    }
+  }
+
   useEffect(() => {
-    if (isOpenMenu || isModalOpen) {
+    if (isOpenMenu || isModalOpen || activeMenu) {
       // Prevent scrolling
       document.body.style.overflow = "hidden";
     } else {
@@ -48,7 +77,7 @@ export default function Home({ headerData }) {
       // Cleanup when component unmounts
       document.body.style.overflow = "";
     };
-  }, [isOpenMenu, isModalOpen]);
+  }, [isOpenMenu, isModalOpen, activeMenu]);
 
   useEffect(() => {
     // Wait for DOM to be ready
@@ -241,7 +270,7 @@ export default function Home({ headerData }) {
     <>
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-10 p-4 px-8 flex justify-between items-end h-[130px]"
+        className="fixed top-0 left-0 right-0 z-10 p-4 px-8 flex justify-between items-center h-[130px]"
         style={{
           backgroundColor: "rgba(255, 255, 255, 0)",
           backdropFilter: "blur(0px)",
@@ -265,7 +294,7 @@ export default function Home({ headerData }) {
         </div>
 
         {/* Hamburger Menu Container */}
-        <div className="relative">
+        <div className="relative lg:hidden">
           <img
             ref={hamburgerWhiteRef}
             onClick={() => openMenu()}
@@ -280,6 +309,70 @@ export default function Home({ headerData }) {
             alt="Menu"
             className="h-[16px] w-auto cursor-pointer absolute top-0 left-0 opacity-0"
           />
+        </div>
+
+        <div className="max-lg:hidden flex space-x-16 items-center text-white">
+          {headerData.menu.map((item, index) => (
+            <button
+              onClick={() => handleNavClick(item.fields.heading)}
+              key={index}
+              // onClick={() => openSubMenu(item.fields.heading)}
+              className="flex justify-start gap-x-4 items-center"
+            >
+              <div className="text-[16px]">
+                {item.fields.heading}
+              </div>
+              <Image
+                src="/assets/images/plusIcon.png"
+                alt="Menu"
+                width={12}
+                height={12}
+                className="h-[12px] invert-[100%] w-auto cursor-pointer"
+              />
+            </button>
+          ))}
+          <button
+            className="flex justify-start gap-x-4 items-center"
+          >
+            <div className="text-[16px]">
+              Search
+            </div>
+            <Image
+              src="/assets/images/searchIcon.png"
+              alt="Menu"
+              width={12}
+              height={12}
+              className="h-[12px] w-auto cursor-pointer"
+            />
+          </button>
+        </div>
+
+        <button
+          onClick={() => { setIsOpenMenu(false); setIsModalOpen(true) }}
+          className="text-white max-lg:hidden text-[20px] border border-white rounded-full w-[250px] h-[50px] justify-center flex items-center gap-x-4"
+        >
+          Contact Us
+          <Image
+            src="/assets/images/arrowRight.png"
+            alt="Menu"
+            width={16}
+            height={16}
+            className="h-[16px] w-auto cursor-pointer"
+          />
+        </button>
+
+        <div className="max-lg:hidden absolute top-[130px] left-0 w-full flex justify-center">
+          <div
+            className={`
+            text-black w-full transition-all duration-500 ease-in-out transform
+            ${isMenuVisible ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-4 pointer-events-none'}
+          `}
+          >
+            {activeMenu === 'Solutions' && <SolutionsMenu data={solutionsMenuData} />}
+            {activeMenu === 'Industries' && <IndustriesMenu data={industriesMenuData} />}
+            {activeMenu === 'Partners' && <div>PARTNERS</div>}
+            {activeMenu === 'Insights' && <div>INSIGHTS</div>}
+          </div>
         </div>
 
         <div
@@ -545,6 +638,7 @@ export default function Home({ headerData }) {
 
       <ContactModal
         isOpen={isModalOpen}
+        contactData={contactData}
         onClose={() => setIsModalOpen(false)}
       />
     </>
