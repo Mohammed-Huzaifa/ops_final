@@ -20,7 +20,7 @@ const TestimonialCarousel = () => {
     },
     {
       id: 2,
-      companyLogo: "/assets/images/company2-logo.png", // Updated to match your asset structure
+      companyLogo: "/assets/images/TOTEC-AI-Logo-1457x1080.png", // Updated to match your asset structure
       quote:
         "Wow, can't say enough good things about working with OpsGuru. So much value, insight, and assistance in a short span of time. We really appreciate what they've shared with us about best practices, security, cost estimates, and the pathway to get from where we are to where we're aiming.",
       author: "Vanessa McAdam",
@@ -57,27 +57,40 @@ const TestimonialCarousel = () => {
         {/* Text Container - Fades between items */}
         <div className="relative ">
           {testimonials.map((testimonial, index) => (
-            <div
-              key={testimonial.id}
-              className={`transition-opacity bg-white  p-8 rounded-[1rem] shadow-lg duration-500 ${
-                index === currentIndex
-                  ? "opacity-100"
-                  : "opacity-0 absolute inset-0"
-              }`}
-            >
-              <h3 className="text-gray-800 text-[32px] font-bold leading-relaxed mb-6">
-                {testimonial.company}
-              </h3>
-              <p className="text-gray-800 text-base leading-relaxed mb-6">
-                {testimonial.quote}
-              </p>
+            <div key={testimonial.id}>
+              <div
+                className={`transition-opacity bg-white mb-4 p-8 rounded-[1rem] shadow-lg duration-500 ${
+                  index === currentIndex
+                    ? "opacity-100"
+                    : "opacity-0 absolute inset-0"
+                }`}
+              >
+                <Image
+                src={testimonial.companyLogo}
+                alt={testimonial.company}
+                width={400}
+                height={400}
+              />
+              </div>
+              <div
+                key={testimonial.id}
+                className={`transition-opacity bg-white  p-8 rounded-[1rem] shadow-lg duration-500 ${
+                  index === currentIndex
+                    ? "opacity-100"
+                    : "opacity-0 absolute inset-0"
+                }`}
+              >
+                <p className="text-gray-800 text-base leading-relaxed mb-6">
+                  {testimonial.quote}
+                </p>
 
-              <div className="space-y-1">
-                <div className="text-[#71ADC6] text-[20px] font-light">
-                  {testimonial.title}
-                </div>
-                <div className="text-gray-800 font-semibold">
-                  {testimonial.author}
+                <div className="space-y-1">
+                  <div className="text-[#71ADC6] text-[20px] font-light">
+                    {testimonial.title}
+                  </div>
+                  <div className="text-gray-800 font-semibold">
+                    {testimonial.author}
+                  </div>
                 </div>
               </div>
             </div>
@@ -104,13 +117,13 @@ const TestimonialCarousel = () => {
             <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
               {/* Scrollbar Track */}
               <div className="absolute inset-0 bg-gray-200 rounded-full"></div>
-              
+
               {/* Scrollbar Thumb */}
-              <div 
+              <div
                 className="absolute top-0 h-full bg-[#71ADC6] rounded-full transition-all duration-300 ease-out"
-                style={{ 
+                style={{
                   width: `${100 / testimonials.length}%`,
-                  left: `${(currentIndex / testimonials.length) * 100}%`
+                  left: `${(currentIndex / testimonials.length) * 100}%`,
                 }}
               ></div>
             </div>

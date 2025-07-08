@@ -11,7 +11,6 @@ import { AnimatePresence } from "framer-motion";
 import { X, ArrowLeft, ArrowRight } from "lucide-react";
 import ContactModal from "../ContactModal";
 
-
 export default function Home({ headerData }) {
   const videoRef = useRef(null);
   const wrapperRef = useRef(null);
@@ -117,12 +116,10 @@ export default function Home({ headerData }) {
             // Video scaling
             const video = videoRef.current.querySelector("video");
             gsap.set(video, {
-              scale: 1.04 + (0.85 - 1.04) * mainProgress, // From 1.04 to 0.88
-            //   scaleY: mainProgress / 2,
-              y: mainProgress * 130,
+              scale: 1.04 + (0.8 - 1.04) * mainProgress, // From 1.04 to 0.88
+              //   scaleY: mainProgress / 2,
+              y: mainProgress * 75,
             });
-
-            console.log(mainProgress * 130, 1.04 + (0.85 - 1.04) * mainProgress)
 
             // Logo transitions
             gsap.set(logoWhiteRef.current, { opacity: 1 - mainProgress });
@@ -134,7 +131,7 @@ export default function Home({ headerData }) {
             gsap.set(headerRef.current, {
               backgroundColor: "rgba(255, 255, 255, 0)",
               backdropFilter: "blur(0px)",
-            //   WebkitBackdropFilter: "blur(0px)",
+              //   WebkitBackdropFilter: "blur(0px)",
             });
           }
 
@@ -147,7 +144,7 @@ export default function Home({ headerData }) {
             gsap.set(headerRef.current, {
               backgroundColor: `rgba(255, 255, 255, ${opacity})`,
               backdropFilter: `blur(${blur}px)`,
-            //   WebkitBackdropFilter: `blur(${blur}px)`,
+              //   WebkitBackdropFilter: `blur(${blur}px)`,
             });
           }
         },
@@ -161,12 +158,12 @@ export default function Home({ headerData }) {
           scale: 5,
           opacity: 0,
           zIndex: -1,
-          display: "none"
+          display: "none",
         });
 
         maskScrollTrigger = ScrollTrigger.create({
           trigger: wrapperRef.current,
-          start: `center+=${window.innerWidth * 0.9} center`, // Start 200px further down than center
+          start: `center+=${window.innerWidth * 0.5} center`, // Start 200px further down than center
           end: "+=300", // 300px scroll distance
           pin: true, // Pin the section during animation
           pinSpacing: true,
@@ -180,7 +177,7 @@ export default function Home({ headerData }) {
               scale: scale,
               opacity: opacity,
               zIndex: progress > 0 ? 10 : -1, // Set z-index to 10 when animation starts
-              display: progress > 0 ? "block" : "none" // Show when animation starts
+              display: progress > 0 ? "block" : "none", // Show when animation starts
             });
           },
           onComplete: () => {
@@ -269,11 +266,11 @@ export default function Home({ headerData }) {
     <>
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-10 p-4 px-8 flex justify-between items-end h-[130px] border"
+        className="fixed top-0 left-0 right-0 z-[999] p-4 px-8 flex justify-between items-end h-[130px]"
         style={{
           backgroundColor: "rgba(255, 255, 255, 0)",
           backdropFilter: "blur(0px)",
-        //   WebkitBackdropFilter: "blur(0px)",
+          //   WebkitBackdropFilter: "blur(0px)",
         }}
       >
         {/* Logo Container */}
@@ -311,8 +308,9 @@ export default function Home({ headerData }) {
         </div>
 
         <div
-          className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${isOpenMenu ? "translate-x-0" : "translate-x-full"
-            }`}
+          className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${
+            isOpenMenu ? "translate-x-0" : "translate-x-full"
+          }`}
         >
           {/* Top Bar */}
           <div className="px-8 py-[18px] flex justify-between h-[130px] items-end mb-[90px]">
@@ -321,7 +319,12 @@ export default function Home({ headerData }) {
               alt="OpsGuru Logo"
               className="h-[30px]"
             />
-            <button onClick={() => { setActiveSubMenu(false); setIsOpenMenu(false) }}>
+            <button
+              onClick={() => {
+                setActiveSubMenu(false);
+                setIsOpenMenu(false);
+              }}
+            >
               <Image
                 src="/assets/images/closeIcon.png"
                 alt="Close"
@@ -335,8 +338,9 @@ export default function Home({ headerData }) {
           <div className="flex-grow relative">
             {/* MAIN NAV */}
             <nav
-              className={`px-[38px] absolute inset-0 flex flex-col gap-y-6 text-3xl transition-opacity duration-300 ${activeSubMenu ? "opacity-0 pointer-events-none" : "opacity-100"
-                }`}
+              className={`px-[38px] absolute inset-0 flex flex-col gap-y-6 text-3xl transition-opacity duration-300 ${
+                activeSubMenu ? "opacity-0 pointer-events-none" : "opacity-100"
+              }`}
             >
               {headerData.menu.map((item, index) => (
                 <button
@@ -344,9 +348,7 @@ export default function Home({ headerData }) {
                   onClick={() => openSubMenu(item.fields.heading)}
                   className="flex mb-10 justify-start gap-x-8 items-center"
                 >
-                  <div className="text-[48px]">
-                    {item.fields.heading}
-                  </div>
+                  <div className="text-[48px]">{item.fields.heading}</div>
                   <Image
                     src="/assets/images/arrowRight.png"
                     alt="Menu"
@@ -356,12 +358,8 @@ export default function Home({ headerData }) {
                   />
                 </button>
               ))}
-              <button
-                className="flex mb-10 justify-start gap-x-8 items-center"
-              >
-                <div className="text-[48px]">
-                  Search
-                </div>
+              <button className="flex mb-10 justify-start gap-x-8 items-center">
+                <div className="text-[48px]">Search</div>
                 <Image
                   src="/assets/images/searchIcon.png"
                   alt="Menu"
@@ -373,107 +371,110 @@ export default function Home({ headerData }) {
             </nav>
 
             {/* SINGLE SUBMENU BLOCK */}
-            {headerData.menu.map((item, index) => (
-              activeSubMenu === item.fields.heading && (
-                <div
-                  key={index}
-                  className="px-[38px] absolute inset-0 flex flex-col gap-y-6 text-xl transition-opacity duration-300 opacity-100 pointer-events-auto"
-                >
-                  <button
-                    onClick={goBack}
-                    className="flex items-center gap-x-8 mb-4"
+            {headerData.menu.map(
+              (item, index) =>
+                activeSubMenu === item.fields.heading && (
+                  <div
+                    key={index}
+                    className="px-[38px] absolute inset-0 flex flex-col gap-y-6 text-xl transition-opacity duration-300 opacity-100 pointer-events-auto"
                   >
-                    <Image
-                      src="/assets/images/arrowLeft.png"
-                      alt="Menu"
-                      width={36}
-                      height={36}
-                      className="h-[36px] w-auto cursor-pointer"
-                    />
-                    <span className="text-[48px]">{item.fields.heading}</span>
-                  </button>
-                  <ul className="flex flex-col mt-14 h-[390px] overflow-scroll">
-                    {item.fields.links.map((subItem, subIndex) => {
-                      switch (item.fields.heading) {
-                        case "Solutions":
-                          return (
-                            <Link
-                              className="flex text-[24px] mb-12 leading-[24px] gap-x-6"
-                              key={subIndex}
-                              href={subItem.fields.url}
-                            >
-                              <Image
-                                src={`https:${subItem.fields.icon.fields.file.url}`}
-                                alt={subItem.fields.heading}
-                                width={28}
-                                height={28}
-                                className="w-[28px] h-[28px]"
-                              />
-                              <div>{subItem.fields.heading}</div>
-                            </Link>
-                          );
+                    <button
+                      onClick={goBack}
+                      className="flex items-center gap-x-8 mb-4"
+                    >
+                      <Image
+                        src="/assets/images/arrowLeft.png"
+                        alt="Menu"
+                        width={36}
+                        height={36}
+                        className="h-[36px] w-auto cursor-pointer"
+                      />
+                      <span className="text-[48px]">{item.fields.heading}</span>
+                    </button>
+                    <ul className="flex flex-col mt-14 h-[390px] overflow-scroll">
+                      {item.fields.links.map((subItem, subIndex) => {
+                        switch (item.fields.heading) {
+                          case "Solutions":
+                            return (
+                              <Link
+                                className="flex text-[24px] mb-12 leading-[24px] gap-x-6"
+                                key={subIndex}
+                                href={subItem.fields.url}
+                              >
+                                <Image
+                                  src={`https:${subItem.fields.icon.fields.file.url}`}
+                                  alt={subItem.fields.heading}
+                                  width={28}
+                                  height={28}
+                                  className="w-[28px] h-[28px]"
+                                />
+                                <div>{subItem.fields.heading}</div>
+                              </Link>
+                            );
 
-                        case "Industries":
-                          return (
-                            <Link
-                              className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
-                              key={subIndex}
-                              href={subItem.fields.url}
-                            >
-                              <div>{subItem.fields.heading}</div>
-                              <ArrowRight />
-                            </Link>
-                          );
+                          case "Industries":
+                            return (
+                              <Link
+                                className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                                key={subIndex}
+                                href={subItem.fields.url}
+                              >
+                                <div>{subItem.fields.heading}</div>
+                                <ArrowRight />
+                              </Link>
+                            );
 
-                        case "Partners":
-                          return (
-                            <Link
-                              className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
-                              key={subIndex}
-                              href={subItem.fields.url}
-                              target="_blank"
-                            >
-                              <div>{subItem.fields.heading}</div>
-                              <ArrowRight />
-                            </Link>
-                          );
+                          case "Partners":
+                            return (
+                              <Link
+                                className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                                key={subIndex}
+                                href={subItem.fields.url}
+                                target="_blank"
+                              >
+                                <div>{subItem.fields.heading}</div>
+                                <ArrowRight />
+                              </Link>
+                            );
 
-                        case "Insights":
-                          return (
-                            <Link
-                              className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
-                              key={subIndex}
-                              href={subItem.fields.url}
-                            >
-                              <div>{subItem.fields.heading}</div>
-                              <ArrowRight />
-                            </Link>
-                          );
+                          case "Insights":
+                            return (
+                              <Link
+                                className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                                key={subIndex}
+                                href={subItem.fields.url}
+                              >
+                                <div>{subItem.fields.heading}</div>
+                                <ArrowRight />
+                              </Link>
+                            );
 
-                        default:
-                          return null; // fallback if no match
-                      }
-                    })}
-                  </ul>
-                </div>
-              )
-            ))}
+                          default:
+                            return null; // fallback if no match
+                        }
+                      })}
+                    </ul>
+                  </div>
+                )
+            )}
           </div>
 
           <button
-            onClick={() => { setIsOpenMenu(false); setIsModalOpen(true) }}
+            onClick={() => {
+              setIsOpenMenu(false);
+              setIsModalOpen(true);
+            }}
             className="text-[20px] absolute mt-8 bottom-[44px] left-[50%] translate-x-[-50%] border border-white rounded-full w-[250px] h-[50px] justify-center self-start flex items-center gap-x-2"
           >
             Contact Us →
           </button>
         </div>
-
       </header>
 
       <section ref={wrapperRef} className="border border-blue-500">
         <div
           ref={videoRef}
-          className="w-full aspect-[8/16] sm:aspect-[12/16] overflow-visible relative border border-green-500"
+          className="w-full aspect-[8/16] sm:aspect-[12/16] overflow-visible relative border border-green-500 max-h-screen"
           style={{
             transformOrigin: "center center",
           }}
@@ -493,14 +494,14 @@ export default function Home({ headerData }) {
           </video>
 
           {/* Overlay text in center */}
-          <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-2 px-[9vw] leading-tight">
-            <h2 className="text-[9vw] font-bold m-0">
+          <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-2 px-[10vw] leading-tight">
+            <h2 className="text-[8vw] font-[300] m-0">
               Powering the Future of AI through Cloud Innovation
             </h2>
           </div>
 
           {/* Contact Us button at bottom */}
-          <div className="absolute bottom-8 sm:bottom-0 left-1/2 w-full mx-auto text-center transform -translate-x-1/2 z-2">
+          <div className="absolute bottom-8 left-1/2 w-full mx-auto text-center transform -translate-x-1/2 z-2">
             <button className="relative bg-white flex gap-x-4 items-center font-light mx-auto justify-center gap-2 text-black border-none py-2 px-8 w-[90%] max-w-[250px] rounded-full text-base cursor-pointer shadow-lg overflow-hidden group">
               <div className="absolute inset-0 bg-[#DEE9EC] bg-opacity-30 transform -translate-x-full skew-x-[-18deg] w-[100%] transition-transform duration-1000 ease-out group-hover:translate-x-[0%]"></div>
               <span className="relative z-10">Contact Us</span>
@@ -572,7 +573,10 @@ export default function Home({ headerData }) {
         </div>
 
         <div className="h-auto px-8 my-16">
-          <p ref={textSectionRef} className="text-[24px] font-light leading-tight">
+          <p
+            ref={textSectionRef}
+            className="text-[24px] font-light leading-tight"
+          >
             Helping enterprises modernize, migrate, and manage on AWS by
             specializing in data, cloud-native development, and GenAI
             transformation.
@@ -588,7 +592,7 @@ export default function Home({ headerData }) {
             height={136}
             className="w-[68px] h-[68px] object-cover"
           />
-          <p className="font-bold text-[29px]">Data Modernization & GenAI</p>
+          <p className="font-[300] text-[29px]">Data Modernization & GenAI</p>
           <p className="mt-4">
             Extract the greatest value from your data through strategic
             guidance, workshops, and cutting-edge technology.
@@ -653,7 +657,7 @@ export default function Home({ headerData }) {
             </p>
             <Link
               href="/"
-              className="flex items-center gap-2 mt-auto mr-auto group"
+              className="flex items-center gap-2 mt-auto mr-auto group font-[500]"
               style={{
                 background:
                   "linear-gradient(to bottom, #FF600C, #F12387, #450D6A)",
@@ -780,19 +784,22 @@ export default function Home({ headerData }) {
               className="w-[68px] h-[68px] object-cover"
             />
             <p className=" text-[32px] text-[#217598] leading-tight font-light">
-              Cloud Native Application Accelerator
+              GenAI/Chatbot Accelerator
             </p>
-            <p className="mt-4 text-gray-700">
-              Our Cloud Native Application Accelerator is a hands-on workshop
-              that will provide your IT team with critical knowledge and
-              frameworks for speeding up the adoption of cloud native
-              application design patterns.
+            <p className="mt-4 text-black font-bold">
+              Build powerful data platforms and make fast, intelligent
+              decisions.
             </p>
-            <p className="mt-4 text-gray-700">
-              Working directly in your front-end, back-end, and database
-              environments, our cloud consultants will help you create robust
-              and scalable cloud native solutions that you can confidently
-              navigate and build on.
+            <p className="mt-4 text-black">
+              Our GenAI/Chatbot Accelerator workshop offers more than best
+              practices for developing intelligent systems. OpsGuru will analyze
+              your data to create AI solutions and strategies that support your
+              business goals.
+            </p>
+            <p className="mt-4 text-black">
+              By applying effective security and compliance guardrails, testing
+              frameworks, and large language models, we can produce scalable,
+              customized GenAI technology that will help your company grow.
             </p>
           </div>
         </div>
@@ -801,7 +808,7 @@ export default function Home({ headerData }) {
         <div className=" border bg-white shadow-lg rounded-[1rem] w-full h-full flex flex-col">
           <div className="bg-[#CBDDE6] w-full relative flex items-center justify-center p-8">
             <div className="absolute inset-0 flex flex-col items-center justify-center z-10  bottom-4">
-              <p className="text-[12px] text-[#217598] font-medium ">
+              <p className="text-[12px] text-[#217598] font-[300] ">
                 Average Customer Rating
               </p>
               <p className="text-[72px] font-bold text-[#217598]">9.9</p>
@@ -910,10 +917,10 @@ export default function Home({ headerData }) {
         <TestimonialCarousel />
       </section>
 
-      <ContactModal
+      {/* <ContactModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-      />
+      /> */}
     </>
   );
 }
