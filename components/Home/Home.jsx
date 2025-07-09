@@ -10,8 +10,18 @@ import MobileMenu from "../MobileMenu";
 import { AnimatePresence } from "framer-motion";
 import { X, ArrowLeft, ArrowRight } from "lucide-react";
 import ContactModal from "../ContactModal";
+import SolutionsMenu from "../NavigationMenus/Solutions";
+import IndustriesMenu from "../NavigationMenus/Industries";
+import PartnersMenu from "../NavigationMenus/Partners";
 
-export default function Home({ data, headerData }) {
+export default function Home({
+  headerData,
+  contactData,
+  solutionsMenuData,
+  industriesMenuData,
+  partnersMenuData,
+  currentData
+}) {
   const videoRef = useRef(null);
   const wrapperRef = useRef(null);
   const logoWhiteRef = useRef(null);
@@ -38,12 +48,34 @@ export default function Home({ data, headerData }) {
   const openMenu = () => setIsOpenMenu(true);
   const [activeSubMenu, setActiveSubMenu] = useState(null);
 
+  const [activeMenu, setActiveMenu] = useState(null)
+  const [isMenuVisible, setIsMenuVisible] = useState(false)
+
   const openSubMenu = (menu) => setActiveSubMenu(menu);
 
   const goBack = () => setActiveSubMenu(null);
 
+  const handleNavClick = (menuName) => {
+    if (activeMenu === menuName) {
+      // Same menu clicked — close
+      setIsMenuVisible(false)
+      setTimeout(() => setActiveMenu(null), 500) // match duration
+    } else if (activeMenu) {
+      // Switching menus: close current, then open new
+      setIsMenuVisible(false)
+      setTimeout(() => {
+        setActiveMenu(menuName)
+        setIsMenuVisible(true)
+      }, 500) // match duration
+    } else {
+      // No menu open: open new
+      setActiveMenu(menuName)
+      setIsMenuVisible(true)
+    }
+  }
+
   useEffect(() => {
-    if (isOpenMenu || isModalOpen) {
+    if (isOpenMenu || isModalOpen || activeMenu) {
       // Prevent scrolling
       document.body.style.overflow = "hidden";
     } else {
@@ -55,7 +87,7 @@ export default function Home({ data, headerData }) {
       // Cleanup when component unmounts
       document.body.style.overflow = "";
     };
-  }, [isOpenMenu, isModalOpen]);
+  }, [isOpenMenu, isModalOpen, activeMenu]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -482,13 +514,14 @@ export default function Home({ data, headerData }) {
     <>
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-[999] p-4 px-8 flex justify-between items-end h-[130px]"
+        className="fixed top-0 left-0 right-0 z-10 h-[130px]"
         style={{
           backgroundColor: "rgba(255, 255, 255, 0)",
           backdropFilter: "blur(0px)",
           //   WebkitBackdropFilter: "blur(0px)",
         }}
       >
+        <div className="p-4 px-8 flex justify-between items-center lg:max-w-[1484px] mx-auto">
         {/* Logo Container */}
         <div className="relative">
           <img
@@ -530,59 +563,162 @@ export default function Home({ data, headerData }) {
         >
           <div className="px-8 py-[18px] flex justify-between h-[130px] items-end mb-[90px]">
             <img
+              ref={logoWhiteRef}
               src="/assets/images/logo-white.png"
               alt="OpsGuru Logo"
-              className="h-[30px]"
+              className="h-[30px] w-[134px]"
             />
+            <img
+              ref={logoColorRef}
+              src="/assets/images/logo-colour.png"
+              alt="OpsGuru Logo"
+              className="h-[30px] w-[134px] absolute top-0 left-0 opacity-0"
+            />
+          </div>
+
+          {/* Hamburger Menu Container */}
+          <div className="relative lg:hidden">
+            <img
+              ref={hamburgerWhiteRef}
+              onClick={() => openMenu()}
+              src="/assets/images/hamburger-white.png"
+              alt="Menu"
+              className="h-[16px] w-auto cursor-pointer"
+            />
+            <img
+              ref={hamburgerBlackRef}
+              onClick={() => openMenu()}
+              src="/assets/images/hamburger-black.png"
+              alt="Menu"
+              className="h-[16px] w-auto cursor-pointer absolute top-0 left-0 opacity-0"
+            />
+          </div>
+
+          <div className="max-lg:hidden flex space-x-16 items-center text-white">
+            {headerData.menu.map((item, index) => (
+              <button
+                onClick={() => handleNavClick(item.fields.heading)}
+                key={index}
+                // onClick={() => openSubMenu(item.fields.heading)}
+                className="flex justify-start gap-x-4 items-center"
+              >
+                <div className="text-[16px]">
+                  {item.fields.heading}
+                </div>
+                <Image
+                  src="/assets/images/plusIcon.png"
+                  alt="Menu"
+                  width={12}
+                  height={12}
+                  className="h-[12px] invert-[100%] w-auto cursor-pointer"
+                />
+              </button>
+            ))}
             <button
-              onClick={() => {
-                setActiveSubMenu(false);
-                setIsOpenMenu(false);
-              }}
+              className="flex justify-start gap-x-4 items-center"
             >
+              <div className="text-[16px]">
+                Search
+              </div>
               <Image
-                src="/assets/images/closeIcon.png"
-                alt="Close"
-                width={24}
-                height={24}
-                className="h-[24px] w-auto cursor-pointer"
+                src="/assets/images/searchIcon.png"
+                alt="Menu"
+                width={12}
+                height={12}
+                className="h-[12px] w-auto cursor-pointer"
               />
             </button>
           </div>
 
-          <div className="flex-grow relative">
-            <nav
-              className={`px-[38px] absolute inset-0 flex flex-col gap-y-6 text-3xl transition-opacity duration-300 ${
-                activeSubMenu ? "opacity-0 pointer-events-none" : "opacity-100"
-              }`}
+          <button
+            onClick={() => { setIsOpenMenu(false); setIsModalOpen(true) }}
+            className="text-white max-lg:hidden text-[20px] border border-white rounded-full w-[250px] h-[50px] justify-center flex items-center gap-x-4"
+          >
+            Contact Us
+            <Image
+              src="/assets/images/arrowRight.png"
+              alt="Menu"
+              width={16}
+              height={16}
+              className="h-[16px] w-auto cursor-pointer"
+            />
+          </button>
+
+          <div className="max-lg:hidden absolute top-[130px] left-0 w-full flex justify-center">
+            <div
+              className={`
+            text-black w-full transition-all duration-500 ease-in-out transform
+            ${isMenuVisible ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-4 pointer-events-none'}
+          `}
+
             >
-              {headerData.menu.map((item, index) => (
-                <button
-                  key={index}
-                  onClick={() => openSubMenu(item.fields.heading)}
-                  className="flex mb-10 justify-start gap-x-8 items-center"
-                >
-                  <div className="text-[48px]">{item.fields.heading}</div>
+              {activeMenu === 'Solutions' && <SolutionsMenu data={solutionsMenuData} />}
+              {activeMenu === 'Industries' && <IndustriesMenu data={industriesMenuData} />}
+              {activeMenu === 'Partners' && <PartnersMenu data={partnersMenuData} />}
+              {activeMenu === 'Insights' && <div>INSIGHTS</div>}
+            </div>
+          </div>
+
+          <div
+            className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${isOpenMenu ? "translate-x-0" : "translate-x-full"
+              }`}
+          >
+            {/* Top Bar */}
+            <div className="px-8 py-[18px] flex justify-between h-[130px] items-end mb-[90px]">
+              <img
+                src="/assets/images/logo-white.png"
+                alt="OpsGuru Logo"
+                className="h-[30px]"
+              />
+              <button
+                onClick={() => {
+                  setActiveSubMenu(false);
+                  setIsOpenMenu(false);
+                }}
+              >
+                <Image
+                  src="/assets/images/closeIcon.png"
+                  alt="Close"
+                  width={24}
+                  height={24}
+                  className="h-[24px] w-auto cursor-pointer"
+                />
+              </button>
+            </div>
+
+            <div className="flex-grow relative">
+              {/* MAIN NAV */}
+              <nav
+                className={`px-[38px] absolute inset-0 flex flex-col gap-y-6 text-3xl transition-opacity duration-300 ${activeSubMenu ? "opacity-0 pointer-events-none" : "opacity-100"
+                  }`}
+              >
+                {headerData.menu.map((item, index) => (
+                  <button
+                    key={index}
+                    onClick={() => openSubMenu(item.fields.heading)}
+                    className="flex mb-10 justify-start gap-x-8 items-center"
+                  >
+                    <div className="text-[48px]">{item.fields.heading}</div>
+                    <Image
+                      src="/assets/images/arrowRight.png"
+                      alt="Menu"
+                      width={36}
+                      height={36}
+                      className="h-[36px] w-auto cursor-pointer"
+                    />
+                  </button>
+                ))}
+                <button className="flex mb-10 justify-start gap-x-8 items-center">
+                  <div className="text-[48px]">Search</div>
                   <Image
-                    src="/assets/images/arrowRight.png"
+                    src="/assets/images/searchIcon.png"
                     alt="Menu"
                     width={36}
                     height={36}
                     className="h-[36px] w-auto cursor-pointer"
                   />
                 </button>
-              ))}
-              <button className="flex mb-10 justify-start gap-x-8 items-center">
-                <div className="text-[48px]">Search</div>
-                <Image
-                  src="/assets/images/searchIcon.png"
-                  alt="Menu"
-                  width={36}
-                  height={36}
-                  className="h-[36px] w-auto cursor-pointer"
-                />
-              </button>
-            </nav>
+              </nav>
 
             {headerData.menu.map(
               (item, index) =>
@@ -595,92 +731,97 @@ export default function Home({ data, headerData }) {
                       onClick={goBack}
                       className="flex items-center gap-x-8 mb-4"
                     >
-                      <Image
-                        src="/assets/images/arrowLeft.png"
-                        alt="Menu"
-                        width={36}
-                        height={36}
-                        className="h-[36px] w-auto cursor-pointer"
-                      />
-                      <span className="text-[48px]">{item.fields.heading}</span>
-                    </button>
-                    <ul className="flex flex-col mt-14 h-[390px] overflow-scroll">
-                      {item.fields.links.map((subItem, subIndex) => {
-                        switch (item.fields.heading) {
-                          case "Solutions":
-                            return (
-                              <Link
-                                className="flex text-[24px] mb-12 leading-[24px] gap-x-6"
-                                key={subIndex}
-                                href={subItem.fields.url}
-                              >
-                                <Image
-                                  src={`https:${subItem.fields.icon.fields.file.url}`}
-                                  alt={subItem.fields.heading}
-                                  width={28}
-                                  height={28}
-                                  className="w-[28px] h-[28px]"
-                                />
-                                <div>{subItem.fields.heading}</div>
-                              </Link>
-                            );
+                      <button
+                        onClick={goBack}
+                        className="flex items-center gap-x-8 mb-4"
+                      >
+                        <Image
+                          src="/assets/images/arrowLeft.png"
+                          alt="Menu"
+                          width={36}
+                          height={36}
+                          className="h-[36px] w-auto cursor-pointer"
+                        />
+                        <span className="text-[48px]">{item.fields.heading}</span>
+                      </button>
+                      <ul className="flex flex-col mt-14 h-[390px] overflow-scroll">
+                        {item.fields.links.map((subItem, subIndex) => {
+                          switch (item.fields.heading) {
+                            case "Solutions":
+                              return (
+                                <Link
+                                  className="flex text-[24px] mb-12 leading-[24px] gap-x-6"
+                                  key={subIndex}
+                                  href={subItem.fields.url}
+                                >
+                                  <Image
+                                    src={`https:${subItem.fields.icon.fields.file.url}`}
+                                    alt={subItem.fields.heading}
+                                    width={28}
+                                    height={28}
+                                    className="w-[28px] h-[28px]"
+                                  />
+                                  <div>{subItem.fields.heading}</div>
+                                </Link>
+                              );
 
-                          case "Industries":
-                            return (
-                              <Link
-                                className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
-                                key={subIndex}
-                                href={subItem.fields.url}
-                              >
-                                <div>{subItem.fields.heading}</div>
-                                <ArrowRight />
-                              </Link>
-                            );
+                            case "Industries":
+                              return (
+                                <Link
+                                  className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                                  key={subIndex}
+                                  href={subItem.fields.url}
+                                >
+                                  <div>{subItem.fields.heading}</div>
+                                  <ArrowRight />
+                                </Link>
+                              );
 
-                          case "Partners":
-                            return (
-                              <Link
-                                className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
-                                key={subIndex}
-                                href={subItem.fields.url}
-                                target="_blank"
-                              >
-                                <div>{subItem.fields.heading}</div>
-                                <ArrowRight />
-                              </Link>
-                            );
+                            case "Partners":
+                              return (
+                                <Link
+                                  className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                                  key={subIndex}
+                                  href={subItem.fields.url}
+                                  target="_blank"
+                                >
+                                  <div>{subItem.fields.heading}</div>
+                                  <ArrowRight />
+                                </Link>
+                              );
 
-                          case "Insights":
-                            return (
-                              <Link
-                                className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
-                                key={subIndex}
-                                href={subItem.fields.url}
-                              >
-                                <div>{subItem.fields.heading}</div>
-                                <ArrowRight />
-                              </Link>
-                            );
+                            case "Insights":
+                              return (
+                                <Link
+                                  className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                                  key={subIndex}
+                                  href={subItem.fields.url}
+                                >
+                                  <div>{subItem.fields.heading}</div>
+                                  <ArrowRight />
+                                </Link>
+                              );
 
-                          default:
-                            return null; // fallback if no match
-                        }
-                      })}
-                    </ul>
-                  </div>
-                )
-            )}
+                            default:
+                              return null; // fallback if no match
+                          }
+                        })}
+                      </ul>
+                    </div>
+                  )
+              )}
+            </div>
+
+            <button
+              onClick={() => {
+                setIsOpenMenu(false);
+                setIsModalOpen(true);
+              }}
+              className="text-[20px] absolute mt-8 bottom-[44px] left-[50%] translate-x-[-50%] border border-white rounded-full w-[250px] h-[50px] justify-center self-start flex items-center gap-x-2"
+            >
+              Contact Us →
+            </button>
           </div>
-
-          <button
-            onClick={() => {
-              setIsOpenMenu(false);
-              setIsModalOpen(true);
-            }}
-            className="text-[20px] absolute mt-8 bottom-[44px] left-[50%] translate-x-[-50%] border border-white rounded-full w-[250px] h-[50px] justify-center self-start flex items-center gap-x-2"
-          >
-            Contact Us →
-          </button>
         </div>
       </header>
 
@@ -736,36 +877,94 @@ export default function Home({ data, headerData }) {
           </div>
         </div>
       </section>
-      <section className="bg-[#F8FBFB] p-8 pt-32 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
-        <div className="p-8 border bg-white shadow-lg rounded-[1rem] w-full h-full flex flex-col hover:translate-y-[-4px] hover:bg-[#dee9ec80] transition-all duration-300">
-          <Image
-            src="/assets/images/icon-1.png"
-            alt="Star Icon"
-            width={136}
-            height={136}
-            className="w-[68px] h-[68px] object-cover"
-          />
-          <p className="font-[300] text-[29px]">Data Modernization & GenAI</p>
-          <p className="mt-4">
-            Extract the greatest value from your data through strategic
-            guidance, workshops, and cutting-edge technology.
-          </p>
-          <Link
-            href="/"
-            className="group flex items-center gap-2 mt-24 ml-auto"
-          >
-            Learn more
-            <Image
-              src="/assets/images/arrow-right.png"
-              alt="Arrow Right"
-              width={24}
-              height={24}
-              className="group-hover:translate-x-1 transition-transform duration-300 w-[16px] h-[16px]"
-            />
-          </Link>
+
+      {/* SOLUTIONS */}
+      <section className=" bg-[#F8FBFB] p-8 pt-32 rounded-[2rem] lg:rounded-[0] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] lg:h-[700px] lg:bg-[#DEE9EC80]">
+        <div className="flex flex-col gap-y-8 lg:flex-row lg:gap-x-8 max-w-[1484px] mx-auto">
+          {currentData.solutionsSection.fields.childItems.map((item, index) => (
+            <div
+              key={index}
+              className="lg:w-1/4 p-8 border bg-white shadow-lg rounded-[1rem] w-full h-full lg:h-[456px] flex flex-col hover:translate-y-[-4px] hover:bg-[#dee9ec80] transition-all duration-300"
+            >
+              <Image
+                src={`https:${item.fields.icon.fields.file.url}`}
+                alt="Star Icon"
+                width={136}
+                height={136}
+                className="lg:mb-4 w-[68px] lg:w-[48px] h-[68px] lg:h-[48px] object-cover object-contain"
+              />
+              <p className="font-[300] text-[29px]">{item.fields.heading}</p>
+              <p className="mt-4 lg:text-[16px]">
+                {item.fields.description}
+              </p>
+              <Link
+                href={item.fields.url}
+                className="group flex items-center gap-2 mt-24 ml-auto"
+              >
+                {item.fields.ctaText}
+                <Image
+                  src="/assets/images/arrow-right.png"
+                  alt="Arrow Right"
+                  width={24}
+                  height={24}
+                  className="group-hover:translate-x-1 transition-transform duration-300 w-[16px] h-[16px]"
+                />
+              </Link>
+            </div>
+          ))}
         </div>
       </section>
-      <section className="bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
+
+      {/* AWS AWARD DESKTOP */}
+      <section className="max-lg:hidden py-[100px] bg-white p-8 h-fullw">
+        <div
+          className="flex items-center justify-center pl-[8%] gap-x-[130px] relative w-full h-[662px] bg-contain bg-center bg-no-repeat overflow-hidden"
+          style={{
+            backgroundImage: 'url("/assets/images/regional-award-outline-desktop.png")',
+          }}
+        >
+          <div className="flex flex-col items-start gap-y-[38px] max-w-[624px]">
+            <div className="text-[60px] leading-[100%] font-[300]">
+              {currentData.awsAwardSection.fields.heading}
+              <br />
+              <span className="text-[#217598] font-extrabold">
+                {currentData.awsAwardSection.fields.subheading}
+              </span>
+            </div>
+
+            <div className="text-[20px] leading-[140%] font-[400]">
+              {currentData.awsAwardSection.fields.description}
+              <br /><br />
+              {currentData.awsAwardSection.fields.subdescription}
+            </div>
+
+            <Link
+              href={currentData.awsAwardSection.fields.url}
+              className="group flex items-center gap-2 text-[#217598]"
+            >
+              {currentData.awsAwardSection.fields.button}
+              <Image
+                src="/assets/images/arrow-right-blue.png"
+                alt="Arrow Right"
+                width={24}
+                height={24}
+                className="group-hover:translate-x-1 transition-transform duration-300 w-[16px] h-[16px]"
+              />
+            </Link>
+          </div>
+
+          <Image
+            src={`https:${currentData.awsAwardSection.fields.media.fields.file.url}`}
+            alt="AWS Award Icon"
+            width={415}
+            height={415}
+            className=""
+          />
+        </div>
+      </section>
+
+      {/* AWS AWARD MOBILE */}
+      <section className="lg:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
           className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
           style={{
@@ -831,7 +1030,9 @@ export default function Home({ data, headerData }) {
           </div>
         </div>
       </section>
-      <section className="bg-[#f8fbfb] p-8 rounded-t-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
+
+      {/* AWS PARTNER MOBILE */}
+      <section className="lg:hidden bg-[#f8fbfb] p-8 rounded-t-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div className="my-8 px-12">
           <h3 className="text-[32px] text-center leading-tight font-light text-[#217598]">
             AWS Premier Tier Services Partner
@@ -882,7 +1083,35 @@ export default function Home({ data, headerData }) {
           </div>
         </div>
       </section>
-      <section className="bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
+
+      {/* AWS PARTNER DESKTOP */}
+      <section className=" mx-auto text-center max-lg:hidden bg-[#f8fbfb] h-full lg:h-[800px] flex flex-col items-center justify-center">
+        <div className="max-w-[1484px] px-8 flex flex-col items-center justify-center">
+          <div className="text-[60px] leading-[100%] text-[#217598] max-w-[520px] mb-8">
+            {currentData.awsPartnerSection.fields.heading}
+          </div>
+
+          <div className="text-[20px] leading-[140%] max-w-[520px] mb-[114px]">
+            {currentData.awsPartnerSection.fields.subheading}
+          </div>
+
+          <div className="w-full flex justify-between items-center">
+            {currentData.awsPartnerSection.fields.childItems.map((item, index) => (
+              <Image
+                src={`https:${item.fields.media.fields.file.url}`}
+                alt={currentData.awsPartnerSection.fields.heading}
+                width={172}
+                height={172}
+                className="w-[172px] h-[172px]"
+                key={index}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/*CLOUD NATIVE MOBILE*/}
+      <section className="lg:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
           className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
           style={{
@@ -918,6 +1147,52 @@ export default function Home({ data, headerData }) {
           </div>
         </div>
       </section>
+
+      {/*CLOUD NATIVE DESKTOP*/}
+      <section className="max-lg:hidden bg-white px-8 h-[662px] mt-[164px] mb-[140px]">
+        <div className="max-w-[1484px] flex items-center space-x-[76px] px-[150px] mx-auto">
+          <div className="flex flex-col items-start space-y-8 w-1/2 max-w-[414px]">
+            <Image
+              src={`https:${currentData.applicationAcceleratorSection.fields.media.fields.file.url}`}
+              alt={currentData.applicationAcceleratorSection.fields.heading}
+              width={66}
+              height={66}
+              className="w-[40px] h-[55px]"
+            />
+
+            <div className="text-[40px] leading-[40px] text-[#219880] font-[300] max-w-[405px]">
+              {currentData.applicationAcceleratorSection.fields.heading}
+            </div>
+
+            <div className="text-[18px] leading-[140%]">
+              {currentData.applicationAcceleratorSection.fields.description}
+            </div>
+
+            <Link
+              href={currentData.applicationAcceleratorSection.fields.url}
+              className="group flex items-center gap-2"
+            >
+              {currentData.applicationAcceleratorSection.fields.button}
+              <Image
+                src="/assets/images/arrow-right.png"
+                alt="Arrow Right"
+                width={24}
+                height={24}
+                className="group-hover:translate-x-1 transition-transform duration-300 w-[16px] h-[16px]"
+              />
+            </Link>
+          </div>
+
+          <Image
+            src={`https:${currentData.applicationAcceleratorSection.fields.banner.fields.file.url}`}
+            alt={currentData.applicationAcceleratorSection.fields.heading}
+            width={400}
+            height={460}
+            className="w-auto h-[460px] mt-[24px]"
+          />
+        </div>
+      </section>
+
       <section className="bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
           className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
@@ -957,6 +1232,7 @@ export default function Home({ data, headerData }) {
           </div>
         </div>
       </section>
+
       <section className="bg-white flex flex-col gap-y-8 p-8 pt-32 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div className=" border bg-white shadow-lg rounded-[1rem] w-full h-full flex flex-col">
           <div className="bg-[#CBDDE6] w-full relative flex items-center justify-center p-8">
@@ -1066,12 +1342,13 @@ export default function Home({ data, headerData }) {
           </div>
         </div>
       </section>
-      <section className="bg-[#F8FBFB] rounded-[2rem] shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] overflow-hidden py-32">
-        <TestimonialCarousel />
+      <section className="lg:flex lg:items-center lg:h-[700px] bg-[#F8FBFB] rounded-[2rem] lg:rounded-[0] shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] lg:shadow-[none] overflow-hidden py-32 lg:py-0">
+        <TestimonialCarousel data={currentData.partnersSection} />
       </section>
 
       {/* <ContactModal
         isOpen={isModalOpen}
+        contactData={contactData}
         onClose={() => setIsModalOpen(false)}
       /> */}
     </>
