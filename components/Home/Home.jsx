@@ -696,13 +696,13 @@ export default function Home({
                 height={136}
                 className="lg:mb-4 w-[68px] lg:w-[48px] h-[68px] lg:h-[48px] object-cover object-contain"
               />
-              <p className="font-[300] text-[29px]">{item.fields.heading}</p>
+              <p className="font-[300] text-[29px] leading-[36px]">{item.fields.heading}</p>
               <p className="mt-4 lg:text-[16px]">
                 {item.fields.description}
               </p>
               <Link
                 href={item.fields.url}
-                className="group flex items-center gap-2 mt-24 ml-auto"
+                className="group flex items-center gap-2 mt-auto ml-auto"
               >
                 {item.fields.ctaText}
                 <Image
@@ -718,8 +718,70 @@ export default function Home({
         </div>
       </section>
 
+      {/* TRUSTED BRANDS DESKTOP */}
+      <section className="flex flex-col items-center pt-[90px] justify-center h-[402px] bg-white">
+        <div className="text-[40px] font-[300] mb-8">
+          {currentData.trustedBrandsSection.fields.heading}
+        </div>
+
+        <div className="relative w-full overflow-hidden">
+          {/* The infinite row */}
+          <div className="flex gap-x-[80px] w-max animate-marquee">
+            {/* Block 1 */}
+            <div className="flex items-center gap-x-[80px]">
+              {currentData.trustedBrandsSection.fields.childItems.map((item, index) => (
+                <Link href={item.fields.url} key={index}>
+                  <Image
+                    src={`https:${item.fields.icon.fields.file.url}`}
+                    alt={item.fields.url}
+                    width={136}
+                    height={136}
+                    className="w-auto h-auto min-w-[100px] object-contain"
+                  />
+                </Link>
+              ))}
+            </div>
+
+            {/* Block 2 */}
+            <div className="flex items-center gap-x-[80px]">
+              {currentData.trustedBrandsSection.fields.childItems.map((item, index) => (
+                <Link href={item.fields.url} key={`duplicate-${index}`}>
+                  <Image
+                    src={`https:${item.fields.icon.fields.file.url}`}
+                    alt={item.fields.url}
+                    width={136}
+                    height={136}
+                    className="w-auto h-auto min-w-[100px] object-contain"
+                  />
+                </Link>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-x-[80px]">
+              {currentData.trustedBrandsSection.fields.childItems.map((item, index) => (
+                <Link href={item.fields.url} key={`duplicate2nd-${index}`}>
+                  <Image
+                    src={`https:${item.fields.icon.fields.file.url}`}
+                    alt={item.fields.url}
+                    width={136}
+                    height={136}
+                    className="w-auto h-auto min-w-[100px] object-contain"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* LEFT fade */}
+          <div className="absolute top-0 left-0 h-full w-[300px] pointer-events-none fade-left" />
+
+          {/* RIGHT fade */}
+          <div className="absolute top-0 right-0 h-full w-[300px] pointer-events-none fade-right" />
+        </div>
+      </section>
+
       {/* AWS AWARD DESKTOP */}
-      <section className="max-lg:hidden py-[100px] bg-white p-8 h-fullw">
+      <section className="max-lg:hidden py-[100px] bg-white p-8 h-full">
         <div
           className="flex items-center justify-center pl-[8%] gap-x-[130px] relative w-full h-[662px] bg-contain bg-center bg-no-repeat overflow-hidden"
           style={{
@@ -952,8 +1014,8 @@ export default function Home({
       </section>
 
       {/*CLOUD NATIVE DESKTOP*/}
-      <section className="max-lg:hidden bg-white px-8 h-[662px] mt-[164px] mb-[140px]">
-        <div className="max-w-[1484px] flex items-center space-x-[76px] px-[150px] mx-auto">
+      <section className="max-lg:hidden bg-white px-8  mt-[164px] mb-[140px] flex items-center">
+        <div className="max-w-[1784px] h-[662px] flex items-center space-x-[38px] px-[150px] mx-auto">
           <div className="flex flex-col items-start space-y-8 w-1/2 max-w-[414px]">
             <Image
               src={`https:${currentData.applicationAcceleratorSection.fields.media.fields.file.url}`}
@@ -991,12 +1053,13 @@ export default function Home({
             alt={currentData.applicationAcceleratorSection.fields.heading}
             width={400}
             height={460}
-            className="w-auto h-[460px] mt-[24px]"
+            className="w-auto h-[440px] translate-x-[70px]"
           />
         </div>
       </section>
 
-      <section className="bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
+      {/*CHATBOT ACCELERATOR MOBILE*/}
+      <section className="lg:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
           className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
           style={{
@@ -1036,7 +1099,91 @@ export default function Home({
         </div>
       </section>
 
-      <section className="bg-white flex flex-col gap-y-8 p-8 pt-32 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
+      {/*CHATBOT ACCELERATOR DESKTOP*/}
+      <section className="max-lg:hidden bg-white px-8 mb-[140px] flex items-center">
+        <div className="max-w-[1784px] flex items-center h-[662px] space-x-[76px] px-[150px] mx-auto">
+          <div className="flex flex-col items-start space-y-8 w-1/2 max-w-[414px]">
+            <Image
+              src={`https:${currentData.genAiChatbotSection.fields.media.fields.file.url}`}
+              alt={currentData.genAiChatbotSection.fields.heading}
+              width={66}
+              height={66}
+              className="w-[45px] h-[45px]"
+            />
+
+            <div className="text-[40px] leading-[40px] text-[#217598] font-[300] max-w-[405px]">
+              {currentData.genAiChatbotSection.fields.heading}
+            </div>
+
+            <div className="text-[18px] leading-[140%]">
+              {currentData.genAiChatbotSection.fields.description}
+            </div>
+
+            <Link
+              href={currentData.genAiChatbotSection.fields.url}
+              className="group flex items-center gap-2"
+            >
+              {currentData.genAiChatbotSection.fields.button}
+              <Image
+                src="/assets/images/arrow-right.png"
+                alt="Arrow Right"
+                width={24}
+                height={24}
+                className="group-hover:translate-x-1 transition-transform duration-300 w-[16px] h-[16px]"
+              />
+            </Link>
+          </div>
+
+          <Image
+            src={`https:${currentData.genAiChatbotSection.fields.banner.fields.file.url}`}
+            alt={currentData.genAiChatbotSection.fields.heading}
+            width={380}
+            height={440}
+            className="w-auto h-[440px] translate-x-[70px]"
+          />
+        </div>
+      </section>
+
+      {/* CUSTOMER RATING DESKTOP */}
+      <section className="max-lg:hidden bg-white px-8 mb-[140px] flex items-center">
+        <div
+          className="max-w-[1484px] border-2 border-[#9E9E9E] rounded-[32px] h-[764px] flex items-center space-x-[76px] px-[150px] mx-auto"
+          style={{
+            boxShadow: '0px 5px 16px -3px rgba(0, 0, 0, 0.1)'
+          }}
+        >
+          <Image
+            src={`https:${currentData.customerRatingSection.fields.banner.fields.file.url}`}
+            alt={currentData.customerRatingSection.fields.heading}
+            width={380}
+            height={440}
+            className="w-auto h-[456px] mt-[24px]"
+          />
+
+          <div className="flex flex-col items-start space-y-8 w-1/2 max-w-[442px]">
+            <Image
+              src={`https:${currentData.customerRatingSection.fields.media.fields.file.url}`}
+              alt={currentData.customerRatingSection.fields.heading}
+              width={66}
+              height={66}
+              className="w-[65px] h-[65px]"
+            />
+
+            <div className="text-[36px] leading-[36px] text-[#217598] font-[300] max-w-[300px]">
+              {currentData.customerRatingSection.fields.heading}
+            </div>
+
+            <div className="text-[18px] leading-[140%]">
+              {currentData.customerRatingSection.fields.description}
+              <br /><br />
+              {currentData.customerRatingSection.fields.subdescription}
+            </div>
+          </div>
+        </div>
+      </section >
+
+      {/* BENEFITS SECTION MOBILE */}
+      < section className="lg:hidden bg-white flex flex-col gap-y-8 p-8 pt-32 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]" >
         <div className=" border bg-white shadow-lg rounded-[1rem] w-full h-full flex flex-col">
           <div className="bg-[#CBDDE6] w-full relative flex items-center justify-center p-8">
             <div className="absolute inset-0 flex flex-col items-center justify-center z-10  bottom-4">
@@ -1144,7 +1291,8 @@ export default function Home({
             </p>
           </div>
         </div>
-      </section>
+      </section >
+
       <section className="lg:flex lg:items-center lg:h-[700px] bg-[#F8FBFB] rounded-[2rem] lg:rounded-[0] shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] lg:shadow-[none] overflow-hidden py-32 lg:py-0">
         <TestimonialCarousel data={currentData.partnersSection} />
       </section>
