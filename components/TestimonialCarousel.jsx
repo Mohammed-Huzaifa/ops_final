@@ -26,7 +26,7 @@ const TestimonialCarousel = ({ data }) => {
           {data.fields.childItems.map((testimonial, index) => (
             <div
               key={index}
-              className={`transition-opacity duration-700 ${index === currentIndex ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0"
+              className={`transition-opacity duration-700 ${index === currentIndex ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0 "
                 }`}
             >
               <Image
@@ -34,9 +34,9 @@ const TestimonialCarousel = ({ data }) => {
                 alt={testimonial.fields.me}
                 width={400}
                 height={400}
-                className={` transition-opacity bg-white mb-4 rounded-[1rem] shadow-lg`}
+                className={` transition-opacity bg-white mb-4 rounded-[1rem] shadow-lg mx-auto`}
               />
-              <div className="bg-white p-8 rounded-[1rem] shadow-lg mb-4">
+              <div className="bg-white p-8 rounded-[1rem] shadow-lg mb-4 max-w-[400px] mx-auto">
                 <p className="text-gray-800 text-base leading-relaxed mb-6">
                   {testimonial.fields.description}
                 </p>
