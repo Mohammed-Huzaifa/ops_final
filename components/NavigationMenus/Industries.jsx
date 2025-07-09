@@ -20,18 +20,18 @@ export default function IndustriesMenu({ data }) {
             />
 
             <div
-                className="absolute top-[50%] right-[18%] translate-y-[-50%] w-[40%] max-w-[568px] flex flex-col gap-y-6 p-[50px] rounded-[16px]"
+                className="absolute top-[50%] right-[18%] translate-y-[-50%] w-[40%] max-w-[568px] flex flex-col gap-y-6 p-[32px] rounded-[16px]"
                 style={{
                     background: 'rgba(255, 255, 255, 0.50)',
                     boxShadow: '2px 2px 0.5px -2px rgba(255, 255, 255, 0.50) inset, -2px -2px 0.5px -2px rgba(255, 255, 255, 0.50) inset, 0px 0px 8px 0px rgba(160, 160, 160, 0.50) inset, 0px 2px 8px 2px rgba(0, 0, 0, 0.10)',
                     backdropFilter: 'blur(11px)'
                 }}
             >
-                <div className="text-[32px] font-[300] leading-[120%] text-[#217598]">
+                <div className="text-[24px] font-[300] leading-[120%] text-[#217598]">
                     {data.description}
                 </div>
 
-                <div className="text-[16px] text-[#000] mb-8 max-w-[390px]">
+                <div className="text-[16px] text-[#000] max-w-[390px]">
                     {data.subdescription}
                 </div>
             </div>
