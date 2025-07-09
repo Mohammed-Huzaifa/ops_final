@@ -884,13 +884,13 @@ export default function Home({
 
       {/* TRUSTED BRANDS DESKTOP */}
       <section className="flex flex-col items-center pt-[90px] justify-center h-[402px] bg-white">
-        <div className="text-[40px] font-[300] mb-8">
+        <div className="text-[40px] font-[300] mb-4">
           {currentData.trustedBrandsSection.fields.heading}
         </div>
 
         <div className="relative w-full overflow-hidden">
           {/* The infinite row */}
-          <div className="flex gap-x-[80px] w-max animate-marquee">
+          <div className="h-[200px] items-center flex gap-x-[80px] w-max animate-marquee">
             {/* Block 1 */}
             <div className="flex items-center gap-x-[80px]">
               {currentData.trustedBrandsSection.fields.childItems.map((item, index) => (
@@ -1126,19 +1126,17 @@ export default function Home({
             {currentData.awsPartnerSection.fields.subheading}
           </div>
 
-          <div className="w-full flex justify-between items-center">
-            {currentData.awsPartnerSection.fields.childItems.map(
-              (item, index) => (
-                <Image
-                  src={`https:${item.fields.media.fields.file.url}`}
-                  alt={currentData.awsPartnerSection.fields.heading}
-                  width={172}
-                  height={172}
-                  className="w-[172px] h-[172px]"
-                  key={index}
-                />
-              )
-            )}
+          <div className="w-full gap-x-[90px] flex justify-between items-center">
+            {currentData.awsPartnerSection.fields.childItems.map((item, index) => (
+              <Image
+                src={`https:${item.fields.media.fields.file.url}`}
+                alt={currentData.awsPartnerSection.fields.heading}
+                width={172}
+                height={172}
+                className="w-full max-w-[calc(100%/6_-_75px)] h-auto aspect-square"
+                key={index}
+              />
+            ))}
           </div>
         </div>
       </section>
