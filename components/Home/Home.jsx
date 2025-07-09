@@ -14,14 +14,14 @@ import SolutionsMenu from "../NavigationMenus/Solutions";
 import IndustriesMenu from "../NavigationMenus/Industries";
 import PartnersMenu from "../NavigationMenus/Partners";
 
-
 export default function Home({
+  data,
   headerData,
   contactData,
   solutionsMenuData,
   industriesMenuData,
   partnersMenuData,
-  currentData
+  currentData,
 }) {
   const videoRef = useRef(null);
   const wrapperRef = useRef(null);
@@ -30,6 +30,12 @@ export default function Home({
   const hamburgerWhiteRef = useRef(null);
   const hamburgerBlackRef = useRef(null);
   const headerRef = useRef(null);
+  const svgRef = useRef(null);
+  const textRef = useRef(null);
+  const textContainerRef = useRef(null);
+  const mottoRef = useRef(null);
+
+  console.log("page data", currentData);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -43,8 +49,8 @@ export default function Home({
   const openMenu = () => setIsOpenMenu(true);
   const [activeSubMenu, setActiveSubMenu] = useState(null);
 
-  const [activeMenu, setActiveMenu] = useState(null)
-  const [isMenuVisible, setIsMenuVisible] = useState(false)
+  const [activeMenu, setActiveMenu] = useState(null);
+  const [isMenuVisible, setIsMenuVisible] = useState(false);
 
   const openSubMenu = (menu) => setActiveSubMenu(menu);
 
@@ -53,21 +59,21 @@ export default function Home({
   const handleNavClick = (menuName) => {
     if (activeMenu === menuName) {
       // Same menu clicked — close
-      setIsMenuVisible(false)
-      setTimeout(() => setActiveMenu(null), 500) // match duration
+      setIsMenuVisible(false);
+      setTimeout(() => setActiveMenu(null), 500); // match duration
     } else if (activeMenu) {
       // Switching menus: close current, then open new
-      setIsMenuVisible(false)
+      setIsMenuVisible(false);
       setTimeout(() => {
-        setActiveMenu(menuName)
-        setIsMenuVisible(true)
-      }, 500) // match duration
+        setActiveMenu(menuName);
+        setIsMenuVisible(true);
+      }, 500); // match duration
     } else {
       // No menu open: open new
-      setActiveMenu(menuName)
-      setIsMenuVisible(true)
+      setActiveMenu(menuName);
+      setIsMenuVisible(true);
     }
-  }
+  };
 
   useEffect(() => {
     if (isOpenMenu || isModalOpen || activeMenu) {
@@ -85,7 +91,7 @@ export default function Home({
   }, [isOpenMenu, isModalOpen, activeMenu]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && videoRef.current) {
+    if (typeof window !== "undefined") {
       gsap.registerPlugin(ScrollTrigger);
 
       // Initialize header state based on current scroll position
@@ -93,35 +99,144 @@ export default function Home({
         const wrapperElement = wrapperRef.current;
         if (!wrapperElement) return;
 
-        const wrapperRect = wrapperElement.getBoundingClientRect();
-        const wrapperTop = wrapperRect.top;
-        const mainAnimationEnd = window.innerHeight * 0.45; // Same as our animation end point
+        const scrollY = window.scrollY;
 
-        // Check if we're past the main animation
-        const isPastMainAnimation = wrapperTop <= -mainAnimationEnd;
+        // Calculate all animation completion points
+        const mainAnimationDistance = window.innerWidth * 2.5;
+        const mainAnimationCompleteAt = mainAnimationDistance * 0.77; // Logo transitions complete at 77%
+        const headerBackgroundCompleteAt = mainAnimationDistance; // Header background completes at 100%
 
-        if (isPastMainAnimation) {
-          // Show colored assets and opaque background
+        // Text fade animation
+        const textFadeStart = 350;
+        const textFadeDistance = 500;
+        const textFadeCompleteAt = textFadeStart + textFadeDistance;
+
+        // SVG animation
+        const svgStart = 300; // top+=300
+        const svgDistance = 792;
+        const svgCompleteAt = svgStart + svgDistance;
+
+        // Mask container animation
+        const maskStart = window.innerHeight / 2 + window.innerWidth * 0.5; // center + window.innerWidth * 0.5
+        const maskDistance = 300;
+        const maskCompleteAt = maskStart + maskDistance;
+
+        console.log("ScrollY:", scrollY);
+        console.log("Main animation complete at:", mainAnimationCompleteAt);
+        console.log(
+          "Header background complete at:",
+          headerBackgroundCompleteAt
+        );
+        console.log("Text fade complete at:", textFadeCompleteAt);
+        console.log("SVG complete at:", svgCompleteAt);
+        console.log("Mask complete at:", maskCompleteAt);
+
+        // Check if we're past the main animation (logo transitions)
+        if (scrollY >= mainAnimationCompleteAt) {
+          // Logo transitions are complete - show colored assets
           gsap.set(logoWhiteRef.current, { opacity: 0 });
           gsap.set(logoColorRef.current, { opacity: 1 });
           gsap.set(hamburgerWhiteRef.current, { opacity: 0 });
           gsap.set(hamburgerBlackRef.current, { opacity: 1 });
+        } else {
+          // Logo transitions are not complete - show white assets
+          gsap.set(logoWhiteRef.current, { opacity: 1 });
+          gsap.set(logoColorRef.current, { opacity: 0 });
+          gsap.set(hamburgerWhiteRef.current, { opacity: 1 });
+          gsap.set(hamburgerBlackRef.current, { opacity: 0 });
+        }
+
+        // Check if we're past the header background transition
+        if (scrollY >= headerBackgroundCompleteAt) {
+          // Header background is complete - show opaque background
           gsap.set(headerRef.current, {
             backgroundColor: "rgba(255, 255, 255, 0.8)",
             backdropFilter: "blur(6px)",
             WebkitBackdropFilter: "blur(6px)",
           });
+        } else if (scrollY >= mainAnimationCompleteAt) {
+          // Header background is in progress
+          const headerProgress =
+            (scrollY - mainAnimationCompleteAt) /
+            (headerBackgroundCompleteAt - mainAnimationCompleteAt);
+          const opacity = 0.8 * headerProgress;
+          const blur = 6 * headerProgress;
+          gsap.set(headerRef.current, {
+            backgroundColor: `rgba(255, 255, 255, ${opacity})`,
+            backdropFilter: `blur(${blur}px)`,
+            WebkitBackdropFilter: `blur(${blur}px)`,
+          });
         } else {
-          // Show white assets and transparent background
-          gsap.set(logoWhiteRef.current, { opacity: 1 });
-          gsap.set(logoColorRef.current, { opacity: 0 });
-          gsap.set(hamburgerWhiteRef.current, { opacity: 1 });
-          gsap.set(hamburgerBlackRef.current, { opacity: 0 });
+          // Header background is transparent
           gsap.set(headerRef.current, {
             backgroundColor: "rgba(255, 255, 255, 0)",
             backdropFilter: "blur(0px)",
-            // WebkitBackdropFilter: "blur(0px)",
+            WebkitBackdropFilter: "blur(0px)",
           });
+        }
+
+        // Initialize text fade state
+        if (textRef.current) {
+          if (scrollY >= textFadeCompleteAt) {
+            gsap.set(textRef.current, { opacity: 0 });
+          } else if (scrollY >= textFadeStart) {
+            const progress = (scrollY - textFadeStart) / textFadeDistance;
+            gsap.set(textRef.current, { opacity: 1 - progress });
+          } else {
+            gsap.set(textRef.current, { opacity: 1 });
+          }
+        }
+
+        // Initialize SVG animation state
+        if (svgRef.current) {
+          if (scrollY >= svgCompleteAt) {
+            gsap.set(svgRef.current, {
+              maskSize: "226px 376px",
+              maskPosition: "center 50%",
+              maskRepeat: "no-repeat",
+            });
+          } else if (scrollY >= svgStart) {
+            const progress = (scrollY - svgStart) / svgDistance;
+            gsap.set(svgRef.current, {
+              maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${
+                progress * 20
+              })`,
+              maskPosition: `center calc(68% - ${progress * 18}%)`,
+              maskRepeat: "no-repeat",
+            });
+          } else {
+            gsap.set(svgRef.current, {
+              maskSize: "4520px 7520px",
+              maskPosition: "center 68%",
+              maskRepeat: "no-repeat",
+            });
+          }
+        }
+
+        // Initialize mask container state
+        if (maskContainerRef.current) {
+          if (scrollY >= maskCompleteAt) {
+            gsap.set(maskContainerRef.current, {
+              scale: 1,
+              opacity: 1,
+              display: "block",
+            });
+          } else if (scrollY >= maskStart) {
+            const progress = (scrollY - maskStart) / maskDistance;
+            const scale = 5 - progress * 4;
+            const opacity = progress;
+            gsap.set(maskContainerRef.current, {
+              scale: scale,
+              opacity: opacity,
+              display: "block",
+            });
+          } else {
+            gsap.set(maskContainerRef.current, {
+              scale: 5,
+              opacity: 0,
+              display: "none",
+            });
+          }
         }
       };
 
@@ -134,7 +249,7 @@ export default function Home({
       const mainScrollTrigger = ScrollTrigger.create({
         trigger: wrapperRef.current,
         start: "top top",
-        end: () => `+=${window.innerWidth * 0.45}`, // Extended to include header transition time
+        end: () => `+=${window.innerWidth * 2.5}`, // Extended to include header transition time
         scrub: true,
         pin: wrapperRef.current,
         pinSpacing: true,
@@ -144,21 +259,24 @@ export default function Home({
 
           // Video scaling and logo transitions (complete at 77% of total animation)
           const mainProgress = Math.min(progress / 0.77, 1); // Scale progress to complete at 77%
-
           if (progress <= 0.77) {
-            // Video scaling
-            const video = videoRef.current.querySelector("video");
-            gsap.set(video, {
-              scale: 1.04 + (0.8 - 1.04) * mainProgress, // From 1.04 to 0.88
-              //   scaleY: mainProgress / 2,
-              y: mainProgress * 75,
+            // Create more sudden transition around 50%
+            // Accelerate the entire transition to happen within first 5% of main progress
+            const acceleratedProgress =
+              mainProgress < 0.2
+                ? mainProgress * 10 // Complete the transition within first 5%
+                : 1; // Fully transitioned after 5%
+            console.log("accelerated", acceleratedProgress, 'regular progress', progress);
+            gsap.set(logoWhiteRef.current, {
+              opacity: 1 - acceleratedProgress,
             });
-
-            // Logo transitions
-            gsap.set(logoWhiteRef.current, { opacity: 1 - mainProgress });
-            gsap.set(logoColorRef.current, { opacity: mainProgress });
-            gsap.set(hamburgerWhiteRef.current, { opacity: 1 - mainProgress });
-            gsap.set(hamburgerBlackRef.current, { opacity: mainProgress });
+            gsap.set(logoColorRef.current, { opacity: acceleratedProgress });
+            gsap.set(hamburgerWhiteRef.current, {
+              opacity: 1 - acceleratedProgress,
+            });
+            gsap.set(hamburgerBlackRef.current, {
+              opacity: acceleratedProgress,
+            });
 
             // Ensure header background is transparent during video/logo animation
             gsap.set(headerRef.current, {
@@ -177,11 +295,109 @@ export default function Home({
             gsap.set(headerRef.current, {
               backgroundColor: `rgba(255, 255, 255, ${opacity})`,
               backdropFilter: `blur(${blur}px)`,
-              //   WebkitBackdropFilter: `blur(${blur}px)`,
             });
           }
         },
       });
+
+      let textFadeTrigger;
+      if (textRef.current) {
+        console.log("looking for text", textRef.current);
+
+        // Set initial state
+        gsap.set(textRef.current, {
+          opacity: 1,
+        });
+
+        textFadeTrigger = ScrollTrigger.create({
+          trigger: "body",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: false,
+          onUpdate: (self) => {
+            const scrollY = window.scrollY;
+            const targetScrollY = 150;
+            const fadeDistance = 50;
+
+            console.log("ScrollY:", scrollY, "Target:", targetScrollY);
+
+            if (scrollY >= targetScrollY) {
+              const progress = Math.min(
+                (scrollY - targetScrollY) / fadeDistance,
+                1
+              );
+              console.log("now in scrollY <= targetScrollY", progress);
+              console.log("Fade progress:", progress);
+              gsap.set(textRef.current, {
+                opacity: 1 - progress,
+              });
+            } else {
+              gsap.set(textRef.current, {
+                opacity: 1,
+              });
+            }
+          },
+        });
+      }
+
+      let mottoScrollTrigger;
+      if (mottoRef.current) {
+        mottoScrollTrigger = ScrollTrigger.create({
+          trigger: "body",
+          start: "top-=350 center", // Start when motto is 200px from top and at center of viewport
+          end: "bottom center", // End when motto is 200px from bottom and at center of viewport
+          scrub: true, // Enable scrub for smooth reverse animation
+          onUpdate: (self) => {
+            const scrollY = window.scrollY;
+            const targetScrollY = 600; // Delayed by 300px (was 350)
+            const fadeDistance = 200;
+
+            console.log("ScrollY:", scrollY, "Target:", targetScrollY);
+
+            if (scrollY >= targetScrollY) {
+              const progress = Math.min(
+                (scrollY - targetScrollY) / fadeDistance,
+                1
+              );
+              console.log("now in scrollY <= targetScrollY", progress);
+              console.log("Fade progress:", progress);
+              gsap.set(mottoRef.current, {
+                opacity: progress, // Fade in: from 0 to 1
+              });
+            } else {
+              gsap.set(mottoRef.current, {
+                opacity: 0, // Invisible before target scroll position
+              });
+            }
+          },
+        });
+      }
+
+      let svgScrollTrigger;
+      if (svgRef.current) {
+        gsap.set(svgRef.current, {
+          maskSize: "4520px 7520px",
+          maskPosition: "center 68%",
+          maskRepeat: "no-repeat",
+        });
+        svgScrollTrigger = ScrollTrigger.create({
+          trigger: wrapperRef.current, // Use wrapper as trigger instead of svgRef
+          start: "top-=5 top", // Start 300px from the top of the wrapper
+          end: "top+=1092 top", // End 1092px from the top (300 + 792)
+          scrub: true,
+          onUpdate: (self) => {
+            console.log("SVG PROGRESS", self.progress);
+            const progress = self.progress;
+            gsap.set(svgRef.current, {
+              maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${
+                progress * 20
+              })`,
+              maskPosition: `center calc(68% - ${progress * 18}%)`,
+              maskRepeat: "no-repeat",
+            });
+          },
+        });
+      }
 
       // 2. Mask container animation - starts after main animation (including header transition)
       let maskScrollTrigger;
@@ -190,7 +406,7 @@ export default function Home({
         gsap.set(maskContainerRef.current, {
           scale: 5,
           opacity: 0,
-          zIndex: -1,
+          //   zIndex: -1,
           display: "none",
         });
 
@@ -199,7 +415,7 @@ export default function Home({
           start: `center+=${window.innerWidth * 0.5} center`, // Start 200px further down than center
           end: "+=300", // 300px scroll distance
           pin: true, // Pin the section during animation
-          pinSpacing: true,
+          //   pinSpacing: true,
           scrub: true,
           onUpdate: (self) => {
             const progress = self.progress;
@@ -209,7 +425,7 @@ export default function Home({
             gsap.set(maskContainerRef.current, {
               scale: scale,
               opacity: opacity,
-              zIndex: progress > 0 ? 10 : -1, // Set z-index to 10 when animation starts
+              //   zIndex: progress > 0 ? 10 : -1,
               display: progress > 0 ? "block" : "none", // Show when animation starts
             });
           },
@@ -299,385 +515,331 @@ export default function Home({
     <>
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-10 h-[130px]"
+        className="fixed top-0 left-0 right-0 z-[999] p-4 px-8 flex justify-between items-end h-[130px]"
         style={{
           backgroundColor: "rgba(255, 255, 255, 0)",
           backdropFilter: "blur(0px)",
           //   WebkitBackdropFilter: "blur(0px)",
         }}
       >
-        <div className="p-4 px-8 flex justify-between items-center max-w-[1484px] mx-auto">
-          {/* Logo Container */}
-          <div className="relative">
-            <img
-              ref={logoWhiteRef}
-              src="/assets/images/logo-white.png"
-              alt="OpsGuru Logo"
-              className="h-[30px] w-[134px]"
-            />
-            <img
-              ref={logoColorRef}
-              src="/assets/images/logo-colour.png"
-              alt="OpsGuru Logo"
-              className="h-[30px] w-[134px] absolute top-0 left-0 opacity-0"
-            />
-          </div>
+        {/* Logo Container */}
+        <div className="relative">
+          <img
+            ref={logoWhiteRef}
+            src="/assets/images/logo-white.png"
+            alt="OpsGuru Logo"
+            className="h-[30px] w-[134px]"
+          />
+          <img
+            ref={logoColorRef}
+            src="/assets/images/logo-colour.png"
+            alt="OpsGuru Logo"
+            className="h-[30px] w-[134px] absolute top-0 left-0 opacity-0"
+          />
+        </div>
 
-          {/* Hamburger Menu Container */}
-          <div className="relative lg:hidden">
-            <img
-              ref={hamburgerWhiteRef}
-              onClick={() => openMenu()}
-              src="/assets/images/hamburger-white.png"
-              alt="Menu"
-              className="h-[16px] w-auto cursor-pointer"
-            />
-            <img
-              ref={hamburgerBlackRef}
-              onClick={() => openMenu()}
-              src="/assets/images/hamburger-black.png"
-              alt="Menu"
-              className="h-[16px] w-auto cursor-pointer absolute top-0 left-0 opacity-0"
-            />
-          </div>
-
-          <div className="max-lg:hidden flex space-x-16 items-center text-white">
-            {headerData.menu.map((item, index) => (
-              <button
-                onClick={() => handleNavClick(item.fields.heading)}
-                key={index}
-                // onClick={() => openSubMenu(item.fields.heading)}
-                className="flex justify-start gap-x-4 items-center"
-              >
-                <div className="text-[16px]">
-                  {item.fields.heading}
-                </div>
-                <Image
-                  src="/assets/images/plusIcon.png"
-                  alt="Menu"
-                  width={12}
-                  height={12}
-                  className="h-[12px] invert-[100%] w-auto cursor-pointer"
-                />
-              </button>
-            ))}
+        {/* Desktop Navigation */}
+        <div className="max-lg:hidden flex space-x-16 items-center text-white">
+          {headerData.menu.map((item, index) => (
             <button
+              onClick={() => handleNavClick(item.fields.heading)}
+              key={index}
               className="flex justify-start gap-x-4 items-center"
             >
-              <div className="text-[16px]">
-                Search
-              </div>
+              <div className="text-[16px]">{item.fields.heading}</div>
               <Image
-                src="/assets/images/searchIcon.png"
+                src="/assets/images/plusIcon.png"
                 alt="Menu"
                 width={12}
                 height={12}
-                className="h-[12px] w-auto cursor-pointer"
+                className="h-[12px] invert-[100%] w-auto cursor-pointer"
+              />
+            </button>
+          ))}
+          <button className="flex justify-start gap-x-4 items-center">
+            <div className="text-[16px]">Search</div>
+            <Image
+              src="/assets/images/searchIcon.png"
+              alt="Menu"
+              width={12}
+              height={12}
+              className="h-[12px] w-auto cursor-pointer"
+            />
+          </button>
+        </div>
+
+        {/* Desktop Contact Button */}
+        <button
+          onClick={() => {
+            setIsModalOpen(true);
+          }}
+          className="text-white max-lg:hidden text-[20px] border border-white rounded-full w-[250px] h-[50px] justify-center flex items-center gap-x-4"
+        >
+          Contact Us
+          <Image
+            src="/assets/images/arrowRight.png"
+            alt="Menu"
+            width={16}
+            height={16}
+            className="h-[16px] w-auto cursor-pointer"
+          />
+        </button>
+
+        {/* Hamburger Menu Container - Mobile Only */}
+        <div className="relative lg:hidden">
+          <img
+            ref={hamburgerWhiteRef}
+            onClick={() => openMenu()}
+            src="/assets/images/hamburger-white.png"
+            alt="Menu"
+            className="h-[16px] w-auto cursor-pointer"
+          />
+          <img
+            ref={hamburgerBlackRef}
+            onClick={() => openMenu()}
+            src="/assets/images/hamburger-black.png"
+            alt="Menu"
+            className="h-[16px] w-auto cursor-pointer absolute top-0 left-0 opacity-0"
+          />
+        </div>
+
+        {/* Desktop Dropdown Menus */}
+        <div className="max-lg:hidden absolute top-[130px] left-0 w-full flex justify-center">
+          <div
+            className={`
+              text-black w-full transition-all duration-500 ease-in-out transform
+              ${
+                isMenuVisible
+                  ? "opacity-100 translate-y-0 pointer-events-auto"
+                  : "opacity-0 -translate-y-4 pointer-events-none"
+              }
+            `}
+          >
+            {activeMenu === "Solutions" && (
+              <SolutionsMenu data={solutionsMenuData} />
+            )}
+            {activeMenu === "Industries" && (
+              <IndustriesMenu data={industriesMenuData} />
+            )}
+            {activeMenu === "Partners" && (
+              <PartnersMenu data={partnersMenuData} />
+            )}
+            {activeMenu === "Insights" && <div>INSIGHTS</div>}
+          </div>
+        </div>
+
+        {/* Mobile Menu Overlay */}
+        <div
+          className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${
+            isOpenMenu ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="px-8 py-[18px] flex justify-between h-[130px] items-end mb-[90px]">
+            <img
+              src="/assets/images/logo-white.png"
+              alt="OpsGuru Logo"
+              className="h-[30px]"
+            />
+            <button
+              onClick={() => {
+                setActiveSubMenu(false);
+                setIsOpenMenu(false);
+              }}
+            >
+              <Image
+                src="/assets/images/closeIcon.png"
+                alt="Close"
+                width={24}
+                height={24}
+                className="h-[24px] w-auto cursor-pointer"
               />
             </button>
           </div>
 
-          <button
-            onClick={() => { setIsOpenMenu(false); setIsModalOpen(true) }}
-            className="text-white max-lg:hidden text-[20px] border border-white rounded-full w-[250px] h-[50px] justify-center flex items-center gap-x-4"
-          >
-            Contact Us
-            <Image
-              src="/assets/images/arrowRight.png"
-              alt="Menu"
-              width={16}
-              height={16}
-              className="h-[16px] w-auto cursor-pointer"
-            />
-          </button>
-
-          <div className="max-lg:hidden absolute top-[130px] left-0 w-full flex justify-center">
-            <div
-              className={`
-            text-black w-full transition-all duration-500 ease-in-out transform
-            ${isMenuVisible ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-4 pointer-events-none'}
-          `}
-            >
-              {activeMenu === 'Solutions' && <SolutionsMenu data={solutionsMenuData} />}
-              {activeMenu === 'Industries' && <IndustriesMenu data={industriesMenuData} />}
-              {activeMenu === 'Partners' && <PartnersMenu data={partnersMenuData} />}
-              {activeMenu === 'Insights' && <div>INSIGHTS</div>}
-            </div>
-          </div>
-
-          <div
-            className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${isOpenMenu ? "translate-x-0" : "translate-x-full"
+          <div className="flex-grow relative">
+            <nav
+              className={`px-[38px] absolute inset-0 flex flex-col gap-y-6 text-3xl transition-opacity duration-300 ${
+                activeSubMenu ? "opacity-0 pointer-events-none" : "opacity-100"
               }`}
-          >
-            {/* Top Bar */}
-            <div className="px-8 py-[18px] flex justify-between h-[130px] items-end mb-[90px]">
-              <img
-                src="/assets/images/logo-white.png"
-                alt="OpsGuru Logo"
-                className="h-[30px]"
-              />
-              <button
-                onClick={() => {
-                  setActiveSubMenu(false);
-                  setIsOpenMenu(false);
-                }}
-              >
-                <Image
-                  src="/assets/images/closeIcon.png"
-                  alt="Close"
-                  width={24}
-                  height={24}
-                  className="h-[24px] w-auto cursor-pointer"
-                />
-              </button>
-            </div>
-
-            <div className="flex-grow relative">
-              {/* MAIN NAV */}
-              <nav
-                className={`px-[38px] absolute inset-0 flex flex-col gap-y-6 text-3xl transition-opacity duration-300 ${activeSubMenu ? "opacity-0 pointer-events-none" : "opacity-100"
-                  }`}
-              >
-                {headerData.menu.map((item, index) => (
-                  <button
-                    key={index}
-                    onClick={() => openSubMenu(item.fields.heading)}
-                    className="flex mb-10 justify-start gap-x-8 items-center"
-                  >
-                    <div className="text-[48px]">{item.fields.heading}</div>
-                    <Image
-                      src="/assets/images/arrowRight.png"
-                      alt="Menu"
-                      width={36}
-                      height={36}
-                      className="h-[36px] w-auto cursor-pointer"
-                    />
-                  </button>
-                ))}
-                <button className="flex mb-10 justify-start gap-x-8 items-center">
-                  <div className="text-[48px]">Search</div>
+            >
+              {headerData.menu.map((item, index) => (
+                <button
+                  key={index}
+                  onClick={() => openSubMenu(item.fields.heading)}
+                  className="flex mb-10 justify-start gap-x-8 items-center"
+                >
+                  <div className="text-[48px]">{item.fields.heading}</div>
                   <Image
-                    src="/assets/images/searchIcon.png"
+                    src="/assets/images/arrowRight.png"
                     alt="Menu"
                     width={36}
                     height={36}
                     className="h-[36px] w-auto cursor-pointer"
                   />
                 </button>
-              </nav>
+              ))}
+              <button className="flex mb-10 justify-start gap-x-8 items-center">
+                <div className="text-[48px]">Search</div>
+                <Image
+                  src="/assets/images/searchIcon.png"
+                  alt="Menu"
+                  width={36}
+                  height={36}
+                  className="h-[36px] w-auto cursor-pointer"
+                />
+              </button>
+            </nav>
 
-              {/* SINGLE SUBMENU BLOCK */}
-              {headerData.menu.map(
-                (item, index) =>
-                  activeSubMenu === item.fields.heading && (
-                    <div
-                      key={index}
-                      className="px-[38px] absolute inset-0 flex flex-col gap-y-6 text-xl transition-opacity duration-300 opacity-100 pointer-events-auto"
+            {headerData.menu.map(
+              (item, index) =>
+                activeSubMenu === item.fields.heading && (
+                  <div
+                    key={index}
+                    className="px-[38px] absolute inset-0 flex flex-col gap-y-6 text-xl transition-opacity duration-300 opacity-100 pointer-events-auto"
+                  >
+                    <button
+                      onClick={goBack}
+                      className="flex items-center gap-x-8 mb-4"
                     >
-                      <button
-                        onClick={goBack}
-                        className="flex items-center gap-x-8 mb-4"
-                      >
-                        <Image
-                          src="/assets/images/arrowLeft.png"
-                          alt="Menu"
-                          width={36}
-                          height={36}
-                          className="h-[36px] w-auto cursor-pointer"
-                        />
-                        <span className="text-[48px]">{item.fields.heading}</span>
-                      </button>
-                      <ul className="flex flex-col mt-14 h-[390px] overflow-scroll">
-                        {item.fields.links.map((subItem, subIndex) => {
-                          switch (item.fields.heading) {
-                            case "Solutions":
-                              return (
-                                <Link
-                                  className="flex text-[24px] mb-12 leading-[24px] gap-x-6"
-                                  key={subIndex}
-                                  href={subItem.fields.url}
-                                >
-                                  <Image
-                                    src={`https:${subItem.fields.icon.fields.file.url}`}
-                                    alt={subItem.fields.heading}
-                                    width={28}
-                                    height={28}
-                                    className="w-[28px] h-[28px]"
-                                  />
-                                  <div>{subItem.fields.heading}</div>
-                                </Link>
-                              );
+                      <Image
+                        src="/assets/images/arrowLeft.png"
+                        alt="Menu"
+                        width={36}
+                        height={36}
+                        className="h-[36px] w-auto cursor-pointer"
+                      />
+                      <span className="text-[48px]">{item.fields.heading}</span>
+                    </button>
+                    <ul className="flex flex-col mt-14 h-[390px] overflow-scroll">
+                      {item.fields.links.map((subItem, subIndex) => {
+                        switch (item.fields.heading) {
+                          case "Solutions":
+                            return (
+                              <Link
+                                className="flex text-[24px] mb-12 leading-[24px] gap-x-6"
+                                key={subIndex}
+                                href={subItem.fields.url}
+                              >
+                                <Image
+                                  src={`https:${subItem.fields.icon.fields.file.url}`}
+                                  alt={subItem.fields.heading}
+                                  width={28}
+                                  height={28}
+                                  className="w-[28px] h-[28px]"
+                                />
+                                <div>{subItem.fields.heading}</div>
+                              </Link>
+                            );
 
-                            case "Industries":
-                              return (
-                                <Link
-                                  className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
-                                  key={subIndex}
-                                  href={subItem.fields.url}
-                                >
-                                  <div>{subItem.fields.heading}</div>
-                                  <ArrowRight />
-                                </Link>
-                              );
+                          case "Industries":
+                            return (
+                              <Link
+                                className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                                key={subIndex}
+                                href={subItem.fields.url}
+                              >
+                                <div>{subItem.fields.heading}</div>
+                                <ArrowRight />
+                              </Link>
+                            );
 
-                            case "Partners":
-                              return (
-                                <Link
-                                  className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
-                                  key={subIndex}
-                                  href={subItem.fields.url}
-                                  target="_blank"
-                                >
-                                  <div>{subItem.fields.heading}</div>
-                                  <ArrowRight />
-                                </Link>
-                              );
+                          case "Partners":
+                            return (
+                              <Link
+                                className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                                key={subIndex}
+                                href={subItem.fields.url}
+                                target="_blank"
+                              >
+                                <div>{subItem.fields.heading}</div>
+                                <ArrowRight />
+                              </Link>
+                            );
 
-                            case "Insights":
-                              return (
-                                <Link
-                                  className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
-                                  key={subIndex}
-                                  href={subItem.fields.url}
-                                >
-                                  <div>{subItem.fields.heading}</div>
-                                  <ArrowRight />
-                                </Link>
-                              );
+                          case "Insights":
+                            return (
+                              <Link
+                                className="flex items-center text-[18px] mb-6 leading-[18px] gap-x-2"
+                                key={subIndex}
+                                href={subItem.fields.url}
+                              >
+                                <div>{subItem.fields.heading}</div>
+                                <ArrowRight />
+                              </Link>
+                            );
 
-                            default:
-                              return null; // fallback if no match
-                          }
-                        })}
-                      </ul>
-                    </div>
-                  )
-              )}
-            </div>
-
-            <button
-              onClick={() => {
-                setIsOpenMenu(false);
-                setIsModalOpen(true);
-              }}
-              className="text-[20px] absolute mt-8 bottom-[44px] left-[50%] translate-x-[-50%] border border-white rounded-full w-[250px] h-[50px] justify-center self-start flex items-center gap-x-2"
-            >
-              Contact Us →
-            </button>
+                          default:
+                            return null; // fallback if no match
+                        }
+                      })}
+                    </ul>
+                  </div>
+                )
+            )}
           </div>
+
+          <button
+            onClick={() => {
+              setIsOpenMenu(false);
+              setIsModalOpen(true);
+            }}
+            className="text-[20px] absolute mt-8 bottom-[44px] left-[50%] translate-x-[-50%] border border-white rounded-full w-[250px] h-[50px] justify-center self-start flex items-center gap-x-2"
+          >
+            Contact Us →
+          </button>
         </div>
       </header>
 
       <section ref={wrapperRef} className="border border-blue-500">
-        <div
-          ref={videoRef}
-          className="w-full aspect-[8/16] sm:aspect-[12/16] overflow-visible relative border border-green-500 max-h-screen"
-          style={{
-            transformOrigin: "center center",
-          }}
-        >
-          <video
-            src="/assets/videos/ogbgcenter.mp4"
-            autoPlay
-            muted
-            loop
-            className="w-full h-full object-cover object-center rounded-2xl"
-            style={{
-              transform: "scale(1.04)",
-              transformOrigin: "center center",
-            }}
-          >
-            Your browser does not support the video tag.
-          </video>
-
-          {/* Overlay text in center */}
-          <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-2 px-[10vw] leading-tight">
-            <h2 className="text-[8vw] font-[300] m-0">
-              Powering the Future of AI through Cloud Innovation
-            </h2>
+        <div className="h-[800px] max-h-screen border border-red-500 flex items-center justify-center">
+          <div ref={textRef} className="z-50">
+            <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-[900] px-[10vw] leading-tight">
+              <h2 className="text-[8vw] text-white font-[300] m-0">
+                {currentData.heroSection.fields.heading}
+              </h2>
+            </div>
+            <div className="absolute bottom-8 left-1/2 w-full mx-auto text-center transform -translate-x-1/2">
+              <button className="relative bg-white flex gap-x-4 items-center font-light mx-auto justify-center gap-2 text-black border-none py-2 px-8 w-[90%] max-w-[250px] rounded-full text-base cursor-pointer overflow-hidden group">
+                <div className="absolute inset-0 bg-[#DEE9EC] bg-opacity-30 transform -translate-x-full skew-x-[-18deg] w-[100%] transition-transform duration-1000 ease-out group-hover:translate-x-[0%]"></div>
+                <span className="relative z-10">
+                  {currentData.heroSection.fields.button}
+                </span>
+                <Image
+                  src="/assets/images/arrow-right.png"
+                  alt="Arrow Right"
+                  width={24}
+                  height={24}
+                  className="relative z-10 transition-transform duration-300 w-[16px] h-[16px]"
+                />
+              </button>
+            </div>
           </div>
-
-          {/* Contact Us button at bottom */}
-          <div className="absolute bottom-8 left-1/2 w-full mx-auto text-center transform -translate-x-1/2 z-2">
-            <button className="relative bg-white flex gap-x-4 items-center font-light mx-auto justify-center gap-2 text-black border-none py-2 px-8 w-[90%] max-w-[250px] rounded-full text-base cursor-pointer shadow-lg overflow-hidden group">
-              <div className="absolute inset-0 bg-[#DEE9EC] bg-opacity-30 transform -translate-x-full skew-x-[-18deg] w-[100%] transition-transform duration-1000 ease-out group-hover:translate-x-[0%]"></div>
-              <span className="relative z-10">Contact Us</span>
-              <Image
-                src="/assets/images/arrow-right.png"
-                alt="Arrow Right"
-                width={24}
-                height={24}
-                className="relative z-10 transition-transform duration-300 w-[16px] h-[16px]"
-              />
-            </button>
+          <div ref={mottoRef} className="absolute bottom-0 h-auto px-8 py-4 border">
+            <p className="text-[24px] font-light leading-tight">
+              {currentData.hero2ndSection.fields.heading}
+            </p>
           </div>
-        </div>
-
-        {/* SVG Video Mask Section */}
-        <div className="scale-[100%] mt-16 h-[400px] border border-red-500 bg-transparent flex items-center justify-center">
           <div
-            ref={maskContainerRef}
-            className="relative w-[226px] h-[376px] select-none"
+            ref={svgRef}
+            style={{
+              maskImage: "url(/assets/images/logo-mask-optimized.svg)",
+              maskSize: "4520px 7520px",
+              maskRepeat: "no-repeat",
+              WebkitMaskImage: "url(/assets/images/logo-mask-optimized.svg)",
+              WebkitMaskSize: "4520px 7520px",
+              maskPosition: "center 68%",
+            }}
+            className="relative w-full h-full select-none border border-blue-500 z-10"
           >
-            {/* Video element with CSS mask - positioned to match SVG exactly */}
             <video
-              ref={maskedVideoRef}
-              className="absolute inset-0 w-full h-full object-cover"
+              className="w-full h-full object-cover absolute"
               autoPlay
               loop
               muted
               playsInline
-              style={{
-                mask: "url(#logoMask)",
-                WebkitMask: "url(#logoMask)",
-                maskSize: "226px 376px",
-                WebkitMaskSize: "226px 376px",
-                maskRepeat: "no-repeat",
-                WebkitMaskRepeat: "no-repeat",
-                maskPosition: "center center",
-                WebkitMaskPosition: "center center",
-              }}
               src="/assets/videos/ogbgcenter.mp4"
             />
-
-            {/* SVG with mask definition using your logo */}
-            <svg
-              width="226"
-              height="376"
-              viewBox="0 0 226 376"
-              className="absolute inset-0 w-full h-full"
-            >
-              <defs>
-                {/* Define the mask using your updated logo SVG */}
-                <mask
-                  id="logoMask"
-                  maskUnits="userSpaceOnUse"
-                  x="0"
-                  y="0"
-                  width="226"
-                  height="376"
-                >
-                  {/* White reveals the video, black hides it */}
-                  <rect width="226" height="376" fill="black" />
-                  <path
-                    d="M225.679 162.818c0-61.767-50.134-111.856-111.958-111.856v49.743c34.375 0 62.257 27.856 62.257 62.2s-27.882 62.2-62.257 62.2c-34.376 0-62.257-27.856-62.257-62.2H1.676c0 61.768 50.135 111.857 111.958 111.857 61.824 0 111.958-50.089 111.958-111.857M51.984 88.077H1.676C1.676 39.89 40.814.789 89.043.789V51.05c-20.434 0-37.06 16.61-37.06 37.026ZM88.353 375.202c-48.23 0-87.367-39.103-87.367-87.288h49.788c0 20.675 16.798 37.545 37.579 37.545 20.781 0 37.579-16.783 37.579-37.545h49.788c0 48.185-39.138 87.288-87.367 87.288Z"
-                    fill="white"
-                  />
-                </mask>
-              </defs>
-            </svg>
           </div>
-        </div>
-
-        <div className="h-auto px-8 my-16">
-          <p
-            ref={textSectionRef}
-            className="text-[24px] font-light leading-tight"
-          >
-            Helping enterprises modernize, migrate, and manage on AWS by
-            specializing in data, cloud-native development, and GenAI
-            transformation.
-          </p>
         </div>
       </section>
 
@@ -687,22 +849,24 @@ export default function Home({
           {currentData.solutionsSection.fields.childItems.map((item, index) => (
             <div
               key={index}
-              className="lg:w-1/4 p-8 border bg-white shadow-lg rounded-[1rem] w-full h-full lg:h-[456px] flex flex-col hover:translate-y-[-4px] hover:bg-[#dee9ec80] transition-all duration-300"
+              className="lg:w-1/4 p-8 border bg-white shadow-lg rounded-[1rem] w-full h-full lg:h-[456px] flex flex-col hover:translate-y-[-4px] hover:bg-[#dee9ec80] transition-all duration-300 justify-between"
             >
-              <Image
-                src={`https:${item.fields.icon.fields.file.url}`}
-                alt="Star Icon"
-                width={136}
-                height={136}
-                className="lg:mb-4 w-[68px] lg:w-[48px] h-[68px] lg:h-[48px] object-cover object-contain"
-              />
-              <p className="font-[300] text-[29px] leading-[36px]">{item.fields.heading}</p>
-              <p className="mt-4 lg:text-[16px]">
-                {item.fields.description}
-              </p>
+              <div>
+                <Image
+                  src={`https:${item.fields.icon.fields.file.url}`}
+                  alt="Star Icon"
+                  width={136}
+                  height={136}
+                  className="lg:mb-4 w-[68px] lg:w-[48px] h-[68px] lg:h-[48px] object-contain"
+                />
+                <p className="font-[300] text-[29px] leading-tight mt-4">
+                  {item.fields.heading}
+                </p>
+                <p className="mt-4 lg:text-[16px]">{item.fields.description}</p>
+              </div>
               <Link
                 href={item.fields.url}
-                className="group flex items-center gap-2 mt-auto ml-auto"
+                className="group flex items-center gap-2 ml-auto"
               >
                 {item.fields.ctaText}
                 <Image
@@ -785,7 +949,8 @@ export default function Home({
         <div
           className="flex items-center justify-center pl-[8%] gap-x-[130px] relative w-full h-[662px] bg-contain bg-center bg-no-repeat overflow-hidden"
           style={{
-            backgroundImage: 'url("/assets/images/regional-award-outline-desktop.png")',
+            backgroundImage:
+              'url("/assets/images/regional-award-outline-desktop.png")',
           }}
         >
           <div className="flex flex-col items-start gap-y-[38px] max-w-[624px]">
@@ -799,7 +964,8 @@ export default function Home({
 
             <div className="text-[20px] leading-[140%] font-[400]">
               {currentData.awsAwardSection.fields.description}
-              <br /><br />
+              <br />
+              <br />
               {currentData.awsAwardSection.fields.subdescription}
             </div>
 
@@ -835,7 +1001,7 @@ export default function Home({
           style={{
             backgroundImage: 'url("/assets/images/regional-award-outline.png")',
             aspectRatio: "338 / 848",
-            maxWidth: "650px",
+            maxWidth: "350px",
             margin: "0 auto",
           }}
         >
@@ -978,11 +1144,11 @@ export default function Home({
       {/*CLOUD NATIVE MOBILE*/}
       <section className="lg:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
-          className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
+          className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden !mb-16"
           style={{
             backgroundImage: 'url("/assets/images/regional-award-outline.png")',
-            aspectRatio: "338 / 848",
-            maxWidth: "650px",
+            aspectRatio: "338 / 623",
+            maxWidth: "350px",
             margin: "0 auto",
           }}
         >
@@ -995,19 +1161,45 @@ export default function Home({
               className="w-[68px] h-[68px] object-cover"
             />
             <p className=" text-[32px] text-[#219880] leading-tight font-light">
-              Cloud Native Application Accelerator
+              {currentData.applicationAcceleratorSection.fields.heading}
             </p>
             <p className="mt-4 text-gray-700">
-              Our Cloud Native Application Accelerator is a hands-on workshop
-              that will provide your IT team with critical knowledge and
-              frameworks for speeding up the adoption of cloud native
-              application design patterns.
+              {currentData.applicationAcceleratorSection.fields.description}
             </p>
             <p className="mt-4 text-gray-700">
-              Working directly in your front-end, back-end, and database
-              environments, our cloud consultants will help you create robust
-              and scalable cloud native solutions that you can confidently
-              navigate and build on.
+              {currentData.applicationAcceleratorSection.fields.subdescription}
+            </p>
+          </div>
+        </div>
+
+        <div
+          className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
+          style={{
+            backgroundImage: 'url("/assets/images/regional-award-outline.png")',
+            aspectRatio: "338 / 623",
+            maxWidth: "350px",
+            margin: "0 auto",
+          }}
+        >
+          <div className="absolute inset-0 rounded-[1rem] p-8 flex flex-col items-start justify-center">
+            <Image
+              src="/assets/images/icon-3.png"
+              alt="Chat icon"
+              width={136}
+              height={136}
+              className="w-[68px] h-[68px] object-cover"
+            />
+            <p className=" text-[32px] text-[#217598] leading-tight font-light">
+              {currentData.genAiChatbotSection.fields.heading}
+            </p>
+            <p className="mt-4 text-black font-bold">
+              {currentData.genAiChatbotSection.fields.subheading}
+            </p>
+            <p className="mt-4 text-black">
+              {currentData.genAiChatbotSection.fields.description}
+            </p>
+            <p className="mt-4 text-black">
+              {currentData.genAiChatbotSection.fields.subdescription}
             </p>
           </div>
         </div>
@@ -1057,7 +1249,6 @@ export default function Home({
           />
         </div>
       </section>
-
       {/*CHATBOT ACCELERATOR MOBILE*/}
       <section className="lg:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
@@ -1209,23 +1400,19 @@ export default function Home({
               className="w-[38px] h-[38px] object-cover mb-8"
             />
             <p className="font-light text-[29px] text-[#217598] leading-tight">
-              The OpsGuru Difference
+              {currentData.customerRatingSection.fields.heading}
             </p>
             <p className="mt-4">
-              With over 250 employees globally, our robust team of AWS-trained
-              and certified consultants with deep technical knowledge and
-              project management skills ensure high-quality service delivery
-              across various sectors.
+              {currentData.customerRatingSection.fields.description}
             </p>
             <p className="mt-4">
-              Your success is our priority. That’s why customers consistently
-              rate us at an average of 9.9/10.
+              {currentData.customerRatingSection.fields.subdescription}
             </p>
           </div>
         </div>
         <div className="p-8 border bg-white shadow-lg rounded-[1rem] w-full h-full flex gap-x-8">
           <Image
-            src="/assets/images/icon-3.png"
+            src={`https:${currentData.benefitsSection.fields.childItems[0].fields.icon.fields.file.url}`}
             alt="Star Icon"
             width={136}
             height={136}
@@ -1233,12 +1420,13 @@ export default function Home({
           />
           <div>
             <p className="font-bold text-[16px]">
-              Strategic Clear Path Forward
+              {currentData.benefitsSection.fields.childItems[0].fields.heading}
             </p>
             <p className="mt-4">
-              Let OpsGuru help you implement a technology path that best
-              supports your business and accomplishes your business objectives
-              through our tailored cloud consulting services.
+              {
+                currentData.benefitsSection.fields.childItems[0].fields
+                  .description
+              }
             </p>
           </div>
         </div>
@@ -1249,7 +1437,7 @@ export default function Home({
           }}
         >
           <Image
-            src="/assets/images/icon-3.png"
+            src={`https:${currentData.benefitsSection.fields.childItems[1].fields.icon.fields.file.url}`}
             alt="Star Icon"
             width={136}
             height={136}
@@ -1257,12 +1445,13 @@ export default function Home({
           />
           <div>
             <p className="font-bold text-[16px]">
-              Architecture Clear Path Forward
+              {currentData.benefitsSection.fields.childItems[1].fields.heading}
             </p>
             <p className="mt-4">
-              If you're ready to implement new technology but want additional
-              guidance, OpsGuru will develop an architecture to resolve critical
-              technical challenges and drive success.
+              {
+                currentData.benefitsSection.fields.childItems[1].fields
+                  .description
+              }
             </p>
           </div>
         </div>
@@ -1273,7 +1462,7 @@ export default function Home({
           }}
         >
           <Image
-            src="/assets/images/icon-3.png"
+            src={`https:${currentData.benefitsSection.fields.childItems[2].fields.icon.fields.file.url}`}
             alt="Star Icon"
             width={136}
             height={136}
@@ -1281,19 +1470,18 @@ export default function Home({
           />
           <div>
             <p className="font-bold text-[16px]">
-              Technical Clear Path Forward
+              {currentData.benefitsSection.fields.childItems[2].fields.heading}
             </p>
             <p className="mt-4">
-              For experienced IT teams looking to improve their existing cloud
-              technology, our cloud consultants provide technical
-              recommendations, adjustments, additions, and configurations to
-              elevate your business.
+              {
+                currentData.benefitsSection.fields.childItems[2].fields
+                  .description
+              }
             </p>
           </div>
         </div>
-      </section >
-
-      <section className="lg:flex lg:items-center lg:h-[700px] bg-[#F8FBFB] rounded-[2rem] lg:rounded-[0] shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] lg:shadow-[none] overflow-hidden py-32 lg:py-0">
+      </section>
+      <section className="lg:flex lg:items-center lg:h-[700px] bg-[#F8FBFB] rounded-[2rem] lg:rounded-[0] shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] lg:shadow-[none] overflow-hidden py-16 lg:py-0">
         <TestimonialCarousel data={currentData.partnersSection} />
       </section>
 
