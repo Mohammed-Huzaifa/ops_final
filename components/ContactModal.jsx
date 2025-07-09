@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useContentful } from '../lib/ContentfulContext'
 import Image from 'next/image'
 
-export default function ContactModal({ locale, isOpen, onClose }) {
+export default function ContactModal({ locale, isOpen, onClose, contactData }) {
   const [formData, setFormData] = useState({
     name: '',
     lastName: '',
@@ -16,7 +16,6 @@ export default function ContactModal({ locale, isOpen, onClose }) {
 
   const [errors, setErrors] = useState({});
 
-  const { contactData } = useContentful()
   console.log("CONTACT", contactData)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitMessage, setSubmitMessage] = useState('')
