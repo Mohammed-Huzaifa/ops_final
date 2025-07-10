@@ -34,6 +34,9 @@ export default function Home({
   const textRef = useRef(null);
   const textContainerRef = useRef(null);
   const mottoRef = useRef(null);
+  const reverseWrapperRef = useRef(null);
+  const reverseTextRef = useRef(null);
+  const reverseSvgRef = useRef(null);
 
   console.log("page data", currentData);
 
@@ -102,7 +105,9 @@ export default function Home({
         const scrollY = window.scrollY;
 
         // Calculate all animation completion points
-        const mainAnimationDistance = window.innerWidth * 2.5;
+        const mainAnimationDistance = window.innerWidth * window.innerHeight / 100;
+
+        console.log('main animation distance', mainAnimationDistance);
         const mainAnimationCompleteAt = mainAnimationDistance * 0.77; // Logo transitions complete at 77%
         const headerBackgroundCompleteAt = mainAnimationDistance; // Header background completes at 100%
 
@@ -119,6 +124,8 @@ export default function Home({
         // Mask container animation
         const maskStart = window.innerHeight / 2 + window.innerWidth * 0.5; // center + window.innerWidth * 0.5
         const maskDistance = 300;
+
+        console.log('mask start', maskStart);
         const maskCompleteAt = maskStart + maskDistance;
 
         console.log("ScrollY:", scrollY);
@@ -266,7 +273,12 @@ export default function Home({
               mainProgress < 0.2
                 ? mainProgress * 10 // Complete the transition within first 5%
                 : 1; // Fully transitioned after 5%
-            console.log("accelerated", acceleratedProgress, 'regular progress', progress);
+            console.log(
+              "accelerated",
+              acceleratedProgress,
+              "regular progress",
+              progress
+            );
             gsap.set(logoWhiteRef.current, {
               opacity: 1 - acceleratedProgress,
             });
@@ -485,6 +497,83 @@ export default function Home({
         );
       }
 
+      // 5. Reverse animations for bottom section
+      let reverseTextFadeTrigger;
+      if (reverseTextRef.current) {
+        // Set initial state - text starts invisible
+        gsap.set(reverseTextRef.current, {
+          opacity: 0,
+        });
+
+        reverseTextFadeTrigger = ScrollTrigger.create({
+          trigger: reverseWrapperRef.current,
+          start: "top+=800 top", // Start 200px from the top of the reverse wrapper
+          end: "+=200", // End 400px from the top
+          scrub: true,
+          onUpdate: (self) => {
+            const progress = self.progress;
+            console.log('reverse text progress', progress);
+            // Reverse fade: from 0 to 1, but timing reversed (starts at 0.23 instead of 0.77)
+            const adjustedProgress = progress < 0.77 ? 0 : (progress - 0.77) / 0.23;
+            gsap.set(reverseTextRef.current, {
+              opacity: Math.min(adjustedProgress, 1),
+            });
+          },
+        });
+      }
+
+      let reverseSvgScrollTrigger;
+      if (reverseSvgRef.current) {
+        // Set initial state - SVG starts with final mask size
+        gsap.set(reverseSvgRef.current, {
+          maskSize: "226px 376px",
+          maskPosition: "center 50%",
+          maskRepeat: "no-repeat",
+        });
+
+        reverseSvgScrollTrigger = ScrollTrigger.create({
+          trigger: reverseWrapperRef.current,
+          start: "top+=300 top", // Start 300px from the top of the reverse wrapper
+          end: "top+=1092 top", // End 1092px from the top (same distance as original)
+          scrub: true,
+          onUpdate: (self) => {
+            const progress = self.progress;
+            // Reverse SVG animation: from small to large mask
+            const reverseProgress = 1 - progress;
+            gsap.set(reverseSvgRef.current, {
+              maskSize: `calc(4520px / ${reverseProgress * 20}) calc(7520px / ${
+                reverseProgress * 20
+              })`,
+              maskPosition: `center calc(68% - ${reverseProgress * 18}%)`,
+              maskRepeat: "no-repeat",
+            });
+          },
+        });
+      }
+
+      // 6. Reverse wrapper pin and animation
+      let reverseWrapperScrollTrigger;
+      if (reverseWrapperRef.current) {
+        reverseWrapperScrollTrigger = ScrollTrigger.create({
+          trigger: reverseWrapperRef.current,
+          start: "top top",
+          end: () => `+=${window.innerWidth * 2.5}`, // Same distance as original
+          scrub: true,
+          pin: reverseWrapperRef.current,
+          pinSpacing: true,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const progress = self.progress;
+            
+            // Reverse the progress for the bottom section
+            const reverseProgress = 1 - progress;
+
+            // Only handle the video scaling effect, not header transitions
+            // The header should maintain its current state during reverse animation
+          },
+        });
+      }
+
       // Configure ScrollTrigger
       ScrollTrigger.config({
         autoRefreshEvents: "visibilitychange,DOMContentLoaded,load,resize",
@@ -496,6 +585,12 @@ export default function Home({
         mainScrollTrigger?.kill();
         maskScrollTrigger?.kill();
         textScrollTrigger?.kill();
+        textFadeTrigger?.kill();
+        mottoScrollTrigger?.kill();
+        svgScrollTrigger?.kill();
+        reverseTextFadeTrigger?.kill();
+        reverseSvgScrollTrigger?.kill();
+        reverseWrapperScrollTrigger?.kill();
 
         // Clean up grid scroll listener
         if (gridContainerRef.current) {
@@ -539,7 +634,7 @@ export default function Home({
         </div>
 
         {/* Desktop Navigation */}
-        <div className="max-lg:hidden flex space-x-16 items-center text-white">
+        <div className="max-lg:hidden flex space-x-8 items-center text-white">
           {headerData.menu.map((item, index) => (
             <button
               onClick={() => handleNavClick(item.fields.heading)}
@@ -794,7 +889,7 @@ export default function Home({
         <div className="h-[800px] max-h-screen border border-red-500 flex items-center justify-center">
           <div ref={textRef} className="z-50">
             <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-[900] px-[10vw] leading-tight">
-              <h2 className="text-[8vw] text-white font-[300] m-0">
+              <h2 className="text-[8vw] lg:text-[72px] lg:leading-[85px] lg:max-w-[1000px] mx-auto text-white font-[300] m-0">
                 {currentData.heroSection.fields.heading}
               </h2>
             </div>
@@ -814,7 +909,10 @@ export default function Home({
               </button>
             </div>
           </div>
-          <div ref={mottoRef} className="absolute bottom-0 h-auto px-8 py-4 border">
+          <div
+            ref={mottoRef}
+            className="absolute bottom-0 h-auto px-8 py-4 border"
+          >
             <p className="text-[24px] font-light leading-tight">
               {currentData.hero2ndSection.fields.heading}
             </p>
@@ -837,7 +935,7 @@ export default function Home({
               loop
               muted
               playsInline
-              src="/assets/videos/ogbgcenter.mp4"
+              src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4"
             />
           </div>
         </div>
@@ -1483,6 +1581,53 @@ export default function Home({
       </section>
       <section className="lg:flex lg:items-center lg:h-[700px] bg-[#F8FBFB] rounded-[2rem] lg:rounded-[0] shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] lg:shadow-[none] overflow-hidden py-16 lg:py-0">
         <TestimonialCarousel data={currentData.partnersSection} />
+      </section>
+      <section ref={reverseWrapperRef} className="relative border border-blue-500">
+        <div className="h-[800px] max-h-screen border border-red-500 flex items-center justify-center">
+          <div ref={reverseTextRef} className="z-50">
+            <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-[900] px-[10vw] leading-tight">
+              <h2 className="text-[8vw] lg:text-[72px] lg:max-w-[1100px] mx-auto text-white font-[300] m-0 leading-tight">
+                {currentData.connectSection.fields.heading}
+              </h2>
+            </div>
+            <div className="absolute bottom-8 left-1/2 w-full mx-auto text-center transform -translate-x-1/2">
+              <button className="relative bg-transparent border border-white flex gap-x-4 items-center font-light mx-auto justify-center gap-2 text-white  py-2 px-8 w-[90%] max-w-[250px] rounded-full text-base cursor-pointer overflow-hidden group">
+                <div className="absolute inset-0 bg-[#DEE9EC] bg-opacity-30  transform -translate-x-full skew-x-[-18deg] w-[100%] transition-transform duration-1000 ease-out group-hover:translate-x-[0%]"></div>
+                <span className="relative z-10">
+                  {currentData.connectSection.fields.button}
+                </span>
+                <Image
+                  src="/assets/images/arrow-right-white.png"
+                  alt="Arrow Right"
+                  width={24}
+                  height={24}
+                  className="relative z-10 transition-transform duration-300 w-[16px] h-[16px]"
+                />
+              </button>
+            </div>
+          </div>
+          <div
+            ref={reverseSvgRef}
+            style={{
+              maskImage: "url(/assets/images/logo-mask-optimized.svg)",
+              maskSize: "4520px 7520px",
+              maskRepeat: "no-repeat",
+              WebkitMaskImage: "url(/assets/images/logo-mask-optimized.svg)",
+              WebkitMaskSize: "4520px 7520px",
+              maskPosition: "center 68%",
+            }}
+            className="relative w-full h-full select-none border border-blue-500 z-10"
+          >
+            <video
+              className="w-full h-full object-cover absolute"
+              autoPlay
+              loop
+              muted
+              playsInline
+              src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4"
+            />
+          </div>
+        </div>
       </section>
 
       {/* <ContactModal
