@@ -26,7 +26,11 @@ export default function Home({
   const videoRef = useRef(null);
   const wrapperRef = useRef(null);
   const logoWhiteRef = useRef(null);
+  const navigationWhiteRef = useRef(null);
+  const contactButtonRef = useRef(null);
   const logoColorRef = useRef(null);
+  const navigationDarkRef = useRef(null);
+  const contactButtonDarkRef = useRef(null)
   const hamburgerWhiteRef = useRef(null);
   const hamburgerBlackRef = useRef(null);
   const headerRef = useRef(null);
@@ -142,13 +146,21 @@ export default function Home({
         if (scrollY >= mainAnimationCompleteAt) {
           // Logo transitions are complete - show colored assets
           gsap.set(logoWhiteRef.current, { opacity: 0 });
+          gsap.set(navigationWhiteRef.current, { opacity: 0 });
+          gsap.set(contactButtonRef.current, { opacity: 0 });
           gsap.set(logoColorRef.current, { opacity: 1 });
+          gsap.set(navigationDarkRef.current, { opacity: 1 });
+          gsap.set(contactButtonDarkRef.current, { opacity: 1 });
           gsap.set(hamburgerWhiteRef.current, { opacity: 0 });
           gsap.set(hamburgerBlackRef.current, { opacity: 1 });
         } else {
           // Logo transitions are not complete - show white assets
           gsap.set(logoWhiteRef.current, { opacity: 1 });
+          gsap.set(navigationWhiteRef.current, { opacity: 1 });
+          gsap.set(contactButtonRef.current, { opacity: 1 });
           gsap.set(logoColorRef.current, { opacity: 0 });
+          gsap.set(navigationDarkRef.current, { opacity: 0 });
+          gsap.set(contactButtonDarkRef.current, { opacity: 0 });
           gsap.set(hamburgerWhiteRef.current, { opacity: 1 });
           gsap.set(hamburgerBlackRef.current, { opacity: 0 });
         }
@@ -205,9 +217,8 @@ export default function Home({
           } else if (scrollY >= svgStart) {
             const progress = (scrollY - svgStart) / svgDistance;
             gsap.set(svgRef.current, {
-              maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${
-                progress * 20
-              })`,
+              maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${progress * 20
+                })`,
               maskPosition: `center calc(68% - ${progress * 18}%)`,
               maskRepeat: "no-repeat",
             });
@@ -282,7 +293,15 @@ export default function Home({
             gsap.set(logoWhiteRef.current, {
               opacity: 1 - acceleratedProgress,
             });
+            gsap.set(navigationWhiteRef.current, {
+              opacity: 1 - acceleratedProgress,
+            });
+            gsap.set(contactButtonRef.current, {
+              opacity: 1 - acceleratedProgress,
+            });
             gsap.set(logoColorRef.current, { opacity: acceleratedProgress });
+            gsap.set(navigationDarkRef.current, { opacity: acceleratedProgress });
+            gsap.set(contactButtonDarkRef.current, { opacity: acceleratedProgress });
             gsap.set(hamburgerWhiteRef.current, {
               opacity: 1 - acceleratedProgress,
             });
@@ -401,9 +420,8 @@ export default function Home({
             console.log("SVG PROGRESS", self.progress);
             const progress = self.progress;
             gsap.set(svgRef.current, {
-              maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${
-                progress * 20
-              })`,
+              maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${progress * 20
+                })`,
               maskPosition: `center calc(68% - ${progress * 18}%)`,
               maskRepeat: "no-repeat",
             });
@@ -541,9 +559,8 @@ export default function Home({
             // Reverse SVG animation: from small to large mask
             const reverseProgress = 1 - progress;
             gsap.set(reverseSvgRef.current, {
-              maskSize: `calc(4520px / ${reverseProgress * 20}) calc(7520px / ${
-                reverseProgress * 20
-              })`,
+              maskSize: `calc(4520px / ${reverseProgress * 20}) calc(7520px / ${reverseProgress * 20
+                })`,
               maskPosition: `center calc(68% - ${reverseProgress * 18}%)`,
               maskRepeat: "no-repeat",
             });
@@ -564,7 +581,7 @@ export default function Home({
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const progress = self.progress;
-            
+
             // Reverse the progress for the bottom section
             const reverseProgress = 1 - progress;
 
@@ -608,6 +625,7 @@ export default function Home({
 
   return (
     <>
+      {/* HEADER */}
       <header
         ref={headerRef}
         className="fixed top-0 left-0 right-0 z-[999] p-4 px-8 flex justify-between items-end h-[130px]"
@@ -633,52 +651,107 @@ export default function Home({
           />
         </div>
 
-        {/* Desktop Navigation */}
-        <div className="max-lg:hidden flex space-x-8 items-center text-white">
-          {headerData.menu.map((item, index) => (
-            <button
-              onClick={() => handleNavClick(item.fields.heading)}
-              key={index}
-              className="flex justify-start gap-x-4 items-center"
-            >
-              <div className="text-[16px]">{item.fields.heading}</div>
+        {/* Desktop Navigation Container */}
+        <div className="relative">
+          {/* Desktop Navigation */}
+          <div ref={navigationWhiteRef} className="max-lg:hidden flex space-x-8 items-center text-white">
+            {headerData.menu.map((item, index) => (
+              <button
+                onClick={() => handleNavClick(item.fields.heading)}
+                key={index}
+                className="flex justify-start gap-x-4 items-center"
+              >
+                <div className="text-[16px]">{item.fields.heading}</div>
+                <Image
+                  src="/assets/images/plusIcon.png"
+                  alt="Menu"
+                  width={12}
+                  height={12}
+                  className="h-[12px] invert-[100%] w-auto cursor-pointer"
+                />
+              </button>
+            ))}
+            <button className="flex justify-start gap-x-4 items-center">
+              <div className="text-[16px]">Search</div>
               <Image
-                src="/assets/images/plusIcon.png"
+                src="/assets/images/searchIcon.png"
                 alt="Menu"
                 width={12}
                 height={12}
-                className="h-[12px] invert-[100%] w-auto cursor-pointer"
+                className="h-[12px] w-auto cursor-pointer"
               />
             </button>
-          ))}
-          <button className="flex justify-start gap-x-4 items-center">
-            <div className="text-[16px]">Search</div>
+          </div>
+
+          {/* Desktop Navigation Dark */}
+          <div ref={navigationDarkRef} className="invert-[100%] max-lg:hidden flex space-x-8 items-center text-white absolute top-0 left-0 opacity-0">
+            {headerData.menu.map((item, index) => (
+              <button
+                onClick={() => handleNavClick(item.fields.heading)}
+                key={index}
+                className="flex justify-start gap-x-4 items-center"
+              >
+                <div className="text-[16px]">{item.fields.heading}</div>
+                <Image
+                  src="/assets/images/plusIcon.png"
+                  alt="Menu"
+                  width={12}
+                  height={12}
+                  className="h-[12px] invert-[100%] w-auto cursor-pointer"
+                />
+              </button>
+            ))}
+            <button className="flex justify-start gap-x-4 items-center">
+              <div className="text-[16px]">Search</div>
+              <Image
+                src="/assets/images/searchIcon.png"
+                alt="Menu"
+                width={12}
+                height={12}
+                className="h-[12px] w-auto cursor-pointer"
+              />
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop Contact Button Container */}
+        <div className="relative">
+          {/* Desktop Contact Button */}
+          <button
+            onClick={() => {
+              setIsModalOpen(true);
+            }}
+            ref={contactButtonRef}
+            className="text-white max-lg:hidden text-[20px] border border-white rounded-full w-[200px] xl:w-[250px] h-[50px] justify-center flex items-center gap-x-4"
+          >
+            Contact Us
             <Image
-              src="/assets/images/searchIcon.png"
+              src="/assets/images/arrowRight.png"
               alt="Menu"
-              width={12}
-              height={12}
-              className="h-[12px] w-auto cursor-pointer"
+              width={16}
+              height={16}
+              className="h-[16px] w-auto cursor-pointer"
+            />
+          </button>
+
+          {/* Desktop Contact Button Dark */}
+          <button
+            ref={contactButtonDarkRef}
+            onClick={() => {
+              setIsModalOpen(true);
+            }}
+            className="absolute top-0 left-0 opacity-0 invert-[100%] text-white max-lg:hidden text-[20px] border border-white rounded-full w-[200px] xl:w-[250px] h-[50px] justify-center flex items-center gap-x-4"
+          >
+            Contact Us
+            <Image
+              src="/assets/images/arrowRight.png"
+              alt="Menu"
+              width={16}
+              height={16}
+              className="h-[16px] w-auto cursor-pointer"
             />
           </button>
         </div>
-
-        {/* Desktop Contact Button */}
-        <button
-          onClick={() => {
-            setIsModalOpen(true);
-          }}
-          className="text-white max-lg:hidden text-[20px] border border-white rounded-full w-[250px] h-[50px] justify-center flex items-center gap-x-4"
-        >
-          Contact Us
-          <Image
-            src="/assets/images/arrowRight.png"
-            alt="Menu"
-            width={16}
-            height={16}
-            className="h-[16px] w-auto cursor-pointer"
-          />
-        </button>
 
         {/* Hamburger Menu Container - Mobile Only */}
         <div className="relative lg:hidden">
@@ -703,10 +776,9 @@ export default function Home({
           <div
             className={`
               text-black w-full transition-all duration-500 ease-in-out transform
-              ${
-                isMenuVisible
-                  ? "opacity-100 translate-y-0 pointer-events-auto"
-                  : "opacity-0 -translate-y-4 pointer-events-none"
+              ${isMenuVisible
+                ? "opacity-100 translate-y-0 pointer-events-auto"
+                : "opacity-0 -translate-y-4 pointer-events-none"
               }
             `}
           >
@@ -725,9 +797,8 @@ export default function Home({
 
         {/* Mobile Menu Overlay */}
         <div
-          className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${
-            isOpenMenu ? "translate-x-0" : "translate-x-full"
-          }`}
+          className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${isOpenMenu ? "translate-x-0" : "translate-x-[2000px]"
+            }`}
         >
           <div className="px-8 py-[18px] flex justify-between h-[130px] items-end mb-[90px]">
             <img
@@ -753,9 +824,8 @@ export default function Home({
 
           <div className="flex-grow relative">
             <nav
-              className={`px-[38px] absolute inset-0 flex flex-col gap-y-6 text-3xl transition-opacity duration-300 ${
-                activeSubMenu ? "opacity-0 pointer-events-none" : "opacity-100"
-              }`}
+              className={`px-[38px] absolute inset-0 flex flex-col gap-y-6 text-3xl transition-opacity duration-300 ${activeSubMenu ? "opacity-0 pointer-events-none" : "opacity-100"
+                }`}
             >
               {headerData.menu.map((item, index) => (
                 <button
@@ -885,6 +955,7 @@ export default function Home({
         </div>
       </header>
 
+      {/* HERO SECTION */}
       <section ref={wrapperRef} className="border border-blue-500">
         <div className="h-[800px] max-h-screen border border-red-500 flex items-center justify-center">
           <div ref={textRef} className="z-50">
@@ -957,10 +1028,10 @@ export default function Home({
                   height={136}
                   className="lg:mb-4 w-[68px] lg:w-[48px] h-[68px] lg:h-[48px] object-contain"
                 />
-                <p className="font-[300] text-[29px] leading-tight mt-4">
+                <p className="font-[300] text-[29px] lg:text-[22px] xl:text-[29px] leading-tight mt-4">
                   {item.fields.heading}
                 </p>
-                <p className="mt-4 lg:text-[16px]">{item.fields.description}</p>
+                <p className="mt-4 lg:text-[14px] xl:text-[16px]">{item.fields.description}</p>
               </div>
               <Link
                 href={item.fields.url}
@@ -982,7 +1053,7 @@ export default function Home({
 
       {/* TRUSTED BRANDS DESKTOP */}
       <section className="flex flex-col items-center pt-[90px] justify-center h-[402px] bg-white">
-        <div className="text-[40px] font-[300] mb-4">
+        <div className="text-[20px] px-8 lg:text-[40px] font-[300] mb-4">
           {currentData.trustedBrandsSection.fields.heading}
         </div>
 
@@ -1035,32 +1106,33 @@ export default function Home({
           </div>
 
           {/* LEFT fade */}
-          <div className="absolute top-0 left-0 h-full w-[300px] pointer-events-none fade-left" />
+          <div className="absolute top-0 left-0 h-full w-[60px] md:w-[120px] lg:w-[300px] pointer-events-none fade-left" />
 
           {/* RIGHT fade */}
-          <div className="absolute top-0 right-0 h-full w-[300px] pointer-events-none fade-right" />
+          <div className="absolute top-0 right-0 h-full w-[60px] md:w-[120px] lg:w-[300px] pointer-events-none fade-right" />
         </div>
       </section>
 
       {/* AWS AWARD DESKTOP */}
       <section className="max-lg:hidden py-[100px] bg-white p-8 h-full">
         <div
-          className="flex items-center justify-center pl-[8%] gap-x-[130px] relative w-full h-[662px] bg-contain bg-center bg-no-repeat overflow-hidden"
+          className="flex items-center justify-center pl-[8%] gap-x-[130px] relative w-full h-[662px] bg-center bg-no-repeat overflow-hidden"
           style={{
             backgroundImage:
               'url("/assets/images/regional-award-outline-desktop.png")',
+            backgroundSize: '100% 662px'
           }}
         >
           <div className="flex flex-col items-start gap-y-[38px] max-w-[624px]">
-            <div className="text-[60px] leading-[100%] font-[300]">
+            <div className="lg:text-[48px] xl:text-[60px] leading-[100%] font-[300]">
               {currentData.awsAwardSection.fields.heading}
-              <br />
+              <br className="max-xl:hidden" />{' '}
               <span className="text-[#217598] font-extrabold">
                 {currentData.awsAwardSection.fields.subheading}
               </span>
             </div>
 
-            <div className="text-[20px] leading-[140%] font-[400]">
+            <div className="lg:text-[16px] xl:text-[20px] leading-[140%] font-[400]">
               {currentData.awsAwardSection.fields.description}
               <br />
               <br />
@@ -1240,42 +1312,13 @@ export default function Home({
       </section>
 
       {/*CLOUD NATIVE MOBILE*/}
-      <section className="lg:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
-        <div
-          className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden !mb-16"
-          style={{
-            backgroundImage: 'url("/assets/images/regional-award-outline.png")',
-            aspectRatio: "338 / 623",
-            maxWidth: "350px",
-            margin: "0 auto",
-          }}
-        >
-          <div className="absolute inset-0 rounded-[1rem] p-8 flex flex-col items-start justify-center">
-            <Image
-              src="/assets/images/icon-2.png"
-              alt="Lightning icon"
-              width={136}
-              height={136}
-              className="w-[68px] h-[68px] object-cover"
-            />
-            <p className=" text-[32px] text-[#219880] leading-tight font-light">
-              {currentData.applicationAcceleratorSection.fields.heading}
-            </p>
-            <p className="mt-4 text-gray-700">
-              {currentData.applicationAcceleratorSection.fields.description}
-            </p>
-            <p className="mt-4 text-gray-700">
-              {currentData.applicationAcceleratorSection.fields.subdescription}
-            </p>
-          </div>
-        </div>
-
+      <section className="md:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
           className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
           style={{
             backgroundImage: 'url("/assets/images/regional-award-outline.png")',
-            aspectRatio: "338 / 623",
-            maxWidth: "350px",
+            aspectRatio: "338 / 848",
+            maxWidth: "650px",
             margin: "0 auto",
           }}
         >
@@ -1288,24 +1331,24 @@ export default function Home({
               className="w-[68px] h-[68px] object-cover"
             />
             <p className=" text-[32px] text-[#217598] leading-tight font-light">
-              {currentData.genAiChatbotSection.fields.heading}
+              {currentData.applicationAcceleratorSection.fields.heading}
             </p>
             <p className="mt-4 text-black font-bold">
-              {currentData.genAiChatbotSection.fields.subheading}
+              {currentData.applicationAcceleratorSection.fields.subheading}
             </p>
             <p className="mt-4 text-black">
-              {currentData.genAiChatbotSection.fields.description}
+              {currentData.applicationAcceleratorSection.fields.description}
             </p>
             <p className="mt-4 text-black">
-              {currentData.genAiChatbotSection.fields.subdescription}
+              {currentData.applicationAcceleratorSection.fields.subdescription}
             </p>
           </div>
         </div>
       </section>
 
       {/*CLOUD NATIVE DESKTOP*/}
-      <section className="max-lg:hidden bg-white px-8  mt-[164px] mb-[140px] flex items-center">
-        <div className="max-w-[1784px] h-[662px] flex items-center space-x-[38px] px-[150px] mx-auto">
+      <section className="max-md:hidden bg-white px-8  mt-[164px] mb-[140px] flex items-center">
+        <div className="max-w-[1784px] h-[662px] flex items-center space-x-[38px] px-[32px] lg:px-[110px] xl:px-[150px] mx-auto">
           <div className="flex flex-col items-start space-y-8 w-1/2 max-w-[414px]">
             <Image
               src={`https:${currentData.applicationAcceleratorSection.fields.media.fields.file.url}`}
@@ -1347,8 +1390,9 @@ export default function Home({
           />
         </div>
       </section>
+
       {/*CHATBOT ACCELERATOR MOBILE*/}
-      <section className="lg:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
+      <section className="md:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
           className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
           style={{
@@ -1367,30 +1411,24 @@ export default function Home({
               className="w-[68px] h-[68px] object-cover"
             />
             <p className=" text-[32px] text-[#217598] leading-tight font-light">
-              GenAI/Chatbot Accelerator
+              {currentData.genAiChatbotSection.fields.heading}
             </p>
             <p className="mt-4 text-black font-bold">
-              Build powerful data platforms and make fast, intelligent
-              decisions.
+              {currentData.genAiChatbotSection.fields.subheading}
             </p>
             <p className="mt-4 text-black">
-              Our GenAI/Chatbot Accelerator workshop offers more than best
-              practices for developing intelligent systems. OpsGuru will analyze
-              your data to create AI solutions and strategies that support your
-              business goals.
+              {currentData.genAiChatbotSection.fields.description}
             </p>
             <p className="mt-4 text-black">
-              By applying effective security and compliance guardrails, testing
-              frameworks, and large language models, we can produce scalable,
-              customized GenAI technology that will help your company grow.
+              {currentData.genAiChatbotSection.fields.subdescription}
             </p>
           </div>
         </div>
       </section>
 
       {/*CHATBOT ACCELERATOR DESKTOP*/}
-      <section className="max-lg:hidden bg-white px-8 mb-[140px] flex items-center">
-        <div className="max-w-[1784px] flex items-center h-[662px] space-x-[76px] px-[150px] mx-auto">
+      <section className="max-md:hidden bg-white px-8 mb-[140px] flex items-center">
+        <div className="max-w-[1784px] flex items-center h-[662px] space-x-[76px] px-[32px] lg:px-[110px] xl:px-[150px] mx-auto">
           <div className="flex flex-col items-start space-y-8 w-1/2 max-w-[414px]">
             <Image
               src={`https:${currentData.genAiChatbotSection.fields.media.fields.file.url}`}
@@ -1428,7 +1466,7 @@ export default function Home({
             alt={currentData.genAiChatbotSection.fields.heading}
             width={380}
             height={440}
-            className="w-auto h-[440px] translate-x-[70px]"
+            className="w-auto h-[440px] lg:translate-x-[70px]"
           />
         </div>
       </section>
@@ -1436,7 +1474,7 @@ export default function Home({
       {/* CUSTOMER RATING DESKTOP */}
       <section className="max-lg:hidden bg-white px-8 mb-[140px] flex items-center">
         <div
-          className="max-w-[1484px] border-2 border-[#9E9E9E] rounded-[32px] h-[764px] flex items-center space-x-[76px] px-[150px] mx-auto"
+          className="max-w-[1484px] border-2 border-[#9E9E9E] rounded-[32px] h-[660px] xl:h-[764px] flex items-center space-x-[76px] px-[110px] xl:px-[150px] mx-auto"
           style={{
             boxShadow: '0px 5px 16px -3px rgba(0, 0, 0, 0.1)'
           }}
@@ -1446,7 +1484,7 @@ export default function Home({
             alt={currentData.customerRatingSection.fields.heading}
             width={380}
             height={440}
-            className="w-auto h-[456px] mt-[24px]"
+            className="w-auto h-[390px] xl:h-[456px] mt-[24px]"
           />
 
           <div className="flex flex-col items-start space-y-8 w-1/2 max-w-[442px]">
