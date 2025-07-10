@@ -163,7 +163,7 @@ export default function Footer({ locale, data }) {
       </footer >
 
       {/* DESKTOP */}
-      <footer className="max-w-[1484px] mx-auto z-[99] bg-white text-black px-8 py-12 rounded-t-[32px] space-x-[142px] flex max-lg:hidden">
+      <footer className="max-w-[1484px] mx-auto z-[99] bg-white text-black px-8 py-12 rounded-t-[32px] space-x-[80px] xl:space-x-[142px] flex max-lg:hidden">
         <Image
           src={`https:${data.logo.fields.file.url}`}
           alt={"OpsGuru Logo"}
@@ -173,7 +173,7 @@ export default function Footer({ locale, data }) {
         />
 
         <div className='w-full flex flex-col'>
-          <div className='w-full flex items-start space-x-[86px] justify-between'>
+          <div className='w-full flex items-start space-x-[56px] xl:space-x-[86px] justify-between'>
             <div className='w-1/3 flex flex-col gap-y-6 mb-[68px]'>
               <div className='text-[20px] font-bold leading-[34px]'>
                 {data.menu[0].fields.heading}
@@ -233,7 +233,7 @@ export default function Footer({ locale, data }) {
             </div>
           </div>
 
-          <div className='w-full flex items-start space-x-[86px] justify-between mb-[200px]'>
+          <div className='w-full flex items-start space-x-[56px] xl:space-x-[86px] justify-between mb-[200px]'>
             <div className='w-[calc(66%_+_41px)] flex flex-col gap-y-6'>
               <div className='text-[20px] font-bold leading-[34px]'>
                 {data.menu[3].fields.heading}
@@ -241,7 +241,7 @@ export default function Footer({ locale, data }) {
 
               <div className='w-full h-[1px] bg-black'></div>
 
-              <div className='flex space-x-[110px]'>
+              <div className='flex space-x-[70px]'>
                 <div className='w-1/2 flex flex-col gap-y-4'>
                   {data.menu[3].fields.links.slice(0, 8).map((item, index) => (
                     <Link

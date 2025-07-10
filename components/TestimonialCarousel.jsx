@@ -21,7 +21,7 @@ const TestimonialCarousel = ({ data }) => {
   return (
     <>
       {/* ✅ Mobile Version */}
-      <div className="block lg:hidden mx-auto max-w-[1058px] w-full">
+      <div className="block md:hidden mx-auto max-w-[1058px] w-full">
         <div className="relative px-6 pb-6">
           {data.fields.childItems.map((testimonial, index) => (
             <div
@@ -97,7 +97,7 @@ const TestimonialCarousel = ({ data }) => {
       </div>
 
       {/* ✅ Desktop Version */}
-      <div className="hidden lg:block mx-auto max-w-[1058px] w-full">
+      <div className="hidden md:block mx-auto max-w-[1058px] w-full">
         <div className="relative px-6 pb-6">
           <div className="relative w-full h-[350px]">
             {data.fields.childItems.map((testimonial, index) => (
