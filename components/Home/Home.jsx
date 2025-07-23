@@ -319,170 +319,205 @@ export default function Home({
       initializeHeaderState();
 
       // Small delay to ensure DOM elements are rendered
-      setTimeout(() => {
-        // 1. Combined video scaling and logo transitions - conditional based on isMobile
-        let mainScrollTrigger, mainScrollTriggerDesktop;
+      // 1. Combined video scaling and logo transitions - conditional based on isMobile
+      let mainScrollTrigger, mainScrollTriggerDesktop;
 
-        if (isMobile) {
-          console.log("Creating MOBILE ScrollTriggers");
-          console.log("Mobile wrapper ref:", wrapperRef.current);
-          console.log("Mobile SVG ref:", svgRef.current);
+      if (isMobile) {
+        console.log("Creating MOBILE ScrollTriggers");
+        console.log("Mobile wrapper ref:", wrapperRef.current);
+        console.log("Mobile SVG ref:", svgRef.current);
 
-          // Mobile version ScrollTriggers
-          if (wrapperRef.current) {
-            mainScrollTrigger = ScrollTrigger.create({
-              trigger: wrapperRef.current,
-              start: "top top",
-              end: () => `+=${window.innerWidth * 2.5}`, // Extended to include header transition time
-              scrub: true,
-              pin: wrapperRef.current,
-              pinSpacing: true,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                const progress = self.progress;
-
-                // Video scaling and logo transitions (complete at 77% of total animation)
-                const mainProgress = Math.min(progress / 0.77, 1); // Scale progress to complete at 77%
-                if (progress <= 0.77) {
-                  // Create more sudden transition around 50%
-                  // Accelerate the entire transition to happen within first 5% of main progress
-                  const acceleratedProgress =
-                    mainProgress < 0.2
-                      ? mainProgress * 10 // Complete the transition within first 5%
-                      : 1; // Fully transitioned after 5%
-                  console.log(
-                    "accelerated",
-                    acceleratedProgress,
-                    "regular progress",
-                    progress
-                  );
-                  gsap.set(logoWhiteRef.current, {
-                    opacity: 1 - acceleratedProgress,
-                  });
-                  gsap.set(logoColorRef.current, { opacity: acceleratedProgress });
-                  gsap.set(hamburgerWhiteRef.current, {
-                    opacity: 1 - acceleratedProgress,
-                  });
-                  gsap.set(hamburgerBlackRef.current, {
-                    opacity: acceleratedProgress,
-                  });
-
-                  // Ensure header background is transparent during video/logo animation
-                  gsap.set(headerRef.current, {
-                    backgroundColor: "rgba(255, 255, 255, 0)",
-                    backdropFilter: "blur(0px)",
-                    //   WebkitBackdropFilter: "blur(0px)",
-                  });
-                }
-
-                // Header background transition (starts at 77%, completes at 100%)
-                if (progress > 0.77) {
-                  const headerProgress = (progress - 0.77) / 0.23; // Progress from 77% to 100%
-                  const opacity = 0.8 * headerProgress;
-                  const blur = 6 * headerProgress;
-
-                  gsap.set(headerRef.current, {
-                    backgroundColor: `rgba(255, 255, 255, ${opacity})`,
-                    backdropFilter: `blur(${blur}px)`,
-                  });
-                }
-              },
-            });
-          }
-        } else {
-          console.log("Creating DESKTOP ScrollTriggers");
-          console.log("Desktop wrapper ref:", wrapperRefDesktop.current);
-          console.log("Desktop SVG ref:", svgRefDesktop.current);
-
-          // Desktop version ScrollTriggers
-          if (wrapperRefDesktop.current) {
-            mainScrollTriggerDesktop = ScrollTrigger.create({
-              trigger: wrapperRefDesktop.current,
-              start: "top top",
-              end: () => `+=${window.innerWidth * 2.5}`, // Extended to include header transition time
-              scrub: true,
-              pin: wrapperRefDesktop.current,
-              pinSpacing: true,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                const progress = self.progress;
-
-                // Video scaling and logo transitions (complete at 77% of total animation)
-                const mainProgress = Math.min(progress / 0.77, 1); // Scale progress to complete at 77%
-                if (progress <= 0.77) {
-                  // Create more sudden transition around 50%
-                  // Accelerate the entire transition to happen within first 5% of main progress
-                  const acceleratedProgress =
-                    mainProgress < 0.2
-                      ? mainProgress * 10 // Complete the transition within first 5%
-                      : 1; // Fully transitioned after 5%
-                  console.log(
-                    "Desktop accelerated",
-                    acceleratedProgress,
-                    "regular progress",
-                    progress
-                  );
-                  gsap.set(logoWhiteRef.current, {
-                    opacity: 1 - acceleratedProgress,
-                  });
-                  gsap.set(navigationWhiteRef.current, {
-                    opacity: 1 - acceleratedProgress,
-                  });
-                  gsap.set(logoColorRef.current, { opacity: acceleratedProgress });
-                  gsap.set(hamburgerWhiteRef.current, {
-                    opacity: 1 - acceleratedProgress,
-                  });
-                  gsap.set(navigationDarkRef.current, { opacity: acceleratedProgress });
-                  gsap.set(hamburgerBlackRef.current, {
-                    opacity: acceleratedProgress,
-                  });
-                  gsap.set(contactButtonRef.current, {
-                    opacity: 1 - acceleratedProgress,
-                  });
-                  gsap.set(contactButtonDarkRef.current, { opacity: acceleratedProgress });
-
-                  // Ensure header background is transparent during video/logo animation
-                  gsap.set(headerRef.current, {
-                    backgroundColor: "rgba(255, 255, 255, 0)",
-                    backdropFilter: "blur(0px)",
-                    //   WebkitBackdropFilter: "blur(0px)",
-                  });
-                }
-
-                // Header background transition (starts at 77%, completes at 100%)
-                if (progress > 0.77) {
-                  const headerProgress = (progress - 0.77) / 0.23; // Progress from 77% to 100%
-                  const opacity = 0.8 * headerProgress;
-                  const blur = 6 * headerProgress;
-
-                  gsap.set(headerRef.current, {
-                    backgroundColor: `rgba(255, 255, 255, ${opacity})`,
-                    backdropFilter: `blur(${blur}px)`,
-                  });
-                }
-              },
-            });
-          }
-        }
-
-        let textFadeTrigger;
-        if (textRef.current) {
-          console.log("looking for text", textRef.current);
-
-          // Set initial state
-          gsap.set(textRef.current, {
-            opacity: 1,
-          });
-
-          textFadeTrigger = ScrollTrigger.create({
-            trigger: "body",
+        // Mobile version ScrollTriggers
+        if (wrapperRef.current) {
+          mainScrollTrigger = ScrollTrigger.create({
+            trigger: wrapperRef.current,
             start: "top top",
-            end: "bottom bottom",
-            scrub: false,
+            end: () => `+=${window.innerWidth * 2.5}`, // Extended to include header transition time
+            scrub: true,
+            pin: wrapperRef.current,
+            pinSpacing: true,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const progress = self.progress;
+
+              // Video scaling and logo transitions (complete at 77% of total animation)
+              const mainProgress = Math.min(progress / 0.77, 1); // Scale progress to complete at 77%
+              if (progress <= 0.77) {
+                // Create more sudden transition around 50%
+                // Accelerate the entire transition to happen within first 5% of main progress
+                const acceleratedProgress =
+                  mainProgress < 0.2
+                    ? mainProgress * 10 // Complete the transition within first 5%
+                    : 1; // Fully transitioned after 5%
+                console.log(
+                  "accelerated",
+                  acceleratedProgress,
+                  "regular progress",
+                  progress
+                );
+                gsap.set(logoWhiteRef.current, {
+                  opacity: 1 - acceleratedProgress,
+                });
+                gsap.set(logoColorRef.current, { opacity: acceleratedProgress });
+                gsap.set(hamburgerWhiteRef.current, {
+                  opacity: 1 - acceleratedProgress,
+                });
+                gsap.set(hamburgerBlackRef.current, {
+                  opacity: acceleratedProgress,
+                });
+
+                // Ensure header background is transparent during video/logo animation
+                gsap.set(headerRef.current, {
+                  backgroundColor: "rgba(255, 255, 255, 0)",
+                  backdropFilter: "blur(0px)",
+                  //   WebkitBackdropFilter: "blur(0px)",
+                });
+              }
+
+              // Header background transition (starts at 77%, completes at 100%)
+              if (progress > 0.77) {
+                const headerProgress = (progress - 0.77) / 0.23; // Progress from 77% to 100%
+                const opacity = 0.8 * headerProgress;
+                const blur = 6 * headerProgress;
+
+                gsap.set(headerRef.current, {
+                  backgroundColor: `rgba(255, 255, 255, ${opacity})`,
+                  backdropFilter: `blur(${blur}px)`,
+                });
+              }
+            },
+          });
+        }
+      } else {
+        console.log("Creating DESKTOP ScrollTriggers");
+        console.log("Desktop wrapper ref:", wrapperRefDesktop.current);
+        console.log("Desktop SVG ref:", svgRefDesktop.current);
+
+        // Desktop version ScrollTriggers
+        if (wrapperRefDesktop.current) {
+          mainScrollTriggerDesktop = ScrollTrigger.create({
+            trigger: wrapperRefDesktop.current,
+            start: "top top",
+            end: () => `+=${window.innerWidth * 2.5}`, // Extended to include header transition time
+            scrub: true,
+            pin: wrapperRefDesktop.current,
+            pinSpacing: true,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const progress = self.progress;
+
+              // Video scaling and logo transitions (complete at 77% of total animation)
+              const mainProgress = Math.min(progress / 0.77, 1); // Scale progress to complete at 77%
+              if (progress <= 0.77) {
+                // Create more sudden transition around 50%
+                // Accelerate the entire transition to happen within first 5% of main progress
+                const acceleratedProgress =
+                  mainProgress < 0.2
+                    ? mainProgress * 10 // Complete the transition within first 5%
+                    : 1; // Fully transitioned after 5%
+                console.log(
+                  "Desktop accelerated",
+                  acceleratedProgress,
+                  "regular progress",
+                  progress
+                );
+                gsap.set(logoWhiteRef.current, {
+                  opacity: 1 - acceleratedProgress,
+                });
+                gsap.set(navigationWhiteRef.current, {
+                  opacity: 1 - acceleratedProgress,
+                });
+                gsap.set(logoColorRef.current, { opacity: acceleratedProgress });
+                gsap.set(hamburgerWhiteRef.current, {
+                  opacity: 1 - acceleratedProgress,
+                });
+                gsap.set(navigationDarkRef.current, { opacity: acceleratedProgress });
+                gsap.set(hamburgerBlackRef.current, {
+                  opacity: acceleratedProgress,
+                });
+                gsap.set(contactButtonRef.current, {
+                  opacity: 1 - acceleratedProgress,
+                });
+                gsap.set(contactButtonDarkRef.current, { opacity: acceleratedProgress });
+
+                // Ensure header background is transparent during video/logo animation
+                gsap.set(headerRef.current, {
+                  backgroundColor: "rgba(255, 255, 255, 0)",
+                  backdropFilter: "blur(0px)",
+                  //   WebkitBackdropFilter: "blur(0px)",
+                });
+              }
+
+              // Header background transition (starts at 77%, completes at 100%)
+              if (progress > 0.77) {
+                const headerProgress = (progress - 0.77) / 0.23; // Progress from 77% to 100%
+                const opacity = 0.8 * headerProgress;
+                const blur = 6 * headerProgress;
+
+                gsap.set(headerRef.current, {
+                  backgroundColor: `rgba(255, 255, 255, ${opacity})`,
+                  backdropFilter: `blur(${blur}px)`,
+                });
+              }
+            },
+          });
+        }
+      }
+
+      let textFadeTrigger;
+      if (textRef.current) {
+        console.log("looking for text", textRef.current);
+
+        // Set initial state
+        gsap.set(textRef.current, {
+          opacity: 1,
+        });
+
+        textFadeTrigger = ScrollTrigger.create({
+          trigger: "body",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: false,
+          onUpdate: (self) => {
+            const scrollY = window.scrollY;
+            const targetScrollY = 150;
+            const fadeDistance = 50;
+
+            console.log("ScrollY:", scrollY, "Target:", targetScrollY);
+
+            if (scrollY >= targetScrollY) {
+              const progress = Math.min(
+                (scrollY - targetScrollY) / fadeDistance,
+                1
+              );
+              console.log("now in scrollY <= targetScrollY", progress);
+              console.log("Fade progress:", progress);
+              gsap.set(textRef.current, {
+                opacity: 1 - progress,
+              });
+            } else {
+              gsap.set(textRef.current, {
+                opacity: 1,
+              });
+            }
+          },
+        });
+      }
+
+      let mottoScrollTrigger, mottoScrollTriggerDesktop;
+
+      if (isMobile) {
+        // Mobile motto ScrollTrigger
+        if (mottoRef.current) {
+          mottoScrollTrigger = ScrollTrigger.create({
+            trigger: "body",
+            start: "top-=350 center", // Start when motto is 200px from top and at center of viewport
+            end: "bottom center", // End when motto is 200px from bottom and at center of viewport
+            scrub: true, // Enable scrub for smooth reverse animation
             onUpdate: (self) => {
               const scrollY = window.scrollY;
-              const targetScrollY = 150;
-              const fadeDistance = 50;
+              const targetScrollY = 600; // Delayed by 300px (was 350)
+              const fadeDistance = 200;
 
               console.log("ScrollY:", scrollY, "Target:", targetScrollY);
 
@@ -493,357 +528,317 @@ export default function Home({
                 );
                 console.log("now in scrollY <= targetScrollY", progress);
                 console.log("Fade progress:", progress);
-                gsap.set(textRef.current, {
-                  opacity: 1 - progress,
+                gsap.set(mottoRef.current, {
+                  opacity: progress, // Fade in: from 0 to 1
                 });
               } else {
-                gsap.set(textRef.current, {
-                  opacity: 1,
+                gsap.set(mottoRef.current, {
+                  opacity: 0, // Invisible before target scroll position
                 });
               }
             },
           });
         }
-
-        let mottoScrollTrigger, mottoScrollTriggerDesktop;
-
-        if (isMobile) {
-          // Mobile motto ScrollTrigger
-          if (mottoRef.current) {
-            mottoScrollTrigger = ScrollTrigger.create({
-              trigger: "body",
-              start: "top-=350 center", // Start when motto is 200px from top and at center of viewport
-              end: "bottom center", // End when motto is 200px from bottom and at center of viewport
-              scrub: true, // Enable scrub for smooth reverse animation
-              onUpdate: (self) => {
-                const scrollY = window.scrollY;
-                const targetScrollY = 600; // Delayed by 300px (was 350)
-                const fadeDistance = 200;
-
-                console.log("ScrollY:", scrollY, "Target:", targetScrollY);
-
-                if (scrollY >= targetScrollY) {
-                  const progress = Math.min(
-                    (scrollY - targetScrollY) / fadeDistance,
-                    1
-                  );
-                  console.log("now in scrollY <= targetScrollY", progress);
-                  console.log("Fade progress:", progress);
-                  gsap.set(mottoRef.current, {
-                    opacity: progress, // Fade in: from 0 to 1
-                  });
-                } else {
-                  gsap.set(mottoRef.current, {
-                    opacity: 0, // Invisible before target scroll position
-                  });
-                }
-              },
-            });
-          }
-        } else {
-          // Desktop motto ScrollTrigger
-          if (mottoRefDesktop.current) {
-            mottoScrollTriggerDesktop = ScrollTrigger.create({
-              trigger: "body",
-              start: "top-=350 center", // Start when motto is 200px from top and at center of viewport
-              end: "bottom center", // End when motto is 200px from bottom and at center of viewport
-              scrub: true, // Enable scrub for smooth reverse animation
-              onUpdate: (self) => {
-                const scrollY = window.scrollY;
-                const targetScrollY = 600; // Delayed by 300px (was 350)
-                const fadeDistance = 200;
-
-                console.log("ScrollY:", scrollY, "Target:", targetScrollY);
-
-                if (scrollY >= targetScrollY) {
-                  const progress = Math.min(
-                    (scrollY - targetScrollY) / fadeDistance,
-                    1
-                  );
-                  console.log("now in scrollY <= targetScrollY", progress);
-                  console.log("Fade progress:", progress);
-                  gsap.set(mottoRefDesktop.current, {
-                    opacity: progress, // Fade in: from 0 to 1
-                  });
-                } else {
-                  gsap.set(mottoRefDesktop.current, {
-                    opacity: 0, // Invisible before target scroll position
-                  });
-                }
-              },
-            });
-          }
-        }
-
-        let svgScrollTrigger, svgScrollTriggerDesktop;
-
-        if (isMobile) {
-          // Mobile SVG ScrollTrigger
-          if (svgRef.current) {
-            gsap.set(svgRef.current, {
-              maskSize: "4520px 7520px",
-              maskPosition: "center 68%",
-              maskRepeat: "no-repeat",
-            });
-            svgScrollTrigger = ScrollTrigger.create({
-              trigger: wrapperRef.current, // Use mobile wrapper as trigger
-              start: "top-=5 top", // Start 300px from the top of the wrapper
-              end: "top+=1092 top", // End 1092px from the top (300 + 792)
-              scrub: true,
-              onUpdate: (self) => {
-                console.log("Mobile SVG PROGRESS", self.progress);
-                const progress = self.progress;
-                gsap.set(svgRef.current, {
-                  maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${progress * 20
-                    })`,
-                  maskPosition: `center calc(68% - ${progress * 18}%)`,
-                  maskRepeat: "no-repeat",
-                });
-              },
-            });
-          }
-        } else {
-          // Desktop SVG ScrollTrigger
-          if (svgRefDesktop.current) {
-            gsap.set(svgRefDesktop.current, {
-              maskSize: "4520px 7520px",
-              maskPosition: "center 68%",
-              maskRepeat: "no-repeat",
-            });
-            svgScrollTriggerDesktop = ScrollTrigger.create({
-              trigger: wrapperRefDesktop.current, // Use desktop wrapper as trigger
-              start: "top-=5 top", // Start 300px from the top of the wrapper
-              end: "top+=1092 top", // End 1092px from the top (300 + 792)
-              scrub: true,
-              onUpdate: (self) => {
-                console.log("Desktop SVG PROGRESS", self.progress);
-                const progress = self.progress;
-
-                // Calculate x position: stay at 50% until 75% progress, then move to 85%
-                let xPosition;
-                if (progress < 0.75) {
-                  xPosition = 50; // Stay centered until 75% progress
-                } else {
-                  // From 75% to 100% progress, move from 50% to 85%
-                  const lateProgress = (progress - 0.75) / 0.25; // 0 to 1 over the last 25%
-                  xPosition = 50 + (lateProgress * 35); // 50% to 85%
-                }
-
-                // Calculate mask size: start at 4520x7520 and end at 366x611
-                const startWidth = 4520;
-                const startHeight = 7520;
-                const endWidth = 366;
-                const endHeight = 611;
-
-                const currentWidth = startWidth - (progress * (startWidth - endWidth));
-                const currentHeight = startHeight - (progress * (startHeight - endHeight));
-
-                gsap.set(svgRefDesktop.current, {
-                  maskSize: `${currentWidth}px ${currentHeight}px`,
-                  maskPosition: `${xPosition}% calc(68% - ${progress * 18}%)`,
-                  maskRepeat: "no-repeat",
-                });
-              },
-            });
-          }
-        }
-
-        // 2. Mask container animation - starts after main animation (including header transition)
-        let maskScrollTrigger;
-        if (maskContainerRef.current) {
-          // Set initial state
-          gsap.set(maskContainerRef.current, {
-            scale: 5,
-            opacity: 0,
-            //   zIndex: -1,
-            display: "none",
-          });
-
-          maskScrollTrigger = ScrollTrigger.create({
-            trigger: wrapperRef.current,
-            start: `center+=${window.innerWidth * 0.5} center`, // Start 200px further down than center
-            end: "+=300", // 300px scroll distance
-            pin: true, // Pin the section during animation
-            //   pinSpacing: true,
-            scrub: true,
+      } else {
+        // Desktop motto ScrollTrigger
+        if (mottoRefDesktop.current) {
+          mottoScrollTriggerDesktop = ScrollTrigger.create({
+            trigger: "body",
+            start: "top-=350 center", // Start when motto is 200px from top and at center of viewport
+            end: "bottom center", // End when motto is 200px from bottom and at center of viewport
+            scrub: true, // Enable scrub for smooth reverse animation
             onUpdate: (self) => {
-              const progress = self.progress;
-              const scale = 5 - progress * 4; // From 5 to 1
-              const opacity = progress; // From 0 to 1
+              const scrollY = window.scrollY;
+              const targetScrollY = 600; // Delayed by 300px (was 350)
+              const fadeDistance = 200;
 
-              gsap.set(maskContainerRef.current, {
-                scale: scale,
-                opacity: opacity,
-                //   zIndex: progress > 0 ? 10 : -1,
-                display: progress > 0 ? "block" : "none", // Show when animation starts
-              });
-            },
-            onComplete: () => {
-              gsap.set(maskContainerRef.current, {
-                scale: 1,
-                opacity: 1,
-              });
-            },
-          });
-        }
+              console.log("ScrollY:", scrollY, "Target:", targetScrollY);
 
-        // 3. Text section animation - independent trigger
-        let textScrollTrigger;
-        if (textSectionRef.current) {
-          // Set initial state
-          gsap.set(textSectionRef.current, {
-            opacity: 0,
-            y: 50,
-          });
-
-          textScrollTrigger = ScrollTrigger.create({
-            trigger: textSectionRef.current,
-            start: "top+=450 80%", // Start 50px further down than current position
-            end: "top 20%",
-            scrub: false,
-            onEnter: () => {
-              gsap.to(textSectionRef.current, {
-                opacity: 1,
-                y: 0,
-                duration: 1,
-                ease: "power2.out",
-              });
+              if (scrollY >= targetScrollY) {
+                const progress = Math.min(
+                  (scrollY - targetScrollY) / fadeDistance,
+                  1
+                );
+                console.log("now in scrollY <= targetScrollY", progress);
+                console.log("Fade progress:", progress);
+                gsap.set(mottoRefDesktop.current, {
+                  opacity: progress, // Fade in: from 0 to 1
+                });
+              } else {
+                gsap.set(mottoRefDesktop.current, {
+                  opacity: 0, // Invisible before target scroll position
+                });
+              }
             },
           });
         }
+      }
 
-        // 4. Grid scroll progress - completely independent
-        const updateScrollProgress = () => {
-          if (!gridContainerRef.current) return;
+      let svgScrollTrigger, svgScrollTriggerDesktop;
 
-          const container = gridContainerRef.current;
-          const scrollProgress =
-            container.scrollLeft /
-            (container.scrollWidth - container.clientWidth);
-          const progressBar = document.getElementById("custom-scroll-progress");
-
-          if (progressBar) {
-            progressBar.style.width = `${scrollProgress * 100}%`;
-          }
-        };
-
-        if (gridContainerRef.current) {
-          gridContainerRef.current.addEventListener(
-            "scroll",
-            updateScrollProgress
-          );
-        }
-
-        // 5. Reverse animations for bottom section
-        let reverseTextFadeTrigger;
-        if (reverseTextRef.current) {
-          // Set initial state - text starts invisible
-          gsap.set(reverseTextRef.current, {
-            opacity: 0,
-          });
-
-          reverseTextFadeTrigger = ScrollTrigger.create({
-            trigger: reverseWrapperRef.current,
-            start: "top+=800 top", // Start 200px from the top of the reverse wrapper
-            end: "+=200", // End 400px from the top
-            scrub: true,
-            onUpdate: (self) => {
-              const progress = self.progress;
-              console.log("reverse text progress", progress);
-              // Reverse fade: from 0 to 1, but timing reversed (starts at 0.23 instead of 0.77)
-              const adjustedProgress =
-                progress < 0.77 ? 0 : (progress - 0.77) / 0.23;
-              gsap.set(reverseTextRef.current, {
-                opacity: Math.min(adjustedProgress, 1),
-              });
-            },
-          });
-        }
-
-        let reverseSvgScrollTrigger;
-        if (reverseSvgRef.current) {
-          // Set initial state - SVG starts with final mask size
-          gsap.set(reverseSvgRef.current, {
-            maskSize: "226px 376px",
-            maskPosition: "center 50%",
+      if (isMobile) {
+        // Mobile SVG ScrollTrigger
+        if (svgRef.current) {
+          gsap.set(svgRef.current, {
+            maskSize: "4520px 7520px",
+            maskPosition: "center 68%",
             maskRepeat: "no-repeat",
           });
-
-          reverseSvgScrollTrigger = ScrollTrigger.create({
-            trigger: reverseWrapperRef.current,
-            start: "top+=300 top", // Start 300px from the top of the reverse wrapper
-            end: "top+=1092 top", // End 1092px from the top (same distance as original)
+          svgScrollTrigger = ScrollTrigger.create({
+            trigger: wrapperRef.current, // Use mobile wrapper as trigger
+            start: "top-=5 top", // Start 300px from the top of the wrapper
+            end: "top+=1092 top", // End 1092px from the top (300 + 792)
             scrub: true,
             onUpdate: (self) => {
+              console.log("Mobile SVG PROGRESS", self.progress);
               const progress = self.progress;
-              // Reverse SVG animation: from small to large mask
-              const reverseProgress = 1 - progress;
-              gsap.set(reverseSvgRef.current, {
-                maskSize: `calc(4520px / ${reverseProgress * 20}) calc(7520px / ${reverseProgress * 20
+              gsap.set(svgRef.current, {
+                maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${progress * 20
                   })`,
-                maskPosition: `center calc(68% - ${reverseProgress * 18}%)`,
+                maskPosition: `center calc(68% - ${progress * 18}%)`,
                 maskRepeat: "no-repeat",
               });
             },
           });
         }
-
-        // 6. Reverse wrapper pin and animation
-        let reverseWrapperScrollTrigger;
-        if (reverseWrapperRef.current) {
-          reverseWrapperScrollTrigger = ScrollTrigger.create({
-            trigger: reverseWrapperRef.current,
-            start: "top top",
-            end: () => `+=${window.innerWidth * 2.5}`, // Same distance as original
+      } else {
+        // Desktop SVG ScrollTrigger
+        if (svgRefDesktop.current) {
+          gsap.set(svgRefDesktop.current, {
+            maskSize: "4520px 7520px",
+            maskPosition: "center 68%",
+            maskRepeat: "no-repeat",
+          });
+          svgScrollTriggerDesktop = ScrollTrigger.create({
+            trigger: wrapperRefDesktop.current, // Use desktop wrapper as trigger
+            start: "top-=5 top", // Start 300px from the top of the wrapper
+            end: "top+=1092 top", // End 1092px from the top (300 + 792)
             scrub: true,
-            pin: reverseWrapperRef.current,
-            pinSpacing: true,
-            invalidateOnRefresh: true,
             onUpdate: (self) => {
+              console.log("Desktop SVG PROGRESS", self.progress);
               const progress = self.progress;
 
-              // Reverse the progress for the bottom section
-              const reverseProgress = 1 - progress;
+              // Calculate x position: stay at 50% until 75% progress, then move to 85%
+              let xPosition;
+              if (progress < 0.75) {
+                xPosition = 50; // Stay centered until 75% progress
+              } else {
+                // From 75% to 100% progress, move from 50% to 85%
+                const lateProgress = (progress - 0.75) / 0.25; // 0 to 1 over the last 25%
+                xPosition = 50 + (lateProgress * 35); // 50% to 85%
+              }
 
-              // Only handle the video scaling effect, not header transitions
-              // The header should maintain its current state during reverse animation
+              // Calculate mask size: start at 4520x7520 and end at 366x611
+              const startWidth = 4520;
+              const startHeight = 7520;
+              const endWidth = 366;
+              const endHeight = 611;
+
+              const currentWidth = startWidth - (progress * (startWidth - endWidth));
+              const currentHeight = startHeight - (progress * (startHeight - endHeight));
+
+              gsap.set(svgRefDesktop.current, {
+                maskSize: `${currentWidth}px ${currentHeight}px`,
+                maskPosition: `${xPosition}% calc(68% - ${progress * 18}%)`,
+                maskRepeat: "no-repeat",
+              });
             },
           });
         }
+      }
 
-        // Configure ScrollTrigger
-        ScrollTrigger.config({
-          autoRefreshEvents: "visibilitychange,DOMContentLoaded,load,resize",
+      // 2. Mask container animation - starts after main animation (including header transition)
+      let maskScrollTrigger;
+      if (maskContainerRef.current) {
+        // Set initial state
+        gsap.set(maskContainerRef.current, {
+          scale: 5,
+          opacity: 0,
+          //   zIndex: -1,
+          display: "none",
         });
 
-        // Cleanup function
-        return () => {
-          // Clean up all ScrollTriggers
-          mainScrollTrigger?.kill();
-          mainScrollTriggerDesktop?.kill();
-          maskScrollTrigger?.kill();
-          textScrollTrigger?.kill();
-          textFadeTrigger?.kill();
-          mottoScrollTrigger?.kill();
-          mottoScrollTriggerDesktop?.kill();
-          svgScrollTrigger?.kill();
-          svgScrollTriggerDesktop?.kill();
-          reverseTextFadeTrigger?.kill();
-          reverseSvgScrollTrigger?.kill();
-          reverseWrapperScrollTrigger?.kill();
+        maskScrollTrigger = ScrollTrigger.create({
+          trigger: wrapperRef.current,
+          start: `center+=${window.innerWidth * 0.5} center`, // Start 200px further down than center
+          end: "+=300", // 300px scroll distance
+          pin: true, // Pin the section during animation
+          //   pinSpacing: true,
+          scrub: true,
+          onUpdate: (self) => {
+            const progress = self.progress;
+            const scale = 5 - progress * 4; // From 5 to 1
+            const opacity = progress; // From 0 to 1
 
-          // Clean up grid scroll listener
-          if (gridContainerRef.current) {
-            gridContainerRef.current.removeEventListener(
-              "scroll",
-              updateScrollProgress
-            );
-          }
+            gsap.set(maskContainerRef.current, {
+              scale: scale,
+              opacity: opacity,
+              //   zIndex: progress > 0 ? 10 : -1,
+              display: progress > 0 ? "block" : "none", // Show when animation starts
+            });
+          },
+          onComplete: () => {
+            gsap.set(maskContainerRef.current, {
+              scale: 1,
+              opacity: 1,
+            });
+          },
+        });
+      }
 
-          // Kill any remaining ScrollTriggers
-          ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-        };
-      }, 100); // 100ms delay to ensure DOM is ready
+      // 3. Text section animation - independent trigger
+      let textScrollTrigger;
+      if (textSectionRef.current) {
+        // Set initial state
+        gsap.set(textSectionRef.current, {
+          opacity: 0,
+          y: 50,
+        });
+
+        textScrollTrigger = ScrollTrigger.create({
+          trigger: textSectionRef.current,
+          start: "top+=450 80%", // Start 50px further down than current position
+          end: "top 20%",
+          scrub: false,
+          onEnter: () => {
+            gsap.to(textSectionRef.current, {
+              opacity: 1,
+              y: 0,
+              duration: 1,
+              ease: "power2.out",
+            });
+          },
+        });
+      }
+
+      // 4. Grid scroll progress - completely independent
+      const updateScrollProgress = () => {
+        if (!gridContainerRef.current) return;
+
+        const container = gridContainerRef.current;
+        const scrollProgress =
+          container.scrollLeft /
+          (container.scrollWidth - container.clientWidth);
+        const progressBar = document.getElementById("custom-scroll-progress");
+
+        if (progressBar) {
+          progressBar.style.width = `${scrollProgress * 100}%`;
+        }
+      };
+
+      if (gridContainerRef.current) {
+        gridContainerRef.current.addEventListener(
+          "scroll",
+          updateScrollProgress
+        );
+      }
+
+      // 5. Reverse animations for bottom section
+      // 5. Reverse animations for bottom section
+      let reverseTextFadeTrigger;
+      if (reverseTextRef.current) {
+        // Set initial state - text starts invisible
+        gsap.set(reverseTextRef.current, {
+          opacity: 0,
+        });
+
+        reverseTextFadeTrigger = ScrollTrigger.create({
+          trigger: reverseWrapperRef.current,
+          start: "top+=800 top", // Start 200px from the top of the reverse wrapper
+          end: "+=200", // End 400px from the top
+          scrub: true,
+          onUpdate: (self) => {
+            const progress = self.progress;
+            console.log('reverse text progress', progress);
+            // Reverse fade: from 0 to 1, but timing reversed (starts at 0.23 instead of 0.77)
+            const adjustedProgress = progress < 0.77 ? 0 : (progress - 0.77) / 0.23;
+            gsap.set(reverseTextRef.current, {
+              opacity: Math.min(adjustedProgress, 1),
+            });
+          },
+        });
+      }
+
+      let reverseSvgScrollTrigger;
+      if (reverseSvgRef.current) {
+        // Set initial state - SVG starts with final mask size
+        gsap.set(reverseSvgRef.current, {
+          maskSize: "226px 376px",
+          maskPosition: "center 50%",
+          maskRepeat: "no-repeat",
+        });
+
+        reverseSvgScrollTrigger = ScrollTrigger.create({
+          trigger: reverseWrapperRef.current,
+          start: "top+=300 top", // Start 300px from the top of the reverse wrapper
+          end: "top+=1092 top", // End 1092px from the top (same distance as original)
+          scrub: true,
+          onUpdate: (self) => {
+            const progress = self.progress;
+            // Reverse SVG animation: from small to large mask
+            const reverseProgress = 1 - progress;
+            gsap.set(reverseSvgRef.current, {
+              maskSize: `calc(4520px / ${reverseProgress * 20}) calc(7520px / ${reverseProgress * 20
+                })`,
+              maskPosition: `center calc(68% - ${reverseProgress * 18}%)`,
+              maskRepeat: "no-repeat",
+            });
+          },
+        });
+      }
+
+      // 6. Reverse wrapper pin and animation
+      let reverseWrapperScrollTrigger;
+      if (reverseWrapperRef.current) {
+        reverseWrapperScrollTrigger = ScrollTrigger.create({
+          trigger: reverseWrapperRef.current,
+          start: "top top",
+          end: () => `+=${window.innerWidth * 2.5}`, // Same distance as original
+          scrub: true,
+          pin: reverseWrapperRef.current,
+          pinSpacing: true,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const progress = self.progress;
+
+            // Reverse the progress for the bottom section
+            const reverseProgress = 1 - progress;
+
+            // Only handle the video scaling effect, not header transitions
+            // The header should maintain its current state during reverse animation
+          },
+        });
+      }
+
+      // Configure ScrollTrigger
+      ScrollTrigger.config({
+        autoRefreshEvents: "visibilitychange,DOMContentLoaded,load,resize",
+      });
+
+      // Cleanup function
+      return () => {
+        // Clean up all ScrollTriggers
+        mainScrollTrigger?.kill();
+        maskScrollTrigger?.kill();
+        textScrollTrigger?.kill();
+        textFadeTrigger?.kill();
+        mottoScrollTrigger?.kill();
+        svgScrollTrigger?.kill();
+        reverseTextFadeTrigger?.kill();
+        reverseSvgScrollTrigger?.kill();
+        reverseWrapperScrollTrigger?.kill();
+
+        // Clean up grid scroll listener
+        if (gridContainerRef.current) {
+          gridContainerRef.current.removeEventListener(
+            "scroll",
+            updateScrollProgress
+          );
+        }
+
+        // Kill any remaining ScrollTriggers
+        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      };
     }
   }, [isMobile]);
 
