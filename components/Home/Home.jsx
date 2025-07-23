@@ -13,6 +13,7 @@ import ContactModal from "../ContactModal";
 import SolutionsMenu from "../NavigationMenus/Solutions";
 import IndustriesMenu from "../NavigationMenus/Industries";
 import PartnersMenu from "../NavigationMenus/Partners";
+import BenefitsSection from "../BenefitsSection";
 
 export default function Home({
   data,
@@ -25,6 +26,7 @@ export default function Home({
 }) {
   const videoRef = useRef(null);
   const wrapperRef = useRef(null);
+  const wrapperRefDesktop = useRef(null);
   const logoWhiteRef = useRef(null);
   const navigationWhiteRef = useRef(null);
   const contactButtonRef = useRef(null);
@@ -41,10 +43,11 @@ export default function Home({
   const reverseWrapperRef = useRef(null);
   const reverseTextRef = useRef(null);
   const reverseSvgRef = useRef(null);
-
-  console.log("page data", currentData);
+  const svgRefDesktop = useRef(null);
+  const mottoRefDesktop = useRef(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   // New refs for the SVG mask section
   const maskedVideoRef = useRef(null);
@@ -83,6 +86,27 @@ export default function Home({
   };
 
   useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 1024) {
+        setIsMobile(false);
+      } else {
+        setIsMobile(true);
+      }
+    };
+
+    // Set initial state
+    handleResize();
+
+    // Add event listener for window resize
+    window.addEventListener('resize', handleResize);
+
+    // Cleanup function
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  useEffect(() => {
     if (isOpenMenu || isModalOpen || activeMenu) {
       // Prevent scrolling
       document.body.style.overflow = "hidden";
@@ -101,17 +125,20 @@ export default function Home({
     if (typeof window !== "undefined") {
       gsap.registerPlugin(ScrollTrigger);
 
+      // Kill any existing ScrollTriggers first
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+
       // Initialize header state based on current scroll position
       const initializeHeaderState = () => {
-        const wrapperElement = wrapperRef.current;
+        const wrapperElement = isMobile ? wrapperRef.current : wrapperRefDesktop.current;
         if (!wrapperElement) return;
 
         const scrollY = window.scrollY;
 
         // Calculate all animation completion points
-        const mainAnimationDistance = window.innerWidth * window.innerHeight / 100;
+        const mainAnimationDistance =
+          (window.innerWidth * window.innerHeight) / 100;
 
-        console.log('main animation distance', mainAnimationDistance);
         const mainAnimationCompleteAt = mainAnimationDistance * 0.77; // Logo transitions complete at 77%
         const headerBackgroundCompleteAt = mainAnimationDistance; // Header background completes at 100%
 
@@ -129,18 +156,10 @@ export default function Home({
         const maskStart = window.innerHeight / 2 + window.innerWidth * 0.5; // center + window.innerWidth * 0.5
         const maskDistance = 300;
 
-        console.log('mask start', maskStart);
+
         const maskCompleteAt = maskStart + maskDistance;
 
-        console.log("ScrollY:", scrollY);
-        console.log("Main animation complete at:", mainAnimationCompleteAt);
-        console.log(
-          "Header background complete at:",
-          headerBackgroundCompleteAt
-        );
-        console.log("Text fade complete at:", textFadeCompleteAt);
-        console.log("SVG complete at:", svgCompleteAt);
-        console.log("Mask complete at:", maskCompleteAt);
+
 
         // Check if we're past the main animation (logo transitions)
         if (scrollY >= mainAnimationCompleteAt) {
@@ -206,24 +225,61 @@ export default function Home({
           }
         }
 
-        // Initialize SVG animation state
-        if (svgRef.current) {
+        // Initialize SVG animation state based on current version
+        const currentSvgRef = isMobile ? svgRef.current : svgRefDesktop.current;
+        if (currentSvgRef) {
           if (scrollY >= svgCompleteAt) {
-            gsap.set(svgRef.current, {
-              maskSize: "226px 376px",
-              maskPosition: "center 50%",
-              maskRepeat: "no-repeat",
-            });
+            if (isMobile) {
+              gsap.set(currentSvgRef, {
+                maskSize: "226px 376px",
+                maskPosition: "center 50%",
+                maskRepeat: "no-repeat",
+              });
+            } else {
+              gsap.set(currentSvgRef, {
+                maskSize: "366px 611px",
+                maskPosition: "85% 50%",
+                maskRepeat: "no-repeat",
+              });
+            }
           } else if (scrollY >= svgStart) {
             const progress = (scrollY - svgStart) / svgDistance;
-            gsap.set(svgRef.current, {
-              maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${progress * 20
-                })`,
-              maskPosition: `center calc(68% - ${progress * 18}%)`,
-              maskRepeat: "no-repeat",
-            });
+
+            if (isMobile) {
+              // Mobile: use original calculation ending at 226x376
+              gsap.set(currentSvgRef, {
+                maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${progress * 20
+                  })`,
+                maskPosition: `50% calc(68% - ${progress * 18}%)`,
+                maskRepeat: "no-repeat",
+              });
+            } else {
+              // Desktop: use new calculation ending at 366x611
+              let xPosition;
+              if (progress < 0.75) {
+                xPosition = 50; // Stay centered until 75% progress
+              } else {
+                // From 75% to 100% progress, move from 50% to 85%
+                const lateProgress = (progress - 0.75) / 0.25; // 0 to 1 over the last 25%
+                xPosition = 50 + (lateProgress * 35); // 50% to 85%
+              }
+
+              const startWidth = 4520;
+              const startHeight = 7520;
+              const endWidth = 366;
+              const endHeight = 611;
+
+              const currentWidth = startWidth - (progress * (startWidth - endWidth));
+              const currentHeight = startHeight - (progress * (startHeight - endHeight));
+
+              gsap.set(currentSvgRef, {
+                maskSize: `${currentWidth}px ${currentHeight}px`,
+                maskPosition: `${xPosition}% calc(68% - ${progress * 18}%)`,
+                maskRepeat: "no-repeat",
+              });
+            }
           } else {
-            gsap.set(svgRef.current, {
+            gsap.set(currentSvgRef, {
               maskSize: "4520px 7520px",
               maskPosition: "center 68%",
               maskRepeat: "no-repeat",
@@ -246,7 +302,8 @@ export default function Home({
             gsap.set(maskContainerRef.current, {
               scale: scale,
               opacity: opacity,
-              display: "block",
+              //   zIndex: progress > 0 ? 10 : -1,
+              display: progress > 0 ? "block" : "none", // Show when animation starts
             });
           } else {
             gsap.set(maskContainerRef.current, {
@@ -261,367 +318,534 @@ export default function Home({
       // Initialize on load
       initializeHeaderState();
 
-      // Create separate, independent ScrollTriggers for each animation
+      // Small delay to ensure DOM elements are rendered
+      setTimeout(() => {
+        // 1. Combined video scaling and logo transitions - conditional based on isMobile
+        let mainScrollTrigger, mainScrollTriggerDesktop;
 
-      // 1. Combined video scaling and logo transitions - single ScrollTrigger for perfect sync
-      const mainScrollTrigger = ScrollTrigger.create({
-        trigger: wrapperRef.current,
-        start: "top top",
-        end: () => `+=${window.innerWidth * 2.5}`, // Extended to include header transition time
-        scrub: true,
-        pin: wrapperRef.current,
-        pinSpacing: true,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          const progress = self.progress;
+        if (isMobile) {
+          console.log("Creating MOBILE ScrollTriggers");
+          console.log("Mobile wrapper ref:", wrapperRef.current);
+          console.log("Mobile SVG ref:", svgRef.current);
 
-          // Video scaling and logo transitions (complete at 77% of total animation)
-          const mainProgress = Math.min(progress / 0.77, 1); // Scale progress to complete at 77%
-          if (progress <= 0.77) {
-            // Create more sudden transition around 50%
-            // Accelerate the entire transition to happen within first 5% of main progress
-            const acceleratedProgress =
-              mainProgress < 0.2
-                ? mainProgress * 10 // Complete the transition within first 5%
-                : 1; // Fully transitioned after 5%
-            console.log(
-              "accelerated",
-              acceleratedProgress,
-              "regular progress",
-              progress
-            );
-            gsap.set(logoWhiteRef.current, {
-              opacity: 1 - acceleratedProgress,
-            });
-            gsap.set(navigationWhiteRef.current, {
-              opacity: 1 - acceleratedProgress,
-            });
-            gsap.set(contactButtonRef.current, {
-              opacity: 1 - acceleratedProgress,
-            });
-            gsap.set(logoColorRef.current, { opacity: acceleratedProgress });
-            gsap.set(navigationDarkRef.current, { opacity: acceleratedProgress });
-            gsap.set(contactButtonDarkRef.current, { opacity: acceleratedProgress });
-            gsap.set(hamburgerWhiteRef.current, {
-              opacity: 1 - acceleratedProgress,
-            });
-            gsap.set(hamburgerBlackRef.current, {
-              opacity: acceleratedProgress,
-            });
+          // Mobile version ScrollTriggers
+          if (wrapperRef.current) {
+            mainScrollTrigger = ScrollTrigger.create({
+              trigger: wrapperRef.current,
+              start: "top top",
+              end: () => `+=${window.innerWidth * 2.5}`, // Extended to include header transition time
+              scrub: true,
+              pin: wrapperRef.current,
+              pinSpacing: true,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                const progress = self.progress;
 
-            // Ensure header background is transparent during video/logo animation
-            gsap.set(headerRef.current, {
-              backgroundColor: "rgba(255, 255, 255, 0)",
-              backdropFilter: "blur(0px)",
-              //   WebkitBackdropFilter: "blur(0px)",
+                // Video scaling and logo transitions (complete at 77% of total animation)
+                const mainProgress = Math.min(progress / 0.77, 1); // Scale progress to complete at 77%
+                if (progress <= 0.77) {
+                  // Create more sudden transition around 50%
+                  // Accelerate the entire transition to happen within first 5% of main progress
+                  const acceleratedProgress =
+                    mainProgress < 0.2
+                      ? mainProgress * 10 // Complete the transition within first 5%
+                      : 1; // Fully transitioned after 5%
+                  console.log(
+                    "accelerated",
+                    acceleratedProgress,
+                    "regular progress",
+                    progress
+                  );
+                  gsap.set(logoWhiteRef.current, {
+                    opacity: 1 - acceleratedProgress,
+                  });
+                  gsap.set(logoColorRef.current, { opacity: acceleratedProgress });
+                  gsap.set(hamburgerWhiteRef.current, {
+                    opacity: 1 - acceleratedProgress,
+                  });
+                  gsap.set(hamburgerBlackRef.current, {
+                    opacity: acceleratedProgress,
+                  });
+
+                  // Ensure header background is transparent during video/logo animation
+                  gsap.set(headerRef.current, {
+                    backgroundColor: "rgba(255, 255, 255, 0)",
+                    backdropFilter: "blur(0px)",
+                    //   WebkitBackdropFilter: "blur(0px)",
+                  });
+                }
+
+                // Header background transition (starts at 77%, completes at 100%)
+                if (progress > 0.77) {
+                  const headerProgress = (progress - 0.77) / 0.23; // Progress from 77% to 100%
+                  const opacity = 0.8 * headerProgress;
+                  const blur = 6 * headerProgress;
+
+                  gsap.set(headerRef.current, {
+                    backgroundColor: `rgba(255, 255, 255, ${opacity})`,
+                    backdropFilter: `blur(${blur}px)`,
+                  });
+                }
+              },
             });
           }
+        } else {
+          console.log("Creating DESKTOP ScrollTriggers");
+          console.log("Desktop wrapper ref:", wrapperRefDesktop.current);
+          console.log("Desktop SVG ref:", svgRefDesktop.current);
 
-          // Header background transition (starts at 77%, completes at 100%)
-          if (progress > 0.77) {
-            const headerProgress = (progress - 0.77) / 0.23; // Progress from 77% to 100%
-            const opacity = 0.8 * headerProgress;
-            const blur = 6 * headerProgress;
+          // Desktop version ScrollTriggers
+          if (wrapperRefDesktop.current) {
+            mainScrollTriggerDesktop = ScrollTrigger.create({
+              trigger: wrapperRefDesktop.current,
+              start: "top top",
+              end: () => `+=${window.innerWidth * 2.5}`, // Extended to include header transition time
+              scrub: true,
+              pin: wrapperRefDesktop.current,
+              pinSpacing: true,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                const progress = self.progress;
 
-            gsap.set(headerRef.current, {
-              backgroundColor: `rgba(255, 255, 255, ${opacity})`,
-              backdropFilter: `blur(${blur}px)`,
+                // Video scaling and logo transitions (complete at 77% of total animation)
+                const mainProgress = Math.min(progress / 0.77, 1); // Scale progress to complete at 77%
+                if (progress <= 0.77) {
+                  // Create more sudden transition around 50%
+                  // Accelerate the entire transition to happen within first 5% of main progress
+                  const acceleratedProgress =
+                    mainProgress < 0.2
+                      ? mainProgress * 10 // Complete the transition within first 5%
+                      : 1; // Fully transitioned after 5%
+                  console.log(
+                    "Desktop accelerated",
+                    acceleratedProgress,
+                    "regular progress",
+                    progress
+                  );
+                  gsap.set(logoWhiteRef.current, {
+                    opacity: 1 - acceleratedProgress,
+                  });
+                  gsap.set(navigationWhiteRef.current, {
+                    opacity: 1 - acceleratedProgress,
+                  });
+                  gsap.set(logoColorRef.current, { opacity: acceleratedProgress });
+                  gsap.set(hamburgerWhiteRef.current, {
+                    opacity: 1 - acceleratedProgress,
+                  });
+                  gsap.set(navigationDarkRef.current, { opacity: acceleratedProgress });
+                  gsap.set(hamburgerBlackRef.current, {
+                    opacity: acceleratedProgress,
+                  });
+                  gsap.set(contactButtonRef.current, {
+                    opacity: 1 - acceleratedProgress,
+                  });
+                  gsap.set(contactButtonDarkRef.current, { opacity: acceleratedProgress });
+
+                  // Ensure header background is transparent during video/logo animation
+                  gsap.set(headerRef.current, {
+                    backgroundColor: "rgba(255, 255, 255, 0)",
+                    backdropFilter: "blur(0px)",
+                    //   WebkitBackdropFilter: "blur(0px)",
+                  });
+                }
+
+                // Header background transition (starts at 77%, completes at 100%)
+                if (progress > 0.77) {
+                  const headerProgress = (progress - 0.77) / 0.23; // Progress from 77% to 100%
+                  const opacity = 0.8 * headerProgress;
+                  const blur = 6 * headerProgress;
+
+                  gsap.set(headerRef.current, {
+                    backgroundColor: `rgba(255, 255, 255, ${opacity})`,
+                    backdropFilter: `blur(${blur}px)`,
+                  });
+                }
+              },
             });
           }
-        },
-      });
+        }
 
-      let textFadeTrigger;
-      if (textRef.current) {
-        console.log("looking for text", textRef.current);
+        let textFadeTrigger;
+        if (textRef.current) {
+          console.log("looking for text", textRef.current);
 
-        // Set initial state
-        gsap.set(textRef.current, {
-          opacity: 1,
-        });
+          // Set initial state
+          gsap.set(textRef.current, {
+            opacity: 1,
+          });
 
-        textFadeTrigger = ScrollTrigger.create({
-          trigger: "body",
-          start: "top top",
-          end: "bottom bottom",
-          scrub: false,
-          onUpdate: (self) => {
-            const scrollY = window.scrollY;
-            const targetScrollY = 150;
-            const fadeDistance = 50;
+          textFadeTrigger = ScrollTrigger.create({
+            trigger: "body",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: false,
+            onUpdate: (self) => {
+              const scrollY = window.scrollY;
+              const targetScrollY = 150;
+              const fadeDistance = 50;
 
-            console.log("ScrollY:", scrollY, "Target:", targetScrollY);
+              console.log("ScrollY:", scrollY, "Target:", targetScrollY);
 
-            if (scrollY >= targetScrollY) {
-              const progress = Math.min(
-                (scrollY - targetScrollY) / fadeDistance,
-                1
-              );
-              console.log("now in scrollY <= targetScrollY", progress);
-              console.log("Fade progress:", progress);
-              gsap.set(textRef.current, {
-                opacity: 1 - progress,
+              if (scrollY >= targetScrollY) {
+                const progress = Math.min(
+                  (scrollY - targetScrollY) / fadeDistance,
+                  1
+                );
+                console.log("now in scrollY <= targetScrollY", progress);
+                console.log("Fade progress:", progress);
+                gsap.set(textRef.current, {
+                  opacity: 1 - progress,
+                });
+              } else {
+                gsap.set(textRef.current, {
+                  opacity: 1,
+                });
+              }
+            },
+          });
+        }
+
+        let mottoScrollTrigger, mottoScrollTriggerDesktop;
+
+        if (isMobile) {
+          // Mobile motto ScrollTrigger
+          if (mottoRef.current) {
+            mottoScrollTrigger = ScrollTrigger.create({
+              trigger: "body",
+              start: "top-=350 center", // Start when motto is 200px from top and at center of viewport
+              end: "bottom center", // End when motto is 200px from bottom and at center of viewport
+              scrub: true, // Enable scrub for smooth reverse animation
+              onUpdate: (self) => {
+                const scrollY = window.scrollY;
+                const targetScrollY = 600; // Delayed by 300px (was 350)
+                const fadeDistance = 200;
+
+                console.log("ScrollY:", scrollY, "Target:", targetScrollY);
+
+                if (scrollY >= targetScrollY) {
+                  const progress = Math.min(
+                    (scrollY - targetScrollY) / fadeDistance,
+                    1
+                  );
+                  console.log("now in scrollY <= targetScrollY", progress);
+                  console.log("Fade progress:", progress);
+                  gsap.set(mottoRef.current, {
+                    opacity: progress, // Fade in: from 0 to 1
+                  });
+                } else {
+                  gsap.set(mottoRef.current, {
+                    opacity: 0, // Invisible before target scroll position
+                  });
+                }
+              },
+            });
+          }
+        } else {
+          // Desktop motto ScrollTrigger
+          if (mottoRefDesktop.current) {
+            mottoScrollTriggerDesktop = ScrollTrigger.create({
+              trigger: "body",
+              start: "top-=350 center", // Start when motto is 200px from top and at center of viewport
+              end: "bottom center", // End when motto is 200px from bottom and at center of viewport
+              scrub: true, // Enable scrub for smooth reverse animation
+              onUpdate: (self) => {
+                const scrollY = window.scrollY;
+                const targetScrollY = 600; // Delayed by 300px (was 350)
+                const fadeDistance = 200;
+
+                console.log("ScrollY:", scrollY, "Target:", targetScrollY);
+
+                if (scrollY >= targetScrollY) {
+                  const progress = Math.min(
+                    (scrollY - targetScrollY) / fadeDistance,
+                    1
+                  );
+                  console.log("now in scrollY <= targetScrollY", progress);
+                  console.log("Fade progress:", progress);
+                  gsap.set(mottoRefDesktop.current, {
+                    opacity: progress, // Fade in: from 0 to 1
+                  });
+                } else {
+                  gsap.set(mottoRefDesktop.current, {
+                    opacity: 0, // Invisible before target scroll position
+                  });
+                }
+              },
+            });
+          }
+        }
+
+        let svgScrollTrigger, svgScrollTriggerDesktop;
+
+        if (isMobile) {
+          // Mobile SVG ScrollTrigger
+          if (svgRef.current) {
+            gsap.set(svgRef.current, {
+              maskSize: "4520px 7520px",
+              maskPosition: "center 68%",
+              maskRepeat: "no-repeat",
+            });
+            svgScrollTrigger = ScrollTrigger.create({
+              trigger: wrapperRef.current, // Use mobile wrapper as trigger
+              start: "top-=5 top", // Start 300px from the top of the wrapper
+              end: "top+=1092 top", // End 1092px from the top (300 + 792)
+              scrub: true,
+              onUpdate: (self) => {
+                console.log("Mobile SVG PROGRESS", self.progress);
+                const progress = self.progress;
+                gsap.set(svgRef.current, {
+                  maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${progress * 20
+                    })`,
+                  maskPosition: `center calc(68% - ${progress * 18}%)`,
+                  maskRepeat: "no-repeat",
+                });
+              },
+            });
+          }
+        } else {
+          // Desktop SVG ScrollTrigger
+          if (svgRefDesktop.current) {
+            gsap.set(svgRefDesktop.current, {
+              maskSize: "4520px 7520px",
+              maskPosition: "center 68%",
+              maskRepeat: "no-repeat",
+            });
+            svgScrollTriggerDesktop = ScrollTrigger.create({
+              trigger: wrapperRefDesktop.current, // Use desktop wrapper as trigger
+              start: "top-=5 top", // Start 300px from the top of the wrapper
+              end: "top+=1092 top", // End 1092px from the top (300 + 792)
+              scrub: true,
+              onUpdate: (self) => {
+                console.log("Desktop SVG PROGRESS", self.progress);
+                const progress = self.progress;
+
+                // Calculate x position: stay at 50% until 75% progress, then move to 85%
+                let xPosition;
+                if (progress < 0.75) {
+                  xPosition = 50; // Stay centered until 75% progress
+                } else {
+                  // From 75% to 100% progress, move from 50% to 85%
+                  const lateProgress = (progress - 0.75) / 0.25; // 0 to 1 over the last 25%
+                  xPosition = 50 + (lateProgress * 35); // 50% to 85%
+                }
+
+                // Calculate mask size: start at 4520x7520 and end at 366x611
+                const startWidth = 4520;
+                const startHeight = 7520;
+                const endWidth = 366;
+                const endHeight = 611;
+
+                const currentWidth = startWidth - (progress * (startWidth - endWidth));
+                const currentHeight = startHeight - (progress * (startHeight - endHeight));
+
+                gsap.set(svgRefDesktop.current, {
+                  maskSize: `${currentWidth}px ${currentHeight}px`,
+                  maskPosition: `${xPosition}% calc(68% - ${progress * 18}%)`,
+                  maskRepeat: "no-repeat",
+                });
+              },
+            });
+          }
+        }
+
+        // 2. Mask container animation - starts after main animation (including header transition)
+        let maskScrollTrigger;
+        if (maskContainerRef.current) {
+          // Set initial state
+          gsap.set(maskContainerRef.current, {
+            scale: 5,
+            opacity: 0,
+            //   zIndex: -1,
+            display: "none",
+          });
+
+          maskScrollTrigger = ScrollTrigger.create({
+            trigger: wrapperRef.current,
+            start: `center+=${window.innerWidth * 0.5} center`, // Start 200px further down than center
+            end: "+=300", // 300px scroll distance
+            pin: true, // Pin the section during animation
+            //   pinSpacing: true,
+            scrub: true,
+            onUpdate: (self) => {
+              const progress = self.progress;
+              const scale = 5 - progress * 4; // From 5 to 1
+              const opacity = progress; // From 0 to 1
+
+              gsap.set(maskContainerRef.current, {
+                scale: scale,
+                opacity: opacity,
+                //   zIndex: progress > 0 ? 10 : -1,
+                display: progress > 0 ? "block" : "none", // Show when animation starts
               });
-            } else {
-              gsap.set(textRef.current, {
+            },
+            onComplete: () => {
+              gsap.set(maskContainerRef.current, {
+                scale: 1,
                 opacity: 1,
               });
-            }
-          },
-        });
-      }
-
-      let mottoScrollTrigger;
-      if (mottoRef.current) {
-        mottoScrollTrigger = ScrollTrigger.create({
-          trigger: "body",
-          start: "top-=350 center", // Start when motto is 200px from top and at center of viewport
-          end: "bottom center", // End when motto is 200px from bottom and at center of viewport
-          scrub: true, // Enable scrub for smooth reverse animation
-          onUpdate: (self) => {
-            const scrollY = window.scrollY;
-            const targetScrollY = 600; // Delayed by 300px (was 350)
-            const fadeDistance = 200;
-
-            console.log("ScrollY:", scrollY, "Target:", targetScrollY);
-
-            if (scrollY >= targetScrollY) {
-              const progress = Math.min(
-                (scrollY - targetScrollY) / fadeDistance,
-                1
-              );
-              console.log("now in scrollY <= targetScrollY", progress);
-              console.log("Fade progress:", progress);
-              gsap.set(mottoRef.current, {
-                opacity: progress, // Fade in: from 0 to 1
-              });
-            } else {
-              gsap.set(mottoRef.current, {
-                opacity: 0, // Invisible before target scroll position
-              });
-            }
-          },
-        });
-      }
-
-      let svgScrollTrigger;
-      if (svgRef.current) {
-        gsap.set(svgRef.current, {
-          maskSize: "4520px 7520px",
-          maskPosition: "center 68%",
-          maskRepeat: "no-repeat",
-        });
-        svgScrollTrigger = ScrollTrigger.create({
-          trigger: wrapperRef.current, // Use wrapper as trigger instead of svgRef
-          start: "top-=5 top", // Start 300px from the top of the wrapper
-          end: "top+=1092 top", // End 1092px from the top (300 + 792)
-          scrub: true,
-          onUpdate: (self) => {
-            console.log("SVG PROGRESS", self.progress);
-            const progress = self.progress;
-            gsap.set(svgRef.current, {
-              maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${progress * 20
-                })`,
-              maskPosition: `center calc(68% - ${progress * 18}%)`,
-              maskRepeat: "no-repeat",
-            });
-          },
-        });
-      }
-
-      // 2. Mask container animation - starts after main animation (including header transition)
-      let maskScrollTrigger;
-      if (maskContainerRef.current) {
-        // Set initial state
-        gsap.set(maskContainerRef.current, {
-          scale: 5,
-          opacity: 0,
-          //   zIndex: -1,
-          display: "none",
-        });
-
-        maskScrollTrigger = ScrollTrigger.create({
-          trigger: wrapperRef.current,
-          start: `center+=${window.innerWidth * 0.5} center`, // Start 200px further down than center
-          end: "+=300", // 300px scroll distance
-          pin: true, // Pin the section during animation
-          //   pinSpacing: true,
-          scrub: true,
-          onUpdate: (self) => {
-            const progress = self.progress;
-            const scale = 5 - progress * 4; // From 5 to 1
-            const opacity = progress; // From 0 to 1
-
-            gsap.set(maskContainerRef.current, {
-              scale: scale,
-              opacity: opacity,
-              //   zIndex: progress > 0 ? 10 : -1,
-              display: progress > 0 ? "block" : "none", // Show when animation starts
-            });
-          },
-          onComplete: () => {
-            gsap.set(maskContainerRef.current, {
-              scale: 1,
-              opacity: 1,
-            });
-          },
-        });
-      }
-
-      // 3. Text section animation - independent trigger
-      let textScrollTrigger;
-      if (textSectionRef.current) {
-        // Set initial state
-        gsap.set(textSectionRef.current, {
-          opacity: 0,
-          y: 50,
-        });
-
-        textScrollTrigger = ScrollTrigger.create({
-          trigger: textSectionRef.current,
-          start: "top+=450 80%", // Start 50px further down than current position
-          end: "top 20%",
-          scrub: false,
-          onEnter: () => {
-            gsap.to(textSectionRef.current, {
-              opacity: 1,
-              y: 0,
-              duration: 1,
-              ease: "power2.out",
-            });
-          },
-        });
-      }
-
-      // 4. Grid scroll progress - completely independent
-      const updateScrollProgress = () => {
-        if (!gridContainerRef.current) return;
-
-        const container = gridContainerRef.current;
-        const scrollProgress =
-          container.scrollLeft /
-          (container.scrollWidth - container.clientWidth);
-        const progressBar = document.getElementById("custom-scroll-progress");
-
-        if (progressBar) {
-          progressBar.style.width = `${scrollProgress * 100}%`;
+            },
+          });
         }
-      };
 
-      if (gridContainerRef.current) {
-        gridContainerRef.current.addEventListener(
-          "scroll",
-          updateScrollProgress
-        );
-      }
+        // 3. Text section animation - independent trigger
+        let textScrollTrigger;
+        if (textSectionRef.current) {
+          // Set initial state
+          gsap.set(textSectionRef.current, {
+            opacity: 0,
+            y: 50,
+          });
 
-      // 5. Reverse animations for bottom section
-      let reverseTextFadeTrigger;
-      if (reverseTextRef.current) {
-        // Set initial state - text starts invisible
-        gsap.set(reverseTextRef.current, {
-          opacity: 0,
-        });
+          textScrollTrigger = ScrollTrigger.create({
+            trigger: textSectionRef.current,
+            start: "top+=450 80%", // Start 50px further down than current position
+            end: "top 20%",
+            scrub: false,
+            onEnter: () => {
+              gsap.to(textSectionRef.current, {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                ease: "power2.out",
+              });
+            },
+          });
+        }
 
-        reverseTextFadeTrigger = ScrollTrigger.create({
-          trigger: reverseWrapperRef.current,
-          start: "top+=800 top", // Start 200px from the top of the reverse wrapper
-          end: "+=200", // End 400px from the top
-          scrub: true,
-          onUpdate: (self) => {
-            const progress = self.progress;
-            console.log('reverse text progress', progress);
-            // Reverse fade: from 0 to 1, but timing reversed (starts at 0.23 instead of 0.77)
-            const adjustedProgress = progress < 0.77 ? 0 : (progress - 0.77) / 0.23;
-            gsap.set(reverseTextRef.current, {
-              opacity: Math.min(adjustedProgress, 1),
-            });
-          },
-        });
-      }
+        // 4. Grid scroll progress - completely independent
+        const updateScrollProgress = () => {
+          if (!gridContainerRef.current) return;
 
-      let reverseSvgScrollTrigger;
-      if (reverseSvgRef.current) {
-        // Set initial state - SVG starts with final mask size
-        gsap.set(reverseSvgRef.current, {
-          maskSize: "226px 376px",
-          maskPosition: "center 50%",
-          maskRepeat: "no-repeat",
-        });
+          const container = gridContainerRef.current;
+          const scrollProgress =
+            container.scrollLeft /
+            (container.scrollWidth - container.clientWidth);
+          const progressBar = document.getElementById("custom-scroll-progress");
 
-        reverseSvgScrollTrigger = ScrollTrigger.create({
-          trigger: reverseWrapperRef.current,
-          start: "top+=300 top", // Start 300px from the top of the reverse wrapper
-          end: "top+=1092 top", // End 1092px from the top (same distance as original)
-          scrub: true,
-          onUpdate: (self) => {
-            const progress = self.progress;
-            // Reverse SVG animation: from small to large mask
-            const reverseProgress = 1 - progress;
-            gsap.set(reverseSvgRef.current, {
-              maskSize: `calc(4520px / ${reverseProgress * 20}) calc(7520px / ${reverseProgress * 20
-                })`,
-              maskPosition: `center calc(68% - ${reverseProgress * 18}%)`,
-              maskRepeat: "no-repeat",
-            });
-          },
-        });
-      }
+          if (progressBar) {
+            progressBar.style.width = `${scrollProgress * 100}%`;
+          }
+        };
 
-      // 6. Reverse wrapper pin and animation
-      let reverseWrapperScrollTrigger;
-      if (reverseWrapperRef.current) {
-        reverseWrapperScrollTrigger = ScrollTrigger.create({
-          trigger: reverseWrapperRef.current,
-          start: "top top",
-          end: () => `+=${window.innerWidth * 2.5}`, // Same distance as original
-          scrub: true,
-          pin: reverseWrapperRef.current,
-          pinSpacing: true,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const progress = self.progress;
-
-            // Reverse the progress for the bottom section
-            const reverseProgress = 1 - progress;
-
-            // Only handle the video scaling effect, not header transitions
-            // The header should maintain its current state during reverse animation
-          },
-        });
-      }
-
-      // Configure ScrollTrigger
-      ScrollTrigger.config({
-        autoRefreshEvents: "visibilitychange,DOMContentLoaded,load,resize",
-      });
-
-      // Cleanup function
-      return () => {
-        // Clean up all ScrollTriggers
-        mainScrollTrigger?.kill();
-        maskScrollTrigger?.kill();
-        textScrollTrigger?.kill();
-        textFadeTrigger?.kill();
-        mottoScrollTrigger?.kill();
-        svgScrollTrigger?.kill();
-        reverseTextFadeTrigger?.kill();
-        reverseSvgScrollTrigger?.kill();
-        reverseWrapperScrollTrigger?.kill();
-
-        // Clean up grid scroll listener
         if (gridContainerRef.current) {
-          gridContainerRef.current.removeEventListener(
+          gridContainerRef.current.addEventListener(
             "scroll",
             updateScrollProgress
           );
         }
 
-        // Kill any remaining ScrollTriggers
-        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-      };
+        // 5. Reverse animations for bottom section
+        let reverseTextFadeTrigger;
+        if (reverseTextRef.current) {
+          // Set initial state - text starts invisible
+          gsap.set(reverseTextRef.current, {
+            opacity: 0,
+          });
+
+          reverseTextFadeTrigger = ScrollTrigger.create({
+            trigger: reverseWrapperRef.current,
+            start: "top+=800 top", // Start 200px from the top of the reverse wrapper
+            end: "+=200", // End 400px from the top
+            scrub: true,
+            onUpdate: (self) => {
+              const progress = self.progress;
+              console.log("reverse text progress", progress);
+              // Reverse fade: from 0 to 1, but timing reversed (starts at 0.23 instead of 0.77)
+              const adjustedProgress =
+                progress < 0.77 ? 0 : (progress - 0.77) / 0.23;
+              gsap.set(reverseTextRef.current, {
+                opacity: Math.min(adjustedProgress, 1),
+              });
+            },
+          });
+        }
+
+        let reverseSvgScrollTrigger;
+        if (reverseSvgRef.current) {
+          // Set initial state - SVG starts with final mask size
+          gsap.set(reverseSvgRef.current, {
+            maskSize: "226px 376px",
+            maskPosition: "center 50%",
+            maskRepeat: "no-repeat",
+          });
+
+          reverseSvgScrollTrigger = ScrollTrigger.create({
+            trigger: reverseWrapperRef.current,
+            start: "top+=300 top", // Start 300px from the top of the reverse wrapper
+            end: "top+=1092 top", // End 1092px from the top (same distance as original)
+            scrub: true,
+            onUpdate: (self) => {
+              const progress = self.progress;
+              // Reverse SVG animation: from small to large mask
+              const reverseProgress = 1 - progress;
+              gsap.set(reverseSvgRef.current, {
+                maskSize: `calc(4520px / ${reverseProgress * 20}) calc(7520px / ${reverseProgress * 20
+                  })`,
+                maskPosition: `center calc(68% - ${reverseProgress * 18}%)`,
+                maskRepeat: "no-repeat",
+              });
+            },
+          });
+        }
+
+        // 6. Reverse wrapper pin and animation
+        let reverseWrapperScrollTrigger;
+        if (reverseWrapperRef.current) {
+          reverseWrapperScrollTrigger = ScrollTrigger.create({
+            trigger: reverseWrapperRef.current,
+            start: "top top",
+            end: () => `+=${window.innerWidth * 2.5}`, // Same distance as original
+            scrub: true,
+            pin: reverseWrapperRef.current,
+            pinSpacing: true,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const progress = self.progress;
+
+              // Reverse the progress for the bottom section
+              const reverseProgress = 1 - progress;
+
+              // Only handle the video scaling effect, not header transitions
+              // The header should maintain its current state during reverse animation
+            },
+          });
+        }
+
+        // Configure ScrollTrigger
+        ScrollTrigger.config({
+          autoRefreshEvents: "visibilitychange,DOMContentLoaded,load,resize",
+        });
+
+        // Cleanup function
+        return () => {
+          // Clean up all ScrollTriggers
+          mainScrollTrigger?.kill();
+          mainScrollTriggerDesktop?.kill();
+          maskScrollTrigger?.kill();
+          textScrollTrigger?.kill();
+          textFadeTrigger?.kill();
+          mottoScrollTrigger?.kill();
+          mottoScrollTriggerDesktop?.kill();
+          svgScrollTrigger?.kill();
+          svgScrollTriggerDesktop?.kill();
+          reverseTextFadeTrigger?.kill();
+          reverseSvgScrollTrigger?.kill();
+          reverseWrapperScrollTrigger?.kill();
+
+          // Clean up grid scroll listener
+          if (gridContainerRef.current) {
+            gridContainerRef.current.removeEventListener(
+              "scroll",
+              updateScrollProgress
+            );
+          }
+
+          // Kill any remaining ScrollTriggers
+          ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+        };
+      }, 100); // 100ms delay to ensure DOM is ready
     }
-  }, []);
+  }, [isMobile]);
 
   return (
     <>
@@ -797,7 +1021,7 @@ export default function Home({
 
         {/* Mobile Menu Overlay */}
         <div
-          className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${isOpenMenu ? "translate-x-0" : "translate-x-[2000px]"
+          className={`fixed h-screen w-screen bg-[#062A45] inset-0 z-50 flex flex-col text-white transform transition-transform duration-300 ${isOpenMenu ? "translate-x-0" : "translate-x-[3000px]"
             }`}
         >
           <div className="px-8 py-[18px] flex justify-between h-[130px] items-end mb-[90px]">
@@ -955,70 +1179,131 @@ export default function Home({
         </div>
       </header>
 
-      {/* HERO SECTION */}
-      <section ref={wrapperRef} className="border border-blue-500">
-        <div className="h-[800px] max-h-screen border border-red-500 flex items-center justify-center">
-          <div ref={textRef} className="z-50">
-            <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-[900] px-[10vw] leading-tight">
-              <h2 className="text-[8vw] lg:text-[72px] lg:leading-[85px] lg:max-w-[1000px] mx-auto text-white font-[300] m-0">
-                {currentData.heroSection.fields.heading}
-              </h2>
+      {/* HERO SECTION - MOBILE */}
+      {isMobile ? (
+        <section ref={wrapperRef} className="">
+          <div className="h-[800px] max-h-screen flex items-center justify-center">
+            <div ref={textRef} className="z-50">
+              <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-[900] px-[10vw] leading-tight">
+                <h2 className="text-[8vw] lg:text-[72px] lg:leading-[85px] lg:max-w-[1000px] mx-auto text-white font-[300] m-0">
+                  {currentData.heroSection.fields.heading}
+                </h2>
+              </div>
+              <div className="absolute bottom-8 left-1/2 w-full mx-auto text-center transform -translate-x-1/2">
+                <button className="relative bg-white flex gap-x-4 items-center font-light mx-auto justify-center gap-2 text-black border-none py-2 px-8 w-[90%] max-w-[250px] rounded-full text-base cursor-pointer overflow-hidden group">
+                  <div className="absolute inset-0 bg-[#DEE9EC] bg-opacity-30 transform -translate-x-full skew-x-[-18deg] w-[100%] transition-transform duration-1000 ease-out group-hover:translate-x-[0%]"></div>
+                  <span className="relative z-10">
+                    {currentData.heroSection.fields.button}
+                  </span>
+                  <Image
+                    src="/assets/images/arrow-right.png"
+                    alt="Arrow Right"
+                    width={24}
+                    height={24}
+                    className="relative z-10 transition-transform duration-300 w-[16px] h-[16px]"
+                  />
+                </button>
+              </div>
             </div>
-            <div className="absolute bottom-8 left-1/2 w-full mx-auto text-center transform -translate-x-1/2">
-              <button className="relative bg-white flex gap-x-4 items-center font-light mx-auto justify-center gap-2 text-black border-none py-2 px-8 w-[90%] max-w-[250px] rounded-full text-base cursor-pointer overflow-hidden group">
-                <div className="absolute inset-0 bg-[#DEE9EC] bg-opacity-30 transform -translate-x-full skew-x-[-18deg] w-[100%] transition-transform duration-1000 ease-out group-hover:translate-x-[0%]"></div>
-                <span className="relative z-10">
-                  {currentData.heroSection.fields.button}
-                </span>
-                <Image
-                  src="/assets/images/arrow-right.png"
-                  alt="Arrow Right"
-                  width={24}
-                  height={24}
-                  className="relative z-10 transition-transform duration-300 w-[16px] h-[16px]"
-                />
-              </button>
+
+            <div
+              ref={mottoRef}
+              className="absolute bottom-0 h-auto px-8 py-4 border"
+            >
+              <p className="text-[24px] font-light leading-tight">
+                {currentData.hero2ndSection.fields.heading}
+              </p>
+            </div>
+            <div
+              ref={svgRef}
+              style={{
+                maskImage: "url(/assets/images/logo-mask-optimized.svg)",
+                maskSize: "4520px 7520px",
+                maskRepeat: "no-repeat",
+                WebkitMaskImage: "url(/assets/images/logo-mask-optimized.svg)",
+                WebkitMaskSize: "4520px 7520px",
+                maskPosition: "center 68%",
+              }}
+              className="relative w-full h-full select-none border border-blue-500 z-10"
+            >
+              <video
+                className="w-full h-full object-cover absolute"
+                autoPlay
+                loop
+                muted
+                playsInline
+                src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4"
+              />
             </div>
           </div>
-          <div
-            ref={mottoRef}
-            className="absolute bottom-0 h-auto px-8 py-4 border"
-          >
-            <p className="text-[24px] font-light leading-tight">
-              {currentData.hero2ndSection.fields.heading}
-            </p>
+        </section>
+      ) : (
+        /* HERO SECTION - DESKTOP */
+        <section ref={wrapperRefDesktop} className="">
+          <div className="h-[800px] max-h-screen  flex items-center justify-center">
+            <div ref={textRef} className="z-50">
+              <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-[900] px-[10vw] leading-tight">
+                <h2 className="text-[8vw] lg:text-[72px] lg:leading-[85px] lg:max-w-[1000px] mx-auto text-white font-[300] m-0">
+                  {currentData.heroSection.fields.heading}
+                </h2>
+              </div>
+              <div className="absolute bottom-8 left-1/2 w-full mx-auto text-center transform -translate-x-1/2">
+                <button className="relative bg-white flex gap-x-4 items-center font-light mx-auto justify-center gap-2 text-black border-none py-2 px-8 w-[90%] max-w-[250px] rounded-full text-base cursor-pointer overflow-hidden group">
+                  <div className="absolute inset-0 bg-[#DEE9EC] bg-opacity-30 transform -translate-x-full skew-x-[-18deg] w-[100%] transition-transform duration-1000 ease-out group-hover:translate-x-[0%]"></div>
+                  <span className="relative z-10">
+                    {currentData.heroSection.fields.button}
+                  </span>
+                  <Image
+                    src="/assets/images/arrow-right.png"
+                    alt="Arrow Right"
+                    width={24}
+                    height={24}
+                    className="relative z-10 transition-transform duration-300 w-[16px] h-[16px]"
+                  />
+                </button>
+              </div>
+            </div>
+
+            <div
+              ref={mottoRefDesktop}
+              className="absolute top-1/2 -translate-y-1/2 left-[40%] -translate-x-1/2 h-auto px-8 py-4 border"
+            >
+              <p className="text-[2.5vw] xl:text-[40px] font-light leading-tight max-w-[500px] xl:max-w-[790px]">
+                {currentData.hero2ndSection.fields.heading}
+              </p>
+            </div>
+            <div
+              ref={svgRefDesktop}
+              style={{
+                maskImage: "url(/assets/images/logo-mask-optimized.svg)",
+                maskSize: "4520px 7520px",
+                maskRepeat: "no-repeat",
+                WebkitMaskImage: "url(/assets/images/logo-mask-optimized.svg)",
+                WebkitMaskSize: "4520px 7520px",
+                maskPosition: "center 68%",
+              }}
+              className="relative w-full h-full select-none z-10"
+            >
+              <video
+                className="w-full h-full object-cover absolute"
+                autoPlay
+                loop
+                muted
+                playsInline
+                src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4"
+              />
+            </div>
           </div>
-          <div
-            ref={svgRef}
-            style={{
-              maskImage: "url(/assets/images/logo-mask-optimized.svg)",
-              maskSize: "4520px 7520px",
-              maskRepeat: "no-repeat",
-              WebkitMaskImage: "url(/assets/images/logo-mask-optimized.svg)",
-              WebkitMaskSize: "4520px 7520px",
-              maskPosition: "center 68%",
-            }}
-            className="relative w-full h-full select-none border border-blue-500 z-10"
-          >
-            <video
-              className="w-full h-full object-cover absolute"
-              autoPlay
-              loop
-              muted
-              playsInline
-              src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4"
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* SOLUTIONS */}
-      <section className=" bg-[#F8FBFB] p-8 pt-32 rounded-[2rem] lg:rounded-[0] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] lg:h-[700px] lg:bg-[#DEE9EC80]">
+      <section className="text-black bg-[#DEE9EC] p-8 pt-32 rounded-[2rem] lg:rounded-[0] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] lg:h-[700px] lg:bg-[#DEE9EC]">
         <div className="flex flex-col gap-y-8 lg:flex-row lg:gap-x-8 max-w-[1484px] mx-auto">
           {currentData.solutionsSection.fields.childItems.map((item, index) => (
             <div
               key={index}
-              className="lg:w-1/4 p-8 border bg-white shadow-lg rounded-[1rem] w-full h-full lg:h-[456px] flex flex-col hover:translate-y-[-4px] hover:bg-[#dee9ec80] transition-all duration-300 justify-between"
+              className="lg:w-1/4 p-8 border bg-white shadow-lg rounded-[1rem] w-full h-full lg:h-[456px] flex flex-col hover:translate-y-[-4px] transition-all duration-300 justify-between"
             >
               <div>
                 <Image
@@ -1052,7 +1337,7 @@ export default function Home({
       </section>
 
       {/* TRUSTED BRANDS DESKTOP */}
-      <section className="flex flex-col items-center pt-[90px] justify-center h-[402px] bg-white">
+      <section className="text-black flex flex-col items-center pt-[90px] justify-center h-[402px] bg-white">
         <div className="text-[20px] px-8 lg:text-[40px] font-[300] mb-4">
           {currentData.trustedBrandsSection.fields.heading}
         </div>
@@ -1062,46 +1347,52 @@ export default function Home({
           <div className="h-[200px] items-center flex gap-x-[80px] w-max animate-marquee">
             {/* Block 1 */}
             <div className="flex items-center gap-x-[80px]">
-              {currentData.trustedBrandsSection.fields.childItems.map((item, index) => (
-                <Link href={item.fields.url} key={index}>
-                  <Image
-                    src={`https:${item.fields.icon.fields.file.url}`}
-                    alt={item.fields.url}
-                    width={136}
-                    height={136}
-                    className="w-auto h-auto min-w-[100px] object-contain"
-                  />
-                </Link>
-              ))}
+              {currentData.trustedBrandsSection.fields.childItems.map(
+                (item, index) => (
+                  <Link href={item.fields.url} key={index}>
+                    <Image
+                      src={`https:${item.fields.icon.fields.file.url}`}
+                      alt={item.fields.url}
+                      width={136}
+                      height={136}
+                      className="w-auto h-auto min-w-[100px] object-contain"
+                    />
+                  </Link>
+                )
+              )}
             </div>
 
             {/* Block 2 */}
             <div className="flex items-center gap-x-[80px]">
-              {currentData.trustedBrandsSection.fields.childItems.map((item, index) => (
-                <Link href={item.fields.url} key={`duplicate-${index}`}>
-                  <Image
-                    src={`https:${item.fields.icon.fields.file.url}`}
-                    alt={item.fields.url}
-                    width={136}
-                    height={136}
-                    className="w-auto h-auto min-w-[100px] object-contain"
-                  />
-                </Link>
-              ))}
+              {currentData.trustedBrandsSection.fields.childItems.map(
+                (item, index) => (
+                  <Link href={item.fields.url} key={`duplicate-${index}`}>
+                    <Image
+                      src={`https:${item.fields.icon.fields.file.url}`}
+                      alt={item.fields.url}
+                      width={136}
+                      height={136}
+                      className="w-auto h-auto min-w-[100px] object-contain"
+                    />
+                  </Link>
+                )
+              )}
             </div>
 
             <div className="flex items-center gap-x-[80px]">
-              {currentData.trustedBrandsSection.fields.childItems.map((item, index) => (
-                <Link href={item.fields.url} key={`duplicate2nd-${index}`}>
-                  <Image
-                    src={`https:${item.fields.icon.fields.file.url}`}
-                    alt={item.fields.url}
-                    width={136}
-                    height={136}
-                    className="w-auto h-auto min-w-[100px] object-contain"
-                  />
-                </Link>
-              ))}
+              {currentData.trustedBrandsSection.fields.childItems.map(
+                (item, index) => (
+                  <Link href={item.fields.url} key={`duplicate2nd-${index}`}>
+                    <Image
+                      src={`https:${item.fields.icon.fields.file.url}`}
+                      alt={item.fields.url}
+                      width={136}
+                      height={136}
+                      className="w-auto h-auto min-w-[100px] object-contain"
+                    />
+                  </Link>
+                )
+              )}
             </div>
           </div>
 
@@ -1114,7 +1405,7 @@ export default function Home({
       </section>
 
       {/* AWS AWARD DESKTOP */}
-      <section className="max-lg:hidden py-[100px] bg-white p-8 h-full">
+      <section className="text-black max-lg:hidden py-[100px] bg-white p-8 h-full">
         <div
           className="flex items-center justify-center pl-[8%] gap-x-[130px] relative w-full h-[662px] bg-center bg-no-repeat overflow-hidden"
           style={{
@@ -1312,7 +1603,7 @@ export default function Home({
       </section>
 
       {/*CLOUD NATIVE MOBILE*/}
-      <section className="md:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
+      <section className="text-black md:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
           className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
           style={{
@@ -1347,7 +1638,7 @@ export default function Home({
       </section>
 
       {/*CLOUD NATIVE DESKTOP*/}
-      <section className="max-md:hidden bg-white px-8  mt-[164px] mb-[140px] flex items-center">
+      <section className="text-black max-md:hidden bg-white px-8  pt-[164px] pb-[140px] flex items-center">
         <div className="max-w-[1784px] h-[662px] flex items-center space-x-[38px] px-[32px] lg:px-[110px] xl:px-[150px] mx-auto">
           <div className="flex flex-col items-start space-y-8 w-1/2 max-w-[414px]">
             <Image
@@ -1392,7 +1683,7 @@ export default function Home({
       </section>
 
       {/*CHATBOT ACCELERATOR MOBILE*/}
-      <section className="md:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
+      <section className="text-black md:hidden bg-white p-8 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div
           className="relative w-full h-full bg-cover bg-center bg-no-repeat rounded-[1rem] overflow-hidden"
           style={{
@@ -1427,7 +1718,7 @@ export default function Home({
       </section>
 
       {/*CHATBOT ACCELERATOR DESKTOP*/}
-      <section className="max-md:hidden bg-white px-8 mb-[140px] flex items-center">
+      <section className="text-black max-md:hidden bg-white px-8 pb-[140px] flex items-center">
         <div className="max-w-[1784px] flex items-center h-[662px] space-x-[76px] px-[32px] lg:px-[110px] xl:px-[150px] mx-auto">
           <div className="flex flex-col items-start space-y-8 w-1/2 max-w-[414px]">
             <Image
@@ -1472,11 +1763,11 @@ export default function Home({
       </section>
 
       {/* CUSTOMER RATING DESKTOP */}
-      <section className="max-lg:hidden bg-white px-8 mb-[140px] flex items-center">
+      <section className="text-black max-lg:hidden bg-white px-8 pb-[140px] flex items-center">
         <div
-          className="max-w-[1484px] border-2 border-[#9E9E9E] rounded-[32px] h-[660px] xl:h-[764px] flex items-center space-x-[76px] px-[110px] xl:px-[150px] mx-auto"
+          className="max-w-[1244px] border-2 border-[#9E9E9E] rounded-[32px] h-[660px] xl:h-[764px] flex items-center space-x-[76px] px-[110px] xl:px-[150px] mx-auto"
           style={{
-            boxShadow: '0px 5px 16px -3px rgba(0, 0, 0, 0.1)'
+            boxShadow: "0px 5px 16px -3px rgba(0, 0, 0, 0.1)",
           }}
         >
           <Image
@@ -1502,15 +1793,16 @@ export default function Home({
 
             <div className="text-[18px] leading-[140%]">
               {currentData.customerRatingSection.fields.description}
-              <br /><br />
+              <br />
+              <br />
               {currentData.customerRatingSection.fields.subdescription}
             </div>
           </div>
         </div>
-      </section >
+      </section>
 
       {/* BENEFITS SECTION MOBILE */}
-      < section className="lg:hidden bg-white flex flex-col gap-y-8 p-8 pt-32 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]" >
+      <section className="text-black lg:hidden bg-white flex flex-col gap-y-8 p-8 py-32 rounded-[2rem] h-full shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)]">
         <div className=" border bg-white shadow-lg rounded-[1rem] w-full h-full flex flex-col">
           <div className="bg-[#CBDDE6] w-full relative flex items-center justify-center p-8">
             <div className="absolute inset-0 flex flex-col items-center justify-center z-10  bottom-4">
@@ -1535,10 +1827,10 @@ export default function Home({
               height={136}
               className="w-[38px] h-[38px] object-cover mb-8"
             />
-            <p className="font-light text-[29px] text-[#217598] leading-tight">
+            <p className="font-normal text-[29px] text-[#217598] leading-tight">
               {currentData.customerRatingSection.fields.heading}
             </p>
-            <p className="mt-4">
+            <p className="mt-8">
               {currentData.customerRatingSection.fields.description}
             </p>
             <p className="mt-4">
@@ -1546,7 +1838,25 @@ export default function Home({
             </p>
           </div>
         </div>
-        <div className="p-8 border bg-white shadow-lg rounded-[1rem] w-full h-full flex gap-x-8">
+
+        <div className="p-8  bg-white shadow-lg rounded-[1rem] w-full h-full flex flex-col gap-y-8">
+          <Image
+            src={`https:${currentData.benefitsSection.fields.media.fields.file.url}`}
+            alt="Star Icon"
+            width={136}
+            height={136}
+            className="w-[40px] h-[40px] object-cover"
+          />
+
+          <p className="font-normal text-[29px] text-[#217598] leading-tight">
+            {currentData.benefitsSection.fields.heading}
+          </p>
+          <p className="">
+            {currentData.benefitsSection.fields.description}
+          </p>
+        </div>
+
+        <div className="p-8 bg-white shadow-lg rounded-[1rem] w-full h-full flex gap-x-8">
           <Image
             src={`https:${currentData.benefitsSection.fields.childItems[0].fields.icon.fields.file.url}`}
             alt="Star Icon"
@@ -1567,7 +1877,7 @@ export default function Home({
           </div>
         </div>
         <div
-          className="p-8 border shadow-lg rounded-[1rem] w-full h-full flex gap-x-8"
+          className="p-8 shadow-lg rounded-[1rem] w-full h-full flex gap-x-8"
           style={{
             backgroundColor: "rgba(222, 233, 236, 0.5)",
           }}
@@ -1592,7 +1902,7 @@ export default function Home({
           </div>
         </div>
         <div
-          className="p-8 border shadow-lg rounded-[1rem] w-full h-full flex gap-x-8"
+          className="p-8 shadow-lg rounded-[1rem] w-full h-full flex gap-x-8"
           style={{
             backgroundColor: "rgba(222, 233, 236, 1)",
           }}
@@ -1617,11 +1927,19 @@ export default function Home({
           </div>
         </div>
       </section>
+
+      {/* BENEFITS SECTION DESKTOP */}
+      <BenefitsSection benefitsData={currentData.benefitsSection} />
+
       <section className="lg:flex lg:items-center lg:h-[700px] bg-[#F8FBFB] rounded-[2rem] lg:rounded-[0] shadow-[0px_-20px_5px_-5px_rgba(0,0,0,0.05)] lg:shadow-[none] overflow-hidden py-16 lg:py-0">
         <TestimonialCarousel data={currentData.partnersSection} />
       </section>
-      <section ref={reverseWrapperRef} className="relative border border-blue-500">
-        <div className="h-[800px] max-h-screen border border-red-500 flex items-center justify-center">
+
+      <section
+        ref={reverseWrapperRef}
+        className="relative"
+      >
+        <div className="h-screen  max-h-screen flex items-center justify-center">
           <div ref={reverseTextRef} className="z-50">
             <div className="absolute top-[40%] left-1/2 w-full transform -translate-x-1/2 -translate-y-1/2 text-center text-white z-[900] px-[10vw] leading-tight">
               <h2 className="text-[8vw] lg:text-[72px] lg:max-w-[1100px] mx-auto text-white font-[300] m-0 leading-tight">
@@ -1654,7 +1972,7 @@ export default function Home({
               WebkitMaskSize: "4520px 7520px",
               maskPosition: "center 68%",
             }}
-            className="relative w-full h-full select-none border border-blue-500 z-10"
+            className="relative w-full h-full select-none z-10"
           >
             <video
               className="w-full h-full object-cover absolute"
