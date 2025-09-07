@@ -1,38 +1,20 @@
-import Home from '../../components/Home/Home'
-import { getContentfulClient } from '../../lib/contentful';
+// app/[locale]/page.jsx
+import HomePage02 from "./homepage02/page";
+import { getContentfulClient } from "../../lib/contentful";
 
-
-export default async function HomePage({ params }) {
-
-  // Try to fetch data from Contentful
+export default async function Page() {
   const client = getContentfulClient();
-  const homeRes = await client.getEntries({ content_type: "homePage", include: 3 });
 
-  const headerRes = await client.getEntries({ content_type: "navigationMenu", include: 3 });
+  // Fetch the homePage02 entry with slug = "home"
+  const homeRes = await client.getEntries({
+    content_type: "homePage02",
+    "fields.slug": "home",
+    include: 3,
+    limit: 1,
+  });
 
-  const solutionsMenuRes = await client.getEntries({ 'metadata.tags.sys.id[in]': "solutionsNavMenu", include: 3 });
-  const industriesMenuRes = await client.getEntries({ 'metadata.tags.sys.id[in]': "industriesNavMenu", include: 3 });
-  const partnersMenuRes = await client.getEntries({ 'metadata.tags.sys.id[in]': "partnersNavMenu", include: 3 });
+  const page = homeRes.items[0];
+  if (!page) return <h1>Home page not found</h1>;
 
-  const contactUsRes = await client.getEntries({ content_type: 'contactUs' })
-
-  console.log(homeRes.items[0].fields.trustedBrandsSection.fields.childItems)
-
-  return (
-    <Home
-      currentData={homeRes.items[0].fields}
-      headerData={headerRes.items[0].fields}
-      contactData={contactUsRes.items[0].fields}
-      solutionsMenuData={solutionsMenuRes.items[0].fields}
-      industriesMenuData={industriesMenuRes.items[0].fields}
-      partnersMenuData={partnersMenuRes.items[0].fields}
-    />
-  )
+  return <HomePage02 page={page} />;
 }
-
-// export async function generateStaticParams() {
-//   return [
-//     { locale: 'us' },
-//     { locale: 'ca' },
-//   ]
-// }

@@ -24,7 +24,7 @@ export default async function RootLayout({ children }) {
     include: 3, // adjust depth as needed
   });
 
-  const legalData = await client.getEntry("2tcBw1PCfYgey58Mu6LpsD");
+  const legalData = await client.getEntry("3ltHVrZlQbb3Z4c1z0KIwe");
 
   return (
     <html lang="en">
@@ -32,8 +32,8 @@ export default async function RootLayout({ children }) {
         <SmoothScroll>
           <ContentfulProvider>
             {children}
-            <Footer data={footerData.items[0].fields} />
-            <LegalLine data={legalData.fields} />
+            {/* <Footer data={footerData.items[0].fields} /> */}
+            {/* <LegalLine data={legalData.fields} /> */}
           </ContentfulProvider>
         </SmoothScroll>
       </body>

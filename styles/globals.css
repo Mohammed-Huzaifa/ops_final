@@ -44,3 +44,39 @@ body {
   background: linear-gradient(to left, white 20%, transparent 100%);
 }
 
+/* Test Söhne Regular */
+@font-face {
+  font-family: "TestSohne";
+  src: url("/assets/fonts/TestSohneBreit-Buch-B.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Test Söhne Medium */
+@font-face {
+  font-family: "TestSohne";
+  src: url("/assets/fonts/TestSohneBreit-Halbfett-f645.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Test Söhne Bold */
+@font-face {
+  font-family: "TestSohne";
+  src: url("/assets/fonts/TestSohneBreit-Fett-BF.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Test Söhne Light */
+@font-face {
+  font-family: "TestSohne";
+  src: url("/assets/fonts/TestSohneBreit-Leicht-B.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
