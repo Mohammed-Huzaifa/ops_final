@@ -16,7 +16,7 @@ export default async function HomePage({ params }) {
 
   const contactUsRes = await client.getEntries({ content_type: 'contactUs' })
 
-  console.log(homeRes.items[0].fields.trustedBrandsSection.fields.childItems)
+  // console.log(homeRes.items[0].fields.trustedBrandsSection.fields.childItems)
 
   return (
     <Home
