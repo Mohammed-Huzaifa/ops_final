@@ -1,13 +1,13 @@
 // app/[locale]/homepage02/page.jsx
-import BackgroundVideo from "../../../components/HomeShared/BackgroundVideo";
-import Hero from "../../../components/Home02/Hero";
-import SolutionCards from "../../../components/Home02/SolutionCards";
-import AWS from "../../../components/Home02/AWS"; 
-import Accelerator from "../../../components/Home02/Accelerator"; 
-import SolutionTrusted from "../../../components/Home02/SolutionTrusted";
-import AwardSection from "../../../components/Home02/AwardSection";
-import UniqueApproach from "../../../components/Home02/UniqueApproach";
-import CtaSection from "../../../components/Home02/CtaSection";
+import BackgroundVideo from "../HomeShared/BackgroundVideo";
+import Hero from "../../components/Home02/Hero";
+import SolutionCards from "../../components/Home02/SolutionCards";
+import AWS from "../../components/Home02/AWS"; 
+import Accelerator from "../../components/Home02/Accelerator"; 
+import SolutionTrusted from "../../components/Home02/SolutionTrusted";
+import AwardSection from "../../components/Home02/AwardSection";
+import UniqueApproach from "../../components/Home02/UniqueApproach";
+import CtaSection from "../../components/Home02/CtaSection";
 
 export default function HomePage02({ page }) {
   const fields = page?.fields || {};

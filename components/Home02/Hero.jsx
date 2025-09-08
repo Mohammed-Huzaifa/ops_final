@@ -5,75 +5,51 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 
 export default function Hero({
   headingLine1,
-  headingLine2,
-  headingLine3,
   subheading,
   ctaLabel,
   ctaHref,
-  textAlign = "center",
   colorScheme = "light",
-  overlayOpacity = 0.55,
 }) {
-  const alignClasses =
-    textAlign === "center"
-      ? "items-center text-center"
-      : textAlign === "right"
-      ? "items-end text-right"
-      : "items-start text-left";
-
   const textColor = colorScheme === "light" ? "text-white" : "text-slate-900";
 
+  // Scroll to the outermost ancestor <section>'s next sibling
+  const handleScrollNext = (e) => {
+    e.preventDefault();
+    let cur = e.currentTarget;
+    let outermostSection = null;
+    while (cur) {
+      if (cur.tagName === "SECTION") outermostSection = cur;
+      cur = cur.parentElement;
+    }
+    const next = outermostSection?.nextElementSibling;
+    if (next) next.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center">
-      {/* Main bounding box */}
+    <section className="relative min-h-screen flex items-center">
       <div
-        className={`relative z-10 flex flex-col justify-center ${alignClasses} ${textColor}
-                    w-[1052px] h-[691px] px-6 md:px-12`}
+        className={`relative z-10 flex flex-col justify-center items-start text-left ${textColor}
+                    w-full max-w-[1184px] mx-auto
+                    pl-6 sm:pl-10 md:pl-16 lg:pl-24 xl:pl-[84px]`}
       >
-        {/* Heading Lines */}
-        <div className="flex flex-col items-start justify-center pl-[84px] pt-[90px] max-w-[969px]">
-          {headingLine1 && (
-            <motion.h1
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="text-white font-soehne text-[90px] font-light leading-[110%] fonnt-normal tracking-[1px] mb-2"
-            >
-              {headingLine1}
-            </motion.h1>
-          )}
-          {headingLine2 && (
-            <motion.h1
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
-              className="text-white font-soehne text-[90px] font-light leading-[110%] tracking-[1px] mb-2"
-            >
-              {headingLine2}
-            </motion.h1>
-          )}
-          {headingLine3 && (
-            <motion.h1
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.2, ease: "easeOut", delay: 0.4 }}
-              className="text-white font-soehne text-[90px] font-light leading-[110%] tracking-[1px]"
-            >
-              {headingLine3}
-            </motion.h1>
-          )}
-        </div>
+        {/* Heading with manual <br/> from Contentful */}
+        {headingLine1 && (
+          <motion.h1
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="text-white font-soehne text-[90px] leading-[110%] font-light tracking-[1px] mb-2"
+            dangerouslySetInnerHTML={{ __html: headingLine1 }}
+          />
+        )}
 
         {/* Subheading */}
         {subheading && (
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.4, ease: "easeOut", delay: 0.6 }}
-            className="mt-[32px] max-w-[530px] text-left pl-[84px]
-                      text-white font-['Test Söhne',sans-serif] 
-                      text-[16px] font-light leading-[160%]
-                      backdrop-blur-[20px]"
+            transition={{ duration: 1.0, ease: "easeOut", delay: 0.2 }}
+            className="mt-8 max-w-[530px] text-white font-soehne text-[16px] font-light leading-[160%]"
           >
             {typeof subheading === "string"
               ? subheading
@@ -81,29 +57,34 @@ export default function Hero({
           </motion.div>
         )}
 
-        {/* Discover how CTA */}
-        {ctaLabel && ctaHref && (
-          <motion.a
-            href={ctaHref}
+        {/* CTA + your SVG down arrow */}
+        {ctaLabel && (
+          <motion.button
+            onClick={handleScrollNext}
+            type="button"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.6, ease: "easeOut", delay: 0.8 }}
-            className="mt-6 flex items-center gap-2 text-white font-['Test Söhne Breit'] 
-                       text-[16px] font-light leading-[120%] tracking-[1px] pl-[84px]"
+            transition={{ duration: 1.0, ease: "easeOut", delay: 0.35 }}
+            className="mt-6 inline-flex items-center gap-3 text-white font-soehne
+                       text-[16px] font-light leading-[120%] tracking-[1px] cursor-pointer"
           >
-            {ctaLabel}
-            {/* Arrow Icon rotated down */}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5 rotate-180"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={1.5}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+            <span>{ctaLabel}</span>
+
+            {/* Your provided SVG (kept exactly) */}
+            <svg width="24" height="24" viewBox="0 0 24 24" className="rotate-1180">
+              <g clipPath="url(#clipL)">
+                <path
+                  d="M24.163 11.5108L12.1738 23.5L0.183594 11.5108L1.41414 10.2802L11.3732 20.2393V0H12.9744V20.2393L22.9335 10.2802L24.163 11.5108Z"
+                  fill="currentColor"
+                />
+              </g>
+              <defs>
+                <clipPath id="clipL">
+                  <rect width="24" height="24" fill="white" />
+                </clipPath>
+              </defs>
             </svg>
-          </motion.a>
+          </motion.button>
         )}
       </div>
     </section>

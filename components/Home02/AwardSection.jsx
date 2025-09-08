@@ -30,8 +30,11 @@ export default function AwardSection({ awardData }) {
       <div className="mx-auto max-w-[1428px] min-h-[520px] px-6 md:px-10 lg:px-12 flex items-center gap-10 lg:gap-16">
         {/* LEFT: Heading + Glass card */}
         <div className="flex-1">
-          {/* Heading (60/68) with subtle blur */}
-          <h2 className="text-[60px] leading-[68px] font-light">
+          {/* Heading (60/68) */}
+          <h2
+            className="text-[60px] leading-[68px] font-light"
+            style={{ fontFamily: "TestSohne, sans-serif" }}
+          >
             <span>{before}</span>
             {after && (
               <>
@@ -41,46 +44,63 @@ export default function AwardSection({ awardData }) {
             )}
           </h2>
 
-          {/* Dark glass card */}
+          {/* Card — border + hover exactly like SolutionCards */}
           <div
             className="
               mt-6 w-full max-w-[728px]
+              group relative
               rounded-[24px]
-              border border-[rgba(255,255,255,0.02)]
-              bg-[rgba(0,0,0,0.50)]
+              border border-white            /* plain white border */
+              bg-[rgba(0,0,0,0.50)]          /* keep your fill */
               shadow-[5px_5px_8px_0_rgba(0,0,0,0.3),0_0_0_1px_rgba(0,0,0,0.05)_inset]
               p-8
             "
           >
-            {/* Subheading (20px / 34px) */}
-            <div className="text-[20px] leading-[34px] text-white/90">
-              {subheading && documentToReactComponents(subheading)}
-            </div>
+            {/* hover sheen overlay (corner highlight) */}
+            <div
+              className="
+                pointer-events-none absolute inset-0 rounded-[24px]
+                opacity-0 transition-opacity duration-300 group-hover:opacity-100
+                bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]
+              "
+            />
 
-            {/* CTA (Learn more →) */}
-            {ctaLabel && (
-              <a
-                href="#"
-                className="mt-6 inline-flex items-center gap-2 text-white"
+            {/* CONTENT */}
+            <div className="relative z-10">
+              {/* Subheading (20px / 34px) */}
+              <div
+                className="text-[20px] leading-[34px] text-white/90"
+                style={{ fontFamily: "TestSohne, sans-serif" }}
               >
-                <span className="text-[16px]">{ctaLabel}</span>
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
+                {subheading && documentToReactComponents(subheading)}
+              </div>
+
+              {/* CTA (Learn more →) */}
+              {ctaLabel && (
+                <a
+                  href="#"
+                  className="mt-6 inline-flex items-center gap-2 text-white"
+                  style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
-                  <path
-                    d="M5 12h14m-7-7 7 7-7 7"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </a>
-            )}
+                  <span className="text-[16px]">{ctaLabel}</span>
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5 12h14m-7-7 7 7-7 7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </a>
+              )}
+            </div>
           </div>
         </div>
 

@@ -3,7 +3,7 @@ import LegalLine from "../components/LegalLine";
 import SmoothScroll from "../components/SmoothScroll";
 import { getContentfulClient } from "../lib/contentful";
 import { ContentfulProvider } from "../lib/ContentfulContext";
-import { Roboto } from "next/font/google";
+// import { Roboto } from "next/font/google";
 import "../styles/globals.css";
 
 export const metadata = {
@@ -12,10 +12,10 @@ export const metadata = {
     "A modern, internationalized website built with Next.js 15, Tailwind CSS, and Contentful CMS",
 };
 
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-});
+// const roboto = Roboto({
+//   subsets: ["latin"],
+//   weight: ["300", "400", "500", "700"],
+// });
 
 export default async function RootLayout({ children }) {
   const client = getContentfulClient();
@@ -28,7 +28,8 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en">
-      <body className={roboto.className}>
+      {/* className={roboto.className} */}
+      <body >
         <SmoothScroll>
           <ContentfulProvider>
             {children}

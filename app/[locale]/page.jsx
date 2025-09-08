@@ -1,5 +1,5 @@
 // app/[locale]/page.jsx
-import HomePage02 from "./homepage02/page";
+import HomePage02 from "../../components/Home02/page";
 import { getContentfulClient } from "../../lib/contentful";
 
 export default async function Page() {

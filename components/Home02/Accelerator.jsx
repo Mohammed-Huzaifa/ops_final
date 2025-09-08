@@ -9,22 +9,16 @@ export default function Accelerator({ data }) {
   const { heading, subheading } = data;
   const items = (data.items || []).map((it) => it?.fields || {});
 
-  // index currently visible in the card
   const [currentIndex, setCurrentIndex] = useState(0);
-  // previous index that will fade OUT on top
   const [prevIndex, setPrevIndex] = useState(null);
-
   const FADE_MS = 1000;
-  const darkEdge =
-    "linear-gradient(137deg, rgba(255,255,255,0.02) 10.16%, #FFFFFF 50.37%, rgba(255,255,255,0.02) 90.58%)";
 
   const onHover = (i) => {
     if (i === currentIndex) return;
-    setPrevIndex(currentIndex);   // put OLD content on an overlay
-    setCurrentIndex(i);           // render NEW content underneath immediately
+    setPrevIndex(currentIndex);
+    setCurrentIndex(i);
   };
 
-  // remove the overlay after its fade completes
   useEffect(() => {
     if (prevIndex === null) return;
     const t = setTimeout(() => setPrevIndex(null), FADE_MS);
@@ -33,65 +27,75 @@ export default function Accelerator({ data }) {
 
   return (
     <section className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-12 md:px-16 py-20 text-white">
-      {/* Headings (unchanged) */}
-      <div className="mb-10">
-        <h3 className="text-[24px] leading-[30px] font-semibold">
-          {typeof heading === "string" ? heading : documentToReactComponents(heading)}
-        </h3>
-        <h2 className="mt-2 text-[40px] leading-[56px] font-light md:whitespace-nowrap">
-          {typeof subheading === "string"
-            ? subheading
-            : documentToReactComponents(subheading)}
-        </h2>
-      </div>
+      {/* 50/50 layout */}
+      <div className="grid grid-cols-2 gap-12 items-start">
+        {/* LEFT: Heading + Subheading + Menu */}
+        <div className="flex flex-col">
+          <div className="mb-10">
+            <h3 className="text-[24px] leading-[30px] font-normal" style={{ fontFamily: "TestSohne, sans-serif" }}>
+              {typeof heading === "string" ? heading : documentToReactComponents(heading)}
+            </h3>
+            <h2 className="mt-2 text-[40px] leading-[56px] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>
+              {typeof subheading === "string" ? subheading : documentToReactComponents(subheading)}
+            </h2>
+          </div>
 
-      {/* Two columns: left menu + right card */}
-      <div className="grid grid-cols-[560px_1fr] gap-12 items-start">
-        {/* LEFT: pills sized to label (hover triggers content swap) */}
-        <div className="flex flex-col gap-6">
-          {items.map((item, i) => (
-            <button
-              key={i}
-              onMouseOver={() => onHover(i)}
-              onFocus={() => onHover(i)}
-              className="inline-flex rounded-full p-[1px] max-w-max transition-transform duration-200 hover:scale-[1.03]"
-              style={{ background: darkEdge }} // BORDER ONLY (1px) via gradient wrapper
-              aria-current={i === currentIndex}
-            >
-              <span
-                className="inline-flex h-[56px] items-center rounded-full bg-black/50
-                           px-6 md:px-7 text-[24px] leading-[30px] font-[400] whitespace-nowrap"
+          {/* Pills — reverted to plain hover/active style */}
+          <div className="flex flex-col gap-6">
+            {items.map((item, i) => (
+              <button
+                key={i}
+                onMouseEnter={() => onHover(i)}
+                onFocus={() => onHover(i)}
+                aria-current={i === currentIndex}
+                className={`inline-flex max-w-max rounded-full transition-transform duration-200 hover:scale-[1.03] ${
+                  i === currentIndex
+                    ? "border border-white bg-white/10"
+                    : "border border-transparent hover:border-white hover:bg-white/10"
+                }`}
+                style={{ fontFamily: "TestSohne, sans-serif" }}
               >
-                {item.menuLabel}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {/* RIGHT: card with cross-fade */}
-        <div className="min-w-0">
-          <div className="rounded-[24px] p-[1px]" style={{ background: darkEdge }}>
-            <div className="relative rounded-[24px] bg-black/50 overflow-hidden">
-              {/* NEW content (fades IN) */}
-              <FadeIn key={`curr-${currentIndex}`} duration={FADE_MS}>
-                <CardInner item={items[currentIndex] || {}} />
-              </FadeIn>
-
-              {/* OLD content (fades OUT on top) */}
-              {prevIndex !== null && (
-                <FadeOutOverlay key={`prev-${prevIndex}`} duration={FADE_MS}>
-                  <CardInner item={items[prevIndex] || {}} />
-                </FadeOutOverlay>
-              )}
-            </div>
+                <span className="inline-flex h-[56px] items-center rounded-full px-6 md:px-7 text-[24px] leading-[30px] font-[400] whitespace-nowrap">
+                  {item.menuLabel}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
+
+        {/* RIGHT: Card with gradient border wrapper */}
+        <div className="min-w-0">
+          <div className="relative rounded-[24px] bg-black/50 overflow-hidden min-h-[560px] md:min-h-[640px] lg:min-h-[720px] ring-1 ring-white ring-inset">
+            <FadeIn key={`curr-${currentIndex}`} duration={FADE_MS}>
+              <CardInner item={items[currentIndex] || {}} />
+            </FadeIn>
+            {prevIndex !== null && (
+              <FadeOutOverlay key={`prev-${prevIndex}`} duration={FADE_MS}>
+                <CardInner item={items[prevIndex] || {}} />
+              </FadeOutOverlay>
+            )}
+          </div>
+        </div>
+
+
       </div>
+
+      {/* Gradient only for the box */}
+      <style jsx>{`
+        .acc-card {
+          background: linear-gradient(
+            137deg,
+            rgba(255, 255, 255, 0.12) 10.16%,
+            rgba(255, 255, 255, 0.85) 50.37%,
+            rgba(255, 255, 255, 0.12) 90.58%
+          );
+        }
+      `}</style>
     </section>
   );
 }
 
-/* Fades its children from 0 -> 1 on mount (new content) */
+/* Fade in wrapper */
 function FadeIn({ duration, children }) {
   const [op, setOp] = useState(0);
   useEffect(() => {
@@ -99,16 +103,13 @@ function FadeIn({ duration, children }) {
     return () => cancelAnimationFrame(id);
   }, []);
   return (
-    <div
-      className="relative transition-opacity"
-      style={{ opacity: op, transitionDuration: `${duration}ms` }}
-    >
+    <div className="relative transition-opacity" style={{ opacity: op, transitionDuration: `${duration}ms` }}>
       {children}
     </div>
   );
 }
 
-/* Absolute overlay that fades from 1 -> 0, then unmounts (old content) */
+/* Fade out overlay */
 function FadeOutOverlay({ duration, children }) {
   const [op, setOp] = useState(1);
   useEffect(() => {
@@ -116,39 +117,40 @@ function FadeOutOverlay({ duration, children }) {
     return () => cancelAnimationFrame(id);
   }, []);
   return (
-    <div
-      className="absolute inset-0 z-10 transition-opacity pointer-events-none"
-      style={{ opacity: op, transitionDuration: `${duration}ms` }}
-    >
+    <div className="absolute inset-0 z-10 transition-opacity pointer-events-none" style={{ opacity: op, transitionDuration: `${duration}ms` }}>
       {children}
     </div>
   );
 }
 
-/* Right-card inner typography per your spec (fields unchanged) */
+/* Card content */
 function CardInner({ item }) {
+  const bullets = Array.isArray(item.bullets) ? item.bullets.slice(0, 3) : [];
+
   return (
     <div className="px-8 md:px-10 lg:px-12 py-8 md:py-10 lg:py-12">
       {item.featureTitle && (
-        <h3 className="text-[24px] leading-[30px] font-normal mb-4">
+        <h3 className="text-[24px] leading-[30px] font-normal mb-4" style={{ fontFamily: "TestSohne, sans-serif" }}>
           {item.featureTitle}
         </h3>
       )}
 
       {item.description && (
-        <div className="text-[20px] leading-[34px] mb-6">
-          {typeof item.description === "string"
-            ? item.description
-            : documentToReactComponents(item.description)}
+        <div className="text-[20px] leading-[34px] mb-6" style={{ fontFamily: "TestSohne, sans-serif" }}>
+          {typeof item.description === "string" ? item.description : documentToReactComponents(item.description)}
         </div>
       )}
 
-      {Array.isArray(item.bullets) && item.bullets.length > 0 && (
-        <ul className="list-disc list-outside pl-5 space-y-3 text-[18px] leading-[26px]">
-          {item.bullets.map((b, i) => (
-            <li key={i}>
-              {typeof b === "string" ? b : documentToReactComponents(b)}
-            </li>
+      {item.bulletLabel && (
+        <h4 className="text-[18px] leading-[26px] font-normal mb-3" style={{ fontFamily: "TestSohne, sans-serif" }}>
+          {item.bulletLabel}
+        </h4>
+      )}
+
+      {bullets.length > 0 && (
+        <ul className="list-disc list-outside pl-5 space-y-3 text-[18px] leading-[26px]" style={{ fontFamily: "TestSohne, sans-serif" }}>
+          {bullets.map((b, i) => (
+            <li key={i}>{typeof b === "string" ? b : documentToReactComponents(b)}</li>
           ))}
         </ul>
       )}

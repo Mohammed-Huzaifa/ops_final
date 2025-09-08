@@ -16,23 +16,73 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       url: c?.fields?.url || "",
     })) ?? [];
 
-  // force a line break right AFTER “world’s”
   const headingHtml = headingRaw.replace(/(world[’']s)\s+/i, "$1<wbr/> ");
 
-  // layout numbers from figma
   const CARD_W = 424;
   const GAP = 22;
-  const PEEK = 250;      // how much the 4th card peeks
-  const VISIBLE = 3;    // fully visible cards
-  const viewportWidth = CARD_W * VISIBLE + GAP * 2 + PEEK;
+  const PEEK = 250;
+  const VISIBLE = 3;
 
-  // simple index-based carousel (no scrolling lib)
+  // ---- CHANGED: clamp viewport width to total content width ----
+  const TOTAL_WIDTH = cards.length * CARD_W + Math.max(0, cards.length - 1) * GAP;
+  const DESIRED_WIDTH = CARD_W * VISIBLE + GAP * 2 + PEEK;
+  const viewportWidth = Math.min(TOTAL_WIDTH || DESIRED_WIDTH, DESIRED_WIDTH);
+  // ----------------------------------------------------------------
+
   const [index, setIndex] = React.useState(0);
   const maxIndex = Math.max(0, cards.length - VISIBLE);
   const clamp = (v) => Math.min(Math.max(v, 0), maxIndex);
   const goPrev = () => setIndex((i) => clamp(i - 1));
   const goNext = () => setIndex((i) => clamp(i + 1));
   const offset = -(index * (CARD_W + GAP));
+
+  // ---- drag + wheel support (unchanged) ----
+  const grabbingRef = React.useRef(false);
+  const gestureRef = React.useRef({ startX: 0, swiped: false });
+  const lastWheelRef = React.useRef(0);
+
+  const getClientX = (e) =>
+    "touches" in e ? (e.touches[0]?.clientX ?? 0) : e.clientX ?? 0;
+
+  const onPointerDown = (e) => {
+    grabbingRef.current = true;
+    gestureRef.current = { startX: getClientX(e), swiped: false };
+  };
+
+  const onPointerMove = (e) => {
+    if (!grabbingRef.current) return;
+    const dx = getClientX(e) - gestureRef.current.startX;
+    if (!gestureRef.current.swiped && Math.abs(dx) > 40) {
+      if (dx < 0) goNext();
+      else goPrev();
+      gestureRef.current.swiped = true;
+    }
+  };
+
+  const endDrag = () => {
+    grabbingRef.current = false;
+  };
+
+  const onClickCapture = (e) => {
+    if (gestureRef.current.swiped) {
+      e.preventDefault();
+      e.stopPropagation();
+      gestureRef.current.swiped = false;
+    }
+  };
+
+  const onWheel = (e) => {
+    const now = Date.now();
+    if (now - lastWheelRef.current < 250) return;
+    lastWheelRef.current = now;
+
+    const magX = Math.abs(e.deltaX);
+    const magY = Math.abs(e.deltaY);
+    const forward = magX >= magY ? e.deltaX > 0 : e.deltaY > 0;
+    if (forward) goNext();
+    else goPrev();
+  };
+  // ---- end drag + wheel ----
 
   /* ========= TRUSTED BRANDS (CMS) ========= */
   const trustedHeading = trustedBrandSectionData?.heading || "";
@@ -43,33 +93,46 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       alt: e?.fields?.internalTitle || "Brand",
     })) ?? [];
 
-  const loopLogos = [...logos, ...logos]; // 2× for seamless loop
+  const loopLogos = [...logos, ...logos];
 
   return (
     <>
       {/* ===== Solutions ===== */}
       <div className="w-full min-h-[1000px] pl-6 md:pl-12 lg:ml-[14rem] pr-0 py-14">
-        {/* heading (gradient text) */}
         <h2
           className="text-[60px] leading-[68px] font-light tracking-[-0.01em] max-w-[980px] mb-10 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
-          // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: headingHtml }}
+          style={{ fontFamily: "TestSohne, sans-serif" }}
         />
 
-        {/* 3 cards + 4th peeking */}
         <div className="relative">
-          <div className="overflow-hidden w-full" style={{ maxWidth: `${viewportWidth}px` }}>
+          {/* viewport */}
+          <div
+            className="overflow-hidden w-full select-none cursor-grab active:cursor-grabbing"
+            style={{ maxWidth: `${viewportWidth}px` }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerLeave={endDrag}
+            onTouchStart={onPointerDown}
+            onTouchMove={onPointerMove}
+            onTouchEnd={endDrag}
+            onWheel={onWheel}
+            onClickCapture={onClickCapture}
+          >
             <motion.ul
               className="flex"
               style={{ gap: GAP }}
               animate={{ x: offset }}
               transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
+              draggable={false}
+              onDragStart={(e) => e.preventDefault()}
             >
               {cards.map((card, i) => (
                 <li
                   key={`${card.label}-${i}`}
                   className="relative shrink-0 rounded-[24px] overflow-hidden bg-black/5"
-                  style={{ width: CARD_W, height: CARD_W }}
+                  style={{ width: CARD_W, height: CARD_W, fontFamily: "TestSohne, sans-serif" }}
                 >
                   {card.image ? (
                     <Image
@@ -78,6 +141,8 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
                       fill
                       sizes={`${CARD_W}px`}
                       className="object-cover"
+                      draggable={false}
+                      onDragStart={(e) => e.preventDefault()}
                     />
                   ) : (
                     <div className="absolute inset-0 bg-gray-100" />
@@ -103,7 +168,7 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
             </motion.ul>
           </div>
 
-          {/* borderless arrows (your SVGs, rotated) */}
+          {/* arrows */}
           <div className="mt-6 flex items-center gap-3">
             <button
               type="button"
@@ -112,7 +177,6 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
               disabled={index === 0}
               className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
             >
-              {/* left: rotate +90deg */}
               <svg width="24" height="24" viewBox="0 0 24 24" className="rotate-90">
                 <g clipPath="url(#clipL)">
                   <path
@@ -135,7 +199,6 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
               disabled={index === maxIndex}
               className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
             >
-              {/* right: rotate -90deg */}
               <svg width="24" height="24" viewBox="0 0 24 24" className="-rotate-90">
                 <g clipPath="url(#clipR)">
                   <path
@@ -157,15 +220,16 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       {/* ===== Trusted Brands ===== */}
       <div className="w-full py-12 px-6 mt-8 min-h-[400px] md:px-12">
         {trustedHeading ? (
-          <h2 className="text-[60px] leading-[68px] pb-20 font-light tracking-[-0.01em] text-center bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent">
+          <h2
+            className="text-[60px] leading-[68px] pb-20 font-light tracking-[-0.01em] text-center bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
+            style={{ fontFamily: "TestSohne, sans-serif" }}
+          >
             {trustedHeading}
           </h2>
         ) : null}
 
-        {/* Logo loop with fades on both ends */}
         {logos.length > 0 && (
           <div className="relative mt-10 overflow-x-hidden">
-            {/* fades */}
             <div
               className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 z-10"
               style={{
@@ -179,10 +243,8 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
               }}
             />
 
-            {/* viewport */}
             <div className="overflow-hidden w-full max-w-screen">
-              {/* 2× sequence for seamless marquee */}
-              <div className="marquee flex items-center gap-20">
+              <div className="marquee flex items-center gap-20 hover:paused">
                 {loopLogos.map((logo, i) => (
                   <a
                     key={`${logo.src}-${i}`}
@@ -222,6 +284,9 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
         .marquee {
           width: max-content;
           animation: marqueeX 30s linear infinite;
+        }
+        .marquee:hover {
+          animation-play-state: paused;
         }
       `}</style>
     </>
