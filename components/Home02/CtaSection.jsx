@@ -35,7 +35,7 @@ export default function CtaSection({ data }) {
             style={{
               // borderImage: "linear-gradient(137deg, rgba(18,15,63,1), rgba(89,179,228,1)) 1",
               background:
-                "linear-gradient(137deg, rgba(89,179,228,0.8) 0%, rgba(18,15,63,0.8) 10%)",
+                "linear-gradient(270deg, rgba(89, 179, 228, 1) 0%, rgba(18, 15, 63, 1) 100%)",
             }}
           />
           {/* label */}

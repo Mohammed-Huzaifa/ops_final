@@ -41,8 +41,9 @@ export default function UniqueApproach({ data }) {
     const iconUrl = it?.icon?.fields?.file?.url ? `https:${it.icon.fields.file.url}` : null;
   
     return (
-      // Plain white border + subtle hover sheen (same as Solution cards)
-      <div className="group relative rounded-2xl border border-white ml-20">
+      // Plain white border + subtle hover sheen (unchanged)
+      // Enforce consistent width/height for ALL cards
+      <div className="group relative rounded-2xl border border-white ml-20 w-full max-w-[625px]">
         {/* hover sheen overlay (corner highlight) */}
         <div
           className="
@@ -52,7 +53,7 @@ export default function UniqueApproach({ data }) {
           "
         />
   
-        <article className="relative rounded-2xl bg-black/50 shadow p-8 flex items-start gap-10">
+        <article className="relative rounded-2xl bg-black/50 shadow p-8 flex items-start gap-10 w-full max-w-[625px] h-[330px]">
           {/* Only inner content fades (unchanged) */}
           <div key={fadeKey} className="opacity-0 animate-fadeIn flex items-start gap-10 w-full">
             {iconUrl && (
@@ -81,6 +82,7 @@ export default function UniqueApproach({ data }) {
       </div>
     );
   };
+  
   
 
   return (

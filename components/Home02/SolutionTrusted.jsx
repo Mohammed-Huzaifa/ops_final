@@ -23,11 +23,10 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
   const PEEK = 250;
   const VISIBLE = 3;
 
-  // ---- CHANGED: clamp viewport width to total content width ----
+  // clamp viewport width to content width (prevents gap at the end)
   const TOTAL_WIDTH = cards.length * CARD_W + Math.max(0, cards.length - 1) * GAP;
   const DESIRED_WIDTH = CARD_W * VISIBLE + GAP * 2 + PEEK;
   const viewportWidth = Math.min(TOTAL_WIDTH || DESIRED_WIDTH, DESIRED_WIDTH);
-  // ----------------------------------------------------------------
 
   const [index, setIndex] = React.useState(0);
   const maxIndex = Math.max(0, cards.length - VISIBLE);
@@ -36,7 +35,7 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
   const goNext = () => setIndex((i) => clamp(i + 1));
   const offset = -(index * (CARD_W + GAP));
 
-  // ---- drag + wheel support (unchanged) ----
+  // drag + wheel support
   const grabbingRef = React.useRef(false);
   const gestureRef = React.useRef({ startX: 0, swiped: false });
   const lastWheelRef = React.useRef(0);
@@ -82,7 +81,6 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
     if (forward) goNext();
     else goPrev();
   };
-  // ---- end drag + wheel ----
 
   /* ========= TRUSTED BRANDS (CMS) ========= */
   const trustedHeading = trustedBrandSectionData?.heading || "";
@@ -251,7 +249,7 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
                     href={logo.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="opacity-90 hover:opacity-100 transition"
+                    className="group opacity-90 hover:opacity-100 transition"
                   >
                     {logo.src ? (
                       <Image
@@ -259,7 +257,7 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
                         alt={logo.alt || "Brand"}
                         width={180}
                         height={56}
-                        className="h-14 w-auto object-contain"
+                        className="logo-img h-14 w-auto object-contain"
                       />
                     ) : (
                       <div className="h-14 w-[180px] bg-gray-100" />
@@ -274,12 +272,8 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
 
       <style jsx>{`
         @keyframes marqueeX {
-          from {
-            transform: translateX(0);
-          }
-          to {
-            transform: translateX(-50%);
-          }
+          from { transform: translateX(0); }
+          to   { transform: translateX(-50%); }
         }
         .marquee {
           width: max-content;
@@ -287,6 +281,16 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
         }
         .marquee:hover {
           animation-play-state: paused;
+        }
+
+        /* Default logos to B/W; reveal color on hover/focus */
+        .marquee :global(.logo-img) {
+          filter: grayscale(1) saturate(0);
+          transition: filter 200ms ease;
+        }
+        .marquee .group:hover :global(.logo-img),
+        .marquee .group:focus-visible :global(.logo-img) {
+          filter: none;
         }
       `}</style>
     </>
