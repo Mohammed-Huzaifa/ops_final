@@ -1,34 +1,38 @@
-import { getPageData } from '../../lib/getPageData'
+import Home from '../../components/Home/Home'
+import { getContentfulClient } from '../../lib/contentful';
+
 
 export default async function HomePage({ params }) {
-  const { locale } = params
-  
+
   // Try to fetch data from Contentful
-  let pageData = null
-  try {
-    pageData = await getPageData({ locale, pageType: 'home' })
-  } catch (error) {
-    console.log('Using fallback content for homepage')
-  }
-  
+  const client = getContentfulClient();
+  const homeRes = await client.getEntries({ content_type: "homePage", include: 3 });
+
+  const headerRes = await client.getEntries({ content_type: "navigationMenu", include: 3 });
+
+  const solutionsMenuRes = await client.getEntries({ 'metadata.tags.sys.id[in]': "solutionsNavMenu", include: 3 });
+  const industriesMenuRes = await client.getEntries({ 'metadata.tags.sys.id[in]': "industriesNavMenu", include: 3 });
+  const partnersMenuRes = await client.getEntries({ 'metadata.tags.sys.id[in]': "partnersNavMenu", include: 3 });
+
+  const contactUsRes = await client.getEntries({ content_type: 'contactUs' })
+
+  // console.log(homeRes.items[0].fields.trustedBrandsSection.fields.childItems)
+
   return (
-    <div className="min-h-screen p-8">
-      <h1 className="text-4xl font-bold mb-4">Welcome to OpsGuru</h1>
-      <p className="text-lg text-gray-600">Region: {locale?.toUpperCase()}</p>
-      {!pageData && (
-        <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <p className="text-yellow-800">
-            This page is using fallback content. Configure Contentful to see actual content.
-          </p>
-        </div>
-      )}
-    </div>
+    <Home
+      currentData={homeRes.items[0].fields}
+      headerData={headerRes.items[0].fields}
+      contactData={contactUsRes.items[0].fields}
+      solutionsMenuData={solutionsMenuRes.items[0].fields}
+      industriesMenuData={industriesMenuRes.items[0].fields}
+      partnersMenuData={partnersMenuRes.items[0].fields}
+    />
   )
 }
 
-export async function generateStaticParams() {
-  return [
-    { locale: 'us' },
-    { locale: 'ca' },
-  ]
-}
+// export async function generateStaticParams() {
+//   return [
+//     { locale: 'us' },
+//     { locale: 'ca' },
+//   ]
+// }
