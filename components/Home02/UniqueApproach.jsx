@@ -39,39 +39,38 @@ export default function UniqueApproach({ data }) {
 
   const Card = ({ it }) => {
     const iconUrl = it?.icon?.fields?.file?.url ? `https:${it.icon.fields.file.url}` : null;
-  
+
     return (
-      // Plain white border + subtle hover sheen (unchanged)
-      // Enforce consistent width/height for ALL cards
-      <div className="group relative rounded-2xl border border-white ml-20 w-full max-w-[625px]">
-        {/* hover sheen overlay (corner highlight) */}
+      <div className="group relative rounded-2xl border border-white ml-0 xl:ml-20 w-full max-w-[625px]">
+        {/* hover sheen overlay */}
         <div
-          className="
-            pointer-events-none absolute inset-0 rounded-2xl
+          className={`pointer-events-none absolute inset-0 rounded-2xl
             opacity-0 transition-opacity duration-300 group-hover:opacity-100
-            bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]
-          "
+            bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]`}
         />
-  
-        <article className="relative rounded-2xl bg-black/50 shadow p-8 flex items-start gap-10 w-full max-w-[625px] h-[330px]">
-          {/* Only inner content fades (unchanged) */}
-          <div key={fadeKey} className="opacity-0 animate-fadeIn flex items-start gap-10 w-full">
+
+        <article
+          className={`relative rounded-2xl bg-black/50 shadow p-6 xl:p-8
+            flex items-start gap-6 xl:gap-10 w-full max-w-[625px]
+            h-auto xl:h-[330px]`}
+        >
+          <div key={fadeKey} className="opacity-0 animate-fadeIn flex items-start gap-6 xl:gap-10 w-full">
             {iconUrl && (
               <img
                 src={iconUrl}
                 alt={it?.title || "icon"}
-                className="w-[45px] h-[45px] object-contain shrink-0"
+                className="w-[36px] h-[36px] xl:w-[45px] xl:h-[45px] object-contain shrink-0"
               />
             )}
-            <div className="w-[440px] max-w-full flex flex-col items-start gap-6">
+            <div className="w-full xl:w-[440px] max-w-full flex flex-col items-start gap-4 xl:gap-6">
               <h3
-                className="text-[32px] leading-[46px] font-light"
+                className="text-[24px] leading-[34px] xl:text-[32px] xl:leading-[46px] font-light"
                 style={{ fontFamily: "TestSohne, sans-serif" }}
               >
                 {it?.title}
               </h3>
               <div
-                className="text-[18px] leading-[26px] text-white/90 [&_p]:m-0"
+                className="text-[16px] leading-[24px] xl:text-[18px] xl:leading-[26px] text-white/90 [&_p]:m-0"
                 style={{ fontFamily: "TestSohne, sans-serif" }}
               >
                 {it?.subtitle && documentToReactComponents(it.subtitle)}
@@ -82,19 +81,24 @@ export default function UniqueApproach({ data }) {
       </div>
     );
   };
-  
-  
 
   return (
     <section ref={containerRef} className="relative w-full min-h-screen py-20 text-white">
-      <div className="mx-auto w-full max-w-[1428px] px-6 md:px-12 grid grid-cols-1 md:grid-cols-[625px_minmax(0,1fr)] gap-10">
-        {/* LEFT: Sticky text — remove translate, center via full-height wrapper */}
+      <div
+        className={`mx-auto w-full max-w-[1428px] px-6 lg:px-12
+          grid grid-cols-1 xl:grid-cols-[625px_minmax(0,1fr)] gap-8 xl:gap-10`}
+      >
+        {/* LEFT (sticky only on xl+) */}
         <aside className="relative">
-          <div className="md:sticky md:top-0">
-            <div className="md:h-screen md:flex md:flex-col md:justify-center">
+          <div className="xl:sticky xl:top-0">
+            <div className="xl:h-screen xl:flex xl:flex-col xl:justify-center">
               {heading && (
                 <h2
-                  className="w-[625px] max-w-full text-[60px] leading-[68px] font-light tracking-[-0.01em]"
+                  className={`w-full xl:w-[625px]
+                    text-[36px] leading-[44px]
+                    sm:text-[44px] sm:leading-[52px]
+                    xl:text-[60px] xl:leading-[68px]
+                    font-light tracking-[-0.01em]`}
                   style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
                   {heading}
@@ -102,7 +106,10 @@ export default function UniqueApproach({ data }) {
               )}
               {subheading && (
                 <div
-                  className="mt-6 w-[525px] max-w-full text-[24px] leading-[34px] text-white/90 [&_p]:m-0 [&_strong]:font-semibold"
+                  className={`mt-4 xl:mt-6 w-full xl:w-[525px]
+                    text-[18px] leading-[26px]
+                    xl:text-[24px] xl:leading-[34px]
+                    text-white/90 [&_p]:m-0 [&_strong]:font-semibold`}
                   style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
                   {documentToReactComponents(subheading)}
@@ -112,38 +119,28 @@ export default function UniqueApproach({ data }) {
           </div>
         </aside>
 
-        {/* RIGHT: Sticky card — remove translate, center via full-height wrapper */}
-        <div className="relative hidden md:block">
-          <div className="md:sticky md:top-0">
-            <div className="md:h-screen md:flex md:items-center">
+        {/* RIGHT sticky card — only on xl+ */}
+        <div className="relative hidden xl:block">
+          <div className="xl:sticky xl:top-0">
+            <div className="xl:h-screen xl:flex xl:items-center">
               {items.length > 0 && <Card it={items[activeIndex]} />}
             </div>
           </div>
-          {/* Spacer for scroll room (keeps your step-through behavior) */}
+          {/* Spacer gives scroll room for the step-through */}
           <div style={{ height: `${items.length * 100}vh` }} />
         </div>
 
-        {/* MOBILE: stack normally */}
-        <div className="md:hidden flex flex-col gap-8">
+        {/* MOBILE/TABLET: stack cards (shown below xl) */}
+        <div className="xl:hidden flex flex-col gap-6">
           {items.map((it, idx) => (
             <Card it={it} key={idx} />
           ))}
         </div>
       </div>
 
-      {/* Fade animation */}
       <style jsx global>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 2s ease forwards;
-        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-fadeIn { animation: fadeIn 2s ease forwards; }
       `}</style>
     </section>
   );

@@ -13,13 +13,13 @@ import CtaSection from "../../components/Home02/CtaSection";
 
 // Mobile components (same props as desktop)
 import HeroMobile from "../../components/Home02/mobile/Hero.mobile";
-// import SolutionCardsMobile from "../../components/Home02/mobile/SolutionCards.mobile";
-// import AWSMobile from "../../components/Home02/mobile/AWS.mobile";
-// import AcceleratorMobile from "../../components/Home02/mobile/Accelerator.mobile";
-// import SolutionTrustedMobile from "../../components/Home02/mobile/SolutionTrusted.mobile";
-// import AwardSectionMobile from "../../components/Home02/mobile/AwardSection.mobile";
-// import UniqueApproachMobile from "../../components/Home02/mobile/UniqueApproach.mobile";
-// import CtaSectionMobile from "../../components/Home02/mobile/CtaSection.mobile";
+import SolutionCardsMobile from "../../components/Home02/mobile/SolutionCards.mobile";
+import AWSMobile from "../../components/Home02/mobile/AWS.mobile";
+import AcceleratorMobile from "../../components/Home02/mobile/Accelerator.mobile";
+import SolutionTrustedMobile from "../../components/Home02/mobile/SolutionTrusted.mobile";
+import AwardSectionMobile from "../../components/Home02/mobile/AwardSection"
+import UniqueApproachMobile from "../../components/Home02/mobile/UniqueApproach.mobile";
+import CtaSectionMobile from "../../components/Home02/mobile/CtaSection.mobile";
 
 export default function HomePage02({ page }) {
   const fields = page?.fields || {};
@@ -45,7 +45,7 @@ export default function HomePage02({ page }) {
           <SolutionCards cards={fields.solutionCardsSection?.fields?.cards || []} />
         </div>
         <div className="block md:hidden">
-          {/* <SolutionCardsMobile cards={fields.solutionCardsSection?.fields?.cards || []} /> */}
+          <SolutionCardsMobile cards={fields.solutionCardsSection?.fields?.cards || []} />
         </div>
       </section>
 
@@ -55,7 +55,7 @@ export default function HomePage02({ page }) {
           <AWS awsData={fields.awsSection?.fields} />
         </div>
         <div className="block md:hidden">
-          {/* <AWSMobile awsData={fields.awsSection?.fields} /> */}
+          <AWSMobile awsData={fields.awsSection?.fields} />
         </div>
       </section>
 
@@ -65,7 +65,7 @@ export default function HomePage02({ page }) {
           <Accelerator data={fields.acceleratorSection?.fields} />
         </div>
         <div className="block md:hidden">
-          {/* <AcceleratorMobile data={fields.acceleratorSection?.fields} /> */}
+          <AcceleratorMobile data={fields.acceleratorSection?.fields} />
         </div>
       </section>
 
@@ -79,10 +79,10 @@ export default function HomePage02({ page }) {
             />
           </div>
           <div className="block md:hidden">
-            {/* <SolutionTrustedMobile
+            <SolutionTrustedMobile
               solutionsSectionData={fields.solutionSection?.fields}
               trustedBrandSectionData={fields.trustedBrandSection?.fields}
-            /> */}
+            />
           </div>
         </div>
       </section>
@@ -93,7 +93,7 @@ export default function HomePage02({ page }) {
           <AwardSection awardData={fields.awardSection?.fields} />
         </div>
         <div className="block md:hidden">
-          {/* <AwardSectionMobile awardData={fields.awardSection?.fields} /> */}
+          <AwardSectionMobile awardData={fields.awardSection?.fields} />
         </div>
       </section>
 
@@ -103,9 +103,9 @@ export default function HomePage02({ page }) {
           {fields.uniqueApproach?.fields && <UniqueApproach data={fields.uniqueApproach.fields} />}
         </div>
         <div className="block md:hidden">
-          {/* {fields.uniqueApproach?.fields && (
-            // <UniqueApproachMobile data={fields.uniqueApproach.fields} />
-          )} */}
+          {fields.uniqueApproach?.fields && (
+            <UniqueApproachMobile data={fields.uniqueApproach.fields} />
+          )}
         </div>
       </section>
 
@@ -115,7 +115,7 @@ export default function HomePage02({ page }) {
           <CtaSection data={fields.ctaSection?.fields} />
         </div>
         <div className="block md:hidden">
-          {/* <CtaSectionMobile data={fields.ctaSection?.fields} /> */}
+          <CtaSectionMobile data={fields.ctaSection?.fields} />
         </div>
       </section>
     </main>

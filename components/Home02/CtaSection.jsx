@@ -9,37 +9,50 @@ export default function CtaSection({ data }) {
   const { heading, heading2, ctaButton, ctaHref } = data;
 
   // Force line break after "to"
-  const headingWithBreak = heading
-    ? heading.replace(/(to)\s/i, "$1<br /> ")
-    : "";
+  const headingWithBreak = heading ? heading.replace(/(to)\s/i, "$1<br /> ") : "";
 
   return (
-    <section className="relative w-full py-24 md:py-32">
-      <div className="mx-auto max-w-[1014px] flex flex-col items-center text-center ">
-        {/* Headings */}
+    <section className="relative w-full py-20 md:py-24 lg:py-32">
+      <div className="mx-auto max-w-[1014px] px-6 flex flex-col items-center text-center">
+        {/* Headings (keep desktop the same, scale down below lg) */}
         <h2
-          className="text-white font-light text-[60px] leading-[68px]"
+          className="
+            text-white font-light
+            text-[36px] leading-[44px]
+            sm:text-[44px] sm:leading-[52px]
+            md:text-[52px] md:leading-[60px]
+            lg:text-[60px] lg:leading-[68px]
+          "
           dangerouslySetInnerHTML={{ __html: headingWithBreak }}
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
 
-        {/* CTA pill with gradient background + gradient border */}
+        {/* CTA pill — hover shows a 0.5px white border */}
         <Link
           href={ctaHref || "/contact"}
-          className="group relative inline-flex h-[50px] w-[250px] mt-10 items-center justify-center rounded-[32px] transition-[transform,opacity] hover:opacity-150 active:scale-95"
+          className="
+            group relative inline-flex mt-8 lg:mt-10
+            h-[46px] w-[220px] lg:h-[50px] lg:w-[250px]
+            items-center justify-center rounded-[32px]
+            transition-[transform,opacity,border-color]
+            hover:opacity-150 active:scale-95
+            border-[0.5px] border-transparent hover:border-white
+            border-[0.5px] border-white hover:border-white
+          "
           aria-label={ctaButton || "Contact"}
         >
-          {/* overlay gradient & border */}
+          {/* gradient fill (unchanged) */}
           <span
             className="pointer-events-none absolute inset-0 rounded-[32px]"
             style={{
-              // borderImage: "linear-gradient(137deg, rgba(18,15,63,1), rgba(89,179,228,1)) 1",
               background:
-                "linear-gradient(270deg, rgba(89, 179, 228, 1) 0%, rgba(18, 15, 63, 1) 100%)",
+                    "linear-gradient(137deg, rgba(89, 179, 228, 1) 100%, rgba(18, 15, 63, 1) 100%)",
+              opacity: 0.10,
             }}
           />
           {/* label */}
-          <span className="relative text-white font-[400] tracking-[1px] text-[16px] leading-[16px]">
+          <span className="relative text-white font-[400] tracking-[1px] text-[15px] leading-[16px] lg:text-[16px]"
+          style={{ fontFamily: "TestSohne, sans-serif" }}>
             {ctaButton || "CONTACT"}
           </span>
         </Link>
