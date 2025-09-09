@@ -128,40 +128,48 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
             >
               {cards.map((card, i) => (
                 <li
-                  key={`${card.label}-${i}`}
-                  className="relative shrink-0 rounded-[24px] overflow-hidden bg-black/5"
-                  style={{ width: CARD_W, height: CARD_W, fontFamily: "TestSohne, sans-serif" }}
-                >
-                  {card.image ? (
-                    <Image
-                      src={card.image}
-                      alt={card.label || `industry-${i}`}
-                      fill
-                      sizes={`${CARD_W}px`}
-                      className="object-cover"
-                      draggable={false}
-                      onDragStart={(e) => e.preventDefault()}
-                    />
-                  ) : (
-                    <div className="absolute inset-0 bg-gray-100" />
-                  )}
-
-                  <div className="absolute bottom-4 right-5">
-                    <span className="text-white text-[24px] leading-[30px] font-normal">
-                      {card.label}
-                    </span>
-                  </div>
-
-                  {card.url ? (
-                    <a
-                      href={card.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="absolute inset-0"
-                      aria-label={card.label || `Open ${i + 1}`}
-                    />
-                  ) : null}
-                </li>
+                key={`${card.label}-${i}`}
+                className={`
+                  group relative shrink-0 overflow-hidden bg-black/5
+                  transform-gpu will-change-transform
+                  transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
+                  rounded-[24px]
+                  hover:scale-[1.03] hover:shadow-[0_28px_60px_-18px_rgba(0,0,0,0.45)]
+                  
+                `}
+                style={{ width: CARD_W, height: CARD_W, fontFamily: "TestSohne, sans-serif" }}
+              >
+                {card.image ? (
+                  <Image
+                    src={card.image}
+                    alt={card.label || `industry-${i}`}
+                    fill
+                    sizes={`${CARD_W}px`}
+                    className="object-cover"
+                    draggable={false}
+                    onDragStart={(e) => e.preventDefault()}
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-gray-100" />
+                )}
+              
+                <div className="absolute bottom-4 right-5">
+                  <span className="text-white text-[24px] leading-[30px] font-normal">
+                    {card.label}
+                  </span>
+                </div>
+              
+                {card.url ? (
+                  <a
+                    href={card.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute inset-0"
+                    aria-label={card.label || `Open ${i + 1}`}
+                  />
+                ) : null}
+              </li>
+              
               ))}
             </motion.ul>
           </div>

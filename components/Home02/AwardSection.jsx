@@ -46,23 +46,23 @@ export default function AwardSection({ awardData }) {
 
           {/* Card — border + hover exactly like SolutionCards */}
           <div
-            className="
+            className={`
               mt-6 w-full max-w-[728px]
-              group relative
+              group card relative
               rounded-[24px]
-              border border-white            /* plain white border */
-              bg-[rgba(0,0,0,0.50)]          /* keep your fill */
-              shadow-[5px_5px_8px_0_rgba(0,0,0,0.3),0_0_0_1px_rgba(0,0,0,0.05)_inset]
+              border border-white
+              bg-[rgba(0,0,0,0.50)]
+              shadow-[5px_5px_8px_0_rgba(0,0,0,0.3),_0_0_0_1px_rgba(0,0,0,0.05)_inset]
               p-8
-            "
+            `}
           >
             {/* hover sheen overlay (corner highlight) */}
             <div
-              className="
+              className={`
                 pointer-events-none absolute inset-0 rounded-[24px]
                 opacity-0 transition-opacity duration-300 group-hover:opacity-100
                 bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]
-              "
+              `}
             />
 
             {/* CONTENT */}
@@ -84,6 +84,7 @@ export default function AwardSection({ awardData }) {
                 >
                   <span className="text-[16px]">{ctaLabel}</span>
                   <svg
+                    className="arrow"
                     width="24"
                     height="24"
                     viewBox="0 0 24 24"
@@ -118,6 +119,19 @@ export default function AwardSection({ awardData }) {
           )}
         </div>
       </div>
+
+      {/* Arrow wiggle on hover of the whole card */}
+      <style jsx>{`
+        .card:hover .arrow,
+        .card:focus-within .arrow {
+          animation: arrowNudge 0.85s ease-in-out infinite;
+        }
+        @keyframes arrowNudge {
+          0% { transform: translateX(0); }
+          50% { transform: translateX(4px); }
+          100% { transform: translateX(0); }
+        }
+      `}</style>
     </section>
   );
 }

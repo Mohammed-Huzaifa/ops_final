@@ -1,3 +1,4 @@
+// components/Home02/mobile/SolutionCards.mobile.jsx
 "use client";
 
 import Image from "next/image";
@@ -5,7 +6,7 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 
 /**
  * Mobile-only solution cards.
- * Props and field names are identical to desktop:
+ * Props/fields identical to desktop:
  *  cards = [{ fields: { title, subtitle (string or richtext), ctaLabel, ctaHref, icon } }]
  */
 export default function SolutionCardsMobile({ cards = [] }) {
@@ -16,8 +17,8 @@ export default function SolutionCardsMobile({ cards = [] }) {
       {items.map((card, i) => (
         <article
           key={i}
-          className="
-            group relative
+          className={`
+            group card relative
             w-[304px] h-[358px] p-[30px_24px]
             rounded-[24px] border border-white/10
             bg-black/50
@@ -25,15 +26,15 @@ export default function SolutionCardsMobile({ cards = [] }) {
             text-white
             flex flex-col justify-between items-stretch
             overflow-hidden
-          "
+          `}
         >
           {/* sheen on hover */}
           <div
-            className="
+            className={`
               pointer-events-none absolute inset-0 rounded-[24px]
               opacity-0 transition-opacity duration-300 group-hover:opacity-100
               bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]
-            "
+            `}
           />
 
           {/* content frame — 256px column, gap 15 */}
@@ -50,7 +51,7 @@ export default function SolutionCardsMobile({ cards = [] }) {
               ) : null}
             </div>
 
-            {/* title — 24/30, weight 300 (Test Söhne Breit) */}
+            {/* title — 24/30, weight 300 */}
             <h3 className="text-[24px] leading-[30px] font-light text-white font-soehne w-full">
               {card?.title}
             </h3>
@@ -71,16 +72,16 @@ export default function SolutionCardsMobile({ cards = [] }) {
           <div className="relative z-10 flex justify-end items-center pt-6 w-full">
             <a
               href={card?.ctaHref || "#"}
-              className="
+              aria-label={card?.ctaLabel || "Learn more"}
+              className={`
                 group/cta inline-flex items-center justify-center gap-[9px]
                 h-6 min-w-[129px] whitespace-nowrap
                 text-[16px] leading-[20px] font-light tracking-[0.16px] text-white
                 font-soehne
-              "
-              aria-label={card?.ctaLabel || "Learn more"}
+              `}
             >
               <span className="truncate">{card?.ctaLabel || "Learn more"}</span>
-              <span className="inline-flex items-center justify-center w-6 h-6 shrink-0">
+              <span className="arrow inline-flex items-center justify-center w-6 h-6 shrink-0">
                 {/* arrow (same as desktop) */}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -95,6 +96,20 @@ export default function SolutionCardsMobile({ cards = [] }) {
           </div>
         </article>
       ))}
+
+      {/* Arrow wiggle on hover/tap of the whole card */}
+      <style jsx>{`
+        .card:hover .arrow,
+        .card:focus-within .arrow,
+        .card:active .arrow {
+          animation: arrowNudge 0.85s ease-in-out infinite;
+        }
+        @keyframes arrowNudge {
+          0%   { transform: translateX(0); }
+          50%  { transform: translateX(4px); }
+          100% { transform: translateX(0); }
+        }
+      `}</style>
     </div>
   );
 }

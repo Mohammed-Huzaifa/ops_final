@@ -50,8 +50,8 @@ export default function Accelerator({ data }) {
                 aria-current={i === currentIndex}
                 className={`inline-flex max-w-max rounded-full transition-transform duration-200 hover:scale-[1.03] ${
                   i === currentIndex
-                    ? "border border-white bg-white/10"
-                    : "border border-transparent hover:border-white hover:bg-white/10"
+                    ? "border border-white bg-black/50"
+                    : "border border-transparent hover:border-white hover:bg-black/10"
                 }`}
                 style={{ fontFamily: "TestSohne, sans-serif" }}
               >

@@ -111,14 +111,15 @@ export default function AcceleratorMobile({ data }) {
                   {/* BOX — border (dark glass) */}
                   <article
                     className="
-                    w-[274px]
-                    rounded-[24px]
-                    border-[1px] border-white/12           /* stronger than before */
-                    bg-black/50                            /* dark glass */
-                    shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset]
-                    backdrop-blur-[2px]
-                    px-[24px] py-[58px]
-                    flex flex-col items-start gap-[30px] "                  
+                      w-[274px] min-h-[420px]
+                      rounded-[24px]
+                      border-[1px] border-white/12
+                      bg-black/50
+                      shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset]
+                      backdrop-blur-[2px]
+                      px-[24px] py-[58px]
+                      flex flex-col items-start gap-[30px]
+                    "
                   >
                     <h4
                       className="text-[20px] leading-[28px] font-normal"

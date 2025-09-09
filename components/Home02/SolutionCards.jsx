@@ -10,40 +10,43 @@ export default function SolutionCards({ cards = [] }) {
     <section className="relative flex justify-center items-center py-20">
       {/* Wrap by default; only lock to a single row from xl and up */}
       <div
-        className="
+        className={`
           flex flex-wrap xl:flex-nowrap justify-center items-stretch gap-[13px]
           w-full
-          max-w-[1255px]               /* base width */
-          xl:max-w-[1255px]            /* keep original desktop width at 1280+ */
-          2xl:max-w-[1500px]           /* breathe on ultra-wide screens */
+          max-w-[1255px]
+          xl:max-w-[1255px]
+          2xl:max-w-[1500px]
           xl:h-[449px] mx-auto rounded-2xl
-        "
+        `}
       >
         {cardItems.map((card, index) => (
           <div
             key={index}
-            className="
-              group relative
-              w-full                        /* < md: 1 per row */
-              md:w-[calc(50%-6.5px)]        /* md–lg: 2 per row (respects 13px gap) */
-              xl:w-[304px]                  /* xl: original desktop width (4-up) */
-              2xl:w-[365px]                 /* very wide screens: widen a bit */
+            className={`
+              group card relative
+              w-full
+              md:w-[calc(50%-6.5px)]
+              xl:w-[304px]
+              2xl:w-[365px]
               h-auto xl:h-[449px]
               rounded-[24px] border border-white bg-black/50
               p-[30px_24px] flex flex-col justify-between overflow-hidden
-            "
+            `}
           >
             {/* hover sheen overlay (unchanged) */}
             <div
-              className="
+              className={`
                 pointer-events-none absolute inset-0 rounded-[24px]
                 opacity-0 transition-opacity duration-300 group-hover:opacity-100
                 bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]
-              "
+              `}
             />
 
             {/* CONTENT */}
-            <div className="relative z-10 flex flex-col items-start gap-[15px] w-full xl:w-[256px] 2xl:w-[312px]">
+            <div className={`
+              relative z-10 flex flex-col items-start gap-[15px]
+              w-full xl:w-[256px] 2xl:w-[312px]
+            `}>
               <div className="flex justify-center items-center w-[68px] h-[68px] overflow-hidden rounded-[24px]">
                 {card.icon?.fields?.file?.url ? (
                   <Image
@@ -86,7 +89,7 @@ export default function SolutionCards({ cards = [] }) {
                 aria-label={card?.ctaLabel || "CTA"}
               >
                 <span className="truncate">{card?.ctaLabel}</span>
-                <span className="relative inline-flex items-center justify-center w-6 h-6 shrink-0">
+                <span className="arrow relative inline-flex items-center justify-center w-6 h-6 shrink-0">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-6 h-6 -rotate-90 text-white" fill="currentColor">
                     <path d="M12 4a1 1 0 0 1 1 1v11.586l3.293-3.293a1 1 0 1 1 1.414 1.414l-5 5a1 1 0 0 1-1.414 0l-5-5a1 1 0 1 1 1.414-1.414L11 16.586V5a1 1 0 0 1 1-1z" />
                   </svg>
@@ -96,6 +99,19 @@ export default function SolutionCards({ cards = [] }) {
           </div>
         ))}
       </div>
+
+      {/* Arrow wiggle on hover of the whole card */}
+      <style jsx>{`
+        .card:hover .arrow,
+        .card:focus-within .arrow {
+          animation: arrowNudge 0.85s ease-in-out infinite;
+        }
+        @keyframes arrowNudge {
+          0% { transform: translateX(0); }
+          50% { transform: translateX(4px); }
+          100% { transform: translateX(0); }
+        }
+      `}</style>
     </section>
   );
 }

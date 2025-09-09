@@ -66,39 +66,6 @@ export default function Hero({
               : documentToReactComponents(subheading)}
           </motion.div>
         )}
-
-        {/* CTA + your SVG down arrow */}
-        {ctaLabel && (
-          <motion.button
-            onClick={handleScrollNext}
-            type="button"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.0, ease: "easeOut", delay: 0.35 }}
-            className="
-              mt-6 inline-flex items-center gap-3 text-white font-soehne
-              text-[15px] lg:text-[16px]             /* keep desktop the same */
-              font-light leading-[120%] tracking-[1px] cursor-pointer
-            "
-          >
-            <span>{ctaLabel}</span>
-
-            {/* Your provided SVG (kept exactly) */}
-            <svg width="24" height="24" viewBox="0 0 24 24" className="rotate-1180">
-              <g clipPath="url(#clipL)">
-                <path
-                  d="M24.163 11.5108L12.1738 23.5L0.183594 11.5108L1.41414 10.2802L11.3732 20.2393V0H12.9744V20.2393L22.9335 10.2802L24.163 11.5108Z"
-                  fill="currentColor"
-                />
-              </g>
-              <defs>
-                <clipPath id="clipL">
-                  <rect width="24" height="24" fill="white" />
-                </clipPath>
-              </defs>
-            </svg>
-          </motion.button>
-        )}
       </div>
     </section>
   );
