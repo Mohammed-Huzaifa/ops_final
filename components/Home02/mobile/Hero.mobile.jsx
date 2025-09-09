@@ -56,35 +56,6 @@ export default function HeroMobile({
               : documentToReactComponents(subheading)}
           </motion.div>
         )}
-
-        {/* spacer pushes CTA toward the bottom while keeping everything stacked */}
-        <div className="flex-1" />
-
-        {/* CTA pinned near bottom (scroll to next) */}
-        {ctaLabel && (
-          <motion.button
-            onClick={handleScrollNext}
-            type="button"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: 'easeOut', delay: 0.15 }}
-            className="inline-flex items-center gap-2 text-[16px] leading-[20px] pt-10"
-            style={{ fontFamily: 'TestSohne, sans-serif' }}
-          >
-            <span>{ctaLabel}</span>
-            {/* down arrow */}
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 4v14m0 0l-6-6m6 6l6-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </motion.button>
-        )}
       </div>
     </section>
   );
