@@ -3,6 +3,8 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import DOMPurify from "isomorphic-dompurify";
+
 
 export default function SolutionTrusted({ solutionsSectionData, trustedBrandSectionData }) {
   if (!solutionsSectionData) return null;
@@ -99,7 +101,7 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       <div className="w-full min-h-[1000px] pl-6 md:pl-12 lg:pl-[14rem] pr-0 py-14">
         <h2
           className="text-[60px] leading-[68px] font-light tracking-[-0.01em] max-w-[980px] mb-10 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
-          dangerouslySetInnerHTML={{ __html: headingHtml }}
+          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingHtml) }}
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
 

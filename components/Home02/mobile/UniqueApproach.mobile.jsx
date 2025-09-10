@@ -14,7 +14,7 @@ export default function UniqueApproachMobile({ data }) {
     [cards]
   );
 
-  // -------- Scroll index (unchanged) --------
+  // -------- Scroll index --------
   const sectionRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [fadeKey, setFadeKey] = useState(0);
@@ -35,6 +35,7 @@ export default function UniqueApproachMobile({ data }) {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, [items.length, activeIndex]);
 
@@ -45,8 +46,17 @@ export default function UniqueApproachMobile({ data }) {
   const [headerH, setHeaderH] = useState(0);
   const [fixedCardH, setFixedCardH] = useState(0);
 
-  // measure tallest card via offscreen clones
+  const [wrapperTop, setWrapperTop] = useState(0);
+  const [spacerH, setSpacerH] = useState(0);
+
+  // NEW: hydration-safe flag
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const measureRefs = useRef([]);
+  const GAP = 12;
 
   const recalc = () => {
     const h = headerRef.current?.getBoundingClientRect().height || 0;
@@ -61,8 +71,13 @@ export default function UniqueApproachMobile({ data }) {
       maxH = cardBoxRef.current?.getBoundingClientRect().height || 260;
     }
 
+    const vh = window.innerHeight || 0;
+    const totalBlockH = h + GAP + maxH;
+
     setHeaderH(Math.round(h));
     setFixedCardH(Math.round(maxH));
+    setWrapperTop(Math.max(0, Math.floor((vh - totalBlockH) / 2)));
+    setSpacerH(Math.max(0, items.length * vh - totalBlockH));
   };
 
   useEffect(() => {
@@ -81,16 +96,6 @@ export default function UniqueApproachMobile({ data }) {
     };
   }, [fadeKey, items.length]);
 
-  // Center the whole block; only control the internal gap
-  const GAP = 12; // <- adjust this for the space between heading and card
-  const vh = typeof window !== "undefined" ? window.innerHeight : 0;
-
-  const totalBlockH = headerH + GAP + fixedCardH;
-  const wrapperTop = Math.max(0, Math.floor((vh - totalBlockH) / 2)); // pure centering
-
-  // End section right after the last card
-  const spacerHeight = Math.max(0, items.length * (vh || 0) - totalBlockH);
-
   const current = items[activeIndex] || {};
 
   return (
@@ -100,8 +105,8 @@ export default function UniqueApproachMobile({ data }) {
       aria-label="Unique Approach (Mobile)"
     >
       <div className="mx-auto w-full max-w-[390px] px-4">
-        {/* ONE sticky wrapper (keeps header + card together, centered) */}
-        <div className="sticky z-10" style={{ top: wrapperTop }}>
+        {/* ONE sticky wrapper */}
+        <div className="sticky z-10" style={{ top: mounted ? wrapperTop : 0 }}>
           {/* Header */}
           <div ref={headerRef} className="pb-12">
             {heading && (
@@ -127,17 +132,17 @@ export default function UniqueApproachMobile({ data }) {
             )}
           </div>
 
-          {/* Card (constant height across steps) */}
+          {/* Card */}
           <div ref={cardBoxRef} style={{ marginTop: GAP }}>
             <CardMobile key={fadeKey} item={current} fixedH={fixedCardH} />
           </div>
         </div>
 
-        {/* Spacer drives step-through and ends right after last card */}
-        <div style={{ height: `${spacerHeight}px` }} />
+        {/* Spacer */}
+        <div style={{ height: mounted ? `${spacerH}px` : "0px" }} />
       </div>
 
-      {/* Hidden measurers to compute tallest card */}
+      {/* Hidden measurers */}
       <div className="absolute -left-[9999px] top-0 w-[360px] pointer-events-none select-none">
         {items.map((it, i) => (
           <div
@@ -198,7 +203,7 @@ function CardMobile({ item = {}, fixedH }) {
   );
 }
 
-/** Icon + Title row (26px icon, 20/28 title, 12px gap) */
+/** Icon + Title row */
 function HeaderRow({ item = {} }) {
   const iconUrl = item?.icon?.fields?.file?.url ? `https:${item.icon.fields.file.url}` : null;
 

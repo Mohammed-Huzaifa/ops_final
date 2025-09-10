@@ -2,6 +2,8 @@
 "use client";
 
 import Link from "next/link";
+import DOMPurify from "isomorphic-dompurify";
+
 
 export default function CtaSection({ data }) {
   if (!data) return null;
@@ -23,7 +25,7 @@ export default function CtaSection({ data }) {
             md:text-[52px] md:leading-[60px]
             lg:text-[60px] lg:leading-[68px]
           "
-          dangerouslySetInnerHTML={{ __html: headingWithBreak }}
+          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingWithBreak) }}
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
 

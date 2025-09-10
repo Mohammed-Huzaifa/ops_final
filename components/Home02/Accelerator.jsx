@@ -125,35 +125,72 @@ function FadeOutOverlay({ duration, children }) {
 
 /* Card content */
 function CardInner({ item }) {
-  const bullets = Array.isArray(item.bullets) ? item.bullets.slice(0, 3) : [];
+  // Normalize lists (accept array or comma-separated string)
+  const toList = (v) =>
+    Array.isArray(v)
+      ? v
+      : typeof v === "string"
+      ? v
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+
+  const subs = toList(item.bulletsSub);     // NEW: short prefixes (e.g., "Fast-track your market presence:")
+  const bodies = toList(item.bullets).slice(0, 3); // keep your existing cap at 3 items
+
+  // Pair by index; prefer the longer of the two so we don't miss items
+  const max = Math.max(subs.length, bodies.length);
 
   return (
     <div className="px-8 md:px-10 lg:px-12 py-8 md:py-10 lg:py-12">
       {item.featureTitle && (
-        <h3 className="text-[24px] leading-[30px] font-normal mb-4" style={{ fontFamily: "TestSohne, sans-serif" }}>
+        <h3
+          className="text-[24px] leading-[30px] font-normal mb-4"
+          style={{ fontFamily: "TestSohne, sans-serif" }}
+        >
           {item.featureTitle}
         </h3>
       )}
 
       {item.description && (
-        <div className="text-[20px] leading-[34px] mb-6" style={{ fontFamily: "TestSohne, sans-serif" }}>
-          {typeof item.description === "string" ? item.description : documentToReactComponents(item.description)}
+        <div
+          className="text-[20px] leading-[34px] mb-6"
+          style={{ fontFamily: "TestSohne, sans-serif" }}
+        >
+          {typeof item.description === "string"
+            ? item.description
+            : documentToReactComponents(item.description)}
         </div>
       )}
 
       {item.bulletLabel && (
-        <h4 className="text-[18px] leading-[26px] font-normal mb-3" style={{ fontFamily: "TestSohne, sans-serif" }}>
+        <h4
+          className="text-[18px] leading-[26px] font-bold mb-3"
+          style={{ fontFamily: "TestSohne, sans-serif" }}
+        >
           {item.bulletLabel}
         </h4>
       )}
 
-      {bullets.length > 0 && (
-        <ul className="list-disc list-outside pl-5 space-y-3 text-[18px] leading-[26px]" style={{ fontFamily: "TestSohne, sans-serif" }}>
-          {bullets.map((b, i) => (
-            <li key={i}>{typeof b === "string" ? b : documentToReactComponents(b)}</li>
-          ))}
+      {max > 0 && (
+        <ul
+          className="list-disc list-outside pl-5 space-y-3 text-[18px] leading-[26px]"
+          style={{ fontFamily: "TestSohne, sans-serif" }}
+        >
+          {Array.from({ length: max }).map((_, i) => {
+            const sub = (subs[i] || "").replace(/:+$/, ""); // ensure single colon
+            const body = bodies[i] || "";
+            return (
+              <li key={i}>
+                {sub && <strong className="font-bold">{sub}:</strong>}{" "}
+                {body}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
   );
 }
+

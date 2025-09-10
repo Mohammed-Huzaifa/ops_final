@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+import DOMPurify from "isomorphic-dompurify";
 
 export default function Hero({
   headingLine1,
@@ -45,7 +46,7 @@ export default function Hero({
               font-light tracking-[1px] mb-2
               max-w-full break-words                  /* prevent overflow on narrower desktops */
             "
-            dangerouslySetInnerHTML={{ __html: headingLine1 }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingLine1) }}
           />
         )}
 
