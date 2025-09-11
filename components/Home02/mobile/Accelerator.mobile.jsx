@@ -6,38 +6,39 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 export default function AcceleratorMobile({ data }) {
   if (!data) return null;
 
-  const { subheading } = data; // use CMS subheading on mobile
+  const { subheading } = data;
   const items = useMemo(() => (data.items || []).map((it) => it?.fields || {}), [data]);
 
-  // sizes from Figma
-  const SLIDE_W = 274; // pill width == box width
-  const GAP = 20;      // space between slides
+  const SLIDE_W = 274;
+  const GAP = 20;
 
-  // viewport = full-bleed screen width minus left gutter (24px),
-  // so the right side lands on the screen edge (true peek).
-  const [viewportW, setViewportW] = useState(360); // initial safe fallback
+  const [idx, setIdx] = useState(0);
+  const trackRef = useRef(null);
+
+  // viewport width respects container padding (px-6 = 24px each side)
+  const [viewportW, setViewportW] = useState(0);
   useEffect(() => {
-    const calc = () => setViewportW(Math.max(300, window.innerWidth - 24)); // 24px left gutter
+    const calc = () => {
+      const vw = window.innerWidth || 360;
+      const contentW = vw - 48; // subtract container padding
+      const peek = Math.max(0, contentW - SLIDE_W);
+      setViewportW(SLIDE_W + peek);
+    };
     calc();
     window.addEventListener("resize", calc);
     return () => window.removeEventListener("resize", calc);
   }, []);
-
-  // unified carousel (pill + box together)
-  const [idx, setIdx] = useState(0);
-  const trackRef = useRef(null);
 
   const goTo = (i) => {
     const n = items.length || 1;
     const next = ((i % n) + n) % n;
     setIdx(next);
     if (trackRef.current) {
-      // translate by one (slide + gap)
       trackRef.current.style.transform = `translateX(-${next * (SLIDE_W + GAP)}px)`;
     }
   };
 
-  // swipe
+  // swipe gestures
   const startX = useRef(0);
   const onTouchStart = (e) => (startX.current = e.touches[0].clientX);
   const onTouchEnd = (e) => {
@@ -48,11 +49,51 @@ export default function AcceleratorMobile({ data }) {
   const rich = (val) =>
     typeof val === "string" ? val : val?.nodeType ? documentToReactComponents(val) : null;
 
-  // The peek amount becomes dynamic (viewportW - SLIDE_W - GAP)
-  // so the right edge always aligns with the screen edge.
+  // equal heights across all cards
+  const [cardH, setCardH] = useState(360);
+  const refs = useRef([]);
+
+  useEffect(() => {
+    if (!items.length) return;
+
+    const measure = () => {
+      let max = 0;
+      refs.current.forEach((el) => {
+        if (!el) return;
+        const h = Math.ceil(el.scrollHeight);
+        if (h > max) max = h;
+      });
+      setCardH(Math.max(max, 360));
+    };
+
+    measure();
+    const obs = refs.current.map((el) => {
+      if (!el) return null;
+      const ro = new ResizeObserver(measure);
+      ro.observe(el);
+      return ro;
+    });
+
+    window.addEventListener("resize", measure);
+    return () => {
+      obs.forEach((ro) => ro && ro.disconnect());
+      window.removeEventListener("resize", measure);
+    };
+  }, [items]);
+
+  const toList = (v) =>
+    Array.isArray(v)
+      ? v
+      : typeof v === "string"
+      ? v
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+
   return (
     <section className="relative w-full text-white px-6 py-10">
-      {/* Header (mobile-only; desktop untouched) */}
+      {/* Header */}
       <div className="mx-auto max-w-[340px] inline-flex flex-col items-start gap-[20px]">
         <h3
           className="text-[20px] leading-[28px] font-semibold"
@@ -68,92 +109,103 @@ export default function AcceleratorMobile({ data }) {
         </h2>
       </div>
 
-      {/* ONE carousel: pill + box move together */}
-      {/* Full-bleed wrapper cancels section padding so the right edge can hit the screen edge */}
-      <div className="relative -mx-6 mt-4">
-        {/* restore left gutter only */}
+      {/* Carousel */}
+      <div className="relative mt-4">
         <div
-          className="overflow-hidden pl-6"
-          style={{ width: viewportW }}
+          className="overflow-hidden"
+          style={{ width: `${viewportW}px` }}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >
           <div
             ref={trackRef}
-            className="flex transition-transform duration-500 ease-in-out gap-[20px]"
-            style={{ transform: `translateX(-${idx * (SLIDE_W + GAP)}px)` }}
+            className="flex gap-[20px] transition-transform duration-500 ease-out will-change-transform"
+            style={{
+              width: items.length * (SLIDE_W + GAP) - GAP,
+              transform: `translateX(-${idx * (SLIDE_W + GAP)}px)`,
+            }}
           >
             {items.map((item, i) => {
-              const bullets = Array.isArray(item.bullets) ? item.bullets : [];
+              const subs = toList(item.bulletsSub);
+              const bodies = toList(item.bullets);
+              const maxPairs = Math.max(subs.length, bodies.length);
+
               return (
                 <div key={i} className="shrink-0 w-[274px] flex flex-col items-center gap-4">
-                  {/* PILL — border (light glass) */}
+                  {/* Pill */}
                   <button
                     onClick={() => goTo(i)}
                     className="
-                        w-[274px] h-[54px] px-[26px] py-[6px]
-                        rounded-[20px]
-                        border-[1px] border-white/12        /* clear glass edge */
-                        bg-black/50                            /* SAME background as the card */
-                        shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset]
-                        backdrop-blur-[2px]
-                        flex items-center justify-center
-                        transition-colors hover:bg-white/10"
+                      w-[274px] h-[54px] px-[26px] py-[6px]
+                      rounded-[20px]
+                      border border-white/12
+                      bg-black/50
+                      shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset]
+                      backdrop-blur-[2px]
+                      flex items-center justify-center
+                      transition-colors hover:bg-white/10
+                    "
                   >
                     <span
                       className="text-center text-[20px] leading-[28px] font-normal"
-                      style={{ fontFamily: 'Test Söhne Breit, sans-serif' }}
+                      style={{ fontFamily: "Test Söhne Breit, sans-serif" }}
                     >
                       {item.menuLabel}
                     </span>
                   </button>
 
-                  {/* BOX — border (dark glass) */}
+                  {/* Card */}
                   <article
+                    ref={(el) => (refs.current[i] = el)}
                     className="
-                      w-[274px] min-h-[420px]
+                      w-[274px]
                       rounded-[24px]
-                      border-[1px] border-white/12
+                      border border-white/12
                       bg-black/50
                       shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset]
                       backdrop-blur-[2px]
-                      px-[24px] py-[58px]
-                      flex flex-col items-start gap-[30px]
+                      px-[24px] py-[32px]
+                      flex flex-col items-start gap-[20px]
                     "
+                    style={{ height: `${cardH}px` }}
                   >
                     <h4
                       className="text-[20px] leading-[28px] font-normal"
-                      style={{ fontFamily: 'Test Söhne Breit, sans-serif' }}
+                      style={{ fontFamily: "Test Söhne Breit, sans-serif" }}
                     >
                       {item.featureTitle}
                     </h4>
 
                     <div
                       className="text-[16px] leading-[22px] font-light text-white/90"
-                      style={{ fontFamily: 'Test Söhne, sans-serif' }}
+                      style={{ fontFamily: "Test Söhne, sans-serif" }}
                     >
                       {rich(item.description)}
                     </div>
 
-                    {item.bulletLabel ? (
+                    {item.bulletLabel && (
                       <h5
                         className="text-[16px] leading-[22px] font-light text-white/90"
-                        style={{ fontFamily: 'Test Söhne, sans-serif' }}
+                        style={{ fontFamily: "Test Söhne, sans-serif" }}
                       >
                         {item.bulletLabel}
                       </h5>
-                    ) : null}
+                    )}
 
-                    {bullets.length > 0 && (
+                    {maxPairs > 0 && (
                       <ul
                         className="list-disc list-outside pl-5 space-y-2 text-[16px] leading-[22px] font-light text-white/90"
-                        style={{ fontFamily: 'Test Söhne, sans-serif' }}
+                        style={{ fontFamily: "Test Söhne, sans-serif" }}
                       >
-                        {bullets.map((b, bi) => (
-                          <li key={bi}>
-                            {typeof b === 'string' ? b : documentToReactComponents(b)}
-                          </li>
-                        ))}
+                        {Array.from({ length: maxPairs }).map((_, bi) => {
+                          const sub = (subs[bi] || "").replace(/:+$/, "");
+                          const body = bodies[bi] || "";
+                          return (
+                            <li key={bi}>
+                              {sub && <strong className="font-normal">{sub}:</strong>} {body}
+                            </li>
+                          );
+                        })}
                       </ul>
                     )}
                   </article>

@@ -30,8 +30,8 @@ export default async function RootLayout({ children }) {
         <SmoothScroll>
           <ContentfulProvider>
             {children}
-            {/* <Footer data={footerData.items[0].fields} /> */}
-            {/* <LegalLine data={legalData.fields} /> */}
+            <Footer data={footerData.items[0].fields} />
+            <LegalLine data={legalData.fields} />
           </ContentfulProvider>
         </SmoothScroll>
       </body>

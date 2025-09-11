@@ -5,7 +5,6 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import DOMPurify from "isomorphic-dompurify";
 
-
 export default function SolutionTrusted({ solutionsSectionData, trustedBrandSectionData }) {
   if (!solutionsSectionData) return null;
 
@@ -18,14 +17,17 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       url: c?.fields?.url || "",
     })) ?? [];
 
-  const headingHtml = headingRaw.replace(/(world[’']s)\s+/i, "$1<wbr/> ");
+  const headingHtml = headingRaw.replace(/(world[â€™']s)\s+/i, "$1<wbr/> ");
 
   const CARD_W = 424;
   const GAP = 22;
-  const PEEK = 250;
+  const PEEK = 300;
   const VISIBLE = 3;
 
-  // clamp viewport width to content width (prevents gap at the end)
+  // NEW: small invisible left padding so the first card can pop out freely
+  // const LEFT_PAD = 0.05; // tweak if you want a touch more/less room
+
+  // clamp viewport width
   const TOTAL_WIDTH = cards.length * CARD_W + Math.max(0, cards.length - 1) * GAP;
   const DESIRED_WIDTH = CARD_W * VISIBLE + GAP * 2 + PEEK;
   const viewportWidth = Math.min(TOTAL_WIDTH || DESIRED_WIDTH, DESIRED_WIDTH);
@@ -98,17 +100,18 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
   return (
     <>
       {/* ===== Solutions ===== */}
-      <div className="w-full min-h-[1000px] pl-6 md:pl-12 lg:pl-[14rem] pr-0 py-14">
+      <div className="w-full min-h-[1000px] pl-6 md:pl-12 lg:pl-[14rem] pr-0 py-14 relative">
         <h2
-          className="text-[60px] leading-[68px] font-light tracking-[-0.01em] max-w-[980px] mb-10 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
+          className="text-[60px] leading-[68px] font-light tracking-[-0.01em] max-w-[980px] mb-10 pl-6 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingHtml) }}
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
 
-        <div className="relative">
-          {/* viewport */}
+        {/* Vertical breathing room so pop-out never clips top/bottom */}
+        <div className="relative" style={{ paddingTop: "60px", paddingBottom: "60px" }}>
+          {/* Hidden scrolling container (width driver) */}
           <div
-            className="overflow-hidden w-full select-none cursor-grab active:cursor-grabbing"
+            className="overflow-hidden w-full select-none cursor-grab active:cursor-grabbing relative"
             style={{ maxWidth: `${viewportWidth}px` }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -120,64 +123,93 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
             onWheel={onWheel}
             onClickCapture={onClickCapture}
           >
-            <motion.ul
+            <motion.div
               className="flex"
               style={{ gap: GAP }}
               animate={{ x: offset }}
               transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
-              draggable={false}
-              onDragStart={(e) => e.preventDefault()}
             >
+              {/* NEW left spacer so the very first card has room to pop out */}
+              <div className="shrink-0" style={{  height: CARD_W }} />
               {cards.map((card, i) => (
-                <li
-                key={`${card.label}-${i}`}
-                className={`
-                  group relative shrink-0 overflow-hidden bg-black/5
-                  transform-gpu will-change-transform
-                  transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
-                  rounded-[24px]
-                  hover:scale-[1.03] hover:shadow-[0_28px_60px_-18px_rgba(0,0,0,0.45)]
-                  
-                `}
-                style={{ width: CARD_W, height: CARD_W, fontFamily: "TestSohne, sans-serif" }}
-              >
-                {card.image ? (
-                  <Image
-                    src={card.image}
-                    alt={card.label || `industry-${i}`}
-                    fill
-                    sizes={`${CARD_W}px`}
-                    className="object-cover"
-                    draggable={false}
-                    onDragStart={(e) => e.preventDefault()}
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gray-100" />
-                )}
-              
-                <div className="absolute bottom-4 right-5">
-                  <span className="text-white text-[24px] leading-[30px] font-normal">
-                    {card.label}
-                  </span>
-                </div>
-              
-                {card.url ? (
-                  <a
-                    href={card.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="absolute inset-0"
-                    aria-label={card.label || `Open ${i + 1}`}
-                  />
-                ) : null}
-              </li>
-              
+                <div
+                  key={`${card.label}-${i}-spacer`}
+                  className="shrink-0"
+                  style={{ width: CARD_W, height: CARD_W }}
+                />
               ))}
-            </motion.ul>
+            </motion.div>
           </div>
 
-          {/* arrows */}
-          <div className="mt-6 flex items-center gap-3">
+          {/* Visible cards overlay (pop-out animation stays exactly as-is) */}
+          <div
+            className="absolute inset-0 pointer-events-none overflow-hidden"
+            style={{ paddingTop: "60px", paddingBottom: "60px" }}
+          >
+            <div className="relative w-full h-full overflow-visible">
+              <motion.div
+                className="flex relative"
+                style={{ gap: GAP }}
+                animate={{ x: offset }}
+                transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
+              >
+                {/* SAME left spacer in the visible layer to stay aligned */}
+                <div className="shrink-0" style={{  height: CARD_W }} />
+                {cards.map((card, i) => (
+                  <div
+                    key={`${card.label}-${i}`}
+                    className="group relative shrink-0 overflow-visible bg-black/5 pointer-events-auto transform-gpu will-change-transform transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] rounded-[24px] hover:scale-105 hover:z-50 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.5)]"
+                    style={{ width: CARD_W, height: CARD_W, fontFamily: "TestSohne, sans-serif" }}
+                  >
+                    <div className="absolute inset-0 rounded-[24px] overflow-hidden">
+                      {card.image ? (
+                        <Image
+                          src={card.image}
+                          alt={card.label || `industry-${i}`}
+                          fill
+                          sizes={`${CARD_W}px`}
+                          className="object-cover transition-none"
+                          draggable={false}
+                          onDragStart={(e) => e.preventDefault()}
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-gray-100" />
+                      )}
+                    </div>
+
+                    <div className="absolute bottom-4 right-5 z-10">
+                      <span className="text-white text-[24px] leading-[30px] font-normal drop-shadow-lg">
+                        {card.label}
+                      </span>
+                    </div>
+
+                    {card.url ? (
+                      <a
+                        href={card.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="absolute inset-0 z-20"
+                        aria-label={card.label || `Open ${i + 1}`}
+                      />
+                    ) : null}
+                  </div>
+                ))}
+              </motion.div>
+
+              {/* Left mask to hide track when sliding past the edge */}
+              <div
+                className="absolute top-0 bottom-0 left-0 bg-white pointer-events-none z-40"
+                style={{
+                  width: "60px",
+                  background: "linear-gradient(to right, white 0%, white 70%, transparent 100%)",
+                  marginLeft: "-60px",
+                }}
+              />
+            </div>
+          </div>
+
+          {/* arrows — moved a bit up */}
+          <div className="mt-6 pl-4 flex items-center gap-3" style={{ marginTop: "36px" }}>
             <button
               type="button"
               onClick={goPrev}

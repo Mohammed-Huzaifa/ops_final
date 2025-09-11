@@ -1,324 +1,166 @@
-import { ArrowRight } from 'lucide-react'
-import Image from 'next/image'
 import Link from 'next/link'
+import Image from 'next/image'
 
 export default function Footer({ locale, data }) {
   return (
-    <>
-      {/* MOBILE*/}
-      <footer className="z-[99] bg-white text-black px-8 py-12 rounded-t-[32px] flex flex-col lg:hidden">
-        <Image
-          src={`https:${data.logo.fields.file.url}`}
-          alt={"OpsGuru Logo"}
-          width={135}
-          height={30}
-          className="w-[135px] h-[30px] mb-[78px]"
-        />
-
-        <div className='flex flex-col w-full'>
-          <div className='flex flex-col gap-y-6 mb-[78px]'>
-            <div className='text-[20px] font-bold leading-[34px]'>
-              {data.menu[0].fields.heading}
+    <footer className="relative w-screen bg-white text-black overflow-x-hidden">
+      {/* full-bleed container, no side padding */}
+      <div className="w-screen px-0 py-12">
+        {/* LEFT (logo/video) + RIGHT (menus) */}
+        <div className="flex flex-col lg:flex-row items-start justify-between gap-10">
+          
+          {/* LEFT: Logo with masked video – slightly inset from the left */}
+          <div className="relative w-[225px] shrink-0 pl-6 md:pl-8 lg:pl-12 lg:ml-0">
+            <div className="relative w-[225px] h-[374px]">
+              <video
+                src="/assets/videos/ogbgcenter.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute inset-0 w-full h-full object-cover
+                            transform-gpu scale-[1.70] origin-center
+                           [mask-image:url('/assets/images/Gurulogo.png')]
+                           [mask-repeat:no-repeat]
+                           [mask-position:center]
+                           [mask-size:contain]
+                           [webkit-mask-image:url('/assets/images/Gurulogo.png')]
+                           [webkit-mask-repeat:no-repeat]
+                           [webkit-mask-position:center]
+                           [webkit-mask-size:contain]"
+              />
             </div>
 
-            <div className='w-full h-[1px] bg-black'></div>
+            {/* Connect With Us */}
+            <div className="mt-10">
+              <h4 className="text-[20px] font-bold leading-[30px] mb-2">
+                {data.menu[5].fields.heading}
+              </h4>
 
-            <div className='flex flex-col gap-y-4'>
-              {data.menu[0].fields.links.map((item, index) => (
-                <Link
-                  href={`${item.fields.url}`}
-                  key={index}
-                  className='text-[14px]'
-                >
-                  {item.fields.heading}
-                </Link>
-              ))}
-            </div>
-          </div>
+              <p className="text-[14px] text-gray-700 mb-3">
+                {data.menu[5].fields.subheading}
+              </p>
 
-          <div className='flex flex-col gap-y-6 mb-[78px]'>
-            <div className='text-[20px] font-bold leading-[34px]'>
-              {data.menu[3].fields.heading}
-            </div>
-
-            <div className='w-full h-[1px] bg-black'></div>
-
-            <div className='flex space-x-4'>
-              <div className='w-1/2 flex flex-col gap-y-4'>
-                {data.menu[3].fields.links.slice(0, 8).map((item, index) => (
+              <div className="flex items-center gap-4">
+                {data.menu[5].fields.socialIcons?.map((icon, i) => (
                   <Link
-                    href={`${item.fields.url}`}
-                    key={index}
-                    className='text-[14px]'
+                    key={i}
+                    href={icon.fields.file?.url ? `https:${icon.fields.file.url}` : '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    {item.fields.heading}
-                  </Link>
-                ))}
-              </div>
-              <div className='w-1/2 flex flex-col gap-y-4'>
-                {data.menu[3].fields.links.slice(8, data.menu[3].fields.links.length).map((item, index) => (
-                  <Link
-                    href={`${item.fields.url}`}
-                    key={index}
-                    className='text-[14px]'
-                  >
-                    {item.fields.heading}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className='flex space-x-4'>
-            <div className='w-1/2 flex flex-col gap-y-6 mb-[78px]'>
-              <div className='text-[20px] font-bold leading-[34px]'>
-                {data.menu[1].fields.heading}
-              </div>
-
-              <div className='w-full h-[1px] bg-black'></div>
-
-              <div className='flex flex-col gap-y-4'>
-                {data.menu[1].fields.links.map((item, index) => (
-                  <Link
-                    href={`${item.fields.url}`}
-                    key={index}
-                    className='text-[14px]'
-                  >
-                    {item.fields.heading}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className='w-1/2 flex flex-col gap-y-6 mb-[78px]'>
-              <div className='text-[20px] font-bold leading-[34px]'>
-                {data.menu[2].fields.heading}
-              </div>
-
-              <div className='w-full h-[1px] bg-black'></div>
-
-              <div className='flex flex-col gap-y-[22px]'>
-                {data.menu[2].fields.links.map((item, index) => (
-                  <Link
-                    href={`${item.fields.url}`}
-                    key={index}
-                    className='text-[14px]'
-                  >
-                    {item.fields.heading}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className='flex flex-col gap-y-6 mb-[78px]'>
-            <div className='text-[20px] font-bold leading-[34px]'>
-              {data.menu[4].fields.heading}
-            </div>
-
-            <div className='w-full h-[1px] bg-black'></div>
-
-            <div className='flex flex-col gap-y-4'>
-              {data.menu[4].fields.links.map((item, index) => (
-                <Link
-                  href={`${item.fields.url}`}
-                  key={index}
-                  className='text-[14px]'
-                >
-                  {item.fields.heading}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-y-6 mb-[78px]">
-            <div className="text-[20px] font-bold leading-[34px]">
-              {data.menu[5].fields.heading}
-            </div>
-
-            <div className="w-full h-[1px] bg-black"></div>
-
-            <div className="flex flex-col gap-y-4">
-              <form
-                className="flex w-full max-w-md rounded-[12px] text-[#141414] overflow-hidden border border-[#9E9E9E] shadow-sm"
-                style={{
-                  boxShadow: '0px 5px 16px -3px rgba(0, 0, 0, 0.1)'
-                }}
-              >
-                <input
-                  type="email"
-                  placeholder={data.menu[5].fields.subheading}
-                  className="flex-grow px-4 py-3 outline-none"
-                />
-                <button
-                  type="submit"
-                  className="px-4 flex items-center justify-center border-l border-[#9E9E9E]"
-                >
-                  <ArrowRight className="w-5 h-5 text-teal-700" />
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </footer >
-
-      {/* DESKTOP */}
-      <footer className="max-w-[1484px] mx-auto z-[99] bg-white text-black px-8 py-12 rounded-t-[32px] space-x-[80px] xl:space-x-[142px] flex max-lg:hidden">
-        <Image
-          src={`https:${data.logo.fields.file.url}`}
-          alt={"OpsGuru Logo"}
-          width={290}
-          height={50}
-          className="w-[290px] h-[50px] mb-[78px]"
-        />
-
-        <div className='w-full flex flex-col'>
-          <div className='w-full flex items-start space-x-[56px] xl:space-x-[86px] justify-between'>
-            <div className='w-1/3 flex flex-col gap-y-6 mb-[68px]'>
-              <div className='text-[20px] font-bold leading-[34px]'>
-                {data.menu[0].fields.heading}
-              </div>
-
-              <div className='w-full h-[1px] bg-black'></div>
-
-              <div className='flex flex-col gap-y-4'>
-                {data.menu[0].fields.links.map((item, index) => (
-                  <Link
-                    href={`${item.fields.url}`}
-                    key={index}
-                    className='text-[14px]'
-                  >
-                    {item.fields.heading}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div className='w-1/3 flex flex-col gap-y-6 mb-[68px]'>
-              <div className='text-[20px] font-bold leading-[34px]'>
-                {data.menu[1].fields.heading}
-              </div>
-
-              <div className='w-full h-[1px] bg-black'></div>
-
-              <div className='flex flex-col gap-y-4'>
-                {data.menu[1].fields.links.map((item, index) => (
-                  <Link
-                    href={`${item.fields.url}`}
-                    key={index}
-                    className='text-[14px]'
-                  >
-                    {item.fields.heading}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div className='w-1/3 flex flex-col gap-y-6 mb-[68px]'>
-              <div className='text-[20px] font-bold leading-[34px]'>
-                {data.menu[2].fields.heading}
-              </div>
-
-              <div className='w-full h-[1px] bg-black'></div>
-
-              <div className='flex flex-col gap-y-4'>
-                {data.menu[2].fields.links.map((item, index) => (
-                  <Link
-                    href={`${item.fields.url}`}
-                    key={index}
-                    className='text-[14px]'
-                  >
-                    {item.fields.heading}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className='w-full flex items-start space-x-[56px] xl:space-x-[86px] justify-between mb-[200px]'>
-            <div className='w-[calc(66%_+_41px)] flex flex-col gap-y-6'>
-              <div className='text-[20px] font-bold leading-[34px]'>
-                {data.menu[3].fields.heading}
-              </div>
-
-              <div className='w-full h-[1px] bg-black'></div>
-
-              <div className='flex space-x-[70px]'>
-                <div className='w-1/2 flex flex-col gap-y-4'>
-                  {data.menu[3].fields.links.slice(0, 8).map((item, index) => (
-                    <Link
-                      href={`${item.fields.url}`}
-                      key={index}
-                      className='text-[14px]'
-                    >
-                      {item.fields.heading}
-                    </Link>
-                  ))}
-                </div>
-                <div className='w-1/2 flex flex-col gap-y-4'>
-                  {data.menu[3].fields.links.slice(8, data.menu[3].fields.links.length).map((item, index) => (
-                    <Link
-                      href={`${item.fields.url}`}
-                      key={index}
-                      className='text-[14px]'
-                    >
-                      {item.fields.heading}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className='w-[calc(35%_-_41px)] flex flex-col h-full justify-between gap-y-6 mb-[78px]'>
-              <div className='flex flex-col justify-between gap-y-6'>
-                <div className='text-[20px] font-bold leading-[34px]'>
-                  {data.menu[4].fields.heading}
-                </div>
-
-                <div className='w-full h-[1px] bg-black'></div>
-
-                <div className='flex flex-col gap-y-4'>
-                  {data.menu[4].fields.links.map((item, index) => (
-                    <Link
-                      href={`${item.fields.url}`}
-                      key={index}
-                      className='text-[14px]'
-                    >
-                      {item.fields.heading}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-y-6">
-                <div className="text-[20px] font-bold leading-[34px]">
-                  {data.menu[5].fields.heading}
-                </div>
-
-                <div className="w-full h-[1px] bg-black"></div>
-
-                <div className="flex flex-col gap-y-4">
-                  <form
-                    className="flex w-full max-w-md rounded-[12px] text-[#141414] overflow-hidden border border-[#9E9E9E] shadow-sm"
-                    style={{
-                      boxShadow: '0px 5px 16px -3px rgba(0, 0, 0, 0.1)'
-                    }}
-                  >
-                    <input
-                      type="email"
-                      placeholder={data.menu[5].fields.subheading}
-                      className="flex-grow px-4 py-3 outline-none"
+                    <Image
+                      src={`https:${icon.fields.file.url}`}
+                      alt={icon.fields.title || 'social-icon'}
+                      width={24}
+                      height={24}
+                      className="object-contain"
                     />
-                    <button
-                      type="submit"
-                      className="px-4 flex items-center justify-center border-l border-[#9E9E9E]"
-                    >
-                      <ArrowRight className="w-5 h-5 text-teal-700" />
-                    </button>
-                  </form>
-                </div>
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
+
+          {/* RIGHT: Menus – pushed to right edge */}
+          <div className="flex-1 flex justify-end w-full">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-8 pr-0 mr-0">
+              {/* Column 1: Solutions + AI + Partners */}
+              <div>
+                {/* Solutions */}
+                <h4 className="text-[20px] font-bold leading-[30px] mb-2">
+                  {data.menu[0].fields.heading}
+                </h4>
+                <ul className="space-y-2">
+                  {data.menu[0].fields.links.map((item, i) => (
+                    <li key={i}>
+                      <Link href={item.fields.url} className="text-[14px]">
+                        {item.fields.heading}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* AI */}
+                <h4 className="text-[20px] font-bold leading-[30px] mt-6 mb-2">
+                  {data.menu[6].fields.heading}
+                </h4>
+                <ul className="space-y-2">
+                  {data.menu[6].fields.links.map((item, i) => (
+                    <li key={i}>
+                      <Link href={item.fields.url} className="text-[14px]">
+                        {item.fields.heading}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Partners */}
+                <h4 className="text-[20px] font-bold leading-[30px] mt-6 mb-2">
+                  {data.menu[1].fields.heading}
+                </h4>
+                <ul className="space-y-2">
+                  {data.menu[1].fields.links.map((item, i) => (
+                    <li key={i}>
+                      <Link href={item.fields.url} className="text-[14px]">
+                        {item.fields.heading}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Column 2: Industries */}
+              <div className="col-span-2 md:col-span-1">
+                <h4 className="text-[20px] font-bold leading-[30px] mb-2">
+                  {data.menu[3].fields.heading}
+                </h4>
+                <ul className="space-y-2">
+                  {data.menu[3].fields.links.map((item, i) => (
+                    <li key={i}>
+                      <Link href={item.fields.url} className="text-[14px]">
+                        {item.fields.heading}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Column 3: Insights + About */}
+              <div>
+                {/* Insights */}
+                <h4 className="text-[20px] font-bold leading-[30px] mb-2">
+                  {data.menu[2].fields.heading}
+                </h4>
+                <ul className="space-y-2">
+                  {data.menu[2].fields.links.map((item, i) => (
+                    <li key={i}>
+                      <Link href={item.fields.url} className="text-[14px]">
+                        {item.fields.heading}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* About */}
+                <h4 className="text-[20px] font-bold leading-[30px] mt-6 mb-2">
+                  {data.menu[4].fields.heading}
+                </h4>
+                <ul className="space-y-2">
+                  {data.menu[4].fields.links.map((item, i) => (
+                    <li key={i}>
+                      <Link href={item.fields.url} className="text-[14px]">
+                        {item.fields.heading}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
         </div>
-      </footer >
-    </>
+      </div>
+    </footer>
   )
 }

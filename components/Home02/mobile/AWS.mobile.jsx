@@ -65,37 +65,37 @@ export default function AWSMobile({ awsData }) {
       <div className="mx-auto max-w-[340px] flex flex-col items-start gap-[20px]">
         <h2
           className="text-[32px] leading-[42px] font-light font-soehne  w-full"
-          style={{ fontFamily: "Test Söhne Breit, sans-serif" }}
+          style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
         >
           {renderField(heading)}
         </h2>
         <div
           className="text-[20px] leading-[28px] font-light text-white/90 w-full"
-          style={{ fontFamily: "Test Söhne, sans-serif" }}
+          style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
         >
           {renderField(subheading)}
         </div>
       </div>
 
-{/* BADGE CAROUSEL — EXACT same design as AWS.jsx (mobile), no overflow */}
+{/* BADGE CAROUSEL â€" EDGE TO EDGE */}
 {Array.isArray(partnerCtas) && partnerCtas.length > 0 && (
-  <div className="relative mt-8 w-full overflow-x-hidden">
+  <div className="relative mt-8 w-screen -mx-6 overflow-x-hidden">
     {/* edge fades with smoother blending */}
 <div
-  className="pointer-events-none absolute left-0 top-0 bottom-0 w-5 z-5"
+  // className="pointer-events-none absolute left-0 top-0 bottom-0 w-5 z-5"
   style={{
-    background: "linear-gradient(to right, rgba(10,10,10,1) 0%, rgba(10,10,10,0.6) 40%, rgba(10,10,10,0) 100%)"
+    // background: "linear-gradient(to right, rgba(10,10,10,1) 0%, rgba(10,10,10,0.6) 40%, rgba(10,10,10,0) 100%)"
   }}
 />
 <div
-  className="pointer-events-none absolute right-0 top-0 bottom-0 w-5 z-5"
+  // className="pointer-events-none absolute right-0 top-0 bottom-0 w-5 z-5"
   style={{
-    background: "linear-gradient(to left, rgba(10,10,10,1) 0%, rgba(10,10,10,0.6) 40%, rgba(10,10,10,0) 100%)"
+    // background: "linear-gradient(to left, rgba(10,10,10,1) 0%, rgba(10,10,10,0.6) 40%, rgba(10,10,10,0) 100%)"
   }}
 />
 
 
-    {/* fixed-height viewport so absolute track won’t overflow layout */}
+    {/* fixed-height viewport so absolute track wonâ€™t overflow layout */}
     <div className="relative w-full h-[145px]">
       {/* absolute track (prevents page width overflow) */}
       <div
@@ -171,8 +171,6 @@ export default function AWSMobile({ awsData }) {
     `}</style>
   </div>
 )}
-
-
     </section>
   );
 }
