@@ -15,20 +15,6 @@ export default function AcceleratorMobile({ data }) {
   const [idx, setIdx] = useState(0);
   const trackRef = useRef(null);
 
-  // viewport width respects container padding (px-6 = 24px each side)
-  const [viewportW, setViewportW] = useState(0);
-  useEffect(() => {
-    const calc = () => {
-      const vw = window.innerWidth || 360;
-      const contentW = vw - 48; // subtract container padding
-      const peek = Math.max(0, contentW - SLIDE_W);
-      setViewportW(SLIDE_W + peek);
-    };
-    calc();
-    window.addEventListener("resize", calc);
-    return () => window.removeEventListener("resize", calc);
-  }, []);
-
   const goTo = (i) => {
     const n = items.length || 1;
     const next = ((i % n) + n) % n;
@@ -97,33 +83,31 @@ export default function AcceleratorMobile({ data }) {
       <div className="mx-auto max-w-[340px] inline-flex flex-col items-start gap-[20px]">
         <h3
           className="text-[20px] leading-[28px] font-semibold"
-          style={{ fontFamily: "Test Söhne Breit, sans-serif" }}
+          style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
         >
           Accelerator
         </h3>
         <h2
           className="text-[28px] leading-[34px] font-light max-w-[306px]"
-          style={{ fontFamily: "Test Söhne Breit, sans-serif" }}
+          style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
         >
           {rich(subheading)}
         </h2>
       </div>
 
-      {/* Carousel */}
-      <div className="relative mt-4">
-        <div
-          className="overflow-hidden"
-          style={{ width: `${viewportW}px` }}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
+      {/* Carousel - Edge to Edge like AWS */}
+      <div className="relative mt-8 w-screen -mx-6 overflow-x-hidden">
+        {/* fixed-height viewport */}
+        <div className="relative w-full h-auto">
           <div
+            className="flex gap-[20px] pl-6 transition-transform duration-500 ease-out will-change-transform"
             ref={trackRef}
-            className="flex gap-[20px] transition-transform duration-500 ease-out will-change-transform"
             style={{
-              width: items.length * (SLIDE_W + GAP) - GAP,
+              width: items.length * (SLIDE_W + GAP) - GAP + 24, // +24 for left padding
               transform: `translateX(-${idx * (SLIDE_W + GAP)}px)`,
             }}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
           >
             {items.map((item, i) => {
               const subs = toList(item.bulletsSub);
@@ -148,7 +132,7 @@ export default function AcceleratorMobile({ data }) {
                   >
                     <span
                       className="text-center text-[20px] leading-[28px] font-normal"
-                      style={{ fontFamily: "Test Söhne Breit, sans-serif" }}
+                      style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
                     >
                       {item.menuLabel}
                     </span>
@@ -171,14 +155,14 @@ export default function AcceleratorMobile({ data }) {
                   >
                     <h4
                       className="text-[20px] leading-[28px] font-normal"
-                      style={{ fontFamily: "Test Söhne Breit, sans-serif" }}
+                      style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
                     >
                       {item.featureTitle}
                     </h4>
 
                     <div
                       className="text-[16px] leading-[22px] font-light text-white/90"
-                      style={{ fontFamily: "Test Söhne, sans-serif" }}
+                      style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
                     >
                       {rich(item.description)}
                     </div>
@@ -186,7 +170,7 @@ export default function AcceleratorMobile({ data }) {
                     {item.bulletLabel && (
                       <h5
                         className="text-[16px] leading-[22px] font-light text-white/90"
-                        style={{ fontFamily: "Test Söhne, sans-serif" }}
+                        style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
                       >
                         {item.bulletLabel}
                       </h5>
@@ -195,7 +179,7 @@ export default function AcceleratorMobile({ data }) {
                     {maxPairs > 0 && (
                       <ul
                         className="list-disc list-outside pl-5 space-y-2 text-[16px] leading-[22px] font-light text-white/90"
-                        style={{ fontFamily: "Test Söhne, sans-serif" }}
+                        style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
                       >
                         {Array.from({ length: maxPairs }).map((_, bi) => {
                           const sub = (subs[bi] || "").replace(/:+$/, "");
