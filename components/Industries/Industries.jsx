@@ -2,15 +2,10 @@
 
 import Image from "next/image";
 import HorizontalCardRail from "../Shared/HorizontalCardRail";
-const cards = [
-    { title: 'Why AWS for Energy & Utilities?', body: 'OpsGuru leverages AWS to provide flexible and scalable infrastructure solutions tailored to the dynamic demands of the energy sector.' },
-    { title: 'Scalability and Flexibility', body: 'AWS scales to handle unpredictable energy demands, from managing distributed resources to processing large datasets.' },
-    { title: 'Data Analytics & ML', body: 'Use AWS analytics and machine learning to optimize energy management, predict maintenance, and enhance forecasting.' },
-    { title: 'Security & Compliance', body: 'Adopt best practices to meet energy-sector security and compliance needs.' },
-    { title: 'IoT & Edge', body: 'Ingest real-time telemetry from field devices for monitoring and predictive maintenance.' },
-];
+import Link from "next/link";
 
 export default function Industries({ currentData }) {
+    console.log(currentData)
     return (
         <div>
             <section className="h-[700px] w-screen">
@@ -125,8 +120,128 @@ export default function Industries({ currentData }) {
 
             <section className="w-screen h-[808px] bg-white">
                 <div className="h-full items-center mx-auto max-w-[1542px] px-6 lg:px-8 flex justify-between gap-x-[130px]">
+                    <Image
+                        width={689}
+                        height={663}
+                        className="rounded-[24px] object-cover w-[45%] max-w-[689px] aspect-[53/51]"
+                        src={`https:${currentData.sections[1].fields.media.fields.file.url}`}
+                        alt={currentData.sections[1].fields.heading}
+                    />
+
+                    <div className="flex flex-col items-start gap-y-[96px]">
+                        <h3 className="text-[40px] leading-[56px] font-[300]"
+                            style={{
+                                background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
+                                backgroundClip: 'text',
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                backdropFilter: 'blur(10px)'
+                            }}>
+                            {currentData.sections[1].fields.heading}
+                        </h3>
+
+                        <div className="text-[20px] leading-[36px]" dangerouslySetInnerHTML={{ __html: currentData.sections[1].fields.description }} />
+                    </div>
                 </div>
             </section>
-        </div>
+
+            <section className="w-screen h-[808px] bg-white">
+                <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex flex-col gap-y-[38px]">
+                    <h3 className="text-[40px] leading-[56px] font-[300]">
+                        {currentData.caseStudies.fields.heading}
+                    </h3>
+                    <Link
+                        href={currentData.caseStudies.fields.url}
+                        className="self-end text-[16px] font-[300] leading-[120%] flex items-center"
+                    >
+                        {currentData.caseStudies.fields.button}
+                        <Image
+                            width={24}
+                            height={24}
+                            className="object-contain mt-[2px] ml-2"
+                            src={`/assets/images/mdi-light_arrow-up.svg`}
+                            alt="Arrow Right"
+                        />
+                    </Link>
+
+                    <div className="flex items-center gap-x-[40px] ">
+                        {currentData.caseStudies.fields.childItems.map((item, index) => (
+                            <div
+                                key={index}
+                                className="w-1/3 flex flex-col"
+                            >
+                                <div
+                                    className={`rounded-[32px] overflow-hidden relative w-full flex items-center justify-center aspect-[151/85] mb-[18px]`}
+                                >
+                                    <Image
+                                        width={469}
+                                        height={264}
+                                        className="absolute w-full h-full object-cover z-[0]"
+                                        src={`https:${item.fields.media.fields.file.url}`}
+                                        alt="Case Background"
+                                    />
+                                    <p
+                                        className="text-[24px] leading-[44px] text-white z-[21] max-w-[80%] max-h-[80%]"
+                                        style={{
+                                            display: '-webkit-box',
+                                            WebkitBoxOrient: 'vertical',
+                                            WebkitLineClamp: 3, // number of lines
+                                            overflow: 'hidden'
+                                        }}
+                                    >
+                                        {item.fields.heading}
+                                    </p>
+                                </div>
+
+                                <p
+                                    className="text-[16px] leading-[30px] h-[127px] mb-[18px]"
+                                    style={{
+                                        display: '-webkit-box',
+                                        WebkitBoxOrient: 'vertical',
+                                        WebkitLineClamp: 4, // number of lines
+                                        overflow: 'hidden'
+                                    }}
+                                >
+                                    {item.fields.description}
+                                </p>
+
+                                <div className="flex flex-wrap items-center gap-[12px] mb-[18px]">
+                                    {item.fields.industriesList.industries.map((item, i) => (
+                                        <Link
+                                            key={i}
+                                            href={`/industries${item.url}`}
+                                            className="w-[138px] h-[38px] leading-[38px] text-[18px] font-[300] text-center"
+                                            style={{
+                                                borderRadius: '20px',
+                                                border: '1px solid #F2F2F2',
+                                                background: 'rgba(0, 0, 0, 0.00)',
+                                                /* LIGHT GLASS */
+                                                boxShadow: '0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset'
+                                            }}
+                                        >
+                                            {item.heading}
+                                        </Link>
+                                    ))}
+                                </div>
+
+                                <Link
+                                    href={item.fields.url}
+                                    className="flex items-center gap-x-[10px] text-[16px] leading-[120%] font-[300]"
+                                >
+                                    {item.fields.button}
+                                    <Image
+                                        width={24}
+                                        height={24}
+                                        className="object-contain mt-[2px] ml-1"
+                                        src={`/assets/images/mdi-light_arrow-up.svg`}
+                                        alt="Arrow Right"
+                                    />
+                                </Link>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section >
+        </div >
     )
 }

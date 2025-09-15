@@ -1,53 +1,42 @@
+import Solutions from '../../../../components/Solutions/Solutions';
 import { getContentfulClient } from '../../../../lib/contentful';
+import { getPageData } from '../../../../lib/getPageData'
 
 export default async function SolutionPage({ params }) {
-  const { locale, slug } = await params;
+  const { locale, slug } = params;
+  const tagId = Array.isArray(slug) ? slug[0] : slug;
 
   const client = getContentfulClient();
-  const res = await client.getEntries({ content_type: "solutionPage" });
 
-  // Find the matching page by slug or title
-  const page = res.items.find(
-    (item) => item.fields.slug === slug
-  );
+  const query = {
+    content_type: 'solutionPage',              // adjust to your actual CT ID
+    'metadata.tags.sys.id[all]': tagId,          // robust for single-tag match
+    include: 3,
+    limit: 5
+  };
 
-  if (!page) {
-    // Return 404
-    return <h1>404 - Page Not Found</h1>;
-  }
+  const solutionRes = await client.getEntries(query);
 
-  // Pick layout type
-  const layoutType = page.fields.layoutType;
+  console.log('SOLUTION PAGE tagId:', tagId, 'found:', solutionRes.items[0].fields || 0);
 
-  // Example: choose a layout component dynamically
-  let LayoutComponent;
-  switch (layoutType) {
-    case 1:
-      LayoutComponent = require('../../../../layouts/SolutionLayout1').default;
-      break;
-    case 2:
-      LayoutComponent = require('../../../../layouts/SolutionLayout2').default;
-      break;
-    case 3:
-      LayoutComponent = require('../../../../layouts/SolutionLayout3').default;
-      break;
-    case 4:
-      LayoutComponent = require('../../../../layouts/SolutionLayout4').default;
-      break;
-    default:
-      LayoutComponent = () => <div>Invalid Layout</div>;
+  if (!solutionRes.items?.length) {
+    // Helpful debug: try the `[in]` form and log both
+    const fallback = await client.getEntries({
+      content_type: 'solutionPage',
+      'metadata.tags.sys.id[in]': tagId,         // CSV if multiple
+      include: 0,
+      limit: 1
+    });
+    console.log('Fallback [in] count:', fallback.items?.length || 0);
+    // Optionally render 404 or a friendly message
+    return <div>No solution page found for tag “{tagId}”.</div>;
   }
 
   return (
-    <LayoutComponent data={page.fields} />
-  );
+    <Solutions currentData={solutionRes.items[0].fields} />
+  )
 }
 
 export async function generateStaticParams() {
-  const client = getContentfulClient();
-  const res = await client.getEntries({ content_type: "solutionPage" });
-
-  return res.items.map((item) => ({
-    slug: item.fields.slug || item.fields.internalTitle
-  }));
+  return []
 }

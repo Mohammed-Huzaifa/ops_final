@@ -1,9 +1,23 @@
+'use client'
+
 import Image from "next/image"
-import React from "react"
+import React, { useRef } from "react"
 
 export default function AboutUsPage({
     currentData
 }) {
+
+    const scrollRef = useRef(null);
+
+    const nudge = (dir) => {
+        if (!scrollRef.current) return;
+        const container = scrollRef.current;
+        const cardWidth = container.firstChild?.offsetWidth || 250; // fallback
+        container.scrollBy({
+            left: dir * (cardWidth + 26), // add gap spacing
+            behavior: "smooth",
+        });
+    };
 
     return (
         <div>
@@ -16,16 +30,17 @@ export default function AboutUsPage({
             >
                 <source src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4" type="video/mp4" />
             </video>
-            <section className="h-screen w-screen">
-                <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-center gap-y-[40px] text-center text-white">
+            <section className="h-screen max-md:max-h-[680px] w-screen max-md:mb-[76px]">
+                <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-center max-md:justify-start max-md:py-[90px] gap-y-[40px] text-center text-white">
                     <Image
                         width={64}
                         height={64}
                         src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
                         alt="OpsGuru Logo"
+                        className="max-md:w-[28px] max-md:h-[48px]"
                     />
 
-                    <h1 className="text-[60px] font-[300] leading-[110%] text-white">
+                    <h1 className="text-[60px] max-md:text-[28px] font-[300] leading-[110%] text-white">
                         {currentData.heroSection.fields.heading}
                         <br />
                         {currentData.heroSection.fields.ctaText}
@@ -33,14 +48,25 @@ export default function AboutUsPage({
                         {currentData.heroSection.fields.url}
                     </h1>
 
-                    <p className="text-[16px] font-[300] leading-[180%]">
+                    <p className="text-[16px] font-[300] leading-[180%] max-md:leading-[22px]">
                         {currentData.heroSection.fields.description}
                     </p>
+
+                    <button className="md:hidden flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]">
+                        {currentData.heroSection.fields.button}
+                        <Image
+                            width={14}
+                            height={13}
+                            className="object-contain rotate-[90deg]"
+                            src={`/assets/images/arrow-right-white.png`}
+                            alt="Arrow Down"
+                        />
+                    </button>
                 </div>
             </section>
 
             <section className="w-full">
-                <div className="h-full px-8 py-[150px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
+                <div className="max-md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
                     <div className="flex flex-col gap-y-8 max-w-[700px] items-start">
                         <h3 className="text-[42px] font-[300] leading-[110%]">
                             {currentData.heroSection.fields.subheading}
@@ -59,18 +85,47 @@ export default function AboutUsPage({
                         className="w-[250px] h-auto"
                     />
                 </div>
+
+                <div className="md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
+                    <div className="flex flex-col gap-y-6 max-w-[700px] items-start">
+                        <div className="w-full flex gap-6 justify-between">
+                            <h3 className="text-[28px] font-[300] leading-[34px] mt-[110px]">
+                                {currentData.heroSection.fields.subheading}
+                            </h3>
+                            <Image
+                                width={116}
+                                height={193}
+                                src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
+                                alt="OpsGuru Logo"
+                                className="w-[116px] h-auto"
+                            />
+                        </div>
+
+                        <p className="text-[16px] font-[400] leading-[140%] text-start">
+                            {currentData.heroSection.fields.subdescription}
+                        </p>
+                    </div>
+
+                    {/* <Image
+                        width={250}
+                        height={350}
+                        src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
+                        alt="OpsGuru Logo"
+                        className="w-[250px] h-auto"
+                    /> */}
+                </div>
             </section>
             <section className="bg-white w-full">
-                <div className="px-8 max-w-[1274px] py-[100px] mx-auto flex flex-col gap-y-[96px] items-center justify-center">
-                    <h2 className="text-[60px] leading-[68px] font-[300]">{currentData.ourValuesSection.fields.heading}</h2>
+                <div className="px-8 max-w-[1274px] py-[100px] max-md:py-[65px] mx-auto flex flex-col gap-y-[96px] max-md:gap-y-[42px] items-center max-md:items-start justify-center">
+                    <h2 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[300] text-[#120F3F]">{currentData.ourValuesSection.fields.heading}</h2>
 
-                    <div className="flex flex-wrap justify-between items-center gap-x-[76px] gap-y-[76px]">
+                    <div className="flex flex-wrap justify-between items-center gap-x-[76px] gap-y-[76px] max-md:gap-[36px] max-md:flex-col">
                         {currentData.ourValuesSection.fields.childItems.map((item, index) => (
-                            <div className="flex flex-col items-start gap-y-[35px] w-[450px]" key={index}>
-                                <div className="text-[24px] leading-[30px] font-bold">
+                            <div className="flex flex-col items-start gap-y-[35px] max-md:gap-[10px] w-[450px] max-md:w-full" key={index}>
+                                <div className="text-[24px] max-md:text-[20px] leading-[30px] max-md:leading-[28px] font-bold">
                                     {item.fields.heading}
                                 </div>
-                                <div className="text-[20px] leading-[36px] font-normal">
+                                <div className="text-[20px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-normal">
                                     {item.fields.description}
                                 </div>
                             </div>
@@ -80,7 +135,7 @@ export default function AboutUsPage({
             </section>
 
             <section className="bg-white w-full">
-                <div className="px-8 max-w-[1542px] py-[90px] mx-auto flex flex-col gap-y-[86px] items-center justify-center">
+                <div className="px-8 max-w-[1542px] py-[90px] max-md:py-[74px] mx-auto flex flex-col gap-y-[86px] max-md:gap-y-[0] items-center max-md:items-start justify-center">
                     <h2
                         style={{
                             background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
@@ -89,36 +144,73 @@ export default function AboutUsPage({
                             WebkitTextFillColor: 'transparent',
                             backdropFilter: 'blur(10px)'
                         }}
-                        className="text-[45px] leading-[56px] font-light"
+                        className="text-[45px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] max-md:text-[28px] font-light max-md:mb-[55px]"
                     >
                         {currentData.whatDifferentSection.fields.heading}
                     </h2>
 
-                    <div className="flex items-center gap-x-[26px] justify-between w-full overflow-scroll no-scrollbar">
+                    <div ref={scrollRef} className="max-md:mb-[22px] flex items-center gap-x-[26px] justify-between w-full max-md:w-screen max-md:translate-x-[-32px] overflow-scroll no-scrollbar">
                         {currentData.whatDifferentSection.fields.childItems.map((item, index) => (
                             <div
                                 style={{
                                     boxShadow: '0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset'
                                 }}
-                                className="flex flex-col items-start gap-[22px] w-[350px] min-w-[350px] h-[350px] p-[29px] rounded-[24px] border border-[1px] border-[#000]"
+                                className={`flex flex-col items-start gap-[22px] max-md:gap-4 w-1/4 min-w-1/4 max-md:min-w-[248px] aspect-square p-[29px] max-md:p-[20px] rounded-[24px] border border-[1px] border-[#000] ${index === 0 && 'max-md:ml-8'} ${index === currentData.whatDifferentSection.fields.childItems.length - 1 && 'max-md:mr-8'}`}
                                 key={index}
                             >
-                                <div className="text-[24px] leading-[30px] h-[60px]">{item.fields.heading}</div>
-                                <div className="text-[18px] leading-[26px]">{item.fields.description}</div>
+                                <div className="text-[24px] max-md:text-[14px] leading-[30px] max-md:leading-[28px] h-[60px] max-md:h-[28px]">{item.fields.heading}</div>
+                                <div className="text-[18px] max-md:text-[12px] leading-[26px] max-md:leading-[22px]">{item.fields.description}</div>
                             </div>
                         ))}
+                    </div>
+
+                    <div className="md:hidden flex items-center gap-6">
+                        <button
+                            type="button"
+                            onClick={() => nudge(-1)}
+                            // disabled={!canLeft}
+                            className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+                            aria-label="Scroll left one card"
+                            title="Previous"
+                        >
+                            <Image
+                                width={26}
+                                height={24}
+                                className="object-contain"
+                                src={`/assets/images/arrow-left.png`}
+                                alt="Arrow Left"
+                            />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => nudge(1)}
+                            // disabled={!canRight}
+                            className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+                            aria-label="Scroll right one card"
+                            title="Next"
+                        >
+                            <Image
+                                width={26}
+                                height={24}
+                                className="object-contain"
+                                src={`/assets/images/arrow-right.png`}
+                                alt="Arrow Right"
+                            />
+                        </button>
+
+                        {/* Optional: show step for debugging */}
+                        {/* <span className="text-xs text-slate-400">step: {step}px</span> */}
                     </div>
                 </div>
             </section>
 
             <section className="bg-white w-full">
-                <div className="px-8 max-w-[1465px] py-[90px] mx-auto flex flex-col items-center justify-center">
-                    <h2 className="mb-[104px] text-[60px] font-[300] leading-[68px]">{currentData.ourTeamSection.fields.heading}</h2>
+                <div className="px-8 max-w-[1465px] py-[90px] max-md:py-[46px] mx-auto flex flex-col items-center justify-center max-md:items-start">
+                    <h2 className="mb-[104px] max-md:mb-[28px] text-[60px] max-md:text-[28px] font-[300] leading-[68px] max-md:leading-[34px]">{currentData.ourTeamSection.fields.heading}</h2>
 
-                    <div className="w-full flex items-center justify-between space-x-[56px] mb-[156px]">
-                        <div className="w-1/2 flex flex-col gap-y-[58px]">
+                    <div className="w-full flex max-md:flex-col-reverse items-center justify-between space-x-[56px] max-md:space-x-0 mb-[156px] max-md:mb-[28px]">
+                        <div className="w-1/2 max-md:w-full flex flex-col gap-y-[58px] max-md:gap-y-[8px]">
                             <div
-                                className="text-[32px] font-[300] leading-[46px]"
                                 style={{
                                     background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
                                     backgroundClip: 'text',
@@ -126,11 +218,12 @@ export default function AboutUsPage({
                                     WebkitTextFillColor: 'transparent',
                                     backdropFilter: 'blur(10px)'
                                 }}
+                                className="text-[32px] max-md:text-[18px] font-[300] max-md:font-[400] leading-[46px] max-md:leading-[28px] !max-md:text-black !max-md:bg-none"
                             >
                                 {currentData.ourTeamSection.fields.childItems[0].fields.heading}
                             </div>
 
-                            <p className="text-[20px] leading-[36px] font-normal">
+                            <p className="text-[16px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-normal max-md:font-[300]">
                                 {currentData.ourTeamSection.fields.childItems[0].fields.description}
                             </p>
                         </div>
@@ -140,21 +233,21 @@ export default function AboutUsPage({
                             height={370}
                             src={`https:${currentData.ourTeamSection.fields.childItems[0].fields.media.fields.file.url}`}
                             alt="Our Team"
-                            className="w-1/2 h-[370px] object-cover rounded-[24px]"
+                            className="w-1/2 max-md:w-full h-[370px] max-md:h-auto object-cover rounded-[24px] max-md:aspect-[4/3] max-md:mb-[10px]"
                         />
                     </div>
 
-                    <div className="w-full flex items-center justify-between gap-x-[56px]">
+                    <div className="w-full flex max-md:flex-col items-center justify-between gap-x-[56px]">
                         <Image
                             width={650}
                             height={730}
                             src={`https:${currentData.ourTeamSection.fields.childItems[1].fields.media.fields.file.url}`}
                             alt="Our Team"
-                            className="w-[calc(50%_-_28px)] h-[730px] object-cover rounded-[24px]"
+                            className="w-[calc(50%_-_28px)] max-md:w-full max-md:aspect-[3/4] h-[730px] max-md:h-auto object-cover rounded-[24px] max-md:mb-[10px]"
                         />
-                        <div className="w-1/2 flex flex-col gap-y-[66px]">
+                        <div className="w-1/2 max-md:w-full flex flex-col gap-y-[66px] max-md:gap-y-[10px]">
                             <div
-                                className="text-[32px] font-[300] leading-[46px]"
+                                className="text-[32px] max-md:text-[18px] font-[300] max-md:font-[400] leading-[46px] max-md:leading-[28px] !max-md:text-black !max-md:bg-none"
                                 style={{
                                     background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
                                     backgroundClip: 'text',
@@ -166,7 +259,7 @@ export default function AboutUsPage({
                                 {currentData.ourTeamSection.fields.childItems[1].fields.heading}
                             </div>
 
-                            <p className="text-[20px] leading-[36px] font-normal">
+                            <p className="text-[16px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-normal max-md:font-[300]">
                                 {currentData.ourTeamSection.fields.childItems[1].fields.subheading}
                                 <br /><br />
                                 {currentData.ourTeamSection.fields.childItems[1].fields.description}
