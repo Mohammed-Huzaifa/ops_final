@@ -8,6 +8,11 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        soehne: ["TestSohne", "sans-serif"], // match your @font-face
+        soehneMono: ["TestSohneMono", "monospace"],
+        soehneSchmal: ["TestSohneSchmal", "sans-serif"],
+      },      
       screens: {
         'sm': '640px',
         // => @media (min-width: 640px) { ... }

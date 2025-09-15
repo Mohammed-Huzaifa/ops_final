@@ -1,0 +1,204 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+
+export default function AcceleratorMobile({ data }) {
+  if (!data) return null;
+
+  const { subheading } = data;
+  const items = useMemo(() => (data.items || []).map((it) => it?.fields || {}), [data]);
+
+  const SLIDE_W = 274;
+  const GAP = 20;
+
+  const [idx, setIdx] = useState(0);
+  const trackRef = useRef(null);
+
+  const goTo = (i) => {
+    const n = items.length || 1;
+    const next = ((i % n) + n) % n;
+    setIdx(next);
+    if (trackRef.current) {
+      trackRef.current.style.transform = `translateX(-${next * (SLIDE_W + GAP)}px)`;
+    }
+  };
+
+  // swipe gestures
+  const startX = useRef(0);
+  const onTouchStart = (e) => (startX.current = e.touches[0].clientX);
+  const onTouchEnd = (e) => {
+    const dx = e.changedTouches[0].clientX - startX.current;
+    if (Math.abs(dx) > 40) goTo(idx + (dx < 0 ? 1 : -1));
+  };
+
+  const rich = (val) =>
+    typeof val === "string" ? val : val?.nodeType ? documentToReactComponents(val) : null;
+
+  // equal heights across all cards
+  const [cardH, setCardH] = useState(360);
+  const refs = useRef([]);
+
+  useEffect(() => {
+    if (!items.length) return;
+
+    const measure = () => {
+      let max = 0;
+      refs.current.forEach((el) => {
+        if (!el) return;
+        const h = Math.ceil(el.scrollHeight);
+        if (h > max) max = h;
+      });
+      setCardH(Math.max(max, 360));
+    };
+
+    measure();
+    const obs = refs.current.map((el) => {
+      if (!el) return null;
+      const ro = new ResizeObserver(measure);
+      ro.observe(el);
+      return ro;
+    });
+
+    window.addEventListener("resize", measure);
+    return () => {
+      obs.forEach((ro) => ro && ro.disconnect());
+      window.removeEventListener("resize", measure);
+    };
+  }, [items]);
+
+  const toList = (v) =>
+    Array.isArray(v)
+      ? v
+      : typeof v === "string"
+      ? v
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+
+  return (
+    <section className="relative w-full text-white px-6 py-10">
+      {/* Header */}
+      <div className="mx-auto max-w-[340px] inline-flex flex-col items-start gap-[20px]">
+        <h3
+          className="text-[20px] leading-[28px] font-semibold"
+          style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
+        >
+          Accelerator
+        </h3>
+        <h2
+          className="text-[28px] leading-[34px] font-light max-w-[306px]"
+          style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
+        >
+          {rich(subheading)}
+        </h2>
+      </div>
+
+      {/* Carousel - Edge to Edge like AWS */}
+      <div className="relative mt-8 w-screen -mx-6 overflow-x-hidden">
+        {/* fixed-height viewport */}
+        <div className="relative w-full h-auto">
+          <div
+            className="flex gap-[20px] pl-6 transition-transform duration-500 ease-out will-change-transform"
+            ref={trackRef}
+            style={{
+              width: items.length * (SLIDE_W + GAP) - GAP + 24, // +24 for left padding
+              transform: `translateX(-${idx * (SLIDE_W + GAP)}px)`,
+            }}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
+            {items.map((item, i) => {
+              const subs = toList(item.bulletsSub);
+              const bodies = toList(item.bullets);
+              const maxPairs = Math.max(subs.length, bodies.length);
+
+              return (
+                <div key={i} className="shrink-0 w-[274px] flex flex-col items-center gap-4">
+                  {/* Pill */}
+                  <button
+                    onClick={() => goTo(i)}
+                    className="
+                      w-[274px] h-[54px] px-[26px] py-[6px]
+                      rounded-[20px]
+                      border border-white/12
+                      bg-black/50
+                      shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset]
+                      backdrop-blur-[2px]
+                      flex items-center justify-center
+                      transition-colors hover:bg-white/10
+                    "
+                  >
+                    <span
+                      className="text-center text-[20px] leading-[28px] font-normal"
+                      style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
+                    >
+                      {item.menuLabel}
+                    </span>
+                  </button>
+
+                  {/* Card */}
+                  <article
+                    ref={(el) => (refs.current[i] = el)}
+                    className="
+                      w-[274px]
+                      rounded-[24px]
+                      border border-white/12
+                      bg-black/50
+                      shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset]
+                      backdrop-blur-[2px]
+                      px-[24px] py-[32px]
+                      flex flex-col items-start gap-[20px]
+                    "
+                    style={{ height: `${cardH}px` }}
+                  >
+                    <h4
+                      className="text-[20px] leading-[28px] font-normal"
+                      style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
+                    >
+                      {item.featureTitle}
+                    </h4>
+
+                    <div
+                      className="text-[16px] leading-[22px] font-light text-white/90"
+                      style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
+                    >
+                      {rich(item.description)}
+                    </div>
+
+                    {item.bulletLabel && (
+                      <h5
+                        className="text-[16px] leading-[22px] font-light text-white/90"
+                        style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
+                      >
+                        {item.bulletLabel}
+                      </h5>
+                    )}
+
+                    {maxPairs > 0 && (
+                      <ul
+                        className="list-disc list-outside pl-5 space-y-2 text-[16px] leading-[22px] font-light text-white/90"
+                        style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
+                      >
+                        {Array.from({ length: maxPairs }).map((_, bi) => {
+                          const sub = (subs[bi] || "").replace(/:+$/, "");
+                          const body = bodies[bi] || "";
+                          return (
+                            <li key={bi}>
+                              {sub && <strong className="font-normal">{sub}:</strong>} {body}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </article>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
