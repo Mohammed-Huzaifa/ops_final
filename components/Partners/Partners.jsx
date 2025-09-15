@@ -3,7 +3,7 @@
 import Image from "next/image";
 import HorizontalCardRail from "../Shared/HorizontalCardRail";
 import StickyCards from "../Shared/StickyCards";
-import StickyCardsMobile from "../Shared/StickyCardsMobile";
+// import StickyCardsMobile from "../Shared/StickyCardsMobile";
 
 export default function Partners({ currentData }) {
     return (

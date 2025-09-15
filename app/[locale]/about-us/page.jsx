@@ -14,9 +14,9 @@ export default async function AboutPage({ params }) {
     )
 }
 
-// export async function generateStaticParams() {
-//   return [
-//     { locale: 'us' },
-//     { locale: 'ca' },
-//   ]
-// }
+export async function generateStaticParams() {
+  return [
+    { locale: 'us' },
+    { locale: 'ca' },
+  ]
+}
