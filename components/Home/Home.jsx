@@ -786,7 +786,6 @@ export default function Home({
           },
         });
       }
-
       // 6. Reverse wrapper pin and animation
       let reverseWrapperScrollTrigger;
       if (reverseWrapperRef.current) {
@@ -800,7 +799,6 @@ export default function Home({
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const progress = self.progress;
-
             // Reverse the progress for the bottom section
             const reverseProgress = 1 - progress;
 
