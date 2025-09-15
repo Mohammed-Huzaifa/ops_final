@@ -16,7 +16,6 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
 
   const [errors, setErrors] = useState({});
 
-  console.log("CONTACT", contactData)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitMessage, setSubmitMessage] = useState('')
 

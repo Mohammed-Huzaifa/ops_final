@@ -7,12 +7,44 @@ import { ContentfulProvider } from "../lib/ContentfulContext";
 import HeaderLight from "../components/Home02/HeaderLight";
 import Header from "../components/Header";
 import "../styles/globals.css";
+import { GoogleTagManager } from "@next/third-parties/google";
 
-export const metadata = {
-  title: "OpsGuru",
-  description:
-    "A modern, internationalized website built with Next.js 15, Tailwind CSS, and Contentful CMS",
-};
+// export const metadata = {
+//   title: "OpsGuru",
+//   description:
+//     "A modern, internationalized website built with Next.js 15, Tailwind CSS, and Contentful CMS",
+// };
+
+export async function generateMetadata() {
+  return {
+    title: "OpsGuru",
+    description:
+      "Powering the Future of AI through Cloud Innovation",
+
+    openGraph: {
+      title: "OpsGuru",
+      description:
+        "Powering the Future of AI through Cloud Innovation",
+      url: "https://opsguru.com",
+      siteName: "OpsGuru",
+      // images: [
+      //   {
+      //     url: "https://salt-storage-bucket.s3.us-east-1.amazonaws.com/stella-OG.png", // Must be an absolute URL
+      //     width: 800,
+      //     height: 600,
+      //   },
+      //   {
+      //     url: "https://salt-storage-bucket.s3.us-east-1.amazonaws.com/stella-OG.png", // Must be an absolute URL
+      //     width: 1800,
+      //     height: 1600,
+      //     alt: "Stella Artois",
+      //   },
+      // ],
+      locale: "en",
+      type: "website",
+    },
+  };
+}
 
 export default async function RootLayout({ children }) {
   const client = getContentfulClient();
@@ -24,10 +56,11 @@ export default async function RootLayout({ children }) {
   ]);
 
   const headerEntry = headerData?.items?.[0] || null;
-
+  
   return (
     <html lang="en">
-      <body>
+      <GoogleTagManager gtmId="GTM-KF4MTC7L"/>
+      <body className={roboto.className}>
         <SmoothScroll>
           <ContentfulProvider>
             <Header data={headerEntry} />
