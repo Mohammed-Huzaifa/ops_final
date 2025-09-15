@@ -87,21 +87,21 @@ export default function StickyCards({ heading, description = "", cards, classNam
     return (
       <div className={`group relative rounded-2xl border border-white/20 ml-0 w-full ${isWide ? 'max-w-[767px]' : 'max-w-full'}`}>
         <div className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]" />
-        <article className={`relative rounded-2xl bg-black/50 shadow p-6 xl:p-8 flex items-start gap-6 xl:gap-10 w-full ${isWide ? 'max-w-[767px]' : 'max-w-full'} h-auto ${title ? 'xl:min-h-[302px]' : 'xl:min-h-[252px]'}`}>
-          <div key={fadeKey} className="opacity-0 animate-fadeIn flex items-start gap-6 xl:gap-10 w-full">
+        <article className={`relative rounded-2xl bg-black/50 shadow p-6 lg:p-8 flex items-start gap-6 lg:gap-10 w-full ${isWide ? 'max-w-[767px]' : 'max-w-full'} h-auto ${title ? 'lg:min-h-[302px]' : 'lg:min-h-[252px]'}`}>
+          <div key={fadeKey} className="opacity-0 animate-fadeIn flex items-start gap-6 lg:gap-10 w-full">
             {iconUrl && (
               <Image
                 src={iconUrl}
                 alt={title || "icon"}
                 width={45}
                 height={45}
-                className="w-[36px] h-[36px] xl:w-[45px] xl:h-[45px] object-contain shrink-0"
+                className="w-[36px] h-[36px] lg:w-[45px] lg:h-[45px] object-contain shrink-0"
               />
             )}
-            <div className="w-full max-w-full flex flex-col items-start gap-4 xl:gap-6">
+            <div className="w-full max-w-full flex flex-col items-start gap-4 lg:gap-6">
               {title && (
                 <h3
-                  className="text-[24px] leading-[30px] xl:text-[24px] xl:leading-[30px] font-light"
+                  className="text-[24px] leading-[30px] lg:text-[24px] lg:leading-[30px] font-light"
                   style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
                   {title}
@@ -109,7 +109,7 @@ export default function StickyCards({ heading, description = "", cards, classNam
               )}
               {subtitle && (
                 <div
-                  className="text-[16px] leading-[24px] xl:text-[18px] xl:leading-[26px] text-white/90 [&_p]:m-0"
+                  className="text-[16px] leading-[24px] lg:text-[18px] lg:leading-[26px] text-white/90 [&_p]:m-0"
                   style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
                   <RenderSubtitle sub={subtitle} />
@@ -124,13 +124,13 @@ export default function StickyCards({ heading, description = "", cards, classNam
 
   return (
     <section ref={containerRef} className={`relative w-full py-20 text-white ${className}`}>
-      <div className={`mx-auto w-full max-w-[1492px] px-6 lg:px-12 grid grid-cols-1 xl:grid-cols-[625px_minmax(0,1fr)] ${!isWide ? 'gap-[60px]' : 'gap-[140px]'}`}>
+      <div className={`mx-auto w-full max-w-[1492px] px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-[40%_minmax(0,1fr)] ${!isWide ? 'gap-[60px]' : 'gap-[140px]'}`}>
         <aside className="relative">
-          <div className="xl:sticky xl:top-0">
-            <div className="xl:h-screen xl:flex xl:flex-col xl:justify-center">
+          <div className="lg:sticky lg:top-0">
+            <div className="lg:h-screen lg:flex lg:flex-col lg:justify-center">
               {heading && (
                 <h2
-                  className={`w-full ${isWide ? 'max-w-[625px]' : 'max-w-[593px]'} text-[36px] leading-[44px] sm:text-[44px] sm:leading-[52px] ${isWide ? 'xl:text-[40px] xl:leading-[56px]' : 'xl:text-[60px] xl:leading-[68px]'} font-light tracking-[-0.01em]`}
+                  className={`w-full ${isWide ? 'max-w-[625px]' : 'max-w-[593px]'} text-[36px] leading-[44px] sm:text-[44px] sm:leading-[52px] ${isWide ? 'lg:text-[40px] lg:leading-[56px]' : 'lg:text-[60px] lg:leading-[68px]'} font-light tracking-[-0.01em]`}
                   style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
                   {heading}
@@ -138,7 +138,7 @@ export default function StickyCards({ heading, description = "", cards, classNam
               )}
               {description  !== '' && (
                 <p
-                  className={`max-w-[525px] mt-[55px] w-full ${isWide ? 'max-w-[625px]' : 'max-w-[593px]'} text-[24px] leading-[34px] sm:text-[44px] sm:leading-[52px] ${isWide ? 'xl:text-[24px] xl:leading-[34px]' : 'xl:text-[24px] xl:leading-[34px]'} font-light tracking-[-0.01em]`}
+                  className={`max-w-[525px] mt-[55px] w-full ${isWide ? 'max-w-[625px]' : 'max-w-[593px]'} text-[24px] leading-[34px] sm:text-[44px] sm:leading-[52px] ${isWide ? 'lg:text-[24px] lg:leading-[34px]' : 'lg:text-[24px] lg:leading-[34px]'} font-light tracking-[-0.01em]`}
                   style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
                   {description}
@@ -149,9 +149,9 @@ export default function StickyCards({ heading, description = "", cards, classNam
         </aside>
 
         {/* RIGHT sticky card — xl+ */}
-        <div className="relative hidden xl:block">
-          <div className="xl:sticky xl:top-0">
-            <div className="xl:h-screen xl:flex xl:items-center">
+        <div className="min-w-[450px] relative hidden lg:block">
+          <div className="lg:sticky lg:top-0">
+            <div className="lg:h-screen lg:flex lg:items-center">
               {items.length > 0 && <Card it={items[mounted ? activeIndex : 0]} />}
             </div>
           </div>
@@ -160,7 +160,7 @@ export default function StickyCards({ heading, description = "", cards, classNam
         </div>
 
         {/* MOBILE/TABLET: stack */}
-        <div className="xl:hidden flex flex-col gap-6">
+        <div className="lg:hidden flex flex-col gap-6">
           {items.map((it, idx) => (
             <Card it={it} key={idx} />
           ))}

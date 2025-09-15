@@ -5,6 +5,7 @@ import React from "react"
 import HorizontalCardRail from "../Shared/HorizontalCardRail"
 import StickyCards from "../Shared/StickyCards"
 import AISolutionsSection from "./AISolutions"
+import StickyCardsMobile from "../Shared/StickyCardsMobile"
 
 export default function AgenticAIPage({
     currentData,
@@ -58,15 +59,20 @@ export default function AgenticAIPage({
             <section className="relative z-10 min-h-[700px] flex items-center justify-center text-white">
                 <StickyCards
                     isWide={true}
+                    className="max-lg:hidden"
                     description={currentData.ourApproachSection.fields.description}
                     heading={currentData.ourApproachSection.fields.heading /* optional */}
                     cards={currentData.ourApproachSection.fields.childItems /* this is your array of entries with item.fields.heading */}
                 />
+                <StickyCardsMobile
+                    className="lg:hidden"
+                    data={currentData.ourApproachSection.fields}
+                />
             </section>
 
-            <AISolutionsSection locale={locale} currentData={currentData.aiSolutionsSection} />
+            {/* <AISolutionsSection locale={locale} currentData={currentData.aiSolutionsSection} /> */}
 
-            <section className="w-full h-[800px] bg-white">
+            {/* <section className="w-full h-[800px] bg-white">
                 <div className="h-full mx-auto max-w-[1368px] px-6 lg:px-8 flex flex-col justify-center items-center gap-y-[106px] text-center">
                     <div>
                         <h2
@@ -107,9 +113,9 @@ export default function AgenticAIPage({
                         ))}
                     </div>
                 </div>
-            </section>
+            </section> */}
 
-            <section className="w-full h-[645px] bg-white">
+            {/* <section className="w-full h-[645px] bg-white">
                 <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex flex-col justify-center items-center text-center">
                     <h2
                         className="text-[40px] leading-[110%] font-[300] max-w-[880px] mb-[30px] color-[#120F3F]"
@@ -156,7 +162,7 @@ export default function AgenticAIPage({
                         ))}
                     </div>
                 </div>
-            </section>
+            </section> */}
         </div>
     )
 }
