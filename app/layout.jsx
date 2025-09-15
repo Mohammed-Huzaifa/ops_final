@@ -4,6 +4,7 @@ import LegalLine from "../components/LegalLine";
 import SmoothScroll from "../components/SmoothScroll";
 import { getContentfulClient } from "../lib/contentful";
 import { ContentfulProvider } from "../lib/ContentfulContext";
+import HeaderLight from "../components/Home02/HeaderLight";
 import Header from "../components/Header";
 import "../styles/globals.css";
 
@@ -30,8 +31,9 @@ export default async function RootLayout({ children }) {
         <SmoothScroll>
           <ContentfulProvider>
             <Header data={headerEntry} />
+            {/* <HeaderLight data={headerEntry} /> */}
             {/* Prevent content from sitting under the fixed header */}
-            <main className="pt-[130px]">
+            <main className="">
               {children}
             </main>
             <Footer data={footerData.items[0].fields} />

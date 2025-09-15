@@ -24,14 +24,6 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
   const PEEK = 300;
   const VISIBLE = 3;
 
-  // NEW: small invisible left padding so the first card can pop out freely
-  // const LEFT_PAD = 0.05; // tweak if you want a touch more/less room
-
-  // clamp viewport width
-  const TOTAL_WIDTH = cards.length * CARD_W + Math.max(0, cards.length - 1) * GAP;
-  const DESIRED_WIDTH = CARD_W * VISIBLE + GAP * 2 + PEEK;
-  const viewportWidth = Math.min(TOTAL_WIDTH || DESIRED_WIDTH, DESIRED_WIDTH);
-
   const [index, setIndex] = React.useState(0);
   const maxIndex = Math.max(0, cards.length - VISIBLE);
   const clamp = (v) => Math.min(Math.max(v, 0), maxIndex);
@@ -100,50 +92,50 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
   return (
     <>
       {/* ===== Solutions ===== */}
-      <div className="w-full min-h-[1000px] pl-6 md:pl-12 lg:pl-[14rem] pr-0 py-14 relative">
+      <div className="w-full min-h-[1000px] pr-0 py-14 relative">
         <h2
-          className="text-[60px] leading-[68px] font-light tracking-[-0.01em] max-w-[980px] mb-10 pl-6 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
+          className="text-[60px] leading-[68px] font-light tracking-[-0.01em] max-w-[980px] mb-10 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingHtml) }}
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
 
-        {/* Vertical breathing room so pop-out never clips top/bottom */}
+        {/* Carousel */}
         <div className="relative" style={{ paddingTop: "60px", paddingBottom: "60px" }}>
-          {/* Hidden scrolling container (width driver) */}
-          <div
-            className="overflow-hidden w-full select-none cursor-grab active:cursor-grabbing relative"
-            style={{ maxWidth: `${viewportWidth}px` }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={endDrag}
-            onPointerLeave={endDrag}
-            onTouchStart={onPointerDown}
-            onTouchMove={onPointerMove}
-            onTouchEnd={endDrag}
-            onWheel={onWheel}
-            onClickCapture={onClickCapture}
-          >
-            <motion.div
-              className="flex"
-              style={{ gap: GAP }}
-              animate={{ x: offset }}
-              transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
+          {/* Outer wrapper fixed to viewport width */}
+          <div className="overflow-hidden w-[100vw] relative">
+            {/* Inner track allows flow outside */}
+            <div
+              className="w-full select-none cursor-grab active:cursor-grabbing overflow-visible"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={endDrag}
+              onPointerLeave={endDrag}
+              onTouchStart={onPointerDown}
+              onTouchMove={onPointerMove}
+              onTouchEnd={endDrag}
+              onWheel={onWheel}
+              onClickCapture={onClickCapture}
             >
-              {/* NEW left spacer so the very first card has room to pop out */}
-              <div className="shrink-0" style={{  height: CARD_W }} />
-              {cards.map((card, i) => (
-                <div
-                  key={`${card.label}-${i}-spacer`}
-                  className="shrink-0"
-                  style={{ width: CARD_W, height: CARD_W }}
-                />
-              ))}
-            </motion.div>
+              <motion.div
+                className="flex"
+                style={{ gap: GAP }}
+                animate={{ x: offset }}
+                transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
+              >
+                {cards.map((card, i) => (
+                  <div
+                    key={`${card.label}-${i}-spacer`}
+                    className="shrink-0"
+                    style={{ width: CARD_W, height: CARD_W }}
+                  />
+                ))}
+              </motion.div>
+            </div>
           </div>
 
-          {/* Visible cards overlay (pop-out animation stays exactly as-is) */}
+          {/* Visible cards overlay */}
           <div
-            className="absolute inset-0 pointer-events-none overflow-hidden"
+            className="absolute inset-0 pointer-events-none overflow-visible"
             style={{ paddingTop: "60px", paddingBottom: "60px" }}
           >
             <div className="relative w-full h-full overflow-visible">
@@ -153,8 +145,6 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
                 animate={{ x: offset }}
                 transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
               >
-                {/* SAME left spacer in the visible layer to stay aligned */}
-                <div className="shrink-0" style={{  height: CARD_W }} />
                 {cards.map((card, i) => (
                   <div
                     key={`${card.label}-${i}`}
@@ -195,20 +185,10 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
                   </div>
                 ))}
               </motion.div>
-
-              {/* Left mask to hide track when sliding past the edge */}
-              <div
-                className="absolute top-0 bottom-0 left-0 bg-white pointer-events-none z-40"
-                style={{
-                  width: "60px",
-                  background: "linear-gradient(to right, white 0%, white 70%, transparent 100%)",
-                  marginLeft: "-60px",
-                }}
-              />
             </div>
           </div>
 
-          {/* arrows — moved a bit up */}
+          {/* arrows */}
           <div className="mt-6 pl-4 flex items-center gap-3" style={{ marginTop: "36px" }}>
             <button
               type="button"

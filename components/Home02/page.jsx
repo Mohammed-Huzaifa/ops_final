@@ -17,7 +17,7 @@ import SolutionCardsMobile from "../../components/Home02/mobile/SolutionCards.mo
 import AWSMobile from "../../components/Home02/mobile/AWS.mobile";
 import AcceleratorMobile from "../../components/Home02/mobile/Accelerator.mobile";
 import SolutionTrustedMobile from "../../components/Home02/mobile/SolutionTrusted.mobile";
-import AwardSectionMobile from "../../components/Home02/mobile/AwardSection"
+import AwardSectionMobile from "../../components/Home02/mobile/AwardSection";
 import UniqueApproachMobile from "../../components/Home02/mobile/UniqueApproach.mobile";
 import CtaSectionMobile from "../../components/Home02/mobile/CtaSection.mobile";
 
@@ -87,12 +87,24 @@ export default function HomePage02({ page }) {
         </div>
       </section>
 
-      {/* Award Section */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
-        <div className="hidden md:block">
+      {/* Award Section — video fixed with isolate + z layering */}
+      <section className="relative z-10 min-h-screen flex items-center justify-center text-white isolate">
+        {/* Background video lives inside this section's stacking context */}
+        <video
+          src="/video/mask.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="pointer-events-none absolute inset-0 z-0 w-[100vw] h-full object-cover"
+        />
+
+        {/* Content sits above video */}
+        <div className="hidden md:block relative z-10">
           <AwardSection awardData={fields.awardSection?.fields} />
         </div>
-        <div className="block md:hidden">
+        <div className="block md:hidden relative z-10">
           <AwardSectionMobile awardData={fields.awardSection?.fields} />
         </div>
       </section>

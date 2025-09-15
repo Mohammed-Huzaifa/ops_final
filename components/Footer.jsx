@@ -11,7 +11,7 @@ export default function Footer({ locale, data }) {
           {/* Video logo */}
           <div className="relative w-[120px] h-[200px] shrink-0 -mt-2 overflow-hidden">
             <video
-              src="/assets/videos/ogbgcenter.mp4"
+              src="/video/mask.mp4"
               autoPlay
               loop
               muted
