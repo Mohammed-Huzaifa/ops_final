@@ -6,7 +6,7 @@ export default async function HomePage({ params }) {
 
   // Try to fetch data from Contentful
   const client = getContentfulClient();
-  const homeRes = await client.getEntries({ content_type: "homePage02", include: 3 });
+  const homeRes = await client.getEntries({ content_type: "homePage", include: 3 });
 
   const headerRes = await client.getEntries({ content_type: "navigationMenu", include: 3 });
 
@@ -17,15 +17,14 @@ export default async function HomePage({ params }) {
   const contactUsRes = await client.getEntries({ content_type: 'contactUs' })
 
   return (
-    <></>
-    // <Home
-    //   currentData={homeRes.items[0].fields}
-    //   headerData={headerRes.items[0].fields}
-    //   contactData={contactUsRes.items[0].fields}
-    //   solutionsMenuData={solutionsMenuRes.items[0].fields}
-    //   industriesMenuData={industriesMenuRes.items[0].fields}
-    //   partnersMenuData={partnersMenuRes.items[0].fields}
-    // />
+    <Home
+      currentData={homeRes.items[0].fields}
+      headerData={headerRes.items[0].fields}
+      contactData={contactUsRes.items[0].fields}
+      solutionsMenuData={solutionsMenuRes.items[0].fields}
+      industriesMenuData={industriesMenuRes.items[0].fields}
+      partnersMenuData={partnersMenuRes.items[0].fields}
+    />
   )
 }
 
