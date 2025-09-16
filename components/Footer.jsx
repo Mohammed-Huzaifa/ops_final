@@ -11,7 +11,7 @@ export default function Footer({ locale, data }) {
           {/* Video logo */}
           <div className="relative w-[120px] h-[200px] shrink-0 -mt-2 overflow-hidden">
             <video
-              src="/video/mask.mp4"
+              src="/assets/videos/mask.mp4" type="video/mp4" 
               autoPlay
               loop
               muted
@@ -163,10 +163,10 @@ export default function Footer({ locale, data }) {
         <div className="w-full px-0 py-12">
           <div className="flex w-full items-start justify-between">
             {/* LEFT: Video + Connect */}
-            <div className="relative w-[225px] h-auto ml-8">
+            <div className="relative w-[225px] h-auto lg:ml-24">
               <div className="relative w-[225px] h-[374px] overflow-hidden -mt-8">
                 <video
-                  src="/assets/videos/ogbgcenter.mp4"
+                  src="/assets/videos/mask.mp4"
                   autoPlay
                   loop
                   muted
@@ -184,7 +184,7 @@ export default function Footer({ locale, data }) {
                 />
               </div>
 
-              <div className="mt-10">
+              <div className="mt-10 ml-6">
                 <h4 className="text-[20px] font-bold leading-[30px] mb-2">
                   {data.menu[5].fields.heading}
                 </h4>

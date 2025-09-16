@@ -87,24 +87,15 @@ export default function HomePage02({ page }) {
         </div>
       </section>
 
-      {/* Award Section — video fixed with isolate + z layering */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-white isolate">
-        {/* Background video lives inside this section's stacking context */}
-        <video
-          src="/video/mask.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          className="pointer-events-none absolute inset-0 z-0 w-[100vw] h-full object-cover"
-        />
+      {/* SWITCH VIDEO FROM AWARDS DOWNWARD */}
+      <div id="video-switch" className="h-px w-px overflow-hidden" />
 
-        {/* Content sits above video */}
-        <div className="hidden md:block relative z-10">
+      {/* Award Section */}
+      <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+        <div className="hidden md:block">
           <AwardSection awardData={fields.awardSection?.fields} />
         </div>
-        <div className="block md:hidden relative z-10">
+        <div className="block md:hidden">
           <AwardSectionMobile awardData={fields.awardSection?.fields} />
         </div>
       </section>
