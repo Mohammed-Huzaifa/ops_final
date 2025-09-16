@@ -60,7 +60,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en">
       <GoogleTagManager gtmId="GTM-KF4MTC7L"/>
-      <body className={roboto.className}>
+      <body>
         <SmoothScroll>
           <ContentfulProvider>
             <Header data={headerEntry} />
