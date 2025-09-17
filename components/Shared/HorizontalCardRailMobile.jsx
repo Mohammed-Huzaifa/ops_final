@@ -25,7 +25,7 @@ export default function HorizontalCardRailMobile({ cards }) {
                             /* LIGHT GLASS */
                             boxShadow: '0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset'
                         }}
-                        className={`flex flex-col items-start gap-[22px] max-lg:gap-4 w-1/4 min-w-1/4 max-lg:min-w-[248px] aspect-square p-[29px] max-lg:p-[20px] rounded-[24px] border border-[1px] border-[#000] ${index === 0 && 'max-lg:ml-8'} ${index === cards.length - 1 && 'max-lg:mr-8'}`}
+                        className={`flex flex-col items-start gap-[22px] max-lg:gap-4 w-1/4 min-w-1/4 max-lg:min-w-[264px] aspect-square p-[29px] h-full max-lg:p-[20px] rounded-[24px] border border-[1px] border-[#000] ${index === 0 && 'max-lg:ml-8'} ${index === cards.length - 1 && 'max-lg:mr-8'}`}
                         key={index}
                     >
                         <div className="text-[15px] leading-[28px]">{item.fields.heading}</div>

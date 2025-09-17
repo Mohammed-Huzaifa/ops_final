@@ -5,7 +5,7 @@ import { useMemo, useRef, useEffect, useState } from "react";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 
 export default function StickyCardsMobile({ data, className = "" }) {
-console.log("DATA", data)
+  console.log("DATA", data);
 
   if (!data) return null;
 
@@ -16,13 +16,19 @@ console.log("DATA", data)
 
   const toArray = (v) => (Array.isArray(v) ? v : v?.items ?? []);
   const get = (it, key) => (it?.fields ? it.fields[key] : it?.[key]);
-  const pickText = (raw) => get(raw, "heading") ?? get(raw, "description") ?? "";
+
+  const pickHeading = (raw) => get(raw, "heading") ?? "";
+  const pickDesc = (raw) => get(raw, "description") ?? "";
 
   const items = useMemo(
     () =>
       toArray(rawList)
-        .map((c) => ({ text: pickText(c) }))
-        .filter((x) => !!x.text),
+        .map((c) => ({
+          heading: pickHeading(c),
+          description: pickDesc(c),
+        }))
+        // keep cards that have heading OR description
+        .filter((x) => !!x.heading || !!x.description),
     [rawList]
   );
 
@@ -110,19 +116,28 @@ console.log("DATA", data)
         {/* Sticky wrapper */}
         <div className="sticky z-10" style={{ top: mounted ? wrapperTop - 10 : 0 }}>
           {/* Header */}
-          <div ref={headerRef} className="pb-[82px]">
+          <div ref={headerRef} className={`${window.location.pathname.includes('agentic') ? 'pb-[35px]' : 'pb-[82px]'}`}>
             {heading && (
-              <h2 className="text-[28px] leading-[34px] font-light pb-2" style={{ fontFamily: "TestSohne, sans-serif" }}>
+              <h2
+                className="text-[28px] leading-[34px] font-light pb-2"
+                style={{ fontFamily: "TestSohne, sans-serif" }}
+              >
                 {typeof heading === "string" ? heading : documentToReactComponents(heading)}
               </h2>
             )}
             {subheading && (
-              <div className="mt-3 text-[22px] leading-[32px] font-normal max-w-full" style={{ fontFamily: "TestSohne, sans-serif" }}>
+              <div
+                className="mt-3 text-[22px] leading-[32px] font-normal max-w-full"
+                style={{ fontFamily: "TestSohne, sans-serif" }}
+              >
                 {typeof subheading === "string" ? subheading : documentToReactComponents(subheading)}
               </div>
             )}
             {description && (
-              <div className="mt-3 text-[22px] leading-[32px] font-normal max-w-full" style={{ fontFamily: "TestSohne, sans-serif" }}>
+              <div
+                className="mt-3 text-[16px] leading-[22px] font-normal max-w-full"
+                style={{ fontFamily: "TestSohne, sans-serif" }}
+              >
                 {typeof description === "string" ? description : documentToReactComponents(description)}
               </div>
             )}
@@ -130,7 +145,12 @@ console.log("DATA", data)
 
           {/* Card */}
           <div ref={cardBoxRef} style={{ marginTop: GAP }}>
-            <CardMobile key={fadeKey} text={current.text} description={current.description} fixedH={fixedCardH} />
+            <CardMobile
+              key={fadeKey}
+              heading={current.heading}
+              description={current.description}
+              fixedH={fixedCardH}
+            />
           </div>
         </div>
 
@@ -141,9 +161,13 @@ console.log("DATA", data)
       {/* Hidden measurers (for stable height) */}
       <div className="absolute -left-[9999px] top-0 w-[360px] pointer-events-none select-none">
         {items.map((it, i) => (
-          <div key={i} ref={(el) => (measureRefs.current[i] = el)} className="rounded-[14px] border-[0.5px] border-transparent">
+          <div
+            key={i}
+            ref={(el) => (measureRefs.current[i] = el)}
+            className="rounded-[14px] border-[0.5px] border-transparent"
+          >
             <div className="p-[22px]">
-              <CardText text={it.text} />
+              <CardText heading={it.heading} description={it.description} />
             </div>
           </div>
         ))}
@@ -153,31 +177,45 @@ console.log("DATA", data)
 }
 
 /* ------------------------- Mobile Card ------------------------- */
-function CardMobile({ text, fixedH, description }) {
+function CardMobile({ heading, fixedH, description }) {
   return (
     <div
       className="rounded-[14px] border-[0.5px] border-white/20 bg-black/50 shadow-[2.85px_2.85px_4.56px_rgba(0,0,0,0.05)_inset]"
-      style={{ height: 'fit-content' || undefined }}
+      style={{ height: "fit-content" || undefined }}
     >
-      {/* Removed opacity-0 + custom animation that kept it invisible */}
       <div className="p-[24px] h-full">
-        <CardText text={text} description={description} />
+        <CardText heading={heading} description={description} />
       </div>
     </div>
   );
 }
 
-function CardText({ text, description }) {
-  if (!text) return null;
-  const isString = typeof text === "string";
+function CardText({ heading, description }) {
+  // support any combination: only heading, only description, or both
+  const hasHeading = !!heading;
+  const hasDesc = !!description;
+  if (!hasHeading && !hasDesc) return null;
+
+  const isHeadingString = typeof heading === "string";
+  const isDescString = typeof description === "string";
+
   return (
     <>
-      <div className="text-[16px] leading-[22px] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>
-        {isString ? text : documentToReactComponents(text)}
-      </div>
-      {description && (
-        <div className="text-[16px] leading-[22px] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>
-          {isString ? description : documentToReactComponents(description)}
+      {hasHeading && (
+        <div
+          className="text-[18px] leading-[28px]"
+          style={{ fontFamily: "TestSohne, sans-serif" }}
+        >
+          {isHeadingString ? heading : documentToReactComponents(heading)}
+        </div>
+      )}
+
+      {hasDesc && (
+        <div
+          className="mt-[12px] text-[16px] leading-[22px] font-light"
+          style={{ fontFamily: "TestSohne, sans-serif" }}
+        >
+          {isDescString ? description : documentToReactComponents(description)}
         </div>
       )}
     </>

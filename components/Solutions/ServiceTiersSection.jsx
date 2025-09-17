@@ -75,77 +75,80 @@ export default function ServiceTiersSection({ currentData }) {
     };
 
     return (
-        <section className="py-[38px] bg-white w-screen h-[850px]">
-            <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center">
+        <section className="py-[38px] max-md:py-16 bg-white w-screen md:h-[850px] max-md:h-content max-md:overflow-hidden">
+            <div className="h-full mx-auto max-w-[1367px] px-8 lg:px-[130px] py-[60px] max-md:py-0 flex flex-col justify-between items-center">
                 <div className="flex flex-col items-center w-full">
-                    <h2 className="text-[40px] leading-[56px] mb-[50px]">
+                    <h2 className="text-[40px] max-md:text-[20px] leading-[56px] max-md:leading-[28px] mb-[38px] max-md:mb-[18px] max-md:font-[600]">
                         {currentData?.fields?.heading}
                     </h2>
 
                     {/* Selector rail */}
-                    <div
-                        ref={railRef}
-                        className="relative mb-[78px] w-full h-[62px] rounded-[50px] overflow-visible flex items-center"
-                        style={{ background: "linear-gradient(270deg, #120F3F 0%, #59B3E4 100%)" }}
-                    >
-                        {/* Measured highlight capsule */}
-                        <span
-                            className="absolute top-1/2 -translate-y-1/2 h-[89px] rounded-[100px] pointer-events-none"
-                            style={{
-                                left: `${capsule.left - 6}px`,
-                                width: `${capsule.width + 12}px`,
-                                transition:
-                                    "left 280ms cubic-bezier(.2,.7,.2,1), width 280ms cubic-bezier(.2,.7,.2,1)",
-                                background:
-                                    "#779cbd",
-                                boxShadow:
-                                    "0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset",
-                            }}
+                    <div className="max-md:self-start p-[12px] overflow-x-scroll no-scrollbar w-full max-md:w-screen max-md:translate-x-[-38px] max-md:pr-10 max-md:pl-8">
+                        <div
+                            ref={railRef}
+                            className=" no-scrollbar relative mb-[66px] max-md:mb-12 w-full max-md:w-[628px] max-md:self-start h-[62px] max-md:h-[46px] rounded-[50px]  flex items-center"
+                            style={{ background: "linear-gradient(270deg, #120F3F 0%, #59B3E4 100%)" }}
                         >
-                            {/* Neon strokes */}
+                            {/* Measured highlight capsule */}
                             <span
-                                aria-hidden
-                                className="max-w-[84%] absolute left-[12px] right-[12px] mx-auto top-[3px] h-[6px] rounded-[20%] opacity-90"
+                                className="absolute top-1/2 -translate-y-1/2 h-[89px] max-md:h-[66px] rounded-[100px] pointer-events-none"
                                 style={{
+                                    left: `${capsule.left - 18}px`,
+                                    width: `${capsule.width + 36}px`,
+                                    transition:
+                                        "left 280ms cubic-bezier(.2,.7,.2,1), width 280ms cubic-bezier(.2,.7,.2,1)",
                                     background:
-                                        "#def2f6",
+                                        "rgba(255, 255, 255, 0.30)",
+                                    backdropFilter: 'blur(2px)',
                                     boxShadow:
-                                        "0px 0px 5px 3px rgba(110,181,234,0.7)",
+                                        "0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset",
                                 }}
-                            />
-                            <span
-                                aria-hidden
-                                className="max-w-[84%] absolute left-[12px] right-[12px] mx-auto bottom-[3px] h-[6px] rounded-[20%] opacity-90"
-                                style={{
-                                    background:
-                                        "#def2f6",
-                                    boxShadow:
-                                        "0px 0px 5px 3px rgba(110,181,234,0.7)",
-                                }}
-                            />
-                        </span>
+                            >
+                                {/* Neon strokes */}
+                                <span
+                                    aria-hidden
+                                    className="max-md:hidden max-w-[78%] absolute left-[12px] right-[12px] mx-auto top-[4px] h-[6px] rounded-[20%] opacity-90"
+                                    style={{
+                                        background:
+                                            "#def2f6",
+                                        boxShadow:
+                                            "0px 0px 5px 3px rgba(110,181,234,0.7)",
+                                    }}
+                                />
+                                <span
+                                    aria-hidden
+                                    className=" max-md:hidden max-w-[78%] absolute left-[12px] right-[12px] mx-auto bottom-[4px] h-[6px] rounded-[20%] opacity-90"
+                                    style={{
+                                        background:
+                                            "#def2f6",
+                                        boxShadow:
+                                            "0px 0px 5px 3px rgba(110,181,234,0.7)",
+                                    }}
+                                />
+                            </span>
 
-                        {/* Labels */}
-                        <div className="relative z-10 flex w-full">
-                            {titles.map((title, i) => {
-                                const isActive = i === activeIndex;
-                                return (
-                                    <button
-                                        key={title}
-                                        ref={(el) => (btnRefs.current[i] = el)}
-                                        type="button"
-                                        onClick={() => setSelectedTier(title)}
-                                        className="flex-1 h-[62px] text-center text-[20px] leading-[30px] font-[700]"
-                                        aria-selected={isActive}
-                                    >
-                                        <span
-                                            className={`inline-block transition-colors duration-200 text-white`}
+                            {/* Labels */}
+                            <div className="relative z-10 flex w-full">
+                                {titles.map((title, i) => {
+                                    const isActive = i === activeIndex;
+                                    return (
+                                        <button
+                                            key={title}
+                                            ref={(el) => (btnRefs.current[i] = el)}
+                                            type="button"
+                                            onClick={() => setSelectedTier(title)}
+                                            className="flex-1 h-[62px] max-md:h-[46px] text-center text-[20px] max-md:text-[16px] leading-[30px] max-md:leading-[22px] font-[700] max-md:font-[700]"
+                                            aria-selected={isActive}
                                         >
-                                            {title}
-                                        </span>
-                                    </button>
-                                );
-                            })}
+                                            <span
+                                                className={`inline-block transition-colors duration-200 text-white`}
+                                            >
+                                                {title}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
                     </div>
 
@@ -159,16 +162,16 @@ export default function ServiceTiersSection({ currentData }) {
                                     initial="hidden"
                                     animate="show"
                                     exit="exit"
-                                    className="w-full flex items-start gap-8"
+                                    className="w-full flex max-md:flex-col items-start gap-8 max-md:gap-[36px]"
                                 >
                                     <motion.p
                                         variants={itemVariants}
-                                        className="text-[18px] leading-[26px] max-w-[460px]"
+                                        className="text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] md:max-w-[460px] max-md:max-w-full"
                                     >
                                         {activeItem?.fields?.description ?? ""}
                                     </motion.p>
 
-                                    <div className="flex flex-col items-start gap-[14px] w-full">
+                                    <div className="flex flex-col items-start gap-[14px] max-md:gap-[10px] w-full max-md:mb-[36px]">
                                         {activeItem?.fields?.childItems?.map((subItem) => (
                                             <motion.div
                                                 key={subItem?.sys?.id ?? subItem?.fields?.heading}
@@ -178,11 +181,11 @@ export default function ServiceTiersSection({ currentData }) {
                                                 <img
                                                     width={38}
                                                     height={38}
-                                                    className="object-contain"
+                                                    className="object-contain max-md:h-[32px] max-md:w-[32px]"
                                                     src="/assets/images/check.png"
                                                     alt="Check"
                                                 />
-                                                <p className="text-[20px] leading-[135%]">
+                                                <p className="text-[20px] max-md:text-[16px] leading-[135%] max-md:leading-[28px]">
                                                     {subItem?.fields?.heading}
                                                 </p>
                                             </motion.div>

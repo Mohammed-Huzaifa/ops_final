@@ -4,6 +4,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
 export default function AISolutionsSection({ currentData, locale }) {
+  const [mobile, setMobile] = useState(false);
+
+  useEffect(() => {
+    // Function to update state based on window width
+    const handleResize = () => {
+      setMobile(window.innerWidth < 768);
+    };
+
+    // Run once on mount
+    handleResize();
+
+    // Listen for resize events
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   // ------- Safe pulls -------
   const heading = currentData?.fields?.heading ?? "";
   const subheading = currentData?.fields?.subheading ?? "";
@@ -74,14 +90,14 @@ export default function AISolutionsSection({ currentData, locale }) {
     }, []);
 
     return (
-      <div className="relative" ref={ddRef}>
+      <div style={{ maxWidth: mobile ? '100%' : width }} className="w-full relative" ref={ddRef}>
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="h-[64px] text-left px-[15px] text-[24px] leading-[30px] bg-white
+          className={`h-[64px] max-md:h-[42px] text-left px-[15px] max-md:px-[10px] text-[24px] max-md:text-[16px] leading-[30px] max-md:leading-[20px] bg-white
                      border-b-2 border-[#ABABAB] focus:outline-none focus:border-black
-                     flex items-center justify-between"
-          style={{ width }}
+                     flex items-center justify-between w-full`}
+          style={{ maxWidth: mobile ? '100%' : width }}
           aria-haspopup="listbox"
           aria-expanded={open}
         >
@@ -89,7 +105,7 @@ export default function AISolutionsSection({ currentData, locale }) {
           <Image
             width={21}
             height={12}
-            className={`object-contain transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+            className={`max-md:w-[14px] max-md:h-[8px] object-contain transition-transform duration-150 ${open ? "rotate-180" : ""}`}
             src="/assets/images/dropdown.png"
             alt="Arrow Down"
           />
@@ -99,7 +115,7 @@ export default function AISolutionsSection({ currentData, locale }) {
           <ul
             role="listbox"
             tabIndex={-1}
-            className="absolute left-0 top-full mt-2 max-h-72 overflow-y-auto overscroll-contain
+            className="absolute max-sm:w-full left-0 top-full mt-2 max-h-72 overflow-y-auto overscroll-contain
                        bg-white border border-black/10 rounded-lg shadow-lg z-10 text-left"
             style={{ width }}
             onWheelCapture={(e) => e.stopPropagation()}
@@ -163,8 +179,8 @@ export default function AISolutionsSection({ currentData, locale }) {
     );
   }, [itemsByLocale, industryUrl]);
 
-  const firstSix = filtered.slice(0, 6);
-  const rest = filtered.slice(6);
+  const firstCards = filtered.slice(0, mobile ? 4 : 6);
+  const rest = filtered.slice(mobile ? 4 : 6);
 
   const sectionRef = useRef(null);
   const toggleShowAll = () => {
@@ -180,7 +196,7 @@ export default function AISolutionsSection({ currentData, locale }) {
     const pills = f?.industriesList?.industries ?? [];
     return (
       <div
-        className="min-h-[353px] flex flex-col gap-[45px] bg-center justify-between rounded-[24px] p-[29px] text-left bg-white"
+        className="min-h-[353px] max-md:min-h-[252px] flex flex-col gap-[45px] bg-center justify-between rounded-[24px] p-[29px] max-md:p-5 text-left bg-white"
         style={{
           backgroundImage: "url('/assets/images/cardBg.png')",
           backgroundSize: "103% 102%",
@@ -188,15 +204,15 @@ export default function AISolutionsSection({ currentData, locale }) {
         }}
       >
         <div>
-          <h3 className="text-[24px] leading-[30px] mb-[22px]">{f.heading}</h3>
-          <p className="text-[#141414] text-[18px] leading-[26px]">{f.description}</p>
+          <h3 className="text-[24px] max-md:text-[15px] leading-[30px] max-md:leading-[28px] mb-[22px] max-md:mb-[12px]">{f.heading}</h3>
+          <p className="text-[#141414] text-[18px] max-md:text-[14px] leading-[26px] max-md:leading-[22px]">{f.description}</p>
         </div>
 
         <div className="flex flex-wrap gap-2 mb-2">
           {pills.map((p, i) => (
             <span
               key={(p?.url ?? "") + i}
-              className="relative px-[18px] py-[6px] text-[14px] leading-[30px]"
+              className="relative px-[18px] max-md:px-[9px] py-[6px] max-md:py-[2px] text-[14px] max-md:text-[10px] leading-[30px] max-md:leading-[20px]"
               style={{
                 borderRadius: "26px",
                 border: "1.273px solid #F2F2F2",
@@ -215,19 +231,19 @@ export default function AISolutionsSection({ currentData, locale }) {
   }
 
   return (
-    <section ref={sectionRef} className="w-full h-content py-[140px] bg-white">
-      <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex flex-col justify-center items-center text-center">
+    <section ref={sectionRef} className="w-full h-content py-[140px] max-md:py-[70px] bg-white">
+      <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center items-center max-md:items-start text-center max-md:text-start">
         {!!heading && (
-          <h2 className="mb-[30px] font-[300] text-[40px] leading-[56px] text-[#120F3F]">
+          <h2 className="mb-[30px] max-md:mb-[20px] font-[300] text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] max-md:text-start max-md:w-[304px] text-[#120F3F]">
             {heading}
           </h2>
         )}
         {!!subheading && (
-          <p className="mb-[42px] text-[20px] leading-[34px]">{subheading}</p>
+          <p className="mb-[42px] max-md:mb-[22px] text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">{subheading}</p>
         )}
 
         {/* Controls */}
-        <div className="mb-[78px] flex items-center gap-[55px]">
+        <div className="w-full mb-[78px] max-md:mb-10 flex max-md:flex-col items-center justify-center gap-[55px] max-md:gap-[22px]">
           <ControlledDropdown
             options={industryOptions}
             valueUrl={industryUrl}
@@ -245,15 +261,15 @@ export default function AISolutionsSection({ currentData, locale }) {
         </div>
 
         {/* First row */}
-        <div className="grid w-full gap-[42px] sm:grid-cols-2 lg:grid-cols-3">
-          {firstSix.map((item) => (
+        <div className="grid w-full gap-[42px] max-md:gap-[14px] sm:grid-cols-2 xl:grid-cols-3">
+          {firstCards.map((item) => (
             <StudyCaseCard key={item?.sys?.id ?? item?.fields?.heading} item={item} />
           ))}
         </div>
 
         {/* Extra rows (animated) */}
         <motion.div
-          className="mt-[42px] grid w-full gap-[42px] sm:grid-cols-2 lg:grid-cols-3 overflow-hidden"
+          className="mt-[42px] max-md:mt-[14px] grid w-full gap-[42px] sm:grid-cols-2 xl:grid-cols-3 overflow-hidden"
           initial={false}
           animate={{ height: showAll ? "auto" : 0, opacity: showAll ? 1 : 0 }}
           transition={{ duration: 0.35, ease: "easeInOut" }}
@@ -273,7 +289,7 @@ export default function AISolutionsSection({ currentData, locale }) {
         {/* Toggle button */}
         {filtered.length > 6 && (
           <button
-            className="mt-[90px] flex flex-col items-center text-[24px] leading-[30px] color-[#120F3F]"
+            className="max-md:self-center mt-[90px] max-md:mt-[40px] flex flex-col items-center text-[24px] max-md:text-[16px] leading-[30px] max-md:leading-[20px] color-[#120F3F]"
             onClick={toggleShowAll}
           >
             {showAll ? "Hide All" : "Show All"}

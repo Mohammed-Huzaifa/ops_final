@@ -76,8 +76,8 @@ export default function Industries({ currentData }) {
                 </div>
             </section>
 
-            <section className="w-full lg:h-[700px] max-lg:py-[50px] bg-white overflow-x-clip max-md:overflow-hidden">
-                <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex">
+            <section className="w-full lg:h-[700px] max-lg:h-content max-lg:py-[50px] bg-white overflow-x-clip max-lg:overflow-hidden">
+                <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex">
                     <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
                         {/* LEFT (38%) */}
                         <div className="space-y-6 lg:space-y-8 max-w-[620px]">
