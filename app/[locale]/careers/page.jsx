@@ -1,4 +1,4 @@
-import { getPageData } from '../../../../lib/getPageData'
+import { getPageData } from '../../../lib/getPageData'
 import Careers from '../../../components/Careers/Careers'
 
 export default async function CareersPage({ params }) {

@@ -415,12 +415,12 @@ export default function Home({
                   mainProgress < 0.2
                     ? mainProgress * 10 // Complete the transition within first 5%
                     : 1; // Fully transitioned after 5%
-                console.log(
-                  "Desktop accelerated",
-                  acceleratedProgress,
-                  "regular progress",
-                  progress
-                );
+                // console.log(
+                //   "Desktop accelerated",
+                //   acceleratedProgress,
+                //   "regular progress",
+                //   progress
+                // );
                 gsap.set(logoWhiteRef.current, {
                   opacity: 1 - acceleratedProgress,
                 });

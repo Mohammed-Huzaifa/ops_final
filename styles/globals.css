@@ -45,6 +45,42 @@ body {
   background: linear-gradient(to left, white 20%, transparent 100%);
 }
 
+/* Test Söhne Regular */
+@font-face {
+  font-family: "TestSohne";
+  src: url("/assets/fonts/TestSohneBreit-Buch-BF663d89ca2ff42.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Test Söhne Medium (Halbfett) */
+@font-face {
+  font-family: "TestSohne";
+  src: url("/assets/fonts/TestSohneBreit-Halbfett-BF663d89cac6f45.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Test Söhne Bold (Fett) */
+@font-face {
+  font-family: "TestSohne";
+  src: url("/assets/fonts/TestSohneBreit-Fett-BF663d89ca84caa.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Test Söhne Light (Leicht) */
+@font-face {
+  font-family: "TestSohne";
+  src: url("/assets/fonts/TestSohneBreit-Leicht-BF663d89cae7333.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
