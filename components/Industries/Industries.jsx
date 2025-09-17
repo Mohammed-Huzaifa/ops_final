@@ -7,7 +7,7 @@ import Link from "next/link";
 export default function Industries({ currentData }) {
     console.log(currentData)
     return (
-        <div>
+        <div style={{ fontFamily: "TestSohne, sans-serif" }}>
             <section className="h-[700px] w-screen">
 
                 <Image
@@ -26,7 +26,7 @@ export default function Industries({ currentData }) {
                         {currentData.heroSection.fields.description}
                     </h1>
 
-                    <p className="text-[18px] font-[300] leading-[26px]">
+                    <p className="text-[18px] leading-[26px] font-[500]">
                         {currentData.heroSection.fields.subdescription}
                     </p>
 
@@ -62,7 +62,7 @@ export default function Industries({ currentData }) {
                                 <br />
                                 {currentData.cardsSection.fields.subheading}
                             </h2>
-                            <p className="text-[20px] leading-[36px]">
+                            <p className="text-[20px] leading-[36px] font-[500]">
                                 {currentData.cardsSection.fields.description}
                             </p>
                         </div>
@@ -89,7 +89,7 @@ export default function Industries({ currentData }) {
                             {currentData.sections[0].fields.heading}
                         </h3>
 
-                        <p className="w-[58%] text-[20px] leading-[36px]">
+                        <p className="w-[58%] text-[20px] leading-[36px] font-[500]">
                             {currentData.sections[0].fields.description}
                         </p>
                     </div>
@@ -109,7 +109,7 @@ export default function Industries({ currentData }) {
                                     {item.fields.heading}
                                 </div>
 
-                                <p className="text-[20px] leading-[140%]">
+                                <p className="text-[20px] leading-[140%] font-[500]">
                                     {item.fields.description}
                                 </p>
                             </div>
@@ -140,7 +140,7 @@ export default function Industries({ currentData }) {
                             {currentData.sections[1].fields.heading}
                         </h3>
 
-                        <div className="text-[20px] leading-[36px]" dangerouslySetInnerHTML={{ __html: currentData.sections[1].fields.description }} />
+                        <div className="text-[20px] leading-[36px] font-[500]" dangerouslySetInnerHTML={{ __html: currentData.sections[1].fields.description }} />
                     </div>
                 </div>
             </section>

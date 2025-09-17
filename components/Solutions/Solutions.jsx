@@ -11,7 +11,7 @@ import Link from "next/link"
 export default function Solutions({ currentData }) {
     console.log("SOLUTION PAGE", currentData)
     return (
-        <div>
+        <div style={{ fontFamily: "TestSohne, sans-serif" }}>
             <video
                 autoPlay
                 loop
@@ -37,7 +37,7 @@ export default function Solutions({ currentData }) {
                             {currentData.heroSection.fields.heading}
                         </h1>
 
-                        <p className="max-w-[457px] text-[18px] leading-[26px] mb-16">
+                        <p className="max-w-[457px] text-[18px] leading-[26px] mb-16 font-[500]">
                             {currentData.heroSection.fields.description}
                         </p>
 
@@ -64,7 +64,7 @@ export default function Solutions({ currentData }) {
                             >
                                 {currentData.whyChooseSection.fields.heading}
                             </h2>
-                            <p className="text-[20px] leading-[170%]">
+                            <p className="text-[20px] leading-[170%] font-[500]">
                                 {currentData.whyChooseSection.fields.description}
                                 <br /><br />
                                 {currentData.whyChooseSection.fields.subdescription}
@@ -106,7 +106,7 @@ export default function Solutions({ currentData }) {
                             {currentData.whyOpsguruSection.fields.heading}
                         </h2>
 
-                        <p className="text-[20px] leading-[125%] max-w-[390px]">
+                        <p className="text-[20px] leading-[125%] max-w-[390px] font-[500]">
                             {currentData.whyOpsguruSection.fields.description}
                             <br /><br />
                             {currentData.whyOpsguruSection.fields.subdescription}

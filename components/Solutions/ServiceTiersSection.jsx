@@ -78,52 +78,36 @@ export default function ServiceTiersSection({ currentData }) {
         <section className="py-[38px] bg-white w-screen h-[850px]">
             <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center">
                 <div className="flex flex-col items-center w-full">
-                    <h2 className="text-[40px] leading-[56px] mb-[50px]">
+                    <h2 className="text-[40px] leading-[56px] mb-[50px] font-[300]">
                         {currentData?.fields?.heading}
                     </h2>
 
                     {/* Selector rail */}
-                    <div
-                        ref={railRef}
-                        className="relative mb-[78px] w-full h-[62px] rounded-[50px] overflow-visible flex items-center"
-                        style={{ background: "linear-gradient(270deg, #120F3F 0%, #59B3E4 100%)" }}
-                    >
-                        {/* Measured highlight capsule */}
-                        <span
-                            className="absolute top-1/2 -translate-y-1/2 h-[89px] rounded-[100px] pointer-events-none"
-                            style={{
-                                left: `${capsule.left - 6}px`,
-                                width: `${capsule.width + 12}px`,
-                                transition:
-                                    "left 280ms cubic-bezier(.2,.7,.2,1), width 280ms cubic-bezier(.2,.7,.2,1)",
-                                background:
-                                    "#779cbd",
-                                boxShadow:
-                                    "0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset",
+                    <div className="relative w-full px-[18px]">
+                        <div
+                            ref={railRef}
+                            className="relative mb-[78px] w-full h-[62px] rounded-[50px] overflow-visible flex items-center"
+                            style={{ 
+                                background: "linear-gradient(270deg, #120F3F 0%, #59B3E4 100%)"
                             }}
                         >
-                            {/* Neon strokes */}
-                            <span
-                                aria-hidden
-                                className="max-w-[84%] absolute left-[12px] right-[12px] mx-auto top-[3px] h-[6px] rounded-[20%] opacity-90"
-                                style={{
-                                    background:
-                                        "#def2f6",
-                                    boxShadow:
-                                        "0px 0px 5px 3px rgba(110,181,234,0.7)",
-                                }}
-                            />
-                            <span
-                                aria-hidden
-                                className="max-w-[84%] absolute left-[12px] right-[12px] mx-auto bottom-[3px] h-[6px] rounded-[20%] opacity-90"
-                                style={{
-                                    background:
-                                        "#def2f6",
-                                    boxShadow:
-                                        "0px 0px 5px 3px rgba(110,181,234,0.7)",
-                                }}
-                            />
-                        </span>
+                        {/* Measured highlight capsule */}
+                        <div
+                            className="absolute top-1/2 -translate-y-1/2 h-[89px] rounded-[100px] pointer-events-none"
+                            style={{
+                                left: `${capsule.left - 18}px`,
+                                width: `${capsule.width + 36}px`,
+                                transition:
+                                    "left 280ms cubic-bezier(.2,.7,.2,1), width 280ms cubic-bezier(.2,.7,.2,1)",
+                                background: "rgba(255, 255, 255, 0.15)",
+                                backdropFilter: "blur(1px) saturate(120%)",
+                                WebkitBackdropFilter: "blur(1px) saturate(120%)",
+                                border: "1px solid rgba(255, 255, 255, 0.3)",
+                                boxShadow:
+                                    "inset 0 12px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 16px rgba(255, 255, 255, 0.2), inset 0 0 16px rgba(0, 0, 0, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.1)",
+                            }}
+                        >
+                        </div>
 
                         {/* Labels */}
                         <div className="relative z-10 flex w-full">
@@ -135,7 +119,7 @@ export default function ServiceTiersSection({ currentData }) {
                                         ref={(el) => (btnRefs.current[i] = el)}
                                         type="button"
                                         onClick={() => setSelectedTier(title)}
-                                        className="flex-1 h-[62px] text-center text-[20px] leading-[30px] font-[700]"
+                                        className="flex-1 h-[62px] text-center text-[20px] leading-[30px] font-[600]"
                                         aria-selected={isActive}
                                     >
                                         <span
@@ -146,6 +130,7 @@ export default function ServiceTiersSection({ currentData }) {
                                     </button>
                                 );
                             })}
+                        </div>
                         </div>
                     </div>
 
@@ -163,7 +148,7 @@ export default function ServiceTiersSection({ currentData }) {
                                 >
                                     <motion.p
                                         variants={itemVariants}
-                                        className="text-[18px] leading-[26px] max-w-[460px]"
+                                        className="text-[18px] leading-[26px] max-w-[460px] font-[500]"
                                     >
                                         {activeItem?.fields?.description ?? ""}
                                     </motion.p>

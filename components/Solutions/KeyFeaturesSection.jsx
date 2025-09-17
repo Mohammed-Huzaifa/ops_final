@@ -47,11 +47,11 @@ export default function KeyFeaturesSection({ currentData }) {
                 >
                     {/* LEFT */}
                     <div className="w-[40%] flex h-full flex-col max-w-[625px] justify-center">
-                        <div className="text-[24px] leading-[30px] font-[600]">
+                        <div className="text-[24px] leading-[30px] font-[600] mb-4">
                             {currentData.fields.heading}
                         </div>
                         <p
-                            className="text-[40px] leading-[56px]"
+                            className="text-[40px] leading-[56px] font-[300]"
                             style={{
                                 background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
                                 backgroundClip: 'text',
@@ -92,7 +92,7 @@ export default function KeyFeaturesSection({ currentData }) {
                                         <AnimatePresence>
                                             {isActive && (
                                                 <motion.p
-                                                    className="mt-5 text-[18px] leading-[26px]"
+                                                    className="mt-5 text-[18px] leading-[26px] font-[500]"
                                                     initial={{ opacity: 0, y: 10 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: 10 }}
