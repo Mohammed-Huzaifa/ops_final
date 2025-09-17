@@ -48,14 +48,17 @@ export async function generateMetadata() {
 
 export default async function RootLayout({ children }) {
   const client = getContentfulClient();
-  const [footerData, headerData, legalData] = await Promise.all([
+  const [footerData, headerData, legalData, contactData] = await Promise.all([
     client.getEntries({ content_type: "footer", include: 3 }),
     // include:3 ensures we get navigationMenu -> menu (Menu Item) -> links (Link) -> icon (Asset)
     client.getEntries({ content_type: "navigationMenu", include: 3 }),
     client.getEntry("3ltHVrZlQbb3Z4c1z0KIwe"),
+    client.getEntry("6vNlhaoQOS6EgvmlV0KnS1")
   ]);
 
   const headerEntry = headerData?.items?.[0] || null;
+
+  console.log('CONTACT DATA', contactData)
   
   return (
     <html lang="en">
@@ -63,7 +66,7 @@ export default async function RootLayout({ children }) {
       <body>
         <SmoothScroll>
           <ContentfulProvider>
-            <Header data={headerEntry} />
+            <Header data={headerEntry} contactData={contactData} />
             {/* <HeaderLight data={headerEntry} /> */}
             {/* Prevent content from sitting under the fixed header */}
             <main className="">

@@ -2,6 +2,7 @@
 
 import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import Link from "next/link";
+import ContactModal from "./ContactModal";
 
 /** Centered, shared mega panel — one box for all menus (desktop) */
 const PANEL_W = 2288;
@@ -29,7 +30,7 @@ function splitTwoCols15(items = []) {
   return [left, right];
 }
 
-export default function Header({ data }) {
+export default function Header({ data, contactData }) {
   if (!data) return null;
 
   const { logo, menu, button, ctaText, url } = (data && data.fields) || {};
@@ -77,6 +78,9 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
   const [query, setQuery] = useState("");
   const [history, setHistory] = useState([]);
   const searchInputRef = useRef(null);
+
+  // CONTACT MODAL state
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   // hydrate history from localStorage
   useEffect(() => {
@@ -252,7 +256,10 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
               </svg>
             </button>
 
-            <Link href={url || "#"} className="inline-block">
+            <button
+              onClick={() => setIsContactModalOpen(true)}
+              className="inline-block"
+            >
               <span className="inline-block p-[1px] rounded-[32px] bg-[linear-gradient(270deg,#59B3E4_0%,#1C3F8F_100%)]">
                 <span
                   className="
@@ -269,7 +276,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                   {ctaText || "Contact Us"}
                 </span>
               </span>
-            </Link>
+            </button>
           </div>
 
           {/* MOBILE: hamburger */}
@@ -892,11 +899,14 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
       {/* Sticky footer contact */}
       <div className="sticky bottom-0 z-[1] bg-[#0A0A0A] px-5 pt-5 pb-7">
         <div className="mx-auto w-full max-w-[340px]">
-          <Link href={url || "#"} className="block">
-            <span className="block mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center" style={{ fontFamily: "TestSohne, sans-serif" }}>
+          <button
+            onClick={() => setIsContactModalOpen(true)}
+            className="block w-full"
+          >
+            <span className="mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center" style={{ fontFamily: "TestSohne, sans-serif" }}>
               {ctaText || "CONTACT"}
             </span>
-          </Link>
+          </button>
         </div>
       </div>
     </div>
@@ -904,6 +914,13 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
 )}
 
       </div>
+
+      {/* Contact Modal */}
+      <ContactModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        contactData={contactData}
+      />
     </>
   );
 }
