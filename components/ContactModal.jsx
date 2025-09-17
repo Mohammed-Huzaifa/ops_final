@@ -122,7 +122,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
         {/* Content layer */}
         <GlassCard
           // blurAmount={4}
-          displacementScale={100}
+          displacementScale={80}
           // cornerRadius={32}
           padding="0px 0px"
           className="w-full h-full rounded-t-[32px]"
@@ -135,7 +135,6 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                 <div
                   className="w-full h-full rounded-t-[32px] flex items-center justify-center px-4 sm:px-8 md:px-12 py-4 sm:py-6 md:py-0"
                   style={{
-                    
                     border: "1px solid rgba(255, 255, 255, 0.1)",
                     borderBottom: "none",
                     boxSizing: "border-box",
@@ -294,7 +293,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                       >
                         {contactData?.fields?.message || "Message"}
                       </label>
-                        <textarea
+                      <textarea
                         id="message"
                         name="message"
                         value={formData.message}
@@ -331,7 +330,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="flex items-center font-light justify-center gap-x-4 w-full h-full text-[12px] sm:text-[14px] md:text-[16px] leading-[36px] sm:leading-[40px] md:leading-[46px] text-white rounded-[62px] group transition-colors disabled:bg-blue-400 relative overflow-hidden bg-transparent border-none"
+                        className="flex items-center font-light justify-center gap-x-4 w-full h-full text-[12px] sm:text-[14px] md:text-[16px] leading-[36px] sm:leading-[40px] md:leading-[46px] text-white rounded-[62px] group transition-colors disabled:bg-blue-400 relative overflow-hidden bg-transparent border-none cursor-pointer"
                         style={{
                           fontFamily: "TestSohne, sans-serif",
                           background: "transparent",
