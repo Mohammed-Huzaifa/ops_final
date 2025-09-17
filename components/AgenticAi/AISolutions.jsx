@@ -94,7 +94,7 @@ export default function AISolutionsSection({ currentData, locale }) {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className={`h-[64px] max-md:h-[42px] text-left px-[15px] max-md:px-[10px] text-[24px] max-md:text-[16px] leading-[30px] max-md:leading-[20px] bg-white
+          className={`max-md:font-[300] h-[64px] max-md:h-[42px] text-left px-[15px] max-md:px-[10px] text-[24px] max-md:text-[16px] leading-[30px] max-md:leading-[20px] bg-white
                      border-b-2 border-[#ABABAB] focus:outline-none focus:border-black
                      flex items-center justify-between w-full`}
           style={{ maxWidth: mobile ? '100%' : width }}
@@ -205,7 +205,7 @@ export default function AISolutionsSection({ currentData, locale }) {
       >
         <div>
           <h3 className="text-[24px] max-md:text-[15px] leading-[30px] max-md:leading-[28px] mb-[22px] max-md:mb-[12px]">{f.heading}</h3>
-          <p className="text-[#141414] text-[18px] max-md:text-[14px] leading-[26px] max-md:leading-[22px]">{f.description}</p>
+          <p className="max-md:font-[300] text-[#141414] text-[18px] max-md:text-[14px] leading-[26px] max-md:leading-[22px]">{f.description}</p>
         </div>
 
         <div className="flex flex-wrap gap-2 mb-2">
@@ -234,12 +234,12 @@ export default function AISolutionsSection({ currentData, locale }) {
     <section ref={sectionRef} className="w-full h-content py-[140px] max-md:py-[70px] bg-white">
       <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center items-center max-md:items-start text-center max-md:text-start">
         {!!heading && (
-          <h2 className="mb-[30px] max-md:mb-[20px] font-[300] text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] max-md:text-start max-md:w-[304px] text-[#120F3F]">
+          <h2 className="mb-[30px] max-md:mb-[20px] font-[300] text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] max-md:text-start max-md:w-[304px] md:text-[#120F3F]">
             {heading}
           </h2>
         )}
         {!!subheading && (
-          <p className="mb-[42px] max-md:mb-[22px] text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">{subheading}</p>
+          <p className="max-md:font-[300] mb-[42px] max-md:mb-[22px] text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">{subheading}</p>
         )}
 
         {/* Controls */}
@@ -289,7 +289,7 @@ export default function AISolutionsSection({ currentData, locale }) {
         {/* Toggle button */}
         {filtered.length > 6 && (
           <button
-            className="max-md:self-center mt-[90px] max-md:mt-[40px] flex flex-col items-center text-[24px] max-md:text-[16px] leading-[30px] max-md:leading-[20px] color-[#120F3F]"
+            className="max-md:font-[300] text-[#120F3F] max-md:self-center mt-[90px] max-md:mt-[40px] flex flex-col items-center text-[24px] max-md:text-[16px] leading-[30px] max-md:leading-[20px] color-[#120F3F]"
             onClick={toggleShowAll}
           >
             {showAll ? "Hide All" : "Show All"}

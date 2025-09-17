@@ -30,8 +30,8 @@ export default function AboutUsPage({
             >
                 <source src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4" type="video/mp4" />
             </video>
-            <section className="h-screen max-md:max-h-[680px] w-screen max-md:mb-[76px]">
-                <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-center max-md:justify-start max-md:py-[90px] gap-y-[40px] text-center text-white">
+            <section className="pt-[135px] h-screen max-md:max-h-[680px] w-screen max-md:mb-[76px]">
+                <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-start md:pt-[66px] max-md:justify-start max-md:py-[90px] gap-y-[40px] text-center text-white">
                     <Image
                         width={64}
                         height={64}
@@ -52,20 +52,45 @@ export default function AboutUsPage({
                         {currentData.heroSection.fields.description}
                     </p>
 
-                    <button className="md:hidden flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]">
+                    <button
+                        className="group md:hidden flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]"
+                        onClick={() => {
+                            const el = document.getElementById("aboutUsHero2");
+                            if (!el) return;
+                            const HEADER_OFFSET = 135; // adjust to your sticky header height
+                            const y = el.getBoundingClientRect().top + window.pageYOffset - HEADER_OFFSET;
+                            window.scrollTo({ top: y, behavior: "smooth" });
+                        }}
+                    >
                         {currentData.heroSection.fields.button}
-                        <Image
-                            width={14}
-                            height={13}
-                            className="object-contain rotate-[90deg]"
-                            src={`/assets/images/arrow-right-white.png`}
-                            alt="Arrow Down"
-                        />
+
+                        {/* Arrow swap on hover */}
+                        <span className="relative h-[13px] w-[14px] overflow-hidden">
+                            {/* Stack of two arrows slides up on hover/focus/active */}
+                            <span className="absolute inset-0 flex flex-col transition-transform duration-300 ease-out group-hover:-translate-y-[13px] group-focus-visible:-translate-y-[13px] group-active:-translate-y-[13px]">
+                                <Image
+                                    width={14}
+                                    height={13}
+                                    className="object-contain rotate-[90deg] shrink-0"
+                                    src="/assets/images/arrow-right-white.png"
+                                    alt="Arrow Down"
+                                    aria-hidden="true"
+                                />
+                                <Image
+                                    width={14}
+                                    height={13}
+                                    className="object-contain rotate-[90deg] shrink-0"
+                                    src="/assets/images/arrow-right-white.png"
+                                    alt="Arrow Down (hover)"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        </span>
                     </button>
                 </div>
             </section>
 
-            <section className="w-full">
+            <section id="aboutUsHero2" className="w-full">
                 <div className="max-md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
                     <div className="flex flex-col gap-y-8 max-w-[700px] items-start">
                         <h3 className="text-[42px] font-[300] leading-[110%]">
@@ -101,7 +126,7 @@ export default function AboutUsPage({
                             />
                         </div>
 
-                        <p className="text-[16px] font-[400] leading-[140%] text-start">
+                        <p className="text-[16px] font-[400] max-md:font-[300] leading-[140%] text-start">
                             {currentData.heroSection.fields.subdescription}
                         </p>
                     </div>
@@ -122,10 +147,10 @@ export default function AboutUsPage({
                     <div className="flex flex-wrap justify-between items-center gap-x-[76px] gap-y-[76px] max-lg:gap-[36px] max-lg:flex-col">
                         {currentData.ourValuesSection.fields.childItems.map((item, index) => (
                             <div className="flex flex-col items-start gap-y-[35px] max-lg:gap-[10px] w-[450px] max-lg:w-full" key={index}>
-                                <div className="text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-bold">
+                                <div className="text-[#120F3F] max-lg:text-black text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-bold">
                                     {item.fields.heading}
                                 </div>
-                                <div className="text-[20px] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-normal">
+                                <div className="text-[20px] max-lg:font-[300] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-normal">
                                     {item.fields.description}
                                 </div>
                             </div>
@@ -135,21 +160,14 @@ export default function AboutUsPage({
             </section>
 
             <section className="bg-white w-full">
-                <div className="px-8 max-w-[1542px] py-[90px] max-lg:py-[74px] mx-auto flex flex-col gap-y-[86px] max-lg:gap-y-[0] items-center max-lg:items-start justify-center">
+                <div className="px-8 max-w-[1542px] py-[90px] max-xl:py-[74px] mx-auto flex flex-col gap-y-[86px] max-xl:gap-y-[0] items-center max-xl:items-start justify-center">
                     <h2
-                        style={{
-                            background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
-                            backgroundClip: 'text',
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            backdropFilter: 'blur(10px)'
-                        }}
-                        className="text-[45px] max-lg:text-[28px] leading-[56px] max-lg:leading-[34px] max-lg:text-[28px] font-light max-lg:mb-[55px]"
+                        className="text-[#120F3F] max-xl:text-black text-[45px] max-xl:text-[28px] leading-[56px] max-xl:leading-[34px] max-xl:text-[28px] font-light max-xl:mb-[55px]"
                     >
                         {currentData.whatDifferentSection.fields.heading}
                     </h2>
 
-                    <div ref={scrollRef} className="max-lg:mb-[22px] flex items-center gap-x-[26px] justify-between w-full max-lg:w-screen max-lg:translate-x-[-32px] overflow-scroll no-scrollbar">
+                    <div ref={scrollRef} className="max-xl:mb-[22px] flex items-center gap-x-[26px] justify-between w-full max-xl:w-screen max-xl:translate-x-[-32px] overflow-scroll no-scrollbar">
                         {currentData.whatDifferentSection.fields.childItems.map((item, index) => (
                             <div
                                 style={{
@@ -158,16 +176,16 @@ export default function AboutUsPage({
                                     /* LIGHT GLASS */
                                     boxShadow: '0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset'
                                 }}
-                                className={`flex flex-col items-start gap-[22px] max-lg:gap-4 w-1/4 min-w-1/4 max-lg:min-w-[248px] aspect-square p-[29px] max-lg:p-[20px] rounded-[24px] border  ${index === 0 && 'max-lg:ml-8'} ${index === currentData.whatDifferentSection.fields.childItems.length - 1 && 'max-lg:mr-8'}`}
+                                className={`flex flex-col items-start gap-[22px] max-xl:gap-4 w-1/4 min-w-1/4 max-xl:min-w-[248px] aspect-square p-[29px] max-xl:p-[20px] rounded-[24px] border  ${index === 0 && 'max-xl:ml-8'} ${index === currentData.whatDifferentSection.fields.childItems.length - 1 && 'max-xl:mr-8'}`}
                                 key={index}
                             >
-                                <div className="text-[24px] max-lg:text-[14px] leading-[30px] max-lg:leading-[28px] h-[60px] max-lg:h-[28px]">{item.fields.heading}</div>
-                                <div className="text-[18px] max-lg:text-[12px] leading-[26px] max-lg:leading-[22px]">{item.fields.description}</div>
+                                <div className="text-[24px] max-xl:text-[14px] leading-[30px] max-xl:leading-[28px] h-[60px] max-xl:h-[28px]">{item.fields.heading}</div>
+                                <div className="text-[18px] max-xl:text-[12px] leading-[26px] max-xl:leading-[22px] max-xl:font-[300]">{item.fields.description}</div>
                             </div>
                         ))}
                     </div>
 
-                    <div className="lg:hidden flex items-center gap-6">
+                    <div className="xl:hidden flex items-center gap-6">
                         <button
                             type="button"
                             onClick={() => nudge(-1)}
@@ -214,14 +232,7 @@ export default function AboutUsPage({
                     <div className="w-full flex max-md:flex-col-reverse items-center justify-between space-x-[56px] max-md:space-x-0 mb-[156px] max-md:mb-[28px]">
                         <div className="w-1/2 max-md:w-full flex flex-col gap-y-[58px] max-md:gap-y-[8px]">
                             <div
-                                style={{
-                                    background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
-                                    backgroundClip: 'text',
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent',
-                                    backdropFilter: 'blur(10px)'
-                                }}
-                                className="text-[32px] max-md:text-[18px] font-[300] max-md:font-[400] leading-[46px] max-md:leading-[28px] !max-md:text-black !max-md:bg-none"
+                                className="text-[#120F3F] max-md:text-black text-[32px] max-md:text-[18px] font-[300] max-md:font-[400] leading-[46px] max-md:leading-[28px] !max-md:text-black !max-md:bg-none"
                             >
                                 {currentData.ourTeamSection.fields.childItems[0].fields.heading}
                             </div>
@@ -250,14 +261,7 @@ export default function AboutUsPage({
                         />
                         <div className="w-1/2 max-md:w-full flex flex-col gap-y-[66px] max-md:gap-y-[10px]">
                             <div
-                                className="text-[32px] max-md:text-[18px] font-[300] max-md:font-[400] leading-[46px] max-md:leading-[28px] !max-md:text-black !max-md:bg-none"
-                                style={{
-                                    background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
-                                    backgroundClip: 'text',
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent',
-                                    backdropFilter: 'blur(10px)'
-                                }}
+                                className="text-[#120F3F] max-md:text-black text-[32px] max-md:text-[18px] font-[300] max-md:font-[400] leading-[46px] max-md:leading-[28px] !max-md:text-black !max-md:bg-none"
                             >
                                 {currentData.ourTeamSection.fields.childItems[1].fields.heading}
                             </div>

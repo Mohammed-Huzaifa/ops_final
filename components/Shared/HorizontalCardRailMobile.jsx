@@ -29,7 +29,7 @@ export default function HorizontalCardRailMobile({ cards }) {
                         key={index}
                     >
                         <div className="text-[15px] leading-[28px]">{item.fields.heading}</div>
-                        <div className="text-[12px] leading-[22px]">{item.fields.description}</div>
+                        <div className="font-[300] text-[12px] leading-[22px]">{item.fields.description}</div>
                     </div>
                 ))}
             </div>

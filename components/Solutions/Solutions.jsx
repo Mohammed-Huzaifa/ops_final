@@ -22,10 +22,11 @@ export default function Solutions({ currentData }) {
             >
                 <source src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4" type="video/mp4" />
             </video>
+            <div className="h-[135px]"></div>
 
-            <section className="md:h-[700px] max-md:h-content w-screen max-md:py-[90px]">
-                <div className="mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px] text-start text-white">
-                    <div className="max-w-[970px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px]">
+            <section className="h-content w-screen max-md:py-[90px]">
+                <div className="md:pt-[98px] md:pb-[250px] mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px] text-start text-white">
+                    <div className="max-w-[870px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px]">
                         <Image
                             width={47}
                             height={47}
@@ -42,20 +43,48 @@ export default function Solutions({ currentData }) {
                             {currentData.heroSection.fields.description}
                         </p>
 
-                        <button className="flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%] max-md:mb-[45px]">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const el = document.getElementById("solutionHorizontalCards");
+                                if (!el) return;
+                                const HEADER_OFFSET = 135; // px
+                                const y = el.getBoundingClientRect().top + window.pageYOffset - HEADER_OFFSET;
+                                window.scrollTo({ top: y, behavior: "smooth" });
+                            }}
+                            className="group flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%] max-md:mb-[45px]"
+                        >
                             {currentData.heroSection.fields.button}
-                            <Image
-                                width={14}
-                                height={13}
-                                className="object-contain rotate-[90deg]"
-                                src={`/assets/images/arrow-right-white.png`}
-                                alt="Arrow Down"
-                            />
+
+                            {/* Vertical arrow swap (enters from top) */}
+                            <span className="relative inline-block h-[13px] w-[14px] overflow-hidden">
+                                {/* Start shifted UP so bottom icon shows first; slide DOWN on hover/focus/active */}
+                                <span className="absolute inset-0 flex flex-col translate-y-[-13px] transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 group-active:translate-y-0 motion-reduce:transition-none motion-reduce:transform-none">
+                                    {/* TOP (enters) */}
+                                    <Image
+                                        width={14}
+                                        height={13}
+                                        className="object-contain rotate-[90deg] shrink-0"
+                                        src="/assets/images/arrow-right-white.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                    {/* BOTTOM (initially visible) */}
+                                    <Image
+                                        width={14}
+                                        height={13}
+                                        className="object-contain rotate-[90deg] shrink-0"
+                                        src="/assets/images/arrow-right-white.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                            </span>
                         </button>
                     </div>
                 </div>
             </section>
-            <section className="w-screen lg:h-[720px] max-lg:h-content max-lg:py-[73px] overflow-x-clip max-lg:overflow-hidden">
+            <section id="solutionHorizontalCards" className="w-screen xl:h-[720px] max-xl:h-content max-xl:py-[73px] overflow-x-clip max-lg:overflow-hidden">
                 <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex items-center">
                     <div className="grid max-lg:gap-[55px] lg:gap-[160px] lg:grid-cols-[38%_minmax(0,1fr)]">
                         {/* LEFT (38% of container) */}
@@ -65,7 +94,7 @@ export default function Solutions({ currentData }) {
                             >
                                 {currentData.whyChooseSection.fields.heading}
                             </h2>
-                            <p className="text-[16px] lg:text-[20px] leading-[1.7] break-words">
+                            <p className="max-xl:font-[300] text-[16px] lg:text-[20px] leading-[1.7] break-words">
                                 {currentData.whyChooseSection.fields.description}
                                 <br /><br />
                                 {currentData.whyChooseSection.fields.subdescription}
@@ -127,24 +156,39 @@ export default function Solutions({ currentData }) {
                             {currentData.whyOpsguruSection.fields.heading}
                         </h2>
 
-                        <p className="text-[20px] leading-[125%] max-lg:leading-[28px] max-w-[390px]">
+                        <p className="font-[300] text-[20px] leading-[125%] max-lg:leading-[28px] max-w-[390px]">
                             {currentData.whyOpsguruSection.fields.description}
                             <br /><br />
                             {currentData.whyOpsguruSection.fields.subdescription}
                         </p>
 
                         <Link
-                            className="flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]"
+                            className="group flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]"
                             href={currentData.whyOpsguruSection.fields.url}
                         >
                             {currentData.whyOpsguruSection.fields.button}
-                            <Image
-                                width={14}
-                                height={13}
-                                className="object-contain"
-                                src={`/assets/images/arrow-right-white.png`}
-                                alt="Arrow Right"
-                            />
+
+                            {/* Horizontal arrow swap (from right) */}
+                            <span className="relative inline-block h-[13px] w-[14px] overflow-hidden">
+                                <span className="absolute inset-0 flex transition-transform duration-300 ease-out group-hover:-translate-x-[14px] group-focus-visible:-translate-x-[14px] group-active:-translate-x-[14px] motion-reduce:transition-none motion-reduce:transform-none">
+                                    <Image
+                                        width={14}
+                                        height={13}
+                                        className="object-contain shrink-0"
+                                        src="/assets/images/arrow-right-white.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                    <Image
+                                        width={14}
+                                        height={13}
+                                        className="object-contain shrink-0"
+                                        src="/assets/images/arrow-right-white.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                            </span>
                         </Link>
                     </div>
                 </div>

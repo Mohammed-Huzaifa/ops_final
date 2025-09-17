@@ -23,8 +23,9 @@ export default function AgenticAIPage({
             >
                 <source src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4" type="video/mp4" />
             </video>
-            <section className="md:h-[700px] max-md:h-content w-screen mb-[220px] max-md:mb-[140px] max-md:py-[90px]">
-                <div className="mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center gap-y-[30px] text-start text-white">
+            <div className="h-[135px]"></div>
+            <section className="h-content w-screen mb-[220px] max-md:mb-[140px] max-md:py-[90px]">
+                <div className="mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center md:justify-start md:pt-[100px] gap-y-[30px] text-start text-white">
                     <div className="max-w-[970px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px]">
                         <Image
                             width={52}
@@ -42,21 +43,50 @@ export default function AgenticAIPage({
                             {currentData.heroSection.fields.description}
                         </p>
 
-                        <button className="flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const el = document.getElementById("agenticAiStickyCards");
+                                if (!el) return;
+                                const HEADER_OFFSET = 0; // px
+                                const y = el.getBoundingClientRect().top + window.pageYOffset - HEADER_OFFSET;
+                                window.scrollTo({ top: y, behavior: "smooth" });
+                            }}
+                            className="group flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]"
+                        >
                             {currentData.heroSection.fields.button}
-                            <Image
-                                width={14}
-                                height={13}
-                                className="object-contain rotate-[90deg]"
-                                src={`/assets/images/arrow-right-white.png`}
-                                alt="Arrow Down"
-                            />
+
+                            {/* Vertical arrow swap (enters from top) */}
+                            <span className="relative inline-block h-[13px] w-[14px] overflow-hidden">
+                                {/* Start shifted UP by 13px so bottom icon shows first; slide DOWN on hover/focus/active */}
+                                <span className="absolute inset-0 flex flex-col translate-y-[-13px] transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 group-active:translate-y-0 motion-reduce:transition-none motion-reduce:transform-none">
+                                    {/* TOP (enters) */}
+                                    <Image
+                                        width={14}
+                                        height={13}
+                                        className="object-contain rotate-[90deg] shrink-0"
+                                        src="/assets/images/arrow-right-white.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                    {/* BOTTOM (initially visible) */}
+                                    <Image
+                                        width={14}
+                                        height={13}
+                                        className="object-contain rotate-[90deg] shrink-0"
+                                        src="/assets/images/arrow-right-white.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                            </span>
                         </button>
+
                     </div>
                 </div>
             </section>
 
-            <section className="relative z-10 min-h-[700px] flex items-center justify-center text-white">
+            <section id="agenticAiStickyCards" className="relative z-10 min-h-[700px] flex items-center justify-center text-white">
                 <StickyCards
                     isWide={true}
                     className="max-lg:hidden"
@@ -76,12 +106,12 @@ export default function AgenticAIPage({
                 <div className="h-full mx-auto max-w-[1368px] px-8 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center max-md:text-start">
                     <div>
                         <h2
-                            className="text-[40px] max-md:text-[28px] leading-[110%] font-[300] max-w-[880px] mb-[30px] max-md:mb-[20px] color-[#120F3F]"
+                            className=" text-[#120F3F] text-[40px] max-md:text-[28px] leading-[110%] font-[300] max-w-[880px] mb-[30px] max-md:mb-[20px] color-[#120F3F]"
                         >
                             {currentData.whyChooseSection.fields.heading}
                         </h2>
 
-                        <p className="text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">
+                        <p className="max-md:font-[300] text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">
                             {currentData.whyChooseSection.fields.description}
                         </p>
                     </div>
@@ -105,7 +135,7 @@ export default function AgenticAIPage({
                                         {item.fields.heading}
                                     </p>
 
-                                    <p className="text-[20px] max-md:text-[16px] leading-[140%]">
+                                    <p className="max-md:font-[300] text-[20px] max-md:text-[16px] leading-[140%]">
                                         {item.fields.description}
                                     </p>
                                 </div>
@@ -118,12 +148,12 @@ export default function AgenticAIPage({
             <section className="w-full lg:h-[645px] max-lg:content max-lg:py-[50px] bg-white">
                 <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center items-center max-lg:items-start text-center max-lg:text-start">
                     <h2
-                        className="text-[40px] max-lg:text-[28px] leading-[110%] max-lg:leading-[34px] font-[300] max-w-[880px] mb-[30px] max-lg:mb-5 color-[#120F3F]"
+                        className="text-[#120F3F] text-[40px] max-lg:text-[28px] leading-[110%] max-lg:leading-[34px] font-[300] max-w-[880px] mb-[30px] max-lg:mb-5 color-[#120F3F]"
                     >
                         {currentData.successSection.fields.heading}
                     </h2>
 
-                    <p className="text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px] mb-[60px] max-lg:mb-10">
+                    <p className="max-lg:font-[300] text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px] mb-[60px] max-lg:mb-10">
                         {currentData.successSection.fields.description}
                     </p>
 
@@ -154,7 +184,7 @@ export default function AgenticAIPage({
                                 </div>
 
                                 <p
-                                    className="text-left text-[22px] max-lg:text-[16px] leading-[140%]"
+                                    className="max-md:font-[300] text-left text-[22px] max-lg:text-[16px] leading-[140%]"
                                 >
                                     {item.fields.description}
                                 </p>

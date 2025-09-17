@@ -37,12 +37,12 @@ export default function Header({ data, contactData }) {
 
 
 
-// Popular search (Contentful -> Menu Item named exactly "Popular search")
-// Popular search (Contentful -> Menu Item with heading "Popular search")
-const popularSearchItem = (menu || []).find(
-  (m) => ((m?.fields?.heading || "").trim().toLowerCase() === "popular search")
-);
-const popularSearchLinks = popularSearchItem?.fields?.links || [];
+  // Popular search (Contentful -> Menu Item named exactly "Popular search")
+  // Popular search (Contentful -> Menu Item with heading "Popular search")
+  const popularSearchItem = (menu || []).find(
+    (m) => ((m?.fields?.heading || "").trim().toLowerCase() === "popular search")
+  );
+  const popularSearchLinks = popularSearchItem?.fields?.links || [];
 
 
   // navbar height → used to position the panel exactly under it
@@ -87,12 +87,12 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
     try {
       const raw = localStorage.getItem("og:searchHistory");
       if (raw) setHistory(JSON.parse(raw));
-    } catch {}
+    } catch { }
   }, []);
   useEffect(() => {
     try {
       localStorage.setItem("og:searchHistory", JSON.stringify(history));
-    } catch {}
+    } catch { }
   }, [history]);
 
   // focus the input when opening
@@ -151,11 +151,15 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
           {/* LEFT — logo */}
           <div className="flex items-center">
             {logo?.fields?.file?.url && (
-              <img
-                src={`https:${logo.fields.file.url}`}
-                alt="OpsGuru"
-                className="h-[30px] w-auto"
-              />
+              <Link
+                href="/"
+              >
+                <img
+                  src={`https:${logo.fields.file.url}`}
+                  alt="OpsGuru"
+                  className="h-[30px] w-auto"
+                />
+              </Link>
             )}
           </div>
 
@@ -288,7 +292,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
               className="h-9 w-9 flex items-center justify-center rounded-xl bg-[#1E1E1E] text-white/90"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
             </button>
           </div>
@@ -296,137 +300,137 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
 
         {/* SEARCH PANEL — smaller centered pills, max 4 items, transparent */}
         {/* SEARCH PANEL — transparent, under the navbar, with Popular search from Contentful */}
-{isSearchOpen && (
-  <div
-    className="
+        {isSearchOpen && (
+          <div
+            className="
       fixed left-1/2 z-[120] overflow-hidden
       -translate-x-1/2 rounded-2xl border border-white/10
       bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
     "
-    style={{
-      width: `${PANEL_W}px`,
-      height: `${PANEL_H}px`,
-      top: `${headerH}px`,                    // <— sits under the navbar
-      maxWidth: "calc(100vw - 64px)",
-      maxHeight: "calc(100vh - 64px)",
-    }}
-    role="dialog"
-    aria-label="Search"
-    onKeyDown={(e) => {
-      if (e.key === "Escape") setIsSearchOpen(false);
-    }}
-  >
-    <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
-      {/* search input */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const t = (query || "").trim();
-          if (t) addToHistory(t);
-        }}
-      >
-        <div className="relative mx-auto w-full max-w-[560px]">
-          <input
-            ref={searchInputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search content"
-            className="
+            style={{
+              width: `${PANEL_W}px`,
+              height: `${PANEL_H}px`,
+              top: `${headerH}px`,                    // <— sits under the navbar
+              maxWidth: "calc(100vw - 64px)",
+              maxHeight: "calc(100vh - 64px)",
+            }}
+            role="dialog"
+            aria-label="Search"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setIsSearchOpen(false);
+            }}
+          >
+            <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
+              {/* search input */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const t = (query || "").trim();
+                  if (t) addToHistory(t);
+                }}
+              >
+                <div className="relative mx-auto w-full max-w-[560px]">
+                  <input
+                    ref={searchInputRef}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search content"
+                    className="
               w-full h-[38px] pl-10 pr-4 rounded-full
               bg-white/10 text-white placeholder:text-white/55
               outline-none ring-1 ring-white/10 focus:ring-white/20
               [font-family:'Test_Söhne',sans-serif] text-[14px]
             "
-          />
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80">
-            <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
-              <path
-                d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
-                stroke="#fff"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </div>
-      </form>
+                  />
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80">
+                    <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
+                      <path
+                        d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
+                        stroke="#fff"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+              </form>
 
-      {/* label */}
-      <div className="mx-auto w-full max-w-[560px] text-white/55 text-[11px] tracking-[0.12em] uppercase px-1">
-        SEARCH RESULTS
-      </div>
+              {/* label */}
+              <div className="mx-auto w-full max-w-[560px] text-white/55 text-[11px] tracking-[0.12em] uppercase px-1">
+                SEARCH RESULTS
+              </div>
 
-      {/* Popular search (chips sourced from Contentful “Popular search” item) */}
-      {popularSearchLinks.length > 0 && (
-        <div className="mx-auto w-full max-w-[560px] flex items-center gap-2 flex-wrap">
-          <span className="text-white/55 text-[11px] tracking-[0.12em] uppercase">
-            Popular search
-          </span>
+              {/* Popular search (chips sourced from Contentful “Popular search” item) */}
+              {popularSearchLinks.length > 0 && (
+                <div className="mx-auto w-full max-w-[560px] flex items-center gap-2 flex-wrap">
+                  <span className="text-white/55 text-[11px] tracking-[0.12em] uppercase">
+                    Popular search
+                  </span>
 
-          {popularSearchLinks.map((l, i) => {
-            const lf = l?.fields || {};
-            const label =
-              lf.heading || lf.internalTitle || lf.title || ""; // be forgiving about the field name
-            if (!label) return null;
-            return (
-              <button
-                key={`${label}-${i}`}
-                type="button"
-                onClick={() => {
-                  setQuery(label);
-                  addToHistory(label);
-                }}
-                className="
+                  {popularSearchLinks.map((l, i) => {
+                    const lf = l?.fields || {};
+                    const label =
+                      lf.heading || lf.internalTitle || lf.title || ""; // be forgiving about the field name
+                    if (!label) return null;
+                    return (
+                      <button
+                        key={`${label}-${i}`}
+                        type="button"
+                        onClick={() => {
+                          setQuery(label);
+                          addToHistory(label);
+                        }}
+                        className="
                   h-[26px] px-3 rounded-full
                   bg-white/10 hover:bg-white/15
                   text-white/85 text-[12px]
                   transition
                 "
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      )}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-      {/* recent/history (fallback to DEFAULT_SUGGESTIONS) */}
-      <div className="mx-auto w-full max-w-[560px]">
-        {(history.length ? history : DEFAULT_SUGGESTIONS)
-          .slice(0, 4)
-          .map((term, i) => (
-            <button
-              key={`${term}-${i}`}
-              type="button"
-              onClick={() => {
-                setQuery(term);
-                addToHistory(term);
-              }}
-              className="group flex items-center gap-3 py-1.5 text-white/85 hover:text-white [font-family:'Test_Söhne',sans-serif] text-[14px]"
-            >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 19 19"
-                fill="none"
-                className="opacity-70 group-hover:opacity-100"
-              >
-                <path
-                  d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>{term}</span>
-            </button>
-          ))}
-      </div>
-    </div>
-  </div>
-)}
+              {/* recent/history (fallback to DEFAULT_SUGGESTIONS) */}
+              <div className="mx-auto w-full max-w-[560px]">
+                {(history.length ? history : DEFAULT_SUGGESTIONS)
+                  .slice(0, 4)
+                  .map((term, i) => (
+                    <button
+                      key={`${term}-${i}`}
+                      type="button"
+                      onClick={() => {
+                        setQuery(term);
+                        addToHistory(term);
+                      }}
+                      className="group flex items-center gap-3 py-1.5 text-white/85 hover:text-white [font-family:'Test_Söhne',sans-serif] text-[14px]"
+                    >
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 19 19"
+                        fill="none"
+                        className="opacity-70 group-hover:opacity-100"
+                      >
+                        <path
+                          d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      <span>{term}</span>
+                    </button>
+                  ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* CENTERED DESKTOP MEGA PANEL — menus (hidden while search is open) */}
         {isOpen && !isSearchOpen && (links?.length || 0) > 0 && (
@@ -617,301 +621,301 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
               </div>
             ) : (
               /* default / solutions — 4 columns with gentle hover zoom */
-            <div className="h-full w-full p-6 flex flex-col gap-6 pl-20">
-              <div className="text-white/90 text-[24px] leading-[18px] font-bold pl-20 [font-family:'Test_Söhne_Breit',sans-serif] mt-4">
-                {label}
-              </div>
+              <div className="h-full w-full p-6 flex flex-col gap-6 pl-20">
+                <div className="text-white/90 text-[24px] leading-[18px] font-bold pl-20 [font-family:'Test_Söhne_Breit',sans-serif] mt-4">
+                  {label}
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                {links.map((l, i) => {
-                  const lf = l?.fields || {};
-                  const iconUrl = lf.icon?.fields?.file?.url && `https:${lf.icon.fields.file.url}`;
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                  {links.map((l, i) => {
+                    const lf = l?.fields || {};
+                    const iconUrl = lf.icon?.fields?.file?.url && `https:${lf.icon.fields.file.url}`;
 
-                  const subText =
-                    typeof lf.subheading === "string"
-                      ? lf.subheading
-                      : lf.subheading?.content
+                    const subText =
+                      typeof lf.subheading === "string"
+                        ? lf.subheading
+                        : lf.subheading?.content
                           ?.map((b) => (b?.content || []).map((s) => s?.value || "").join(""))
                           .join(" ")
                           .trim();
 
-                  return (
-                    <Link
-                      key={i}
-                      href={lf.url || "#"}
-                      className={`${i > 0 ? "relative md:pl-10" : ""} group/item block`}
-                    >
-                      {/* short, brighter divider between columns */}
-                      {i > 0 && (
-                        <span
-                          aria-hidden="true"
-                          className="hidden md:block absolute left-0 top-1/2 -translate-y-1/4 h-[72px] w-[2px] bg-white/30 rounded-full"
-                        />
-                      )}
-
-                      <div className="flex items-start gap-6 mt-32 transform-gpu transition-transform duration-500 ease-out group-hover/item:scale-[1.06]">
-                        {iconUrl ? (
-                          <img
-                            src={iconUrl}
-                            alt=""
-                            className={`w-[40px] h-[40px] mt-[2px] ${isSolutions ? "grayscale brightness-0 invert" : ""}`}
-                            loading="lazy"
+                    return (
+                      <Link
+                        key={i}
+                        href={lf.url || "#"}
+                        className={`${i > 0 ? "relative md:pl-10" : ""} group/item block`}
+                      >
+                        {/* short, brighter divider between columns */}
+                        {i > 0 && (
+                          <span
+                            aria-hidden="true"
+                            className="hidden md:block absolute left-0 top-1/2 -translate-y-1/4 h-[72px] w-[2px] bg-white/30 rounded-full"
                           />
-                        ) : (
-                          <span className="w-[40px] h-[40px] inline-block" />
                         )}
 
-                        <div className="flex flex-col gap-3 md:max-w-[320px]">
-                          <div className="text-white text-[24px] leading-[32px] font-semibold [font-family:'Test_Söhne_Breit',sans-serif]">
-                            {lf.heading || "Untitled"}
-                          </div>
-
-                          {subText && (
-                            <p className="text-white/80 text-[15px] leading-[23px]">
-                              {subText}
-                            </p>
+                        <div className="flex items-start gap-6 mt-32 transform-gpu transition-transform duration-500 ease-out group-hover/item:scale-[1.06]">
+                          {iconUrl ? (
+                            <img
+                              src={iconUrl}
+                              alt=""
+                              className={`w-[40px] h-[40px] mt-[2px] ${isSolutions ? "grayscale brightness-0 invert" : ""}`}
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="w-[40px] h-[40px] inline-block" />
                           )}
+
+                          <div className="flex flex-col gap-3 md:max-w-[320px]">
+                            <div className="text-white text-[24px] leading-[32px] font-semibold [font-family:'Test_Söhne_Breit',sans-serif]">
+                              {lf.heading || "Untitled"}
+                            </div>
+
+                            {subText && (
+                              <p className="text-white/80 text-[15px] leading-[23px]">
+                                {subText}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </Link>
-                  );
-                })}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
 
             )}
           </div>
         )}
 
         {/* ===== MOBILE DRAWER (dark) ===== */}
-{mobileOpen && (
-  <div className="md:hidden fixed inset-0 z-[9999] bg-black/40">
-    <div className="absolute inset-x-2 top-2 bottom-2 rounded-[28px] bg-[#0A0A0A] text-white overflow-hidden flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
-      {/* Top bar */}
-      <div className="flex items-center justify-between px-5 pt-4 pb-2">
-        <div className="flex items-center gap-2">
-          {logo?.fields?.file?.url ? (
-            <img
-            src={`https:${logo.fields.file.url}`}
-            alt="OpsGuru"
-            className="h-[30px] w-auto grayscale brightness-0 invert"
-          />
-          ) : (
-            <span className="text-[16px] font-semibold" style={{ fontFamily: "TestSohne, sans-serif" }}>
-              opsguru
-            </span>
-          )}
-        </div>
-        <button
-          aria-label="Close"
-          onClick={() => setMobileOpen(false)}
-          className="h-9 w-9 flex items-center justify-center text-white/90"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-          </svg>
-        </button>
-      </div>
+        {mobileOpen && (
+          <div className="md:hidden fixed inset-0 z-[9999] bg-black/40">
+            <div className="absolute inset-x-2 top-2 bottom-2 rounded-[28px] bg-[#0A0A0A] text-white overflow-hidden flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+              {/* Top bar */}
+              <div className="flex items-center justify-between px-5 pt-4 pb-2">
+                <div className="flex items-center gap-2">
+                  {logo?.fields?.file?.url ? (
+                    <img
+                      src={`https:${logo.fields.file.url}`}
+                      alt="OpsGuru"
+                      className="h-[30px] w-auto grayscale brightness-0 invert"
+                    />
+                  ) : (
+                    <span className="text-[16px] font-semibold" style={{ fontFamily: "TestSohne, sans-serif" }}>
+                      opsguru
+                    </span>
+                  )}
+                </div>
+                <button
+                  aria-label="Close"
+                  onClick={() => setMobileOpen(false)}
+                  className="h-9 w-9 flex items-center justify-center text-white/90"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </div>
 
-      {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[340px] px-1 pt-6 pb-2 space-y-8 mt-20">
-          {(menu || []).map((item, idx) => {
-            const f = item?.fields || {};
-            const sectionLabel = (f.heading || "").trim();
-            const lks = f.links || [];
-            const mOpen = mobileActive === idx;
+              {/* Scrollable content */}
+              <div className="flex-1 overflow-y-auto">
+                <div className="mx-auto w-full max-w-[340px] px-1 pt-6 pb-2 space-y-8 mt-20">
+                  {(menu || []).map((item, idx) => {
+                    const f = item?.fields || {};
+                    const sectionLabel = (f.heading || "").trim();
+                    const lks = f.links || [];
+                    const mOpen = mobileActive === idx;
 
-            const sectionIsAI = sectionLabel.toLowerCase() === "ai" || sectionLabel.toLowerCase().includes("gen ai");
-            const sectionIsSolutions = sectionLabel.toLowerCase().includes("solution");
-            const sectionIsIndustries = sectionLabel.toLowerCase().includes("industr");
-            const sectionIsPartners = sectionLabel.toLowerCase().includes("partner");
+                    const sectionIsAI = sectionLabel.toLowerCase() === "ai" || sectionLabel.toLowerCase().includes("gen ai");
+                    const sectionIsSolutions = sectionLabel.toLowerCase().includes("solution");
+                    const sectionIsIndustries = sectionLabel.toLowerCase().includes("industr");
+                    const sectionIsPartners = sectionLabel.toLowerCase().includes("partner");
 
-            // Make "About" and "Insights" non-expandable (no arrow, no dropdown)
-            const isNonDropdown = /^(about|insights)\b/i.test(sectionLabel);
+                    // Make "About" and "Insights" non-expandable (no arrow, no dropdown)
+                    const isNonDropdown = /^(about|insights)\b/i.test(sectionLabel);
 
-            return (
-              <div key={idx}>
-                {isNonDropdown ? (
-                  <Link
-                    href={f.url || lks?.[0]?.fields?.url || "#"}
-                    className="block text-white/90 pl-2 pr-1 py-2"
-                    style={{ fontFamily: "TestSohne, sans-serif" }}
-                  >
-                    <span className="text-[16px] leading-[22px]">{sectionLabel}</span>
-                  </Link>
-                ) : (
-                  <>
-                    {/* Section button */}
-                    <button
-                      type="button"
-                      onClick={() => setMobileActive(mOpen ? null : idx)}
-                      className="group w-full flex items-center justify-between text-white pl-2 pr-2"
-                      style={{ fontFamily: "TestSohne, sans-serif" }}
-                    >
-                      <span className="text-[17px] leading-[22px] font-medium tracking-[0.01em]">
-                        {sectionLabel}
-                      </span>
-                      <svg
-                        width="14"
-                        height="8"
-                        viewBox="0 0 15 8"
-                        className={`ml-3 transition-transform ${mOpen ? "rotate-180" : ""}`}
-                        aria-hidden="true"
-                      >
-                        <defs>
-                          <linearGradient id={`mChevron-dark-${idx}`} x1="15" y1="4" x2="0" y2="4">
-                            <stop offset="0" stopColor="#CBDDE6" />
-                            <stop offset="1" stopColor="#78B8D3" />
-                          </linearGradient>
-                        </defs>
-                        <path
-                          d="M1 1.25L7.5 6.75L14 1.25"
-                          fill="none"
-                          stroke={`url(#mChevron-dark-${idx})`}
-                          strokeWidth="1.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
-
-                    {/* Dropdown body */}
-                    {!mOpen ? null : (
-                      <div className="mt-5 pl-2">
-                        {sectionIsSolutions || sectionIsAI ? (
-                          // SOLUTIONS / AI — tighter to screenshot: bigger font, comfy spacing
-                          <div className="space-y-[6px]">
-                            {lks.map((l, i) => {
-                              const lf = l?.fields || {};
-                              const iconUrl =
-                                lf.icon?.fields?.file?.url ||
-                                lf.logo?.fields?.file?.url ||
-                                "";
-                              return (
-                                <Link key={i} href={lf.url || "#"} className="flex items-center gap-3 py-[10px] pl-[1px]">
-                                  {iconUrl ? (
-                                    <img
-                                      src={`https:${iconUrl}`}
-                                      alt=""
-                                      className="w-[22px] h-[22px] object-contain"
-                                      loading="lazy"
-                                    />
-                                  ) : (
-                                    <span className="w-[22px] h-[22px]" />
-                                  )}
-                                  <span
-                                    className="text-[16px] leading-[22px] text-white/95"
-                                    style={{ fontFamily: "TestSohne, sans-serif" }}
-                                  >
-                                    {lf.heading || "—"}
-                                  </span>
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        ) : sectionIsIndustries ? (
-                          <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-                            {lks.slice(0, 15).map((l, i) => {
-                              const lf = l?.fields || {};
-                              return (
-                                <Link
-                                  key={i}
-                                  href={lf.url || "#"}
-                                  className="text-[14px] leading-[20px] text-white/85"
-                                  style={{ fontFamily: "TestSohne, sans-serif" }}
-                                >
-                                  {lf.heading || "—"}
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        ) : sectionIsPartners ? (
-                          <div className="space-y-5">
-                            {lks
-                              .filter(
-                                (l) =>
-                                  l?.fields?.icon?.fields?.file?.url ||
-                                  l?.fields?.logo?.fields?.file?.url
-                              )
-                              .map((l, i) => {
-                                const lf = l?.fields || {};
-                                const iconUrl =
-                                  lf.icon?.fields?.file?.url ||
-                                  lf.logo?.fields?.file?.url ||
-                                  "";
-                                return (
-                                  <Link key={i} href={lf.url || "#"} className="flex items-center">
-                                    {iconUrl ? (
-                                      <img
-                                        src={`https:${iconUrl}`}
-                                        alt={lf.heading || "Partner"}
-                                        className="w-[120px] h-[42px] object-contain filter grayscale brightness-0 invert opacity-95"
-                                        loading="lazy"
-                                      />
-                                    ) : null}
-                                  </Link>
-                                );
-                              })}
-                          </div>
+                    return (
+                      <div key={idx}>
+                        {isNonDropdown ? (
+                          <Link
+                            href={f.url || lks?.[0]?.fields?.url || "#"}
+                            className="block text-white/90 pl-2 pr-1 py-2"
+                            style={{ fontFamily: "TestSohne, sans-serif" }}
+                          >
+                            <span className="text-[16px] leading-[22px]">{sectionLabel}</span>
+                          </Link>
                         ) : (
-                          <div className="space-y-3">
-                            {lks.map((l, i) => {
-                              const lf = l?.fields || {};
-                              return (
-                                <Link
-                                  key={i}
-                                  href={lf.url || "#"}
-                                  className="text-[14px] text-white/90"
-                                  style={{ fontFamily: "TestSohne, sans-serif" }}
-                                >
-                                  {lf.heading || "—"}
-                                </Link>
-                              );
-                            })}
-                          </div>
+                          <>
+                            {/* Section button */}
+                            <button
+                              type="button"
+                              onClick={() => setMobileActive(mOpen ? null : idx)}
+                              className="group w-full flex items-center justify-between text-white pl-2 pr-2"
+                              style={{ fontFamily: "TestSohne, sans-serif" }}
+                            >
+                              <span className="text-[17px] leading-[22px] font-medium tracking-[0.01em]">
+                                {sectionLabel}
+                              </span>
+                              <svg
+                                width="14"
+                                height="8"
+                                viewBox="0 0 15 8"
+                                className={`ml-3 transition-transform ${mOpen ? "rotate-180" : ""}`}
+                                aria-hidden="true"
+                              >
+                                <defs>
+                                  <linearGradient id={`mChevron-dark-${idx}`} x1="15" y1="4" x2="0" y2="4">
+                                    <stop offset="0" stopColor="#CBDDE6" />
+                                    <stop offset="1" stopColor="#78B8D3" />
+                                  </linearGradient>
+                                </defs>
+                                <path
+                                  d="M1 1.25L7.5 6.75L14 1.25"
+                                  fill="none"
+                                  stroke={`url(#mChevron-dark-${idx})`}
+                                  strokeWidth="1.4"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </button>
+
+                            {/* Dropdown body */}
+                            {!mOpen ? null : (
+                              <div className="mt-5 pl-2">
+                                {sectionIsSolutions || sectionIsAI ? (
+                                  // SOLUTIONS / AI — tighter to screenshot: bigger font, comfy spacing
+                                  <div className="space-y-[6px]">
+                                    {lks.map((l, i) => {
+                                      const lf = l?.fields || {};
+                                      const iconUrl =
+                                        lf.icon?.fields?.file?.url ||
+                                        lf.logo?.fields?.file?.url ||
+                                        "";
+                                      return (
+                                        <Link key={i} href={lf.url || "#"} className="flex items-center gap-3 py-[10px] pl-[1px]">
+                                          {iconUrl ? (
+                                            <img
+                                              src={`https:${iconUrl}`}
+                                              alt=""
+                                              className="w-[22px] h-[22px] object-contain"
+                                              loading="lazy"
+                                            />
+                                          ) : (
+                                            <span className="w-[22px] h-[22px]" />
+                                          )}
+                                          <span
+                                            className="text-[16px] leading-[22px] text-white/95"
+                                            style={{ fontFamily: "TestSohne, sans-serif" }}
+                                          >
+                                            {lf.heading || "—"}
+                                          </span>
+                                        </Link>
+                                      );
+                                    })}
+                                  </div>
+                                ) : sectionIsIndustries ? (
+                                  <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+                                    {lks.slice(0, 15).map((l, i) => {
+                                      const lf = l?.fields || {};
+                                      return (
+                                        <Link
+                                          key={i}
+                                          href={lf.url || "#"}
+                                          className="text-[14px] leading-[20px] text-white/85"
+                                          style={{ fontFamily: "TestSohne, sans-serif" }}
+                                        >
+                                          {lf.heading || "—"}
+                                        </Link>
+                                      );
+                                    })}
+                                  </div>
+                                ) : sectionIsPartners ? (
+                                  <div className="space-y-5">
+                                    {lks
+                                      .filter(
+                                        (l) =>
+                                          l?.fields?.icon?.fields?.file?.url ||
+                                          l?.fields?.logo?.fields?.file?.url
+                                      )
+                                      .map((l, i) => {
+                                        const lf = l?.fields || {};
+                                        const iconUrl =
+                                          lf.icon?.fields?.file?.url ||
+                                          lf.logo?.fields?.file?.url ||
+                                          "";
+                                        return (
+                                          <Link key={i} href={lf.url || "#"} className="flex items-center">
+                                            {iconUrl ? (
+                                              <img
+                                                src={`https:${iconUrl}`}
+                                                alt={lf.heading || "Partner"}
+                                                className="w-[120px] h-[42px] object-contain filter grayscale brightness-0 invert opacity-95"
+                                                loading="lazy"
+                                              />
+                                            ) : null}
+                                          </Link>
+                                        );
+                                      })}
+                                  </div>
+                                ) : (
+                                  <div className="space-y-3">
+                                    {lks.map((l, i) => {
+                                      const lf = l?.fields || {};
+                                      return (
+                                        <Link
+                                          key={i}
+                                          href={lf.url || "#"}
+                                          className="text-[14px] text-white/90"
+                                          style={{ fontFamily: "TestSohne, sans-serif" }}
+                                        >
+                                          {lf.heading || "—"}
+                                        </Link>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </>
                         )}
                       </div>
-                    )}
-                  </>
-                )}
+                    );
+                  })}
+
+                  {/* Search (optional shortcut) */}
+                  {mobileActive === null && (
+                    <button
+                      type="button"
+                      onClick={() => { setIsSearchOpen(true); setMobileOpen(false); }}
+                      className="flex items-center gap-2 text-white/90 pl-2"
+                      style={{ fontFamily: "TestSohne, sans-serif" }}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
+                        <path d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      <span className="text-[14px]" style={{ fontFamily: "TestSohne, sans-serif" }}>Search</span>
+                    </button>
+                  )}
+                </div>
               </div>
-            );
-          })}
 
-          {/* Search (optional shortcut) */}
-          {mobileActive === null && (
-            <button
-              type="button"
-              onClick={() => { setIsSearchOpen(true); setMobileOpen(false); }}
-              className="flex items-center gap-2 text-white/90 pl-2"
-              style={{ fontFamily: "TestSohne, sans-serif" }}
-            >
-              <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
-                <path d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              <span className="text-[14px]" style={{ fontFamily: "TestSohne, sans-serif" }}>Search</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Sticky footer contact */}
-      <div className="sticky bottom-0 z-[1] bg-[#0A0A0A] px-5 pt-5 pb-7">
-        <div className="mx-auto w-full max-w-[340px]">
-          <button
-            onClick={() => setIsContactModalOpen(true)}
-            className="block w-full"
-          >
-            <span className="mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center" style={{ fontFamily: "TestSohne, sans-serif" }}>
-              {ctaText || "CONTACT"}
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-)}
+              {/* Sticky footer contact */}
+              <div className="sticky bottom-0 z-[1] bg-[#0A0A0A] px-5 pt-5 pb-7">
+                <div className="mx-auto w-full max-w-[340px]">
+                  <button
+                    onClick={() => setIsContactModalOpen(true)}
+                    className="block w-full"
+                  >
+                    <span className="mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center" style={{ fontFamily: "TestSohne, sans-serif" }}>
+                      {ctaText || "CONTACT"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
       </div>
 

@@ -120,7 +120,7 @@ export default function StickyCardsMobile({ data, className = "" }) {
             {heading && (
               <h2
                 className="text-[28px] leading-[34px] font-light pb-2"
-                style={{ fontFamily: "TestSohne, sans-serif" }}
+                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
               >
                 {typeof heading === "string" ? heading : documentToReactComponents(heading)}
               </h2>
@@ -128,7 +128,7 @@ export default function StickyCardsMobile({ data, className = "" }) {
             {subheading && (
               <div
                 className="mt-3 text-[22px] leading-[32px] font-normal max-w-full"
-                style={{ fontFamily: "TestSohne, sans-serif" }}
+                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
               >
                 {typeof subheading === "string" ? subheading : documentToReactComponents(subheading)}
               </div>
@@ -136,7 +136,7 @@ export default function StickyCardsMobile({ data, className = "" }) {
             {description && (
               <div
                 className="mt-3 text-[16px] leading-[22px] font-normal max-w-full"
-                style={{ fontFamily: "TestSohne, sans-serif" }}
+                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
               >
                 {typeof description === "string" ? description : documentToReactComponents(description)}
               </div>
@@ -213,7 +213,7 @@ function CardText({ heading, description }) {
       {hasDesc && (
         <div
           className="mt-[12px] text-[16px] leading-[22px] font-light"
-          style={{ fontFamily: "TestSohne, sans-serif" }}
+          style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
         >
           {isDescString ? description : documentToReactComponents(description)}
         </div>
