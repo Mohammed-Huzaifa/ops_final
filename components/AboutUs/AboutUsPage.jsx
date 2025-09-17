@@ -116,16 +116,16 @@ export default function AboutUsPage({
                 </div>
             </section>
             <section className="bg-white w-full">
-                <div className="px-8 max-w-[1274px] py-[100px] max-md:py-[65px] mx-auto flex flex-col gap-y-[96px] max-md:gap-y-[42px] items-center max-md:items-start justify-center">
-                    <h2 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[300] text-[#120F3F]">{currentData.ourValuesSection.fields.heading}</h2>
+                <div className="px-8 max-w-[1274px] py-[100px] max-lg:py-[65px] mx-auto flex flex-col gap-y-[96px] max-lg:gap-y-[42px] items-center max-lg:items-start justify-center">
+                    <h2 className="text-[60px] max-lg:text-[28px] leading-[68px] max-lg:leading-[34px] font-[300] text-[#120F3F]">{currentData.ourValuesSection.fields.heading}</h2>
 
-                    <div className="flex flex-wrap justify-between items-center gap-x-[76px] gap-y-[76px] max-md:gap-[36px] max-md:flex-col">
+                    <div className="flex flex-wrap justify-between items-center gap-x-[76px] gap-y-[76px] max-lg:gap-[36px] max-lg:flex-col">
                         {currentData.ourValuesSection.fields.childItems.map((item, index) => (
-                            <div className="flex flex-col items-start gap-y-[35px] max-md:gap-[10px] w-[450px] max-md:w-full" key={index}>
-                                <div className="text-[24px] max-md:text-[20px] leading-[30px] max-md:leading-[28px] font-bold">
+                            <div className="flex flex-col items-start gap-y-[35px] max-lg:gap-[10px] w-[450px] max-lg:w-full" key={index}>
+                                <div className="text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-bold">
                                     {item.fields.heading}
                                 </div>
-                                <div className="text-[20px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-normal">
+                                <div className="text-[20px] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-normal">
                                     {item.fields.description}
                                 </div>
                             </div>
@@ -135,7 +135,7 @@ export default function AboutUsPage({
             </section>
 
             <section className="bg-white w-full">
-                <div className="px-8 max-w-[1542px] py-[90px] max-md:py-[74px] mx-auto flex flex-col gap-y-[86px] max-md:gap-y-[0] items-center max-md:items-start justify-center">
+                <div className="px-8 max-w-[1542px] py-[90px] max-lg:py-[74px] mx-auto flex flex-col gap-y-[86px] max-lg:gap-y-[0] items-center max-lg:items-start justify-center">
                     <h2
                         style={{
                             background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
@@ -144,27 +144,30 @@ export default function AboutUsPage({
                             WebkitTextFillColor: 'transparent',
                             backdropFilter: 'blur(10px)'
                         }}
-                        className="text-[45px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] max-md:text-[28px] font-light max-md:mb-[55px]"
+                        className="text-[45px] max-lg:text-[28px] leading-[56px] max-lg:leading-[34px] max-lg:text-[28px] font-light max-lg:mb-[55px]"
                     >
                         {currentData.whatDifferentSection.fields.heading}
                     </h2>
 
-                    <div ref={scrollRef} className="max-md:mb-[22px] flex items-center gap-x-[26px] justify-between w-full max-md:w-screen max-md:translate-x-[-32px] overflow-scroll no-scrollbar">
+                    <div ref={scrollRef} className="max-lg:mb-[22px] flex items-center gap-x-[26px] justify-between w-full max-lg:w-screen max-lg:translate-x-[-32px] overflow-scroll no-scrollbar">
                         {currentData.whatDifferentSection.fields.childItems.map((item, index) => (
                             <div
                                 style={{
+                                    border: '1px solid #F2F2F2',
+                                    background: 'rgba(255, 255, 255, 0.30)',
+                                    /* LIGHT GLASS */
                                     boxShadow: '0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset'
                                 }}
-                                className={`flex flex-col items-start gap-[22px] max-md:gap-4 w-1/4 min-w-1/4 max-md:min-w-[248px] aspect-square p-[29px] max-md:p-[20px] rounded-[24px] border border-[1px] border-[#000] ${index === 0 && 'max-md:ml-8'} ${index === currentData.whatDifferentSection.fields.childItems.length - 1 && 'max-md:mr-8'}`}
+                                className={`flex flex-col items-start gap-[22px] max-lg:gap-4 w-1/4 min-w-1/4 max-lg:min-w-[248px] aspect-square p-[29px] max-lg:p-[20px] rounded-[24px] border  ${index === 0 && 'max-lg:ml-8'} ${index === currentData.whatDifferentSection.fields.childItems.length - 1 && 'max-lg:mr-8'}`}
                                 key={index}
                             >
-                                <div className="text-[24px] max-md:text-[14px] leading-[30px] max-md:leading-[28px] h-[60px] max-md:h-[28px]">{item.fields.heading}</div>
-                                <div className="text-[18px] max-md:text-[12px] leading-[26px] max-md:leading-[22px]">{item.fields.description}</div>
+                                <div className="text-[24px] max-lg:text-[14px] leading-[30px] max-lg:leading-[28px] h-[60px] max-lg:h-[28px]">{item.fields.heading}</div>
+                                <div className="text-[18px] max-lg:text-[12px] leading-[26px] max-lg:leading-[22px]">{item.fields.description}</div>
                             </div>
                         ))}
                     </div>
 
-                    <div className="md:hidden flex items-center gap-6">
+                    <div className="lg:hidden flex items-center gap-6">
                         <button
                             type="button"
                             onClick={() => nudge(-1)}

@@ -32,7 +32,7 @@ export default function KeyFeaturesSection({ currentData }) {
     return (
         <section
             id="benefits-scroll-section"
-            className="text-black max-lg:hidden bg-white px-8 relative"
+            className="text-black  bg-white px-8 relative"
             style={{ height: `${currentData.fields.childItems.length * 100}vh` }}
         >
             {/* sticky viewport */}
@@ -42,16 +42,16 @@ export default function KeyFeaturesSection({ currentData }) {
             >
                 {/* grow on tall screens, min 740px */}
                 <div
-                    className="flex items-center space-x-[116px] w-full"
-                    style={{ height: "max(740px, 85vh)" }}   // <= key line
+                    className="flex max-lg:flex-col items-center space-x-[116px] max-lg:space-x-0 w-full"
+                    style={{ height: "max(540px, 65vh)" }}   // <= key line
                 >
                     {/* LEFT */}
-                    <div className="w-[40%] flex h-full flex-col max-w-[625px] justify-center">
-                        <div className="text-[24px] leading-[30px] font-[600]">
+                    <div className="w-[40%] max-lg:w-full flex h-full flex-col max-w-[625px] justify-center">
+                        <div className="text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-[600] max-lg:mb-[12px]">
                             {currentData.fields.heading}
                         </div>
                         <p
-                            className="text-[40px] leading-[56px]"
+                            className="text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px]"
                             style={{
                                 background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
                                 backgroundClip: 'text',
@@ -65,7 +65,7 @@ export default function KeyFeaturesSection({ currentData }) {
                     </div>
 
                     {/* RIGHT */}
-                    <div className="w-[60%] flex h-full flex-col justify-center">
+                    <div className="w-[60%] max-lg:w-full flex h-full flex-col justify-center">
                         {currentData.fields.childItems.map((item, index) => {
                             const isActive = index === activeIndex
                             return (
@@ -82,17 +82,17 @@ export default function KeyFeaturesSection({ currentData }) {
                                 >
                                     <div className="w-full">
                                         <motion.p
-                                            className={`mb-[10px] w-fill ${isActive ? 'h-[5px]' : 'h-[2px]'}`}
+                                            className={`mb-[10px] w-fill ${isActive ? 'h-[5px] max-lg:h-[3px]' : 'h-[2px] max-lg:h-[2px]'}`}
                                             style={{
                                                 background: isActive ? 'linear-gradient(270deg, #59B3E4 0%, #43388D 100%)' : 'black'
                                             }}
                                             transition={{ duration: 0.3 }}
                                         />
-                                        <p className="font-[300] text-[32px] leading-[46px]">{item.fields.heading}</p>
+                                        <p className="font-[300] max-lg:font-[400] text-[32px] max-lg:text-[18px] leading-[46px] max-lg:leading-[28px]">{item.fields.heading}</p>
                                         <AnimatePresence>
                                             {isActive && (
                                                 <motion.p
-                                                    className="mt-5 text-[18px] leading-[26px]"
+                                                    className="mt-5 max-lg:font-[300] text-[18px] max-lg:text-[16px] leading-[26px] max-lg:leading-[22px]"
                                                     initial={{ opacity: 0, y: 10 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: 10 }}
