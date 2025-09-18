@@ -2,19 +2,30 @@
 import HomePage02 from "../../components/Home02/page";
 import { getContentfulClient } from "../../lib/contentful";
 
-export default async function Page() {
-  const client = getContentfulClient();
-
-  // Fetch the homePage02 entry with slug = "home"
-  const homeRes = await client.getEntries({
+// HOME fetcher
+export async function fetchHomePage02(client) {
+  const res = await client.getEntries({
     content_type: "homePage02",
     "fields.slug": "home",
     include: 3,
     limit: 1,
   });
+  return res?.items?.[0] || null;
+}
 
-  const page = homeRes.items[0];
-  if (!page) return <h1>Home page not found</h1>;
+// INSIGHTS fetcher (exported so Insights route can reuse it)
+export async function fetchInsightsPage(client) {
+  const res = await client.getEntries({
+    content_type: "insightsPage",
+    include: 3,
+    limit: 1,
+  });
+  return res?.items?.[0] || null;
+}
 
-  return <HomePage02 page={page} />;
+export default async function Page() {
+  const client = getContentfulClient();
+  const homePage = await fetchHomePage02(client);
+  if (!homePage) return <h1>Home page not found</h1>;
+  return <HomePage02 page={homePage} />;
 }

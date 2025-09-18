@@ -2,6 +2,7 @@
 
 import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import ContactModal from "./ContactModal";
 
 /** Centered, shared mega panel — one box for all menus (desktop) */
@@ -34,6 +35,22 @@ export default function Header({ data, contactData }) {
   if (!data) return null;
 
   const { logo, menu, button, ctaText, url } = (data && data.fields) || {};
+
+  const pathname = usePathname();
+  const locale = (pathname?.split("/")[1] || "en");
+
+  // ❷ update helper to accept locale and build localized hrefs
+  const hrefFor = (label, f = {}, loc = "en") => {
+    const ll = (label || "").trim().toLowerCase();
+    const base = `/${loc}`;
+    if (f.url) {
+      if (/^https?:\/\//.test(f.url)) return f.url;              // external
+      return f.url.startsWith("/") ? `${base}${f.url}` : `${base}/${f.url}`;
+    }
+    return ll === "insights" ? `${base}/insights`
+         : ll === "about"    ? `${base}/about`
+         : "#";
+  };
 
 
 
@@ -166,76 +183,102 @@ export default function Header({ data, contactData }) {
           {/* CENTER — DESKTOP nav */}
           {/* CENTER — DESKTOP nav */}
           <nav className="hidden md:flex items-center gap-2 text-white">
-            {(menu || []).map((item, i) => {
-              const f = item?.fields || {};
-              const label = (f.heading || "").trim();
+  {(menu || []).map((item, i) => {
+    const f = item?.fields || {};
+    const label = (f.heading || "").trim();
 
-              // Hide the "Popular search" menu item from the top nav
-              if (label.toLowerCase() === "popular search") return null;
+    // Hide the "Popular search" pseudo-item
+    if (label.toLowerCase() === "popular search") return null;
 
-              const hasLinks = (f.links || []).length > 0;
-              // These two are plain links (no dropdown)
-              const noDropdown = ["insights", "about"].includes(label.toLowerCase());
-              const active = isOpen && activeIndex === i;
+    const hasLinks = (f.links || []).length > 0;
+    const noDropdown = ["insights", "about"].includes(label.toLowerCase());
+    const active = isOpen && activeIndex === i;
 
-              return (
-                <div
-                  key={i}
-                  className="relative group/nav"
-                  onMouseEnter={() => (noDropdown ? null : openMenu(i))}
-                  onMouseLeave={noDropdown ? undefined : scheduleClose}
-                >
-                  <button
-                    type="button"
-                    className={`
-                      relative inline-flex items-center justify-center
-                      h-[53px] min-w-[138px] px-5 gap-2 rounded-[12px]
-                      text-[16px] leading-[20px] tracking-[0.16px] font-light
-                      ${active ? "text-white bg-white/0" : "text-white/90 hover:text-white hover:bg-white/5"}
-                      transition
-                    `}
-                  >
-                    <span className="whitespace-nowrap">{label}</span>
+    // PLAIN LINK: insights / about — make them real links + show gradient underline on hover
+    if (noDropdown) {
+      return (
+        <div key={i} className="relative group/nav">
+          <Link
+            href={hrefFor(label, f, locale)}
+            className="
+              relative inline-flex items-center justify-center
+              h-[53px] min-w-[138px] px-5 gap-2 rounded-[12px]
+              text-[16px] leading-[20px] tracking-[0.16px] font-light
+              text-white/90 hover:text-white hover:bg-white/5 transition
+            "
+          >
+            <span className="whitespace-nowrap">{label}</span>
 
-                    {/* Chevron only for real dropdowns */}
-                    {hasLinks && !noDropdown && (
-                      <svg width="15" height="8" viewBox="0 0 15 8" aria-hidden="true">
-                        <defs>
-                          <linearGradient id={`navChevronGrad-${i}`} x1="15" y1="4" x2="0" y2="4">
-                            <stop offset="0" stopColor="#CBDDE6" />
-                            <stop offset="1" stopColor="#78B8D3" />
-                          </linearGradient>
-                        </defs>
-                        <path
-                          d="M1 1.25L7.5 6.75L14 1.25"
-                          fill="none"
-                          stroke={`url(#navChevronGrad-${i})`}
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    )}
+            {/* blue gradient underline (hover) */}
+            <span
+              className="
+                pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
+                h-[1px] w-[150px] rounded-full origin-left
+                transition-transform duration-300 ease-out
+                scale-x-0 group-hover/nav:scale-x-100
+              "
+              style={{ background: "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)" }}
+            />
+          </Link>
+        </div>
+      );
+    }
 
-                    {/* subtle gradient underline */}
-                    {!noDropdown && (
-                      <span
-                        className={`
-                          pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
-                          h-[1px] w-[150px] rounded-full origin-left
-                          transition-transform duration-300 ease-out
-                          ${active ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"}
-                        `}
-                        style={{
-                          background: "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
-                        }}
-                      />
-                    )}
-                  </button>
-                </div>
-              );
-            })}
-          </nav>
+    // DROPDOWNS (unchanged behavior), but keep underline for hover/active
+    return (
+      <div
+        key={i}
+        className="relative group/nav"
+        onMouseEnter={() => openMenu(i)}
+        onMouseLeave={scheduleClose}
+      >
+        <button
+          type="button"
+          className={`
+            relative inline-flex items-center justify-center
+            h-[53px] min-w-[138px] px-5 gap-2 rounded-[12px]
+            text-[16px] leading-[20px] tracking-[0.16px] font-light
+            ${active ? "text-white bg-white/0" : "text-white/90 hover:text-white hover:bg-white/5"}
+            transition
+          `}
+        >
+          <span className="whitespace-nowrap">{label}</span>
+
+          {hasLinks && (
+            <svg width="15" height="8" viewBox="0 0 15 8" aria-hidden="true">
+              <defs>
+                <linearGradient id={`navChevronGrad-${i}`} x1="15" y1="4" x2="0" y2="4">
+                  <stop offset="0" stopColor="#CBDDE6" />
+                  <stop offset="1" stopColor="#78B8D3" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M1 1.25L7.5 6.75L14 1.25"
+                fill="none"
+                stroke={`url(#navChevronGrad-${i})`}
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+
+          {/* blue gradient underline (active OR hover) */}
+          <span
+            className={`
+              pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
+              h-[1px] w-[150px] rounded-full origin-left
+              transition-transform duration-300 ease-out
+              ${active ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"}
+            `}
+            style={{ background: "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)" }}
+          />
+        </button>
+      </div>
+    );
+  })}
+</nav>
+
 
 
           {/* RIGHT — DESKTOP: search + contact */}
@@ -300,42 +343,43 @@ export default function Header({ data, contactData }) {
 
         {/* SEARCH PANEL — smaller centered pills, max 4 items, transparent */}
         {/* SEARCH PANEL — transparent, under the navbar, with Popular search from Contentful */}
-        {isSearchOpen && (
-          <div
+{isSearchOpen && (
+  <div
+  className="
+    fixed inset-x-0 z-[120] overflow-hidden
+    rounded-none border-0
+    bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
+  "
+  style={{
+    width: '100vw',
+    height: `${PANEL_H}px`,
+    top: `${headerH}px`,
+    // remove maxWidth
+    // maxWidth: "calc(100vw - 64px)",
+  }}
+
+    role="dialog"
+    aria-label="Search"
+    onKeyDown={(e) => {
+      if (e.key === "Escape") setIsSearchOpen(false);
+    }}
+  >
+    <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
+      {/* search input */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const t = (query || "").trim();
+          if (t) addToHistory(t);
+        }}
+      >
+        <div className="relative mx-auto w-full max-w-[560px]">
+          <input
+            ref={searchInputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search content"
             className="
-      fixed left-1/2 z-[120] overflow-hidden
-      -translate-x-1/2 rounded-2xl border border-white/10
-      bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
-    "
-            style={{
-              width: `${PANEL_W}px`,
-              height: `${PANEL_H}px`,
-              top: `${headerH}px`,                    // <— sits under the navbar
-              maxWidth: "calc(100vw - 64px)",
-              maxHeight: "calc(100vh - 64px)",
-            }}
-            role="dialog"
-            aria-label="Search"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setIsSearchOpen(false);
-            }}
-          >
-            <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
-              {/* search input */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const t = (query || "").trim();
-                  if (t) addToHistory(t);
-                }}
-              >
-                <div className="relative mx-auto w-full max-w-[560px]">
-                  <input
-                    ref={searchInputRef}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search content"
-                    className="
               w-full h-[38px] pl-10 pr-4 rounded-full
               bg-white/10 text-white placeholder:text-white/55
               outline-none ring-1 ring-white/10 focus:ring-white/20
@@ -435,17 +479,19 @@ export default function Header({ data, contactData }) {
         {/* CENTERED DESKTOP MEGA PANEL — menus (hidden while search is open) */}
         {isOpen && !isSearchOpen && (links?.length || 0) > 0 && (
           <div
-            className="
-              fixed left-1/2 -translate-x-1/2 z-[120] overflow-hidden
-              rounded-2xl border border-white/10
-              bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
-            "
-            style={{
-              width: `${PANEL_W}px`,
-              height: `${PANEL_H}px`,
-              top: `${headerH}px`,
-              maxWidth: "calc(100vw - 64px)",
-            }}
+          className="
+            fixed inset-x-0 z-[120] overflow-hidden
+            rounded-none border-0
+            bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
+          "
+          style={{
+            width: '100vw',
+            height: `${PANEL_H}px`,
+            top: `${headerH}px`,
+            // remove maxWidth
+            // maxWidth: "calc(100vw - 64px)",
+          }}
+        
             onMouseEnter={clearClose}
             onMouseLeave={scheduleClose}
             role="menu"
