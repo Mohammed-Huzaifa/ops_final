@@ -166,7 +166,7 @@ export default function ServiceTiersSection({ currentData }) {
                                 >
                                     <motion.p
                                         variants={itemVariants}
-                                        className="text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] md:max-w-[460px] max-md:max-w-full"
+                                        className="max-md:font-[300] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] md:max-w-[460px] max-md:max-w-full"
                                     >
                                         {activeItem?.fields?.description ?? ""}
                                     </motion.p>
@@ -198,7 +198,7 @@ export default function ServiceTiersSection({ currentData }) {
                 </div>
 
                 <button
-                    className="rounded-[32px] w-[250px] h-[50px] text-[20px] text-white"
+                    className="max-md:font-[300] rounded-[32px] w-[250px] h-[50px] text-[20px] text-white"
                     style={{
                         background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
                         boxShadow: '0 4px 4px 0 rgba(0, 0, 0, 0.15) inset, 0 7.176px 16.041px 0 rgba(0, 0, 0, 0.05)'

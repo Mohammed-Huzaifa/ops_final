@@ -51,14 +51,7 @@ export default function KeyFeaturesSection({ currentData }) {
                             {currentData.fields.heading}
                         </div>
                         <p
-                            className="text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px]"
-                            style={{
-                                background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
-                                backgroundClip: 'text',
-                                WebkitBackgroundClip: 'text',
-                                WebkitTextFillColor: 'transparent',
-                                backdropFilter: 'blur(10px)'
-                            }}
+                            className="max-lg:mb-[35px] font-[300] text-[#120F3F] text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px]"
                         >
                             {currentData.fields.description}
                         </p>
