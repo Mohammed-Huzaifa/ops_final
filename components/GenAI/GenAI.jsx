@@ -22,8 +22,9 @@ export default function GenAIPage({
             >
                 <source src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4" type="video/mp4" />
             </video>
-            <section className="md:h-[700px] max-md:h-content w-screen mb-[220px] max-md:mb-[140px] max-md:py-[90px]">
-                <div className="mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center gap-y-[30px] text-start text-white">
+            <div className="h-[135px]"></div>
+            <section className="h-content w-screen mb-[220px] max-md:mb-[140px] max-md:py-[90px]">
+                <div className="md:pt-[98px] mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center gap-y-[30px] text-start text-white">
                     <div className="max-w-[970px] flex flex-col items-start justify-center gap-y-[30px]">
                         <Image
                             width={52}
@@ -43,21 +44,48 @@ export default function GenAIPage({
                             {currentData.heroSection.fields.subdescription}
                         </p>
 
-                        <button className="flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const el = document.getElementById("genAiStickyCards");
+                                if (!el) return;
+                                const HEADER_OFFSET = 0; // px
+                                const y = el.getBoundingClientRect().top + window.pageYOffset - HEADER_OFFSET;
+                                window.scrollTo({ top: y, behavior: "smooth" });
+                            }}
+                            className="group flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]"
+                        >
                             {currentData.heroSection.fields.button}
-                            <Image
-                                width={14}
-                                height={13}
-                                className="object-contain rotate-[90deg]"
-                                src={`/assets/images/arrow-right-white.png`}
-                                alt="Arrow Down"
-                            />
+
+                            {/* Vertical arrow swap (enters from top) */}
+                            <span className="relative inline-block h-[13px] w-[14px] overflow-hidden">
+                                <span className="absolute inset-0 flex flex-col translate-y-[-13px] transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 group-active:translate-y-0 motion-reduce:transition-none motion-reduce:transform-none">
+                                    {/* TOP (enters) */}
+                                    <Image
+                                        width={14}
+                                        height={13}
+                                        className="object-contain rotate-[90deg] shrink-0"
+                                        src="/assets/images/arrow-right-white.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                    {/* BOTTOM (initially visible) */}
+                                    <Image
+                                        width={14}
+                                        height={13}
+                                        className="object-contain rotate-[90deg] shrink-0"
+                                        src="/assets/images/arrow-right-white.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                            </span>
                         </button>
                     </div>
                 </div>
             </section>
 
-            <section className="relative z-10 min-h-[700px] flex items-center justify-center text-white">
+            <section id="genAiStickyCards" className="relative z-10 min-h-[700px] flex items-center justify-center text-white">
                 <StickyCards
                     className="max-lg:hidden"
                     heading={currentData.transformingWayWorkSection.fields.heading /* optional */}
@@ -72,19 +100,12 @@ export default function GenAIPage({
             <section className="w-screen lg:h-[1165px] max-lg:h-content max-lg:py-[60px] bg-white">
                 <div className="h-full items-center justify-center max-lg:items-start mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col">
                     <h2
-                        className="mb-[30px] max-lg:mb-[14px] text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px] max-lg:max-w-[280px] font-[300]"
-                        style={{
-                            background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
-                            backgroundClip: 'text',
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            backdropFilter: 'blur(10px)'
-                        }}
+                        className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px] max-lg:max-w-[280px] font-[300]"
                     >
                         {currentData.servicesSection.fields.heading}
                     </h2>
 
-                    <p className="mb-[54px] max-lg:mb-0 text-[20px] max-lg:text-[16px] leading-[140%] text-center max-lg:text-start max-lg:text-[#120F3F]">
+                    <p className="max-lg:font-[300] mb-[54px] max-lg:mb-0 text-[20px] max-lg:text-[16px] leading-[140%] text-center max-lg:text-start max-lg:text-[#120F3F]">
                         {currentData.servicesSection.fields.description}
                     </p>
 
@@ -106,7 +127,7 @@ export default function GenAIPage({
                                     {item.fields.heading}
                                 </p>
 
-                                <p className="text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px]">
+                                <p className="max-lg:font-[300] text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px]">
                                     {item.fields.description}
                                 </p>
                             </div>
@@ -126,7 +147,7 @@ export default function GenAIPage({
                                 <br />
                                 {currentData.deploymentAcceleratorsSection.fields.subheading}
                             </h2>
-                            <p className="text-[16px] lg:text-[20px] leading-[1.4] break-words">
+                            <p className="max-lg:font-[300] text-[16px] lg:text-[20px] leading-[1.4] break-words">
                                 {currentData.deploymentAcceleratorsSection.fields.description}
                             </p>
                         </div>
@@ -145,19 +166,12 @@ export default function GenAIPage({
             <section className="w-screen md:h-[710px] max-md:h-content max-md:py-[73px] max-md:pb-[96px] max-md:overflow-hidden bg-white">
                 <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 pt-[100px] max-md:pt-0 flex flex-col items-center max-md:items-start justify-start">
                     <h3
-                        className="max-md:w-[254px] text-[60px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] mb-12 max-md:mb-5 font-[300]"
-                        style={{
-                            background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
-                            backgroundClip: 'text',
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            backdropFilter: 'blur(10px)'
-                        }}
+                        className="text-[#120F3F] max-md:w-[254px] text-[60px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] mb-12 max-md:mb-5 font-[300]"
                     >
                         {currentData.awsServicesSection.fields.heading}
                     </h3>
 
-                    <p className="text-[20px] max-md:text-[16px] max-md:font-300 leading-[140%] mb-[124px] max-md:mb-[45px]">
+                    <p className="max-md:font-[300] text-[20px] max-md:text-[16px] max-md:font-300 leading-[140%] mb-[124px] max-md:mb-[45px]">
                         {currentData.awsServicesSection.fields.description}
                     </p>
 

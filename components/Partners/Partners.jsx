@@ -18,15 +18,18 @@ export default function Partners({ currentData }) {
             >
                 <source src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4" type="video/mp4" />
             </video>
-            <section className="bg-white relative md:h-screen !max-md:h-content w-screen">
-                <Image
-                    width={2274}
-                    height={1277}
-                    className="absolute w-full h-full object-cover opacity-[0.5]"
-                    src={`https:${currentData.heroSection.fields.banner.fields.file.url}`}
-                    alt="Points Background"
-                />
-                <div className="relative h-full px-8 max-w-[1120px] mx-auto pt-[66px] pb-[166px] max-md:py-[90px] flex flex-col items-center justify-center gap-y-[35px] max-md:gap-y-[38px] text-center text-black">
+            <div className="h-[135px] bg-white"></div>
+            <section className="relative h-content w-screen">
+                <video
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="absolute w-full h-full object-cover"
+                >
+                    <source src="/assets/videos/OpsGuru-BigBrain_particles_v1_white_bg.mp4" type="video/mp4" />
+                </video>
+                <div className="relative h-full px-8 max-w-[1120px] mx-auto pt-[66px] pb-[156px] max-md:py-[90px] flex flex-col items-center justify-center md:justify-start md:pt-[66px] gap-y-[35px] max-md:gap-y-[38px] text-center text-black">
                     <Image
                         width={228}
                         height={80}
@@ -51,20 +54,43 @@ export default function Partners({ currentData }) {
                         {currentData.heroSection.fields.subdescription}
                     </p>
 
-                    <button className="flex items-center gap-x-[10px] text-[16px] font-[300] leading-[120%]">
+                    <button
+                        className="group flex items-center gap-x-[10px] text-[16px] font-[300] leading-[120%]"
+                        onClick={() => {
+                            const el = document.getElementById("partnersStickyCards");
+                            if (!el) return;
+                            const HEADER_OFFSET = 0; // adjust to your sticky header height
+                            const y = el.getBoundingClientRect().top + window.pageYOffset - HEADER_OFFSET;
+                            window.scrollTo({ top: y, behavior: "smooth" });
+                        }}
+                    >
                         {currentData.heroSection.fields.button}
-                        <Image
-                            width={14}
-                            height={13}
-                            className="object-contain rotate-[90deg]"
-                            src={`/assets/images/arrow-right.png`}
-                            alt="Arrow Down"
-                        />
+                        <span className="relative h-[13px] w-[14px] overflow-hidden">
+                            {/* Stack of two arrows slides up on hover/focus/active */}
+                            <span className="absolute inset-0 flex flex-col transition-transform duration-300 ease-out group-hover:-translate-y-[15px] group-focus-visible:-translate-y-[15px] group-active:-translate-y-[15px]">
+                                <Image
+                                    width={14}
+                                    height={13}
+                                    className="object-contain rotate-[90deg] shrink-0"
+                                    src="/assets/images/arrow-right.png"
+                                    alt="Arrow Down"
+                                    aria-hidden="true"
+                                />
+                                <Image
+                                    width={14}
+                                    height={13}
+                                    className="object-contain rotate-[90deg] shrink-0"
+                                    src="/assets/images/arrow-right.png"
+                                    alt="Arrow Down (hover)"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        </span>
                     </button>
                 </div>
             </section>
 
-            <section className="relative z-10 md:min-h-screen min-h-screen flex items-center justify-center text-white">
+            <section id="partnersStickyCards" className="relative z-10 md:min-h-screen min-h-screen flex items-center justify-center text-white">
                 <StickyCards
                     isWide={true}
                     className="max-lg:hidden"
@@ -83,7 +109,7 @@ export default function Partners({ currentData }) {
                         {currentData.serviceSection.fields.heading}
                     </h2>
 
-                    <p className="text-[16px] leading-[22px] md:hidden text-start">
+                    <p className="max-lg:font-[300] text-[16px] leading-[22px] md:hidden text-start">
                         {currentData.serviceSection.fields.description}
                     </p>
 
@@ -106,7 +132,7 @@ export default function Partners({ currentData }) {
                                         {item.fields.heading}
                                     </p>
 
-                                    <p className="text-[20px] max-md:text-[16px] leading-[140%]">
+                                    <p className="max-lg:font-[300] text-[20px] max-md:text-[16px] leading-[140%]">
                                         {item.fields.description}
                                     </p>
                                 </div>
@@ -126,7 +152,7 @@ export default function Partners({ currentData }) {
                                 <br />
                                 {currentData.horizontalCardsSection.fields.subheading}
                             </h2>
-                            <p className="text-[16px] lg:text-[20px] leading-[1.4] break-words">
+                            <p className="max-lg:font-[300] text-[16px] lg:text-[20px] leading-[1.4] break-words">
                                 {currentData.horizontalCardsSection.fields.description}
                             </p>
                         </div>
