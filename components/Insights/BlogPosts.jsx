@@ -1,8 +1,18 @@
 // components/Insights/BlogPosts.jsx
 "use client";
 
+/**
+ * NOTE: This file only changes:
+ *  - bottom three cards: title overlays image (like top hero) [already done]
+ *  - bottom card content shows ONLY blue read-time row (no date)
+ *  - gradient line after excerpt
+ *  - tag pills + "Learn more" aligned like top
+ * Everything else remains exactly as before.
+ */
+
 import Image from "next/image";
-import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+
+/* -------------------- helpers -------------------- */
 
 function titleOf(it) {
   return it?.fields?.postTitle || it?.fields?.title || "";
@@ -15,52 +25,94 @@ function imageUrlOf(it) {
   const url = it?.fields?.image?.fields?.file?.url;
   return url ? `https:${url}` : null;
 }
-function tagsOf(it) {
-  const arr = it?.fields?.tags || [];
-  return arr
-    .map((t) => t?.fields?.tag || t?.fields?.title || t)
-    .filter(Boolean);
+
+/** Minimal rich-text -> plain text (no external deps) */
+function richToPlain(node) {
+  if (!node) return "";
+  const t = node?.nodeType;
+  if (t === "text") return node.value || "";
+  const kids = node.content || [];
+  return kids.map(richToPlain).join("");
 }
-
-/* ---------- Helpers for excerpt ---------- */
-const isRichText = (node) =>
-  node && typeof node === "object" && node.nodeType === "document" && Array.isArray(node.content);
-
-function toPlainText(rt) {
-  if (!rt) return "";
-  if (typeof rt === "string") return rt.trim();
+function excerptOf(it) {
+  // EXACT key: exercpt
+  const ex = it?.fields?.exercpt;
+  if (!ex) return "";
+  if (typeof ex === "string") return ex;
   try {
-    const walk = (node) => {
-      if (!node) return "";
-      if (node.nodeType === "text") return node.value || "";
-      const kids = node.content || [];
-      let out = "";
-      for (const k of kids) out += walk(k);
-      return out;
-    };
-    return walk(rt).replace(/\s+/g, " ").trim();
+    return richToPlain(ex).trim();
   } catch {
     return "";
   }
 }
 
-function getExcerptField(fields = {}) {
-  // Try the most likely keys first; keep others as safety nets
+/** tags from fields.tags (string[]) or metadata.tags (sys.id[]) */
+function tagsOf(it) {
+  const a = Array.isArray(it?.fields?.tags) ? it.fields.tags : [];
+  if (a.length) return a.filter(Boolean);
+  const b = Array.isArray(it?.metadata?.tags)
+    ? it.metadata.tags.map((t) => t?.sys?.id).filter(Boolean)
+    : [];
+  return b;
+}
+
+/** date + time helpers (used in top hero only) */
+function dateText(it) {
+  return it?.fields?.date || it?.fields?.publishedAt || "";
+}
+function timeText(it) {
+  return it?.fields?.time || "";
+}
+
+/* ------------------------------ UI bits ----------------------------------- */
+
+function TagPill({ children }) {
   return (
-    fields.exercpt ||
-    fields.exerpt ||         // typo safety
-    fields.summary ||
-    fields.description ||
-    fields.exercptText ||
-    fields.contents ||
-    fields.content ||
-    null
+    <span className="inline-flex items-center rounded-full border border-[#EAEAEA] bg-white/60 px-3 py-[6px] text-[13px] font-normal leading-none text-[#141414] shadow-[0_4.5px_9px_rgba(0,0,0,0.03)]">
+      {children}
+    </span>
   );
 }
-/* ---------------------------------------- */
+
+function LearnMore({ href }) {
+  return (
+    <a
+      href={href}
+      className="group inline-flex items-center gap-2 text-[13px] font-medium text-[#141414]"
+    >
+      Learn more
+      <span className="block translate-x-0 transition-transform duration-200 group-hover:translate-x-0.5">
+        →
+      </span>
+    </a>
+  );
+}
+
+// small helper – turns "5 min ago" into "5 min read"
+function readTimeOf(it) {
+  const raw = it?.fields?.time ?? "";
+  return String(raw).replace(/\bago\b/i, "read");
+}
+
+// the blue clock icon used in the read-time row
+function ClockIcon({ className = "", size = 14 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 14 14"
+      className={className}
+      aria-hidden="true"
+      fill="var(--NewPrimaryBlue, #217598)"
+    >
+      <path d="M6.81055 0.189453C10.572 0.189453 13.6211 3.23862 13.6211 7.00008C13.6211 10.7615 10.572 13.8106 6.81055 13.8106C3.04908 13.8106 0 10.7615 0 7.00008C0 3.23862 3.04908 0.189453 6.81055 0.189453ZM6.81055 1.35774C3.69317 1.35774 1.16829 3.88263 1.16829 7.00001C1.16829 10.1174 3.69317 12.6423 6.81055 12.6423C9.92794 12.6423 12.4528 10.1174 12.4528 7.00001C12.4528 3.88263 9.92794 1.35774 6.81055 1.35774ZM7.39258 3.9375C7.71475 3.9375 7.97656 4.19931 7.97656 4.52148V7.29297L9.98266 8.44903C10.2619 8.61339 10.3527 8.96586 10.1883 9.24512C10.0239 9.52438 9.67145 9.61523 9.39219 9.45086L7.14131 8.12031C6.98088 8.02594 6.88477 7.85207 6.88477 7.66406V4.52148C6.88477 4.19931 7.14658 3.9375 7.39258 3.9375Z" />
+    </svg>
+  );
+}
+
+/* ---------------------------- Component ------------------------------------ */
 
 export default function BlogPosts({ posts = [] }) {
-  // de-dupe by entry id
   const seen = new Set();
   const items = posts.filter((p) => {
     const id = p?.sys?.id || Math.random().toString(36);
@@ -73,364 +125,185 @@ export default function BlogPosts({ posts = [] }) {
   const first = items[0];
   const rest = items.slice(1, 4);
 
-  const firstExcerptNode = getExcerptField(first?.fields);
-  const firstExcerptText = isRichText(firstExcerptNode)
-    ? ""                // we’ll render rich text directly
-    : toPlainText(firstExcerptNode);
+  const heroImg = imageUrlOf(first);
+  const heroTitle = titleOf(first);
+  const heroExcerpt = excerptOf(first);
+  const heroTags = tagsOf(first);
+  const heroDate = dateText(first);
+  const heroTime = timeText(first);
+  const heroHref = hrefOf(first);
 
   return (
-    <section aria-label="Insights posts" className="w-full bg-white">
-      <div className="mx-auto w-full max-w-[1488px] px-6 md:px-8">
-        {/* top row */}
-        <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-[70px]">
-          {/* featured left */}
-          <a href={hrefOf(first)} className="block w-full md:max-w-[716px]">
-            <div className="relative rounded-[24px] overflow-hidden w-[716px] max-w-full h-[381px] bg-neutral-200">
-              {imageUrlOf(first) && (
-                <Image
-                  src={imageUrlOf(first)}
-                  alt={titleOf(first)}
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-              {/* centered title */}
-              <div className="absolute inset-0 flex items-center justify-center px-7 text-center">
-                <h3 className="text-white font-normal text-[40px] leading-[56px]">
-                  {titleOf(first)}
-                </h3>
-              </div>
-            </div>
-          </a>
-
-          {/* right meta */}
-          <div className="flex-1 min-w-0 flex justify-end flex-col">
-            {(first?.fields?.date || first?.fields?.publishedAt || first?.fields?.time) && (
-              <div className="text-[12px] text-black/60 mb-4">
-                {first?.fields?.date || first?.fields?.publishedAt}
-                {first?.fields?.time ? ` • ${first.fields.time}` : ""}
-              </div>
+    <section className="w-full">
+      {/* Top row: image + right-side content */}
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        {/* Featured image with centered title honoring line-breaks */}
+        <a href={heroHref} className="relative block">
+          <div className="relative overflow-hidden rounded-[24px]">
+            {heroImg ? (
+              <Image
+                src={heroImg}
+                alt={heroTitle || "post image"}
+                width={1600}
+                height={900}
+                className="h-full w-full aspect-[16/9] object-cover"
+                priority
+              />
+            ) : (
+              <div className="aspect-[16/9] w-full rounded-[24px] bg-[#f2f2f2]" />
             )}
-
-            {/* Excerpt (Rich Text or plain string) */}
-            {firstExcerptNode && (
-              <div className="text-[24px] leading-[32px] text-black/80 pb-4 border-b border-black/10 py-10">
-                {isRichText(firstExcerptNode)
-                  ? documentToReactComponents(firstExcerptNode)
-                  : <p>{firstExcerptText}</p>}
-              </div>
-            )}
-
-            {/* Tags under the featured post – pill style to match category chips */}
-            {tagsOf(first).length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-[11.25px]">
-                {tagsOf(first).map((t, i) => (
-                <span
-                    key={`${t}-${i}`}
-                    className="
-                    inline-flex h-[33.75px] items-center justify-center
-                    rounded-[22.5px] border border-[#F2F2F2]
-                    px-[15.75px]
-                    text-[13.5px] leading-[20px] font-normal text-[#141414]
-                    shadow-[0_4.5px_9px_rgba(0,0,0,0.03),0_5.625px_9px_rgba(0,0,0,0.06)]
-                    bg-white/0
-                    "
-                >
-                    {t}
-                </span>
-                ))}
-            </div>
-            )}
-
-
-            <div className="flex items-center justify-between">
-              <div />
-              <a
-                href={hrefOf(first)}
-                className="inline-flex items-center gap-2 text-[14px] leading-[20px]"
+            <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8 text-center">
+              <h3
+                className="whitespace-pre-line text-[40px] leading-[1.4] font-normal text-white md:max-w-[520px]"
+                style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
               >
-                Learn more <span aria-hidden>↗</span>
-              </a>
+                {heroTitle}
+              </h3>
             </div>
+          </div>
+        </a>
+
+        {/* Right side content column */}
+        <div className="flex flex-col gap-6 py-20">
+          {(heroDate || heroTime) && (
+            <div className="flex items-center justify-between text-[14px] text-[#7a7a7a]">
+              <span>{heroDate}</span>
+              <span className="text-[skyblue]">{heroTime}</span>
+            </div>
+          )}
+
+          {heroExcerpt && (
+            <p
+              className="text-[28px] leading-[40px] text-[#141414] mt-4 font-normal"
+              style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+            >
+              {heroExcerpt}
+            </p>
+          )}
+
+          <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
+
+          <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-10">
+              {heroTags.slice(0, 3).map((t, i) => (
+                <TagPill key={`${String(t?.sys?.id ?? t ?? "")}-${i}`}>{fmtTag(t)}</TagPill>
+              ))}
+            </div>
+            <LearnMore href={heroHref} />
           </div>
         </div>
-
-        {/* bottom cards */}
-        {rest.length > 0 && (
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {rest.map((it) => {
-              const exNode = getExcerptField(it?.fields);
-              const exText = isRichText(exNode) ? "" : toPlainText(exNode);
-              return (
-                <a key={it?.sys?.id} href={hrefOf(it)} className="block">
-                  <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-neutral-200">
-                    {imageUrlOf(it) && (
-                      <Image
-                        src={imageUrlOf(it)}
-                        alt={titleOf(it)}
-                        fill
-                        className="object-cover"
-                      />
-                    )}
-                  </div>
-                  <h4 className="mt-3 text-[16px] leading-[22px] font-medium">
-                    {titleOf(it)}
-                  </h4>
-                  {exNode && (
-                    <div className="mt-1 text-sm text-black/70 line-clamp-3">
-                      {isRichText(exNode)
-                        ? documentToReactComponents(exNode)
-                        : <p>{exText}</p>}
-                    </div>
-                  )}
-                  <div className="mt-2 text-xs text-black/50">
-                    {(it?.fields?.date || it?.fields?.publishedAt) && (
-                      <span>{it.fields.date || it.fields.publishedAt}</span>
-                    )}
-                    {it?.fields?.time && <span> • {it.fields.time}</span>}
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-        )}
       </div>
-      <div className="mx-auto w-full max-w-[1488px] px-6 md:px-8">
-        {/* top row */}
-        <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-[70px]">
-          {/* featured left */}
-          <a href={hrefOf(first)} className="block w-full md:max-w-[716px]">
-            <div className="relative rounded-[24px] overflow-hidden w-[716px] max-w-full h-[381px] bg-neutral-200">
-              {imageUrlOf(first) && (
-                <Image
-                  src={imageUrlOf(first)}
-                  alt={titleOf(first)}
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-              {/* centered title */}
-              <div className="absolute inset-0 flex items-center justify-center px-7 text-center">
-                <h3 className="text-white font-normal text-[40px] leading-[56px]">
-                  {titleOf(first)}
-                </h3>
-              </div>
-            </div>
-          </a>
 
-          {/* right meta */}
-          <div className="flex-1 min-w-0 flex justify-end flex-col">
-            {(first?.fields?.date || first?.fields?.publishedAt || first?.fields?.time) && (
-              <div className="text-[12px] text-black/60 mb-4">
-                {first?.fields?.date || first?.fields?.publishedAt}
-                {first?.fields?.time ? ` • ${first.fields.time}` : ""}
-              </div>
-            )}
+      {/* Bottom three cards — title overlays image, content matches requested structure */}
+      {rest.length > 0 && (
+        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+          {rest.map((it) => {
+            const img = imageUrlOf(it);
+            const t = titleOf(it);
+            const tm = timeText(it);
+            const ex = excerptOf(it);
+            const hr = hrefOf(it);
+            const tg = tagsOf(it);
 
-            {/* Excerpt (Rich Text or plain string) */}
-            {firstExcerptNode && (
-              <div className="text-[24px] leading-[32px] text-black/80 pb-4 border-b border-black/10 py-10">
-                {isRichText(firstExcerptNode)
-                  ? documentToReactComponents(firstExcerptNode)
-                  : <p>{firstExcerptText}</p>}
-              </div>
-            )}
-
-            {/* Tags under the featured post – pill style to match category chips */}
-            {tagsOf(first).length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-[11.25px]">
-                {tagsOf(first).map((t, i) => (
-                <span
-                    key={`${t}-${i}`}
-                    className="
-                    inline-flex h-[33.75px] items-center justify-center
-                    rounded-[22.5px] border border-[#F2F2F2]
-                    px-[15.75px]
-                    text-[13.5px] leading-[20px] font-normal text-[#141414]
-                    shadow-[0_4.5px_9px_rgba(0,0,0,0.03),0_5.625px_9px_rgba(0,0,0,0.06)]
-                    bg-white/0
-                    "
-                >
-                    {t}
-                </span>
-                ))}
-            </div>
-            )}
-
-
-            <div className="flex items-center justify-between">
-              <div />
+            return (
               <a
-                href={hrefOf(first)}
-                className="inline-flex items-center gap-2 text-[14px] leading-[20px]"
+                href={hr}
+                key={it?.sys?.id || t}
+                className="group block overflow-hidden rounded-[20px] bg-white"
               >
-                Learn more <span aria-hidden>↗</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* bottom cards */}
-        {rest.length > 0 && (
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {rest.map((it) => {
-              const exNode = getExcerptField(it?.fields);
-              const exText = isRichText(exNode) ? "" : toPlainText(exNode);
-              return (
-                <a key={it?.sys?.id} href={hrefOf(it)} className="block">
-                  <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-neutral-200">
-                    {imageUrlOf(it) && (
-                      <Image
-                        src={imageUrlOf(it)}
-                        alt={titleOf(it)}
-                        fill
-                        className="object-cover"
-                      />
-                    )}
+                {/* TOP of each column card: image with overlayed title */}
+                <div className="relative overflow-hidden rounded-[20px]">
+                  {img ? (
+                    <Image
+                      src={img}
+                      alt={t || "post image"}
+                      width={1200}
+                      height={675}
+                      className="aspect-[16/9] w-full object-cover"
+                    />
+                  ) : (
+                    <div className="aspect-[16/9] w-full bg-[#f2f2f2]" />
+                  )}
+                  <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center">
+                    <h4
+                      className="whitespace-pre-line text-[22px] leading-[1.35] font-normal text-white md:max-w-[520px]"
+                      style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                    >
+                      {t}
+                    </h4>
                   </div>
-                  <h4 className="mt-3 text-[16px] leading-[22px] font-medium">
-                    {titleOf(it)}
-                  </h4>
-                  {exNode && (
-                    <div className="mt-1 text-sm text-black/70 line-clamp-3">
-                      {isRichText(exNode)
-                        ? documentToReactComponents(exNode)
-                        : <p>{exText}</p>}
+                </div>
+
+                {/* BOTTOM of each column card: content wrapper */}
+                <div className="px-2 pt-3">
+                  {/* read-time row (icon + text) — keep ONLY this meta row */}
+                  {tm && (
+                    <div className="mb-2 flex items-center gap-2 text-[12px] text-[var(--NewPrimaryBlue,#217598)]">
+                      <ClockIcon />
+                      <span>{readTimeOf(it)}</span>
                     </div>
                   )}
-                  <div className="mt-2 text-xs text-black/50">
-                    {(it?.fields?.date || it?.fields?.publishedAt) && (
-                      <span>{it.fields.date || it.fields.publishedAt}</span>
-                    )}
-                    {it?.fields?.time && <span> • {it.fields.time}</span>}
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-        )}
-      </div>
-      <div className="mx-auto w-full max-w-[1488px] px-6 md:px-8">
-        {/* top row */}
-        <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-[70px]">
-          {/* featured left */}
-          <a href={hrefOf(first)} className="block w-full md:max-w-[716px]">
-            <div className="relative rounded-[24px] overflow-hidden w-[716px] max-w-full h-[381px] bg-neutral-200">
-              {imageUrlOf(first) && (
-                <Image
-                  src={imageUrlOf(first)}
-                  alt={titleOf(first)}
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-              {/* centered title */}
-              <div className="absolute inset-0 flex items-center justify-center px-7 text-center">
-                <h3 className="text-white font-normal text-[40px] leading-[56px]">
-                  {titleOf(first)}
-                </h3>
-              </div>
-            </div>
-          </a>
 
-          {/* right meta */}
-          <div className="flex-1 min-w-0 flex justify-end flex-col">
-            {(first?.fields?.date || first?.fields?.publishedAt || first?.fields?.time) && (
-              <div className="text-[12px] text-black/60 mb-4">
-                {first?.fields?.date || first?.fields?.publishedAt}
-                {first?.fields?.time ? ` • ${first.fields.time}` : ""}
-              </div>
-            )}
-
-            {/* Excerpt (Rich Text or plain string) */}
-            {firstExcerptNode && (
-              <div className="text-[24px] leading-[32px] text-black/80 pb-4 border-b border-black/10 py-10">
-                {isRichText(firstExcerptNode)
-                  ? documentToReactComponents(firstExcerptNode)
-                  : <p>{firstExcerptText}</p>}
-              </div>
-            )}
-
-            {/* Tags under the featured post – pill style to match category chips */}
-            {tagsOf(first).length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-[11.25px]">
-                {tagsOf(first).map((t, i) => (
-                <span
-                    key={`${t}-${i}`}
-                    className="
-                    inline-flex h-[33.75px] items-center justify-center
-                    rounded-[22.5px] border border-[#F2F2F2]
-                    px-[15.75px]
-                    text-[13.5px] leading-[20px] font-normal text-[#141414]
-                    shadow-[0_4.5px_9px_rgba(0,0,0,0.03),0_5.625px_9px_rgba(0,0,0,0.06)]
-                    bg-white/0
-                    "
-                >
-                    {t}
-                </span>
-                ))}
-            </div>
-            )}
-
-
-            <div className="flex items-center justify-between">
-              <div />
-              <a
-                href={hrefOf(first)}
-                className="inline-flex items-center gap-2 text-[14px] leading-[20px]"
-              >
-                Learn more <span aria-hidden>↗</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* bottom cards */}
-        {rest.length > 0 && (
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {rest.map((it) => {
-              const exNode = getExcerptField(it?.fields);
-              const exText = isRichText(exNode) ? "" : toPlainText(exNode);
-              return (
-                <a key={it?.sys?.id} href={hrefOf(it)} className="block">
-                  <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-neutral-200">
-                    {imageUrlOf(it) && (
-                      <Image
-                        src={imageUrlOf(it)}
-                        alt={titleOf(it)}
-                        fill
-                        className="object-cover"
-                      />
-                    )}
-                  </div>
-                  <h4 className="mt-3 text-[16px] leading-[22px] font-medium">
-                    {titleOf(it)}
-                  </h4>
-                  {exNode && (
-                    <div className="mt-1 text-sm text-black/70 line-clamp-3">
-                      {isRichText(exNode)
-                        ? documentToReactComponents(exNode)
-                        : <p>{exText}</p>}
-                    </div>
+                  {/* excerpt */}
+                  {ex && (
+                    <p className="mb-3 text-[16px] leading-[30px] text-[#141414]" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}>
+                      {ex}
+                    </p>
                   )}
-                  <div className="mt-2 text-xs text-black/50">
-                    {(it?.fields?.date || it?.fields?.publishedAt) && (
-                      <span>{it.fields.date || it.fields.publishedAt}</span>
-                    )}
-                    {it?.fields?.time && <span> • {it.fields.time}</span>}
+
+                  {/* gradient divider */}
+                  <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
+
+                  {/* tags + learn more */}
+                  <div className="mt-3 flex items-center justify-between">
+                    <div className="flex flex-wrap gap-3" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}>
+                      {tg.slice(0, 3).map((tag, i) => (
+                        <TagPill key={`${String(tag?.sys?.id ?? tag ?? "")}-${i}`}>
+                          {fmtTag(tag)}
+                        </TagPill>
+                      ))}
+                    </div>
+                    <LearnMore href={hr} />
                   </div>
-                </a>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
+}
+
+/* ------------------------------- utils ------------------------------------- */
+
+function fmtTag(s) {
+  let str = "";
+  if (typeof s === "string") {
+    str = s;
+  } else if (s && typeof s === "object") {
+    str =
+      s?.fields?.tag ??
+      s?.fields?.name ??
+      s?.fields?.title ??
+      s?.sys?.id ??
+      "";
+  } else if (s != null) {
+    str = String(s);
+  }
+  if (!str) return "";
+
+  return str
+    .replace(/[-_]/g, " ")
+    .replace(/\bai\b/i, "AI")
+    .replace(/\bllmops\b/i, "LLMOps")
+    .replace(/\baws\b/i, "AWS")
+    .replace(/\bsmb\b/i, "SMB")
+    .replace(/\bsaas\b/i, "SaaS")
+    .replace(/\bdevops\b/i, "DevOps")
+    .replace(/\bapi\b/i, "API")
+    .replace(/\bml\b/i, "ML")
+    .replace(/\b(\w)(\w*)/g, (_, a, b) => a.toUpperCase() + b.toLowerCase());
 }

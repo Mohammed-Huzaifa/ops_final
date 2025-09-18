@@ -2,20 +2,19 @@
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import BlogPosts from "./BlogPosts";
 import CtaSection from "../Home02/CtaSection";
+import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile"; // ensure this exists
 
 export default function Insights({ page }) {
   const pf = page?.fields || {};
   const heading = pf.heading || pf.title || "";
   const subheading = pf.subheading || null;
 
-  // Linked entries: Category Section + Tags Section (your model)
   const mixed =
     pf.categoryTagsSection ||
     pf.categoryAndTagsSection ||
     pf.filterSection ||
     [];
 
-  // Categories (first 4)
   const categories = (mixed || [])
     .filter((e) => e?.fields?.category || e?.fields?.categorySlug)
     .map((e) => ({
@@ -25,7 +24,6 @@ export default function Insights({ page }) {
     }))
     .slice(0, 4);
 
-  // Tags (all from Tags Section)
   const tags = (mixed || [])
     .filter((e) => e?.fields?.tag || e?.fields?.tagSlug)
     .map((e) => ({
@@ -68,26 +66,16 @@ export default function Insights({ page }) {
             )}
           </div>
 
-          {/* Category pills (no default border; gradient appears when selected) */}
+          {/* Category pills */}
           {categories.length > 0 && (
             <div
-              className="
-                mt-8
-                w-full md:w-[1004px] h-[69px]
-                rounded-[380px]
-                border border-[#F2F2F2]
-                bg-white/30
-                backdrop-blur-[3.42px]
-                p-1.5
-                overflow-hidden
-              "
+              className="mt-8 w-full md:w-[1004px] h-[69px] rounded-[380px] border border-[#F2F2F2] bg-white/30 backdrop-blur-[3.42px] p-1.5 overflow-hidden"
               style={{
                 boxShadow:
                   "inset 0 0.6px 3.5px rgba(0,0,0,0.15), 0 6.459px 14px rgba(0,0,0,0.10)",
               }}
             >
               <div className="grid grid-cols-4 gap-2 h-full">
-                {/* hidden default so nothing visible is preselected */}
                 <input
                   type="radio"
                   name="insights-category"
@@ -107,9 +95,9 @@ export default function Insights({ page }) {
                       className="peer sr-only"
                     />
                     <span className="p-[1.1px] rounded-[28.8px] peer-checked:bg-[linear-gradient(268deg,#59B3E4_0%,#0E3EAF_100%)] transition-colors">
-                      <span className="h-[57px] w-[247px] max-w-full flex items-center justify-center rounded-[28.8px] bg-white/80 shadow-[0_2.88px_8.496px_2.16px_rgba(0,0,0,0.10)] hover:bg-white transition px-[14.4px]">
+                      <span className="">
                         <span
-                          className="text-[22px] leading-[30px] font-semibold"
+                          className="text-[22px] leading-[30px] font-normal"
                           style={{
                             fontFamily:
                               "Test Sohne Breit, TestSohne, sans-serif",
@@ -128,9 +116,7 @@ export default function Insights({ page }) {
           {/* Tags + Search */}
           {tags.length > 0 && (
             <div className="mt-8 inline-flex items-start gap-[120px] w-full">
-              {/* Tag cloud: ~4 lines, underline only when selected */}
               <div className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[16px]">
-                {/* hidden default so none selected initially */}
                 <input
                   type="radio"
                   name="insights-tag"
@@ -138,7 +124,6 @@ export default function Insights({ page }) {
                   className="sr-only"
                   aria-hidden="true"
                 />
-
                 {tags.map((t, i) => (
                   <label key={t.id || t.slug || i} className="cursor-pointer">
                     <input
@@ -163,7 +148,6 @@ export default function Insights({ page }) {
                 ))}
               </div>
 
-              {/* Search */}
               <button
                 type="button"
                 className="w-[291px] h-[54px] flex items-center justify-between px-[14px] py-[12px] border-b-2 border-black"
@@ -177,8 +161,8 @@ export default function Insights({ page }) {
                 </span>
                 <span className="inline-flex items-center justify-center w-6 h-6">
                   <svg
-                    width="16"
-                    height="16"
+                    width="24"
+                    height="24"
                     viewBox="0 0 24 24"
                     fill="none"
                     aria-hidden="true"
@@ -198,20 +182,99 @@ export default function Insights({ page }) {
         </div>
       </section>
 
-      {/* ===== Content Section wrapper (for future components) ===== */}
-      <section id="insights-sections" className="relative w-full bg-[#FFFFFF] min-h-[3809px]">
-        <div className="px-4 md:px-8 xl:px-[184px] py-[80px]">
-            <BlogPosts posts={pf.posts || []} />
+            {/* ===== Blog Posts Section ===== */}
+            <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
+        <div className="px-4 md:px-8 xl:px-[184px] py-[80px] space-y-[120px]">
+          {/* First block */}
+          <BlogPosts posts={pf.posts || []} />
+
+          {/* Second block (duplicate) */}
+          <BlogPosts posts={pf.posts || []} />
+
+          {/* Third block (duplicate) */}
+          <BlogPosts posts={pf.posts || []} />
         </div>
       </section>
-      {/* <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
-        <div className="hidden md:block">
-          <CtaSection data={fields.ctaSection?.fields} />
+
+      {/* ===== Pagination Section ===== */}
+<section className="w-full flex items-center justify-center py-12">
+  <div className="flex items-center gap-6">
+    {/* Left Arrow */}
+    <button type="button" aria-label="Previous page">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+      >
+        <path
+          d="M-0.162483 11.5108L11.8267 23.5L13.1332 22.1917L3.37436 12.4347H26.0029V10.5869H0.761427L-0.162483 11.5108ZM2.62549 8.7391H5.24022L13.1711 0.806466L11.8646 -0.5L2.62549 8.7391Z"
+          fill="#979797"
+        />
+      </svg>
+    </button>
+
+    {/* Page numbers */}
+    <div className="flex items-center gap-6 text-[18px] font-normal">
+      {[1, 2, 3, 4, 5].map((num) => (
+        <button
+          key={num}
+          type="button"
+          className={`transition-colors ${
+            num === 1 ? "text-[#217598] font-semibold" : "text-[#141414] hover:text-[#217598]"
+          }`}
+        >
+          {num}
+        </button>
+      ))}
+    </div>
+
+    {/* Right Arrow (flipped) */}
+    <button type="button" aria-label="Next page" className="rotate-180">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+      >
+        <path
+          d="M-0.162483 11.5108L11.8267 23.5L13.1332 22.1917L3.37436 12.4347H26.0029V10.5869H0.761427L-0.162483 11.5108ZM2.62549 8.7391H5.24022L13.1711 0.806466L11.8646 -0.5L2.62549 8.7391Z"
+          fill="#979797"
+        />
+      </svg>
+    </button>
+  </div>
+</section>
+
+
+
+            {/* ===== CTA Section (with background) ===== */}
+            <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">
+        {/* Background video */}
+        <video
+          className="absolute inset-0 h-full w-full object-cover"
+          src="/assets/videos/mask.mp4" // 🔹 use same path as homepage CTA background
+          autoPlay
+          loop
+          muted
+          playsInline
+        />
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-black/60" />
+
+        {/* Content */}
+        <div className="relative z-10 w-full">
+          <div className="hidden md:block">
+            <CtaSection data={pf.ctaSection?.fields} />
+          </div>
+          <div className="block md:hidden">
+            <CtaSectionMobile data={pf.ctaSection?.fields} />
+          </div>
         </div>
-        <div className="block md:hidden">
-          <CtaSectionMobile data={fields.ctaSection?.fields} />
-        </div>
-      </section> */}
+      </section>
+
     </main>
   );
 }
