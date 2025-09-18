@@ -3,7 +3,7 @@ import { getContentfulClient } from '../../../../lib/contentful';
 import { getPageData } from '../../../../lib/getPageData'
 
 export default async function PostPage({ params }) {
-  const { locale, slug } = params;
+  const { locale, slug } = await params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
 
   const client = getContentfulClient();
@@ -17,7 +17,7 @@ export default async function PostPage({ params }) {
 
   const postRes = await client.getEntries(query);
 
-  console.log('POST PAGE tagId:', tagId, 'found:', postRes.items[0].fields || 0);
+  console.log('POST PAGE tagId:', tagId, 'found:', postRes.items[0]?.fields || 0);
 
   if (!postRes.items?.length) {
     // Helpful debug: try the `[in]` form and log both
