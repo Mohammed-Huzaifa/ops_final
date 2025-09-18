@@ -12,7 +12,7 @@ import HorizontalCardRailMobileDark from "../Shared/HorizontalCardRailMobileDark
 export default function Solutions({ currentData }) {
     console.log("SOLUTION PAGE", currentData)
     return (
-        <div>
+        <div style={{ fontFamily: "TestSohne, sans-serif" }}>
             <video
                 autoPlay
                 loop
@@ -39,7 +39,7 @@ export default function Solutions({ currentData }) {
                             {currentData.heroSection.fields.heading}
                         </h1>
 
-                        <p className="max-w-[457px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-16 max-md:mb-[0]">
+                        <p className="max-w-[457px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-16 max-md:mb-[0] font-[500]">
                             {currentData.heroSection.fields.description}
                         </p>
 
@@ -94,7 +94,7 @@ export default function Solutions({ currentData }) {
                             >
                                 {currentData.whyChooseSection.fields.heading}
                             </h2>
-                            <p className="max-xl:font-[300] text-[16px] lg:text-[20px] leading-[1.7] break-words">
+                            <p className="max-xl:font-[500] text-[16px] lg:text-[20px] leading-[1.7] break-words font-[500]">
                                 {currentData.whyChooseSection.fields.description}
                                 <br /><br />
                                 {currentData.whyChooseSection.fields.subdescription}
@@ -155,8 +155,7 @@ export default function Solutions({ currentData }) {
                         <h2 className="text-[60px] max-lg:text-[42px] leading-[110%] font-[300]">
                             {currentData.whyOpsguruSection.fields.heading}
                         </h2>
-
-                        <p className="font-[300] text-[20px] leading-[125%] max-lg:leading-[28px] max-w-[390px]">
+                        <p className="text-[20px] leading-[125%] max-lg:leading-[28px] max-w-[390px] font-[500]">
                             {currentData.whyOpsguruSection.fields.description}
                             <br /><br />
                             {currentData.whyOpsguruSection.fields.subdescription}

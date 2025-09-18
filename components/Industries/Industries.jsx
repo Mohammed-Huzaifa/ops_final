@@ -40,7 +40,7 @@ export default function Industries({ currentData }) {
     }, []);
     console.log(smallDesktop)
     return (
-        <div>
+        <div style={{ fontFamily: "TestSohne, sans-serif" }}>
             <video
                 autoPlay
                 loop
@@ -71,7 +71,7 @@ export default function Industries({ currentData }) {
                         {currentData.heroSection.fields.description}
                     </h1>
 
-                    <p className="text-[18px] font-[300] leading-[26px]">
+                    <p className="text-[18px] leading-[26px] font-[500]">
                         {currentData.heroSection.fields.subdescription}
                     </p>
 
@@ -123,7 +123,8 @@ export default function Industries({ currentData }) {
                                 <br />
                                 {currentData.cardsSection.fields.subheading}
                             </h2>
-                            <p className="max-lg:font-[300] text-[16px] lg:text-[20px] leading-[1.4] break-words">
+
+                            <p className="font-[500] text-[16px] lg:text-[20px] leading-[1.4] break-words">
                                 {currentData.cardsSection.fields.description}
                             </p>
                         </div>
@@ -150,7 +151,7 @@ export default function Industries({ currentData }) {
                             {currentData.sections[0].fields.heading}
                         </h3>
 
-                        <p className="max-md:font-[300] w-[58%] max-md:w-full text-[20px] max-md:text-[16px] leading-[36px] max-md:leading-[22px]">
+                        <p className="max-md:font-[500] w-[58%] max-md:w-full text-[20px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-[500]">
                             {currentData.sections[0].fields.description}
                         </p>
                     </div>
@@ -169,8 +170,7 @@ export default function Industries({ currentData }) {
                                 <div className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[600]">
                                     {item.fields.heading}
                                 </div>
-
-                                <p className="max-md:font-[300] text-[20px] max-md:text-[16px] leading-[140%]">
+                                <p className="max-md:font-[500] font-[500] text-[20px] max-md:text-[16px] leading-[140%]">
                                     {item.fields.description}
                                 </p>
                             </div>
@@ -195,8 +195,7 @@ export default function Industries({ currentData }) {
                         >
                             {currentData.sections[1].fields.heading}
                         </h3>
-
-                        <div className="max-md:font-[300] text-[20px] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px]" dangerouslySetInnerHTML={{ __html: currentData.sections[1].fields.description }} />
+                        <div className="max-md:font-[500] text-[20px] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-[500]" dangerouslySetInnerHTML={{ __html: currentData.sections[1].fields.description }} />
                     </div>
                 </div>
             </section>

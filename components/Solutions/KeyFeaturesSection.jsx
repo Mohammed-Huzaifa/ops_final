@@ -47,11 +47,18 @@ export default function KeyFeaturesSection({ currentData }) {
                 >
                     {/* LEFT */}
                     <div className="w-[40%] max-lg:w-full flex h-full flex-col max-w-[625px] justify-center">
-                        <div className="text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-[600] max-lg:mb-[12px]">
+                        <div className="text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-[600] max-lg:mb-[12px] font-[600]">
                             {currentData.fields.heading}
                         </div>
                         <p
-                            className="max-lg:mb-[35px] font-[300] text-[#120F3F] text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px]"
+                            className="text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px]  font-[300]"
+                            style={{
+                                background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
+                                backgroundClip: 'text',
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                backdropFilter: 'blur(10px)'
+                            }}
                         >
                             {currentData.fields.description}
                         </p>
@@ -85,7 +92,7 @@ export default function KeyFeaturesSection({ currentData }) {
                                         <AnimatePresence>
                                             {isActive && (
                                                 <motion.p
-                                                    className="mt-5 max-lg:font-[300] text-[18px] max-lg:text-[16px] leading-[26px] max-lg:leading-[22px]"
+                                                    className="mt-5 max-lg:font-[500] text-[18px] max-lg:text-[16px] leading-[26px] max-lg:leading-[22px] font-[500]"
                                                     initial={{ opacity: 0, y: 10 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: 10 }}

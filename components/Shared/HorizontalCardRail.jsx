@@ -125,16 +125,31 @@ export default function HorizontalCardRail({ cards }) {
                 snap-start shrink-0
                 w-[350px] h-[350px]
                 p-[29px] rounded-[24px]
+                relative
               "
                             style={{
-                                border: '1px solid var(--Light-Glass-Edge, #F2F2F2)',
                                 background: 'rgba(255, 255, 255, 0.30)',
                                 /* LIGHT GLASS */
-                                boxShadow: '0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset'
+                                boxShadow: '5px 5px 8px 0 rgba(0, 0, 0, 0.05), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset, inset 0 12px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 16px rgba(255, 255, 255, 0.2), inset 0 0 16px rgba(0, 0, 0, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.1)',
+                                /* GRADIENT BORDER */
+                                // border: '1px solid rgba(0, 0, 0, 0.5)',
+                                position: 'relative'
                             }}
                         >
+                            {/* Gradient border overlay */}
+                            <div
+                                className="absolute inset-0 rounded-[24px] pointer-events-none"
+                                style={{
+                                    background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                                    padding: '1px',
+                                    mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                                    maskComposite: 'xor',
+                                    WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                                    WebkitMaskComposite: 'xor'
+                                }}
+                            />
                             <h3 className="text-[24px] leading-[30px]">{item.fields.heading}</h3>
-                            <p className="mt-[22px] text-[18px] leading-[26px]">{item.fields.description}</p>
+                            <p className="mt-[22px] text-[18px] leading-[26px] font-[500]">{item.fields.description}</p>
                         </li>
                     ))}
 
