@@ -3,13 +3,45 @@
 import Image from "next/image";
 import HorizontalCardRail from "../Shared/HorizontalCardRail";
 import Link from "next/link";
+import HorizontalCardRailMobile from "../Shared/HorizontalCardRailMobile";
+import { useEffect, useState } from "react";
 
 export default function Industries({ currentData }) {
-    console.log(currentData)
+    const [smallDesktop, setSmallDesktop] = useState(false);
+
+    const [mobile, setMobile] = useState(false);
+
+    useEffect(() => {
+        // Function to update state based on window width
+        const handleResize = () => {
+            setSmallDesktop(window.innerWidth < 1200);
+        };
+
+        // Run once on mount
+        handleResize();
+
+        // Listen for resize events
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
+
+    useEffect(() => {
+        // Function to update state based on window width
+        const handleResize = () => {
+            setMobile(window.innerWidth < 768);
+        };
+
+        // Run once on mount
+        handleResize();
+
+        // Listen for resize events
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
+    console.log(smallDesktop)
     return (
         <div style={{ fontFamily: "TestSohne, sans-serif" }}>
-            <section className="h-[700px] w-screen">
-
+            <section className="h-[700px] max-md:py-[90px] w-screen">
                 <Image
                     width={2274}
                     height={1277}
@@ -18,7 +50,7 @@ export default function Industries({ currentData }) {
                     alt="Points Background"
                 />
                 <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-center gap-y-[35px] text-center text-black">
-                    <h1 className="text-[60px] font-[300] leading-[68px] text-black">
+                    <h1 className="text-[60px] max-md:text-[28px] font-[300] leading-[68px] max-md:leading-[34px] max-md:w-[323px] text-black">
                         {currentData.heroSection.fields.heading}
                         <br />
                         {currentData.heroSection.fields.subheading}
@@ -43,42 +75,47 @@ export default function Industries({ currentData }) {
                 </div>
             </section>
 
-            <section className="w-screen h-[700px] bg-white overflow-x-clip">
-                <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex">
-                    <div className="grid items-center gap-[160px] lg:grid-cols-[38%_minmax(0,1fr)]">
-                        {/* LEFT (38% of container) */}
-                        <div className="space-y-8">
+            <section className="w-full lg:h-[700px] max-lg:h-content max-lg:py-[50px] bg-white overflow-x-clip max-lg:overflow-hidden">
+                <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex">
+                    <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
+                        {/* LEFT (38%) */}
+                        <div className="space-y-6 lg:space-y-8 max-w-[620px]">
                             <h2
-                                className="text-[40px] leading-[56px] font-[300]"
+                                className="text-[28px] lg:text-[40px] leading-[1.2] font-[300] break-words"
                                 style={{
                                     background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
                                     backgroundClip: 'text',
                                     WebkitBackgroundClip: 'text',
                                     WebkitTextFillColor: 'transparent',
-                                    backdropFilter: 'blur(10px)'
+                                    backdropFilter: 'blur(10px)',
                                 }}
                             >
                                 {currentData.cardsSection.fields.heading}
                                 <br />
                                 {currentData.cardsSection.fields.subheading}
                             </h2>
-                            <p className="text-[20px] leading-[36px] font-[500]">
+                            <p className="text-[16px] lg:text-[20px] leading-[1.4] break-words font-[500]">
                                 {currentData.cardsSection.fields.description}
                             </p>
                         </div>
 
                         {/* RIGHT (bleeds to screen edge) */}
-                        <div className="lg:mr-[calc(50%-50vw)]">
+                        <div className="max-lg:hidden lg:mr-[calc(50%-50vw)] min-w-0">
                             <HorizontalCardRail cards={currentData.cardsSection.fields.childItems} />
+                        </div>
+
+                        <div className="lg:hidden min-w-0">
+                            <HorizontalCardRailMobile cards={currentData.cardsSection.fields.childItems} />
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section className="w-screen h-[790px] bg-white overflow-x-clip">
-                <div className="h-full items-center mx-auto max-w-[1542px] px-6 lg:px-8 flex flex-col justify-center gap-y-[54px]">
-                    <div className="w-full flex gap-[90px] items-start justify-between">
-                        <h3 className="text-[40px] leading-[56px] font-[300] w-[42%]"
+
+            <section className="w-screen md:h-[790px] max-md:h-content max-md:py-16 bg-white overflow-x-clip">
+                <div className="h-full items-center mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center gap-y-[54px] max-md:gap-y-[36px]">
+                    <div className="w-full flex max-md:flex-col gap-[90px] max-md:gap-[20px] items-start justify-between">
+                        <h3 className="text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300] w-[42%] max-md:w-full"
                             style={{
                                 background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
                                 backgroundClip: 'text',
@@ -89,27 +126,26 @@ export default function Industries({ currentData }) {
                             {currentData.sections[0].fields.heading}
                         </h3>
 
-                        <p className="w-[58%] text-[20px] leading-[36px] font-[500]">
+                        <p className="w-[58%] max-md:w-full text-[20px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-[500]">
                             {currentData.sections[0].fields.description}
                         </p>
                     </div>
 
-                    <div className="w-full flex items-start justify-between space-x-[44px]">
+                    <div className="w-full flex items-start justify-between space-x-[44px] max-md:flex-col max-md:space-x-0 max-md:gap-y-[36px]">
                         {currentData.sections[0].fields.childItems.map((item, index) => (
-                            <div className="flex flex-col items-start gap-y-[48px] w-1/3" key={index}>
+                            <div className="flex flex-col items-start gap-y-[48px] max-md:gap-y-[10px] w-1/3 max-md:w-full" key={index}>
                                 <Image
                                     width={50}
                                     height={50}
-                                    className="object-contain"
+                                    className="object-contain max-md:mb-[4px] max-md:w-[40px] max-md:h-[40px]"
                                     src={`https:${item.fields.media.fields.file.url}`}
                                     alt={item.fields.heading}
                                 />
 
-                                <div className="text-[24px] leading-[100%] font-[600]">
+                                <div className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[600]">
                                     {item.fields.heading}
                                 </div>
-
-                                <p className="text-[20px] leading-[140%] font-[500]">
+                                <p className="text-[20px] max-md:text-[16px] leading-[140%] font-[500]">
                                     {item.fields.description}
                                 </p>
                             </div>
@@ -118,18 +154,18 @@ export default function Industries({ currentData }) {
                 </div>
             </section>
 
-            <section className="w-screen h-[808px] bg-white">
-                <div className="h-full items-center mx-auto max-w-[1542px] px-6 lg:px-8 flex justify-between gap-x-[130px]">
+            <section className="w-screen lg:h-[808px] max-lg:h-content max-lg:py-16 bg-white">
+                <div className="h-full items-center mx-auto max-w-[1542px] px-8 md:px-8 flex max-md:flex-col justify-between gap-x-[130px] max-md:gap-[36px] max-lg:gap-[48px]">
                     <Image
                         width={689}
                         height={663}
-                        className="rounded-[24px] object-cover w-[45%] max-w-[689px] aspect-[53/51]"
+                        className="rounded-[24px] object-cover w-[45%] max-w-[689px] max-md:w-full max-md:max-w-full aspect-[53/51]"
                         src={`https:${currentData.sections[1].fields.media.fields.file.url}`}
                         alt={currentData.sections[1].fields.heading}
                     />
 
-                    <div className="flex flex-col items-start gap-y-[96px]">
-                        <h3 className="text-[40px] leading-[56px] font-[300]"
+                    <div className="flex flex-col items-start gap-y-[96px] max-md:gap-y-[20px] max-lg:gap-y-[36px]">
+                        <h3 className="text-[40px] max-lg:text-[28px] leading-[56px] max-lg:leading-[34px] font-[300]"
                             style={{
                                 background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
                                 backgroundClip: 'text',
@@ -139,20 +175,22 @@ export default function Industries({ currentData }) {
                             }}>
                             {currentData.sections[1].fields.heading}
                         </h3>
-
-                        <div className="text-[20px] leading-[36px] font-[500]" dangerouslySetInnerHTML={{ __html: currentData.sections[1].fields.description }} />
+                        <div className="text-[20px] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-[500]" dangerouslySetInnerHTML={{ __html: currentData.sections[1].fields.description }} />
                     </div>
                 </div>
             </section>
 
-            <section className="w-screen h-[808px] bg-white">
-                <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex flex-col gap-y-[38px]">
-                    <h3 className="text-[40px] leading-[56px] font-[300]">
+            <section className="w-screen md:h-[808px] max-md:h-content max-lg:py-16 bg-white">
+                <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col gap-y-[38px] max-md:gap-[20px]">
+                    <h3 className="text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300]">
                         {currentData.caseStudies.fields.heading}
                     </h3>
+                    <p className="md:hidden max-md:text-[16px] leading-[140%] mb-4">
+                        {currentData.caseStudies.fields.description}
+                    </p>
                     <Link
                         href={currentData.caseStudies.fields.url}
-                        className="self-end text-[16px] font-[300] leading-[120%] flex items-center"
+                        className="max-md:hidden self-end text-[16px] font-[300] leading-[120%] flex items-center"
                     >
                         {currentData.caseStudies.fields.button}
                         <Image
@@ -164,11 +202,11 @@ export default function Industries({ currentData }) {
                         />
                     </Link>
 
-                    <div className="flex items-center gap-x-[40px] ">
-                        {currentData.caseStudies.fields.childItems.map((item, index) => (
+                    <div className="flex max-md:flex-col items-center gap-x-[40px] max-md:gap-[36px]">
+                        {currentData.caseStudies.fields.childItems.slice(0, smallDesktop && !mobile ? 2 : 3).map((item, index) => (
                             <div
                                 key={index}
-                                className="w-1/3 flex flex-col"
+                                className={` ${smallDesktop ? 'w-1/2 max-md:w-full' : 'w-1/3'}  flex flex-col`}
                             >
                                 <div
                                     className={`rounded-[32px] overflow-hidden relative w-full flex items-center justify-center aspect-[151/85] mb-[18px]`}
@@ -181,12 +219,12 @@ export default function Industries({ currentData }) {
                                         alt="Case Background"
                                     />
                                     <p
-                                        className="text-[24px] leading-[44px] text-white z-[21] max-w-[80%] max-h-[80%]"
+                                        className="text-[24px] max-sm:text-[18px] leading-[44px] max-sm:leading-[28px] text-white z-[21] max-w-[80%] md:max-h-[80%]"
                                         style={{
-                                            display: '-webkit-box',
-                                            WebkitBoxOrient: 'vertical',
-                                            WebkitLineClamp: 3, // number of lines
-                                            overflow: 'hidden'
+                                            display: !mobile && '-webkit-box',
+                                            WebkitBoxOrient: !mobile && 'vertical',
+                                            WebkitLineClamp: !mobile && 3,
+                                            overflow: !mobile && 'hidden'
                                         }}
                                     >
                                         {item.fields.heading}
@@ -194,52 +232,74 @@ export default function Industries({ currentData }) {
                                 </div>
 
                                 <p
-                                    className="text-[16px] leading-[30px] h-[127px] mb-[18px]"
+                                    className="text-[16px] max-sm:text-[14px] leading-[30px] max-md:leading-[22px] md:h-[127px] mb-[18px]"
                                     style={{
-                                        display: '-webkit-box',
-                                        WebkitBoxOrient: 'vertical',
-                                        WebkitLineClamp: 4, // number of lines
-                                        overflow: 'hidden'
+                                        display: !mobile && '-webkit-box',
+                                        WebkitBoxOrient: !mobile && 'vertical',
+                                        WebkitLineClamp: !mobile && 4,
+                                        overflow: !mobile && 'hidden'
                                     }}
                                 >
                                     {item.fields.description}
                                 </p>
 
-                                <div className="flex flex-wrap items-center gap-[12px] mb-[18px]">
-                                    {item.fields.industriesList.industries.map((item, i) => (
-                                        <Link
-                                            key={i}
-                                            href={`/industries${item.url}`}
-                                            className="w-[138px] h-[38px] leading-[38px] text-[18px] font-[300] text-center"
-                                            style={{
-                                                borderRadius: '20px',
-                                                border: '1px solid #F2F2F2',
-                                                background: 'rgba(0, 0, 0, 0.00)',
-                                                /* LIGHT GLASS */
-                                                boxShadow: '0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset'
-                                            }}
-                                        >
-                                            {item.heading}
-                                        </Link>
-                                    ))}
-                                </div>
+                                <div
+                                    className="w-full h-[2px] mb-6"
+                                    style={{
+                                        background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
+                                    }}
+                                />
 
-                                <Link
-                                    href={item.fields.url}
-                                    className="flex items-center gap-x-[10px] text-[16px] leading-[120%] font-[300]"
-                                >
-                                    {item.fields.button}
-                                    <Image
-                                        width={24}
-                                        height={24}
-                                        className="object-contain mt-[2px] ml-1"
-                                        src={`/assets/images/mdi-light_arrow-up.svg`}
-                                        alt="Arrow Right"
-                                    />
-                                </Link>
+                                <div className="flex flex-wrap items-center gap-[12px] justify-between">
+                                    <div className="flex flex-wrap items-center gap-[12px]">
+                                        {item.fields.industriesList.industries.map((item, i) => (
+                                            <Link
+                                                key={i}
+                                                href={`/industries${item.url}`}
+                                                className="px-[10.5px] max-md:px-[9.5px] h-[22.5px] max-md:h-[21px] leading-[22.5px] max-md:leading-[21px] text-[9px] max-md:text-[10px] font-[300] text-center"
+                                                style={{
+                                                    borderRadius: '20px',
+                                                    border: '1px solid #F2F2F2',
+                                                    background: 'rgba(0, 0, 0, 0.00)',
+                                                    boxShadow: '0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset'
+                                                }}
+                                            >
+                                                {item.heading}
+                                            </Link>
+                                        ))}
+                                    </div>
+
+                                    <Link
+                                        href={item.fields.url}
+                                        className="flex items-center gap-x-[8px] text-[16px] leading-[120%] font-[300]"
+                                    >
+                                        <span className={`max-lg:hidden`}>{item.fields.button}</span>
+                                        <Image
+                                            width={24}
+                                            height={24}
+                                            className="max-sm:w-[17px] max-sm:h-[17px] object-contain mt-[2px] ml-1"
+                                            src={`/assets/images/mdi-light_arrow-up.svg`}
+                                            alt="Arrow Right"
+                                        />
+                                    </Link>
+                                </div>
                             </div>
                         ))}
                     </div>
+
+                    <Link
+                        href={currentData.caseStudies.fields.url}
+                        className="md:hidden mt-4 self-end text-[16px] font-[300] leading-[120%] flex items-center"
+                    >
+                        {currentData.caseStudies.fields.button}
+                        <Image
+                            width={24}
+                            height={24}
+                            className="object-contain mt-[2px] ml-2"
+                            src={`/assets/images/mdi-light_arrow-up.svg`}
+                            alt="Arrow Right"
+                        />
+                    </Link>
                 </div>
             </section >
         </div >

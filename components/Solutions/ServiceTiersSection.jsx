@@ -75,10 +75,10 @@ export default function ServiceTiersSection({ currentData }) {
     };
 
     return (
-        <section className="py-[38px] bg-white w-screen h-[850px]">
-            <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center">
+        <section className="py-[38px] max-md:py-16 bg-white w-screen md:h-[850px] max-md:h-content max-md:overflow-hidden">
+            <div className="h-full mx-auto max-w-[1367px] px-8 lg:px-[130px] py-[60px] max-md:py-0 flex flex-col justify-between items-center">
                 <div className="flex flex-col items-center w-full">
-                    <h2 className="text-[40px] leading-[56px] mb-[50px] font-[300]">
+                    <h2 className="text-[40px] max-md:text-[20px] leading-[56px] max-md:leading-[28px] mb-[38px] max-md:mb-[18px] max-md:font-[600]">
                         {currentData?.fields?.heading}
                     </h2>
 
@@ -125,11 +125,15 @@ export default function ServiceTiersSection({ currentData }) {
                                         <span
                                             className={`inline-block transition-colors duration-200 text-white`}
                                         >
-                                            {title}
-                                        </span>
-                                    </button>
-                                );
-                            })}
+                                            <span
+                                                className={`inline-block transition-colors duration-200 text-white`}
+                                            >
+                                                {title}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
                         </div>
                     </div>
@@ -144,16 +148,16 @@ export default function ServiceTiersSection({ currentData }) {
                                     initial="hidden"
                                     animate="show"
                                     exit="exit"
-                                    className="w-full flex items-start gap-8"
+                                    className="w-full flex max-md:flex-col items-start gap-8 max-md:gap-[36px]"
                                 >
                                     <motion.p
                                         variants={itemVariants}
-                                        className="text-[18px] leading-[26px] max-w-[460px] font-[500]"
+                                        className="text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] md:max-w-[460px] max-md:max-w-full  font-[500]"
                                     >
                                         {activeItem?.fields?.description ?? ""}
                                     </motion.p>
 
-                                    <div className="flex flex-col items-start gap-[14px] w-full">
+                                    <div className="flex flex-col items-start gap-[14px] max-md:gap-[10px] w-full max-md:mb-[36px]">
                                         {activeItem?.fields?.childItems?.map((subItem) => (
                                             <motion.div
                                                 key={subItem?.sys?.id ?? subItem?.fields?.heading}
@@ -163,11 +167,11 @@ export default function ServiceTiersSection({ currentData }) {
                                                 <img
                                                     width={38}
                                                     height={38}
-                                                    className="object-contain"
+                                                    className="object-contain max-md:h-[32px] max-md:w-[32px]"
                                                     src="/assets/images/check.png"
                                                     alt="Check"
                                                 />
-                                                <p className="text-[20px] leading-[135%]">
+                                                <p className="text-[20px] max-md:text-[16px] leading-[135%] max-md:leading-[28px]">
                                                     {subItem?.fields?.heading}
                                                 </p>
                                             </motion.div>
