@@ -1,14 +1,16 @@
 // components/Home02/CtaSection.jsx
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import DOMPurify from "isomorphic-dompurify";
+import ContactModal from "../ContactModal";
 
 
 export default function CtaSection({ data }) {
   if (!data) return null;
 
   const { heading, heading2, ctaButton, ctaHref } = data;
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   // Force line break after "to"
   const headingWithBreak = heading ? heading.replace(/(to)\s/i, "$1<br /> ") : "";
@@ -30,8 +32,8 @@ export default function CtaSection({ data }) {
         />
 
         {/* CTA pill — hover shows a 0.5px white border */}
-        <Link
-          href={ctaHref || "/contact"}
+        <button
+          onClick={() => setIsContactModalOpen(true)}
           className="
             group relative inline-flex mt-8 lg:mt-10
             h-[46px] w-[220px] lg:h-[50px] lg:w-[250px]
@@ -57,7 +59,25 @@ export default function CtaSection({ data }) {
           style={{ fontFamily: "TestSohne, sans-serif" }}>
             {ctaButton || "CONTACT"}
           </span>
-        </Link>
+        </button>
+
+        <ContactModal
+          isOpen={isContactModalOpen}
+          onClose={() => setIsContactModalOpen(false)}
+          contactData={{
+            fields: {
+              heading: "Get in Touch",
+              firstName: "First Name",
+              lastName: "Last Name",
+              email: "Email",
+              company: "Company",
+              interestedIn: "What are you interested in?",
+              message: "Message",
+              description: "We'll get back to you as soon as possible.",
+              button: "Send Message"
+            }
+          }}
+        />
       </div>
     </section>
   );
