@@ -1,4 +1,3 @@
-// components/Insights/BlogPosts.jsx
 "use client";
 
 /**
@@ -68,8 +67,22 @@ function timeText(it) {
 
 function TagPill({ children }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-[#EAEAEA] bg-white/60 px-3 py-[6px] text-[13px] font-normal leading-none text-[#141414] shadow-[0_4.5px_9px_rgba(0,0,0,0.03)]">
-      {children}
+    <span
+      className="
+        inline-flex items-center justify-center
+        h-[33.75px] px-[15.75px]
+        rounded-[22.5px]
+        border border-[#F2F2F2]          /* 1.125px ~ 1px in Tailwind */
+        bg-transparent
+        shadow-[0_4.5px_9px_rgba(0,0,0,0.03)]
+      "
+    >
+      <span
+        className="text-[#141414] text-[13.5px] leading-[33.75px] font-light"
+        style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
+      >
+        {children}
+      </span>
     </span>
   );
 }
@@ -167,12 +180,21 @@ export default function BlogPosts({ posts = [] }) {
 
         {/* Right side content column */}
         <div className="flex flex-col gap-6 py-20">
-          {(heroDate || heroTime) && (
-            <div className="flex items-center justify-between text-[14px] text-[#7a7a7a]">
-              <span>{heroDate}</span>
-              <span className="text-[skyblue]">{heroTime}</span>
-            </div>
-          )}
+          {/* was: date left, plain time right */}
+{(heroDate || heroTime) && (
+  <div className="flex items-center justify-between text-[14px] text-[#7a7a7a]">
+    <span>{heroDate}</span>
+
+    {/* time with clock icon (blue), consistent with bottom cards */}
+    {heroTime ? (
+      <span className="flex items-center gap-2 text-[var(--NewPrimaryBlue,#217598)]">
+        <ClockIcon size={14} />
+        <span>{readTimeOf(first)}</span>
+      </span>
+    ) : null}
+  </div>
+)}
+
 
           {heroExcerpt && (
             <p
@@ -186,7 +208,7 @@ export default function BlogPosts({ posts = [] }) {
           <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
 
           <div className="flex items-center justify-between">
-            <div className="flex flex-wrap gap-10">
+            <div className="flex flex-wrap gap-3">
               {heroTags.slice(0, 3).map((t, i) => (
                 <TagPill key={`hero-${String(t?.sys?.id ?? t ?? "")}-${i}`}>{fmtTag(t)}</TagPill>
               ))}
@@ -196,7 +218,7 @@ export default function BlogPosts({ posts = [] }) {
         </div>
       </div>
 
-      {/* Bottom three cards — title overlays image, content matches requested structure */}
+      {/* Bottom three cards */}
       {rest.length > 0 && (
         <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
           {rest.map((it) => {
@@ -213,7 +235,6 @@ export default function BlogPosts({ posts = [] }) {
                 key={it?.sys?.id || t}
                 className="group block overflow-hidden rounded-[20px] bg-white"
               >
-                {/* TOP of each column card: image with overlayed title */}
                 <div className="relative overflow-hidden rounded-[20px]">
                   {img ? (
                     <Image
@@ -237,9 +258,7 @@ export default function BlogPosts({ posts = [] }) {
                   </div>
                 </div>
 
-                {/* BOTTOM of each column card: content wrapper */}
                 <div className="px-2 pt-3">
-                  {/* read-time row (icon + text) — keep ONLY this meta row */}
                   {tm && (
                     <div className="mb-2 flex items-center gap-2 text-[12px] text-[var(--NewPrimaryBlue,#217598)]">
                       <ClockIcon />
@@ -247,17 +266,14 @@ export default function BlogPosts({ posts = [] }) {
                     </div>
                   )}
 
-                  {/* excerpt */}
                   {ex && (
                     <p className="mb-3 text-[16px] leading-[30px] text-[#141414]" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}>
                       {ex}
                     </p>
                   )}
 
-                  {/* gradient divider */}
                   <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
 
-                  {/* tags + learn more */}
                   <div className="mt-3 flex items-center justify-between">
                     <div className="flex flex-wrap gap-3" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}>
                       {tg.slice(0, 3).map((tag, i) => (
