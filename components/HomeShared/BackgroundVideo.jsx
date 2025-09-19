@@ -94,6 +94,10 @@ export default function BackgroundVideo() {
         loop
         muted
         playsInline
+        onError={(e) => {
+          // Silently handle video loading/playback errors
+          console.warn('Top video error:', e.target.error);
+        }}
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
           useBottom ? "opacity-0" : "opacity-100"
         }`}
@@ -111,6 +115,10 @@ export default function BackgroundVideo() {
         loop
         muted
         playsInline
+        onError={(e) => {
+          // Silently handle video loading/playback errors
+          console.warn('Bottom video error:', e.target.error);
+        }}
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
           useBottom ? "opacity-100" : "opacity-0"
         }`}
