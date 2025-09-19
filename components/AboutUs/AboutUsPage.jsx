@@ -20,7 +20,9 @@ export default function AboutUsPage({
     };
 
     return (
-        <div>
+        <div style={{
+            fontFamily: "TestSohne, sans-serif",
+        }}>
             <video
                 autoPlay
                 loop
@@ -48,7 +50,7 @@ export default function AboutUsPage({
                         {currentData.heroSection.fields.url}
                     </h1>
 
-                    <p className="text-[16px] font-[300] leading-[180%] max-md:leading-[22px]">
+                    <p className="text-[16px] font-[500] leading-[180%] max-md:leading-[22px]">
                         {currentData.heroSection.fields.description}
                     </p>
 
@@ -126,7 +128,7 @@ export default function AboutUsPage({
                             />
                         </div>
 
-                        <p className="text-[16px] font-[400] max-md:font-[300] leading-[140%] text-start">
+                        <p className="text-[16px] font-[500] leading-[140%] text-start">
                             {currentData.heroSection.fields.subdescription}
                         </p>
                     </div>
@@ -150,7 +152,7 @@ export default function AboutUsPage({
                                 <div className="text-[#120F3F] max-lg:text-black text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-bold">
                                     {item.fields.heading}
                                 </div>
-                                <div className="text-[20px] max-lg:font-[300] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-normal">
+                                <div className="text-[20px] font-[500] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px]">
                                     {item.fields.description}
                                 </div>
                             </div>
@@ -162,7 +164,7 @@ export default function AboutUsPage({
             <section className="bg-white w-full">
                 <div className="px-8 max-w-[1542px] py-[90px] max-xl:py-[74px] mx-auto flex flex-col gap-y-[86px] max-xl:gap-y-[0] items-center max-xl:items-start justify-center">
                     <h2
-                        className="text-[#120F3F] max-xl:text-black text-[45px] max-xl:text-[28px] leading-[56px] max-xl:leading-[34px] max-xl:text-[28px] font-light max-xl:mb-[55px]"
+                        className="text-[#120F3F] max-xl:text-black text-[45px] leading-[56px] max-xl:leading-[34px] max-xl:text-[28px] font-light max-xl:mb-[55px]"
                     >
                         {currentData.whatDifferentSection.fields.heading}
                     </h2>

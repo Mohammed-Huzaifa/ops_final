@@ -29,8 +29,13 @@ export default function HomePage02({ page }) {
 
   const { country } = useCountry();
   console.log("COUNTRY", country);
+
+  console.log("FIELDS", fields);
+
   return (
-    <main className="relative w-full">
+    <main className="relative w-full" style={{
+      fontFamily: "TestSohne, sans-serif",
+    }}>
       {/* Background video (sticky across sections) */}
       <BackgroundVideo />
 

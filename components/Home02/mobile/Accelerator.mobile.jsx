@@ -78,20 +78,22 @@ export default function AcceleratorMobile({ data }) {
       : [];
 
   return (
-    <section className="relative w-full text-white px-6 py-10">
+    <section className="relative w-full text-white px-6 py-10" style={{
+      fontFamily: "TestSohne, sans-serif",
+    }}>
       {/* Header */}
       <div className="mx-auto max-w-[340px] inline-flex flex-col items-start gap-[20px]">
         <h3
           className="text-[20px] leading-[28px] font-semibold"
-          style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
+          style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           Accelerator
         </h3>
         <h2
           className="text-[28px] leading-[34px] font-light max-w-[306px]"
-          style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
+          style={{ fontFamily: "TestSohne, sans-serif" }}
         >
-          {rich(subheading)}
+          {/* {rich(subheading)} */}
         </h2>
       </div>
 
@@ -132,7 +134,7 @@ export default function AcceleratorMobile({ data }) {
                   >
                     <span
                       className="text-center text-[20px] leading-[28px] font-normal"
-                      style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
+                      style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {item.menuLabel}
                     </span>
@@ -155,14 +157,14 @@ export default function AcceleratorMobile({ data }) {
                   >
                     <h4
                       className="text-[20px] leading-[28px] font-normal"
-                      style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
+                      style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {item.featureTitle}
                     </h4>
 
                     <div
                       className="text-[16px] leading-[22px] font-light text-white/90"
-                      style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
+                      style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {rich(item.description)}
                     </div>
@@ -170,7 +172,7 @@ export default function AcceleratorMobile({ data }) {
                     {item.bulletLabel && (
                       <h5
                         className="text-[16px] leading-[22px] font-light text-white/90"
-                        style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
+                        style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
                         {item.bulletLabel}
                       </h5>
@@ -179,7 +181,7 @@ export default function AcceleratorMobile({ data }) {
                     {maxPairs > 0 && (
                       <ul
                         className="list-disc list-outside pl-5 space-y-2 text-[16px] leading-[22px] font-light text-white/90"
-                        style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
+                        style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
                         {Array.from({ length: maxPairs }).map((_, bi) => {
                           const sub = (subs[bi] || "").replace(/:+$/, "");
