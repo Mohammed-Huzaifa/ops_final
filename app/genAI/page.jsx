@@ -1,9 +1,9 @@
-import AboutUsPage from '../../../components/AboutUs/AboutUsPage';
-import GenAIPage from '../../../components/GenAI/GenAI';
-import { getContentfulClient } from '../../../lib/contentful';
+import AboutUsPage from '../../components/AboutUs/AboutUsPage';
+import GenAIPage from '../../components/GenAI/GenAI';
+import { getContentfulClient } from '../../lib/contentful';
 
 
-export default async function GenAI({ params }) {
+export default async function GenAI() {
 
     // Try to fetch data from Contentful
     const client = getContentfulClient();

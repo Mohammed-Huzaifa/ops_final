@@ -8,6 +8,7 @@ import HeaderLight from "../components/Home02/HeaderLight";
 import Header from "../components/Header";
 import "../styles/globals.css";
 import { GoogleTagManager } from "@next/third-parties/google";
+import { Providers } from "./providers";
 
 // export const metadata = {
 //   title: "OpsGuru",
@@ -18,28 +19,13 @@ import { GoogleTagManager } from "@next/third-parties/google";
 export async function generateMetadata() {
   return {
     title: "OpsGuru",
-    description:
-      "Powering the Future of AI through Cloud Innovation",
+    description: "Powering the Future of AI through Cloud Innovation",
 
     openGraph: {
       title: "OpsGuru",
-      description:
-        "Powering the Future of AI through Cloud Innovation",
+      description: "Powering the Future of AI through Cloud Innovation",
       url: "https://opsguru.com",
       siteName: "OpsGuru",
-      // images: [
-      //   {
-      //     url: "https://salt-storage-bucket.s3.us-east-1.amazonaws.com/stella-OG.png", // Must be an absolute URL
-      //     width: 800,
-      //     height: 600,
-      //   },
-      //   {
-      //     url: "https://salt-storage-bucket.s3.us-east-1.amazonaws.com/stella-OG.png", // Must be an absolute URL
-      //     width: 1800,
-      //     height: 1600,
-      //     alt: "Stella Artois",
-      //   },
-      // ],
       locale: "en",
       type: "website",
     },
@@ -53,27 +39,25 @@ export default async function RootLayout({ children }) {
     // include:3 ensures we get navigationMenu -> menu (Menu Item) -> links (Link) -> icon (Asset)
     client.getEntries({ content_type: "navigationMenu", include: 3 }),
     client.getEntry("3ltHVrZlQbb3Z4c1z0KIwe"),
-    client.getEntry("6vNlhaoQOS6EgvmlV0KnS1")
+    client.getEntry("6vNlhaoQOS6EgvmlV0KnS1"),
   ]);
 
   const headerEntry = headerData?.items?.[0] || null;
 
-  console.log('CONTACT DATA', contactData)
-  
   return (
     <html lang="en">
-      <GoogleTagManager gtmId="GTM-KF4MTC7L"/>
+      <GoogleTagManager gtmId="GTM-KF4MTC7L" />
       <body>
         <SmoothScroll>
           <ContentfulProvider>
-            <Header data={headerEntry} contactData={contactData} />
-            {/* <HeaderLight data={headerEntry} /> */}
-            {/* Prevent content from sitting under the fixed header */}
-            <main className="">
-              {children}
-            </main>
-            <Footer data={footerData.items[0].fields} />
-            <LegalLine data={legalData.fields} />
+            <Providers>
+              <Header data={headerEntry} contactData={contactData} />
+              {/* <HeaderLight data={headerEntry} /> */}
+              {/* Prevent content from sitting under the fixed header */}
+              <main className="">{children}</main>
+              <Footer data={footerData.items[0].fields} />
+              <LegalLine data={legalData.fields} />
+            </Providers>
           </ContentfulProvider>
         </SmoothScroll>
       </body>

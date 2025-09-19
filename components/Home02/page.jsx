@@ -1,3 +1,5 @@
+'use client'
+
 // app/[locale]/homepage02/page.jsx
 import BackgroundVideo from "../HomeShared/BackgroundVideo";
 
@@ -20,10 +22,13 @@ import SolutionTrustedMobile from "../../components/Home02/mobile/SolutionTruste
 import AwardSectionMobile from "../../components/Home02/mobile/AwardSection";
 import UniqueApproachMobile from "../../components/Home02/mobile/UniqueApproach.mobile";
 import CtaSectionMobile from "../../components/Home02/mobile/CtaSection.mobile";
+import { useCountry } from "../../contexts/CountryContext";
 
 export default function HomePage02({ page }) {
   const fields = page?.fields || {};
 
+  const { country } = useCountry();
+  console.log("COUNTRY", country);
   return (
     <main className="relative w-full">
       {/* Background video (sticky across sections) */}

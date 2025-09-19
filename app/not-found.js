@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import NotFound from "../../components/NotFound/NotFound";
+import NotFound from "../components/NotFound/NotFound";
 
 export const revalidate = 60;
 

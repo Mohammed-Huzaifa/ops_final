@@ -6,11 +6,12 @@ import HorizontalCardRail from "../Shared/HorizontalCardRail"
 import StickyCards from "../Shared/StickyCards"
 import AISolutionsSection from "./AISolutions"
 import StickyCardsMobile from "../Shared/StickyCardsMobile"
+import { useCountry } from "../../contexts/CountryContext"
 
 export default function AgenticAIPage({
     currentData,
-    locale
 }) {
+    const { country } = useCountry();
 
     return (
         <div>
@@ -100,7 +101,7 @@ export default function AgenticAIPage({
                 />
             </section>
 
-            <AISolutionsSection locale={locale} currentData={currentData.aiSolutionsSection} />
+            <AISolutionsSection locale={country} currentData={currentData.aiSolutionsSection} />
 
             <section className="w-full md:h-[800px] max-md:h-content max-md:py-16 bg-white">
                 <div className="h-full mx-auto max-w-[1368px] px-8 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center max-md:text-start">

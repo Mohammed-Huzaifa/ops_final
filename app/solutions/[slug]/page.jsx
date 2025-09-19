@@ -1,9 +1,9 @@
-import Solutions from '../../../../components/Solutions/Solutions';
-import { getContentfulClient } from '../../../../lib/contentful';
-import { getPageData } from '../../../../lib/getPageData'
+import Solutions from '../../../components/Solutions/Solutions';
+import { getContentfulClient } from '../../../lib/contentful';
+import { getPageData } from '../../../lib/getPageData'
 
 export default async function SolutionPage({ params }) {
-  const { locale, slug } = params;
+  const { slug } = params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
 
   const client = getContentfulClient();

@@ -1,6 +1,6 @@
 // app/[locale]/insights/page.jsx
-import Insights from "../../../components/Insights/Insights";
-import { getContentfulClient } from "../../../lib/contentful";
+import Insights from "../../components/Insights/Insights";
+import { getContentfulClient } from "../../lib/contentful";
 import { fetchInsightsPage } from "../page"; // reuses the centralized fetcher
 
 export const metadata = { title: "Insights • OpsGuru" };

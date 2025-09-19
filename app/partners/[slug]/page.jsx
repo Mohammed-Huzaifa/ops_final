@@ -1,9 +1,9 @@
-import Partners from '../../../../components/Partners/Partners'
-import { getContentfulClient } from '../../../../lib/contentful';
-import { getPageData } from '../../../../lib/getPageData'
+import Partners from '../../../components/Partners/Partners'
+import { getContentfulClient } from '../../../lib/contentful';
+import { getPageData } from '../../../lib/getPageData'
 
 export default async function PartnerPage({ params }) {
-  const { locale, slug } = params;
+  const { slug } = params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
 
   const client = getContentfulClient();
