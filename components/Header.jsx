@@ -96,6 +96,26 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
   const [history, setHistory] = useState([]);
   const searchInputRef = useRef(null);
 
+  // NEW: ref to the search panel + outside-click / Escape close
+  const searchPanelRef = useRef(null);
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const onDocClick = (e) => {
+      if (searchPanelRef.current && !searchPanelRef.current.contains(e.target)) {
+        setIsSearchOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setIsSearchOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [isSearchOpen]);
+
   // hydrate history from localStorage
   useEffect(() => {
     try {
@@ -163,15 +183,17 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
           "
         >
           {/* LEFT — logo */}
-          <div className="flex items-center">
-            {logo?.fields?.file?.url && (
-              <img
-                src={`https:${logo.fields.file.url}`}
-                alt="OpsGuru"
-                className="h-[30px] w-auto"
-              />
-            )}
-          </div>
+          {/* LEFT — logo */}
+<div className="flex items-center shrink-0 mr-4">
+  {logo?.fields?.file?.url && (
+    <img
+      src={`https:${logo.fields.file.url}`}
+      alt="OpsGuru"
+      className="w-auto h-[24px] sm:h-[26px] md:h-[28px] lg:h-[32px] xl:h-[36px]"
+    />
+  )}
+</div>
+
 
           {/* CENTER — DESKTOP nav */}
           {/* CENTER — DESKTOP nav */}
@@ -197,11 +219,11 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
               relative inline-flex items-center justify-center
               h-[53px] min-w-[138px] px-5 gap-2 rounded-[12px]
               text-[16px] leading-[20px] tracking-[0.16px] font-light
-              text-white/90 hover:text-white hover:bg-white/5 transition
+              text-white/90 hover:text-white transition bg-transparent
             "
           >
             <span className="whitespace-nowrap">{label}</span>
-
+    
             {/* blue gradient underline (hover) */}
             <span
               className="
@@ -280,7 +302,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
               type="button"
               aria-label="Open search"
               onClick={() => {
-                setIsSearchOpen(true);
+                setIsSearchOpen((v) => !v); // toggle open/close
                 setIsOpen(false);
               }}
               className="flex items-center justify-center text-white transition"
@@ -296,24 +318,33 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
               </svg>
             </button>
 
-            <Link href={url || "#"} className="inline-block">
-              <span className="inline-block p-[1px] rounded-[32px] bg-[linear-gradient(270deg,#59B3E4_0%,#1C3F8F_100%)]">
-                <span
-                  className="
-                    inline-flex items-center justify-center
-                    h-[50px] w-[250px]
-                    rounded-[32px]
-                    bg-[linear-gradient(270deg,#2B3E8C_0%,#7ED2FF_100%)]
-                    shadow-[0_8px_24px_rgba(94,192,255,0.25),_inset_5px_5px_8px_rgba(0,0,0,0.05)]
-                    text-white text-[16px] tracking-[1px]
-                    transition-opacity hover:opacity-95 select-none
-                  "
-                  style={{ fontFamily: "TestSohne, sans-serif" }}
-                >
-                  {ctaText || "Contact Us"}
-                </span>
-              </span>
-            </Link>
+            <Link
+  href={url || "#"}
+  aria-label={ctaText || "Contact"}
+  className="
+    group relative inline-flex
+    h-[50px] w-[250px] items-center justify-center
+    rounded-[32px]
+    transition-[transform,opacity,border-color]
+    hover:opacity-150 active:scale-95
+    border-[0.5px] border-white bg-transparent
+  "
+  style={{ fontFamily: "TestSohne, sans-serif" }}
+>
+  {/* soft gradient wash */}
+  <span
+    className="pointer-events-none absolute inset-0 rounded-[32px]"
+    style={{
+      background:
+        "linear-gradient(137deg, rgba(89,179,228,1) 100%, rgba(18,15,63,1) 100%)",
+      opacity: 0.10,
+    }}
+  />
+  <span className="relative text-white tracking-[1px] text-[16px]">
+    {ctaText || "CONTACT"}
+  </span>
+</Link>
+
           </div>
 
           {/* MOBILE: hamburger */}
@@ -335,6 +366,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
         {/* SEARCH PANEL — transparent, under the navbar, with Popular search from Contentful */}
 {isSearchOpen && (
   <div
+  ref={searchPanelRef}
   className="
     fixed inset-x-0 z-[120] overflow-hidden
     rounded-none border-0
@@ -694,7 +726,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                           <img
                             src={iconUrl}
                             alt=""
-                            className={`w-[40px] h-[40px] mt-[2px] ${isSolutions ? "grayscale brightness-0 invert" : ""}`}
+                            className={`w-[40px] h-[40px] mt:[2px] ${isSolutions ? "grayscale brightness-0 invert" : ""}`}
                             loading="lazy"
                           />
                         ) : (
@@ -878,8 +910,8 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                                 const lf = l?.fields || {};
                                 const iconUrl =
                                   lf.icon?.fields?.file?.url ||
-                                  lf.logo?.fields?.file?.url ||
-                                  "";
+                                  lf.logo?.fields?.file?.url
+                                  || "";
                                 return (
                                   <Link key={i} href={lf.url || "#"} className="flex items-center">
                                     {iconUrl ? (
