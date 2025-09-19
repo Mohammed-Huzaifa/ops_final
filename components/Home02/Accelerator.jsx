@@ -26,7 +26,9 @@ export default function Accelerator({ data }) {
   }, [prevIndex]);
 
   return (
-    <section className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-12 md:px-16 py-20 text-white">
+    <section className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-12 md:px-16 py-20 text-white" style={{
+      fontFamily: "TestSohne, sans-serif",
+    }}>
       {/* 50/50 layout */}
       <div className="grid grid-cols-2 gap-12 items-start">
         {/* LEFT: Heading + Subheading + Menu */}
@@ -36,7 +38,7 @@ export default function Accelerator({ data }) {
               {typeof heading === "string" ? heading : documentToReactComponents(heading)}
             </h3>
             <h2 className="mt-2 text-[40px] leading-[56px] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>
-              {typeof subheading === "string" ? subheading : documentToReactComponents(subheading)}
+              {/* {typeof subheading === "string" ? subheading : documentToReactComponents(subheading)} */}
             </h2>
           </div>
 

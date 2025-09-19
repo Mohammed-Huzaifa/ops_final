@@ -6,7 +6,6 @@ import { getContentfulClient } from "../lib/contentful";
 export async function fetchHomePage02(client) {
   const res = await client.getEntries({
     content_type: "homePage02",
-    "fields.slug": "home",
     include: 3,
     limit: 1,
   });
