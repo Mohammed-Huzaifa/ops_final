@@ -1,8 +1,8 @@
-import Industries from '../../../../components/Industries/Industries';
-import { getContentfulClient } from '../../../../lib/contentful';
+import Industries from '../../../components/Industries/Industries';
+import { getContentfulClient } from '../../../lib/contentful';
 
 export default async function IndustryPage({ params }) {
-  const { locale, slug } = params;
+  const { slug } = params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
 
   const client = getContentfulClient();

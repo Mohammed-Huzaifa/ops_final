@@ -26,19 +26,6 @@ export async function generateMetadata() {
       description: "Powering the Future of AI through Cloud Innovation",
       url: "https://opsguru.com",
       siteName: "OpsGuru",
-      // images: [
-      //   {
-      //     url: "https://salt-storage-bucket.s3.us-east-1.amazonaws.com/stella-OG.png", // Must be an absolute URL
-      //     width: 800,
-      //     height: 600,
-      //   },
-      //   {
-      //     url: "https://salt-storage-bucket.s3.us-east-1.amazonaws.com/stella-OG.png", // Must be an absolute URL
-      //     width: 1800,
-      //     height: 1600,
-      //     alt: "Stella Artois",
-      //   },
-      // ],
       locale: "en",
       type: "website",
     },
@@ -56,8 +43,6 @@ export default async function RootLayout({ children }) {
   ]);
 
   const headerEntry = headerData?.items?.[0] || null;
-
-  console.log("CONTACT DATA", contactData);
 
   return (
     <html lang="en">

@@ -1,8 +1,8 @@
-import AboutUsPage from '../../../components/AboutUs/AboutUsPage';
-import { getContentfulClient } from '../../../lib/contentful';
+import AboutUsPage from '../../components/AboutUs/AboutUsPage';
+import { getContentfulClient } from '../../lib/contentful';
 
 
-export default async function AboutPage({ params }) {
+export default async function AboutPage() {
 
     // Try to fetch data from Contentful
     const client = getContentfulClient();

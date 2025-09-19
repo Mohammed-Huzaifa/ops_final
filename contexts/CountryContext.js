@@ -8,7 +8,7 @@ const CountryContext = createContext()
 
 export function CountryProvider({ children }) {
   const searchParams = useSearchParams()
-  const [country, setCountry] = useState('CA')
+  const [country, setCountry] = useState('ca')
   const [isInitialized, setIsInitialized] = useState(false)
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export function CountryProvider({ children }) {
         // Check URL parameter first
         const urlCountry = searchParams.get('country')?.toUpperCase()
         
-        if (urlCountry && ['US', 'CA'].includes(urlCountry)) {
+        if (urlCountry && ['us', 'ca'].includes(urlCountry)) {
           setCountry(urlCountry)
           setIsInitialized(true)
           return
@@ -26,11 +26,13 @@ export function CountryProvider({ children }) {
         // Fallback to geo detection from API
         const response = await fetch('/api/country')
         const data = await response.json()
-        setCountry(['US', 'CA'].includes(data.country) ? data.country : 'US')
+        setCountry(['us', 'ca'].includes(data.country) ? data.country : 'us')
         setIsInitialized(true)
+
+        console.log('country', data.country)
       } catch (error) {
         console.error('Error fetching country:', error)
-        setCountry('US')
+        setCountry('us')
         setIsInitialized(true)
       }
     }
