@@ -74,17 +74,18 @@ function TagPill({ children }) {
   );
 }
 
-function LearnMore({ href }) {
+function LearnMore({ href, as = "a" }) {
+  const Component = as;
   return (
-    <a
-      href={href}
-      className="group inline-flex items-center gap-2 text-[13px] font-medium text-[#141414]"
+    <Component
+      href={as === "a" ? href : undefined}
+      className={`group inline-flex items-center gap-2 text-[13px] font-medium text-[#141414] ${as === "span" ? "cursor-pointer" : ""}`}
     >
       Learn more
       <span className="block translate-x-0 transition-transform duration-200 group-hover:translate-x-0.5">
         →
       </span>
-    </a>
+    </Component>
   );
 }
 
@@ -187,7 +188,7 @@ export default function BlogPosts({ posts = [] }) {
           <div className="flex items-center justify-between">
             <div className="flex flex-wrap gap-10">
               {heroTags.slice(0, 3).map((t, i) => (
-                <TagPill key={`${String(t?.sys?.id ?? t ?? "")}-${i}`}>{fmtTag(t)}</TagPill>
+                <TagPill key={`hero-${String(t?.sys?.id ?? t ?? "")}-${i}`}>{fmtTag(t)}</TagPill>
               ))}
             </div>
             <LearnMore href={heroHref} />
@@ -260,12 +261,12 @@ export default function BlogPosts({ posts = [] }) {
                   <div className="mt-3 flex items-center justify-between">
                     <div className="flex flex-wrap gap-3" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}>
                       {tg.slice(0, 3).map((tag, i) => (
-                        <TagPill key={`${String(tag?.sys?.id ?? tag ?? "")}-${i}`}>
+                        <TagPill key={`${it?.sys?.id || Math.random()}-${String(tag?.sys?.id ?? tag ?? "")}-${i}`}>
                           {fmtTag(tag)}
                         </TagPill>
                       ))}
                     </div>
-                    <LearnMore href={hr} />
+                    <LearnMore href={hr} as="span" />
                   </div>
                 </div>
               </a>

@@ -22,6 +22,9 @@ export default function Insights({ page }) {
       title: e?.fields?.category || "",
       slug: e?.fields?.categorySlug || "",
     }))
+    .filter((category, index, self) => 
+      index === self.findIndex((c) => c.id === category.id)
+    )
     .slice(0, 4);
 
   const tags = (mixed || [])
@@ -30,7 +33,10 @@ export default function Insights({ page }) {
       id: e?.sys?.id,
       title: e?.fields?.tag || "",
       slug: e?.fields?.tagSlug || "",
-    }));
+    }))
+    .filter((tag, index, self) => 
+      index === self.findIndex((t) => t.id === tag.id)
+    );
 
   return (
     <main className="relative w-full bg-white text-[#141414]">
@@ -184,14 +190,7 @@ export default function Insights({ page }) {
 
             {/* ===== Blog Posts Section ===== */}
             <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
-        <div className="px-4 md:px-8 xl:px-[184px] py-[80px] space-y-[120px]">
-          {/* First block */}
-          <BlogPosts posts={pf.posts || []} />
-
-          {/* Second block (duplicate) */}
-          <BlogPosts posts={pf.posts || []} />
-
-          {/* Third block (duplicate) */}
+        <div className="px-4 md:px-8 xl:px-[184px] py-[80px]">
           <BlogPosts posts={pf.posts || []} />
         </div>
       </section>

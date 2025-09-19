@@ -5,7 +5,7 @@ export const revalidate = 60;
 
 export default async function NotFoundPage() {
   // Get the current URL path
-  const headersList = headers();
+  const headersList = await headers();
   const pathname = headersList.get("x-invoke-path") || "";
 
   return (
