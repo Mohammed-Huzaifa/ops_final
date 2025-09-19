@@ -11,6 +11,8 @@ export default function Industries({ currentData }) {
 
     const [mobile, setMobile] = useState(false);
 
+    console.log("INDUSTRIES currentData:", currentData)
+
     useEffect(() => {
         // Function to update state based on window width
         const handleResize = () => {
@@ -64,15 +66,11 @@ export default function Industries({ currentData }) {
                 </video>
                 <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-center md:justify-start md:pt-[46px] md:pb-[130px] gap-y-[35px] text-center text-black">
                     <h1 className="text-[60px] max-md:text-[28px] font-[300] max-md:font-[400] leading-[68px] max-md:leading-[34px] max-md:w-[323px] text-black">
-                        {currentData.heroSection.fields.heading}
-                        <br />
-                        {currentData.heroSection.fields.subheading}
-                        <br />
-                        {currentData.heroSection.fields.description}
+                        {currentData.hero.fields.heading}
                     </h1>
 
                     <p className="text-[18px] leading-[26px] font-[500]">
-                        {currentData.heroSection.fields.subdescription}
+                        {currentData.hero.fields.subheading.content[0].content[0].value}
                     </p>
 
                     <button
@@ -85,7 +83,7 @@ export default function Industries({ currentData }) {
                             window.scrollTo({ top: y, behavior: "smooth" });
                         }}
                     >
-                        {currentData.heroSection.fields.button}
+                        {currentData.hero.fields.ctaLabel}
                         <span className="relative h-[13px] w-[14px] overflow-hidden">
                             {/* Stack of two arrows slides up on hover/focus/active */}
                             <span className="absolute inset-0 flex flex-col transition-transform duration-300 ease-out group-hover:-translate-y-[15px] group-focus-visible:-translate-y-[15px] group-active:-translate-y-[15px]">
@@ -131,11 +129,11 @@ export default function Industries({ currentData }) {
 
                         {/* RIGHT (bleeds to screen edge) */}
                         <div className="max-lg:hidden lg:mr-[calc(50%-50vw)] min-w-0">
-                            <HorizontalCardRail cards={currentData.cardsSection.fields.childItems} />
+                            <HorizontalCardRail cards={currentData.cardsSection.fields.childitem} />
                         </div>
 
                         <div className="lg:hidden min-w-0">
-                            <HorizontalCardRailMobile cards={currentData.cardsSection.fields.childItems} />
+                            <HorizontalCardRailMobile cards={currentData.cardsSection.fields.childitem} />
                         </div>
                     </div>
                 </div>
@@ -157,7 +155,7 @@ export default function Industries({ currentData }) {
                     </div>
 
                     <div className="w-full flex items-start justify-between space-x-[44px] max-md:flex-col max-md:space-x-0 max-md:gap-y-[36px]">
-                        {currentData.sections[0].fields.childItems.map((item, index) => (
+                        {currentData.sections[0].fields.childitem.map((item, index) => (
                             <div className="flex flex-col items-start gap-y-[48px] max-md:gap-y-[10px] w-1/3 max-md:w-full" key={index}>
                                 <Image
                                     width={50}
@@ -185,7 +183,7 @@ export default function Industries({ currentData }) {
                         width={689}
                         height={663}
                         className="rounded-[24px] object-cover w-[45%] max-w-[689px] max-md:w-full max-md:max-w-full aspect-[53/51]"
-                        src={`https:${currentData.sections[1].fields.media.fields.file.url}`}
+                        src={`https:${currentData?.sections[1]?.fields.media.fields.file.url}`}
                         alt={currentData.sections[1].fields.heading}
                     />
 

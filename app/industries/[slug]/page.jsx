@@ -2,8 +2,9 @@ import Industries from '../../../components/Industries/Industries';
 import { getContentfulClient } from '../../../lib/contentful';
 
 export default async function IndustryPage({ params }) {
-  const { slug } = params;
+  const { slug } = await params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
+  console.log("INDUSTRY PAGE slug:", slug, tagId)
 
   const client = getContentfulClient();
 
@@ -30,6 +31,8 @@ export default async function IndustryPage({ params }) {
     // Optionally render 404 or a friendly message
     return <div>No industry page found for tag “{tagId}”.</div>;
   }
+
+  console.log(industriesRes.items)
 
   return <Industries currentData={industriesRes.items[0].fields} />;
 }
