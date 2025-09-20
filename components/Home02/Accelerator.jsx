@@ -52,7 +52,7 @@ export default function Accelerator({ data }) {
                   i === currentIndex
                     ? "border border-white bg-black/50"
                     : "border border-transparent hover:border-white hover:bg-black/10"
-                }`}
+                } cursor-default`}
                 style={{ fontFamily: "TestSohne, sans-serif" }}
               >
                 <span className="inline-flex h-[56px] items-center rounded-full px-6 md:px-7 text-[24px] leading-[30px] font-[400] whitespace-nowrap">

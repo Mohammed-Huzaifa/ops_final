@@ -239,17 +239,15 @@ export default function Insights({ page }) {
               disabled={pageIndex === 0}
               className={pageIndex === 0 ? "opacity-40 cursor-not-allowed" : ""}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <path
-                  d="M-0.162483 11.5108L11.8267 23.5L13.1332 22.1917L3.37436 12.4347H26.0029V10.5869H0.761427L-0.162483 11.5108ZM2.62549 8.7391H5.24022L13.1711 0.806466L11.8646 -0.5L2.62549 8.7391Z"
-                  fill="#979797"
-                />
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <g clip-path="url(#clip0_5703_3524)">
+                  <path d="M24.1625 11.5108L12.1733 23.5L10.8668 22.1917L20.6256 12.4347H-2.00293V10.5869H23.2386L24.1625 11.5108ZM21.3745 8.7391H18.7598L10.8289 0.806466L12.1354 -0.5L21.3745 8.7391Z" fill="#141414"/>
+                </g>
+                <defs>
+                  <clipPath id="clip0_5703_3524">
+                    <rect width="24" height="24" fill="white" transform="translate(24) rotate(90)"/>
+                  </clipPath>
+                </defs>
               </svg>
             </button>
 

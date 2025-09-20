@@ -17,7 +17,7 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       url: c?.fields?.url || "",
     })) ?? [];
 
-  const headingHtml = headingRaw.replace(/(world[â€™']s)\s+/i, "$1<wbr/> ");
+  const headingHtml = headingRaw.replace(/(world[Ã¢â‚¬â„¢']s)\s+/i, "$1<wbr/> ");
 
   const CARD_W = 424;
   const GAP = 22;
@@ -89,6 +89,15 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
 
   const loopLogos = [...logos, ...logos];
 
+  // Add overflow hidden to document body to prevent page scrolling
+  React.useEffect(() => {
+    const originalOverflow = document.body.style.overflowX;
+    document.body.style.overflowX = 'hidden';
+    return () => {
+      document.body.style.overflowX = originalOverflow;
+    };
+  }, []);
+
   return (
     <>
       {/* ===== Solutions ===== */}
@@ -99,10 +108,10 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
 
-        {/* Carousel */}
+        {/* Carousel - Original structure with viewport width */}
         <div className="relative" style={{ paddingTop: "60px", paddingBottom: "60px" }}>
-          {/* Outer wrapper fixed to viewport width */}
-          <div className="overflow-hidden w-[100vw] relative">
+          {/* Outer wrapper extends to viewport width */}
+          <div className="w-[100vw] relative">
             {/* Inner track allows flow outside */}
             <div
               className="w-full select-none cursor-grab active:cursor-grabbing overflow-visible"

@@ -1,221 +1,242 @@
 "use client";
 
-import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
-import { useState } from "react";
-import BlogPostsMobile from "./Blogposts.mobile";
-import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
-import HeaderLight from "../Home02/HeaderLight";
+import Image from "next/image";
 
-export default function InsightsMobile({ page }) {
-  const [isTagsDropdownOpen, setIsTagsDropdownOpen] = useState(false);
-  const [selectedTag, setSelectedTag] = useState({ value: "all", label: "All" });
+/* -------------------- helpers (same signatures as desktop) -------------------- */
 
-  const pf = page?.fields || {};
-  const heading = pf.heading || pf.title || "";
-  const subheading = pf.subheading || null;
+function titleOf(it) {
+  return it?.fields?.postTitle || it?.fields?.title || "";
+}
+function hrefOf(it) {
+  const slug = it?.fields?.slug;
+  return slug ? `/insights/${slug}` : "#";
+}
+function imageUrlOf(it) {
+  const url = it?.fields?.image?.fields?.file?.url;
+  return url ? `https:${url}` : null;
+}
 
-  const mixed =
-    pf.categoryTagsSection ||
-    pf.categoryAndTagsSection ||
-    pf.filterSection ||
-    [];
+/** Minimal rich-text -> plain text (no external deps) */
+function richToPlain(node) {
+  if (!node) return "";
+  const t = node?.nodeType;
+  if (t === "text") return node.value || "";
+  const kids = node.content || [];
+  return kids.map(richToPlain).join("");
+}
+function excerptOf(it) {
+  // EXACT key: exercpt
+  const ex = it?.fields?.exercpt;
+  if (!ex) return "";
+  if (typeof ex === "string") return ex;
+  try {
+    return richToPlain(ex).trim();
+  } catch {
+    return "";
+  }
+}
 
-  const categories = (mixed || [])
-    .filter((e) => e?.fields?.category || e?.fields?.categorySlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      title: e?.fields?.category || "",
-      slug: e?.fields?.categorySlug || "",
-    }))
-    .slice(0, 4);
+/** tags from fields.tags (string[]) or metadata.tags (sys.id[]) */
+function tagsOf(it) {
+  const a = Array.isArray(it?.fields?.tags) ? it.fields.tags : [];
+  if (a.length) return a.filter(Boolean);
+  const b = Array.isArray(it?.metadata?.tags)
+    ? it.metadata.tags.map((t) => t?.sys?.id).filter(Boolean)
+    : [];
+  return b;
+}
 
-  const tags = (mixed || [])
-    .filter((e) => e?.fields?.tag || e?.fields?.tagSlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      label: e?.fields?.tag || "",
-      value: e?.fields?.tagSlug || e?.fields?.tag || "",
-    }));
+/** date + time helpers */
+function dateText(it) {
+  return it?.fields?.date || it?.fields?.publishedAt || "";
+}
+function timeText(it) {
+  return it?.fields?.time || "";
+}
+
+/** small helper – turns "5 min ago" into "5 min read" */
+function readTimeOf(it) {
+  const raw = it?.fields?.time ?? "";
+  return String(raw).replace(/\bago\b/i, "read");
+}
+
+/* the blue clock icon used for read-time (same as desktop) */
+/* ref: BlogPosts.jsx ClockIcon */ // :contentReference[oaicite:0]{index=0} :contentReference[oaicite:1]{index=1}
+function ClockIcon({ className = "", size = 14 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 14 14"
+      className={className}
+      aria-hidden="true"
+      fill="var(--NewPrimaryBlue, #217598)"
+    >
+      <path d="M6.81055 0.189453C10.572 0.189453 13.6211 3.23862 13.6211 7.00008C13.6211 10.7615 10.572 13.8106 6.81055 13.8106C3.04908 13.8106 0 10.7615 0 7.00008C0 3.23862 3.04908 0.189453 6.81055 0.189453ZM6.81055 1.35774C3.69317 1.35774 1.16829 3.88263 1.16829 7.00001C1.16829 10.1174 3.69317 12.6423 6.81055 12.6423C9.92794 12.6423 12.4528 10.1174 12.4528 7.00001C12.4528 3.88263 9.92794 1.35774 6.81055 1.35774ZM7.39258 3.9375C7.71475 3.9375 7.97656 4.19931 7.97656 4.52148V7.29297L9.98266 8.44903C10.2619 8.61339 10.3527 8.96586 10.1883 9.24512C10.0239 9.52438 9.67145 9.61523 9.39219 9.45086L7.14131 8.12031C6.98088 8.02594 6.88477 7.85207 6.88477 7.66406V4.52148C6.88477 4.19931 7.14658 3.9375 7.39258 3.9375Z" />
+    </svg>
+  );
+}
+
+/* ---------------------------- Component (mobile) ---------------------------- */
+
+export default function BlogPostsMobile({ posts = [] }) {
+  const seen = new Set();
+  const items = posts.filter((p) => {
+    const id = p?.sys?.id || Math.random().toString(36);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  if (!items.length) return null;
+
+  const first = items[0];
+  const rest = items.slice(1, 4);
+
+  const heroImg = imageUrlOf(first);
+  const heroTitle = titleOf(first);
+  const heroExcerpt = excerptOf(first);
+  const heroTags = tagsOf(first);
+  const heroDate = dateText(first);
+  const heroTime = timeText(first);
+  const heroHref = hrefOf(first);
 
   return (
-    <>
-      <HeaderLight />
-      <main className="relative w-full bg-white text-[#141414]">
-        {/* ===== HERO ===== */}
-        <section className="relative isolate w-full overflow-hidden">
-          <video className="absolute inset-0 h-full w-full object-cover" src="/assets/videos/white.mp4" autoPlay loop muted playsInline />
-          <div className="pointer-events-none absolute inset-0 bg-white/70" />
+    <section className="w-full">
+      {/* Featured card */}
+      <a href={heroHref} className="relative block">
+        <div className="relative overflow-hidden rounded-[24px]">
+          {heroImg ? (
+            <Image
+              src={heroImg}
+              alt={heroTitle || "post image"}
+              width={1200}
+              height={675}
+              className="h-full w-full aspect-[16/9] object-cover"
+              priority
+            />
+          ) : (
+            <div className="aspect-[16/9] w-full rounded-[24px] bg-[#f2f2f2]" />
+          )}
 
-          <div className="relative z-10 w-full px-4 pt-[140px] pb-8">
-            {/* Heading / Subheading */}
-            <div className="w-full flex flex-col gap-6 mt-10">
-              <h1 className="text-[32px] text-center leading-[38px] font-light tracking-[-0.01em]" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}>
-                {heading}
-              </h1>
-              {subheading && (
-                <div className="text-[16px] leading-[22px] font-normal text-center" style={{ fontFamily: "Test Sohne, sans-serif" }}>
-                  {documentToReactComponents(subheading)}
-                </div>
-              )}
-            </div>
+          {/* overlay title (same approach as desktop) */}
+          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center">
+            <h3
+              className="whitespace-pre-line text-[24px] leading-[1.4] font-normal text-white"
+              style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+            >
+              {heroTitle}
+            </h3>
+          </div>
+        </div>
+      </a>
 
-            {/* Category pills - Mobile: Horizontal carousel (unchanged except hidden scrollbar) */}
-            {categories.length > 0 && (
-              <div className="mt-6 ml-6">
-                <div className="w-full h-[57px] rounded-[380px] border border-[#F2F2F2] bg-white/30 backdrop-blur-[3.42px] p-1.5 overflow-hidden shadow-[inset_0_0.6px_3.5px_rgba(0,0,0,0.15),0_6.459px_14px_rgba(0,0,0,0.10)]">
-                  <div className="flex gap-2 h-full overflow-x-auto no-scrollbar">
-                    <input type="radio" name="insights-category" defaultChecked className="sr-only" aria-hidden="true" />
-                    {categories.map((c, i) => (
-                      <label key={c.id || c.slug || i} className="flex items-center justify-center cursor-pointer flex-shrink-0">
-                        <input type="radio" name="insights-category" value={c.slug || c.title} className="peer sr-only" />
-                        <span className="p-[1.1px] rounded-[28.8px] transition-[background] bg-transparent peer-checked:bg-[linear-gradient(268deg,#59B3E4_0%,#0E3EAF_100%)]">
-                          <span className="h-[45px] w-[200px] flex items-center justify-center rounded-[28.8px] bg-white px-[14.4px] border border-transparent shadow-none whitespace-nowrap">
-                            <span className="text-[18px] leading-[24px] font-semibold" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}>
-                              {c.title}
-                            </span>
-                          </span>
-                        </span>
-                      </label>
-                    ))}
+      {/* Meta + excerpt + tags */}
+      <div className="mt-5 flex flex-col gap-4">
+        {(heroDate || heroTime) && (
+          <div className="flex items-center justify-between text-[13px] text-[#7a7a7a]">
+            <span>{heroDate}</span>
+
+            {/* time with CLOCK ICON (blue) */}
+            {heroTime ? (
+              <span className="flex items-center gap-2 text-[var(--NewPrimaryBlue,#217598)]">
+                <ClockIcon size={14} />
+                <span>{readTimeOf(first)}</span>
+              </span>
+            ) : null}
+          </div>
+        )}
+
+        {heroExcerpt && (
+          <p
+            className="text-[18px] leading-[28px] text-[#141414]"
+            style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+          >
+            {heroExcerpt}
+          </p>
+        )}
+
+        <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
+
+        <div className="flex items-center justify-between">
+          <div className="flex flex-wrap gap-2">
+            {heroTags.slice(0, 3).map((t, i) => (
+              <span
+                key={`${String(t?.sys?.id ?? t ?? "")}-${i}`}
+                className="inline-flex items-center justify-center h-[28px] px-[12px] rounded-[22px] border border-[#F2F2F2] bg-transparent text-[#141414] text-[12px] leading-[28px] font-light"
+                style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+              >
+                {typeof t === "string" ? t : t?.sys?.id || ""}
+              </span>
+            ))}
+          </div>
+
+          <a href={heroHref} className="group inline-flex items-center gap-2 text-[13px] font-medium text-[#141414]">
+            Learn more
+            <span className="block translate-x-0 transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Next items (up to three) */}
+      {rest.length > 0 && (
+        <div className="mt-10 grid grid-cols-1 gap-8">
+          {rest.map((it) => {
+            const img = imageUrlOf(it);
+            const t = titleOf(it);
+            const tm = timeText(it);
+            const ex = excerptOf(it);
+            const hr = hrefOf(it);
+
+            return (
+              <a href={hr} key={it?.sys?.id || t} className="group block overflow-hidden rounded-[20px] bg-white">
+                <div className="relative overflow-hidden rounded-[20px]">
+                  {img ? (
+                    <Image
+                      src={img}
+                      alt={t || "post image"}
+                      width={1200}
+                      height={675}
+                      className="aspect-[16/9] w-full object-cover"
+                    />
+                  ) : (
+                    <div className="aspect-[16/9] w-full bg-[#f2f2f2]" />
+                  )}
+                  <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4 text-center">
+                    <h4
+                      className="whitespace-pre-line text-[18px] leading-[1.35] font-normal text-white"
+                      style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                    >
+                      {t}
+                    </h4>
                   </div>
                 </div>
-              </div>
-            )}
 
-            {/* Search (left) + TAGS dropdown (right, opens ABOVE) */}
-            <div className="mt-6">
-              <div className="relative isolate flex items-center justify-between gap-3 w-full overflow-visible">
-                {/* Left: search icon button — NO BORDER now */}
-                <button type="button" aria-label="Search" className="shrink-0 p-2" onClick={() => {}}>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                    <path d="M13.893 13.92L16.973 17M16 8.5C16 10.4891 15.2098 12.3968 13.8033 13.8033C12.3968 15.2098 10.4891 16 8.5 16C6.51088 16 4.60322 15.2098 3.1967 13.8033C1.79018 12.3968 1 10.4891 1 8.5C1 6.51088 1.79018 4.60322 3.1967 3.1967C4.60322 1.79018 6.51088 1 8.5 1C10.4891 1 12.3968 1.79018 13.8033 3.1967C15.2098 4.60322 16 6.51088 16 8.5Z" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </button>
-
-                {/* Right: TAGS dropdown trigger */}
-                <div className="relative grow flex justify-end">
-                  <button
-                    type="button"
-                    className="w-[210px] max-w-full h-[44px] inline-flex items-center justify-between border-b-2 border-black px-0"
-                    onClick={() => setIsTagsDropdownOpen((v) => !v)}
-                    aria-label="Toggle tags dropdown"
-                  >
-                    <span className="text-[18px] leading-[24px] font-normal truncate" style={{ fontFamily: "Test Sohne, sans-serif", color: "#000" }}>
-                      Tags : {selectedTag.label}
-                    </span>
-                    <svg width="12" height="8" viewBox="0 0 12 8" fill="none" className={`transition-transform ${isTagsDropdownOpen ? "rotate-180" : ""}`}>
-                      <path d="M1 1.5L6 6.5L11 1.5" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-
-                  {/* Panel — opens ABOVE; renders TAGS */}
-                  {isTagsDropdownOpen && (
-                    <div className="absolute right-0 bottom-full mb-2 z-50 w-[260px] max-w-[min(90vw,320px)] rounded-lg border border-gray-200 bg-white shadow-lg max-h-48 overflow-y-auto">
-                      <div className="p-2">
-                        <label className="block cursor-pointer hover:bg-gray-50 rounded p-2">
-                          <input
-                            type="radio"
-                            name="insights-tags-dropdown"
-                            value="all"
-                            className="peer sr-only"
-                            defaultChecked={selectedTag.value === "all"}
-                            onChange={() => {
-                              setSelectedTag({ value: "all", label: "All" });
-                              setIsTagsDropdownOpen(false);
-                            }}
-                          />
-                          <span className="inline-flex items-center h-[32px] peer-checked:font-semibold">
-                            <span className="text-[16px] leading-[22px]" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif", color: "#141414" }}>
-                             
-                            </span>
-                          </span>
-                        </label>
-
-                        {tags.map((t) => (
-                          <label key={t.id || t.value} className="block cursor-pointer hover:bg-gray-50 rounded p-2">
-                            <input
-                              type="radio"
-                              name="insights-tags-dropdown"
-                              value={t.value}
-                              className="peer sr-only"
-                              onChange={() => {
-                                setSelectedTag({ value: t.value, label: t.label });
-                                setIsTagsDropdownOpen(false);
-                              }}
-                              checked={selectedTag.value === t.value}
-                            />
-                            <span className="inline-flex items-center h-[32px] peer-checked:font-semibold">
-                              <span className="text-[16px] leading-[22px]" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif", color: "#141414" }}>
-                                {t.label}
-                              </span>
-                            </span>
-                          </label>
-                        ))}
-                      </div>
+                <div className="px-2 pt-3">
+                  {tm && (
+                    <div className="mb-2 flex items-center gap-2 text-[12px] text-[var(--NewPrimaryBlue,#217598)]">
+                      <ClockIcon />
+                      <span>{readTimeOf(it)}</span>
                     </div>
                   )}
+
+                  {ex && (
+                    <p
+                      className="mb-3 text-[16px] leading-[28px] text-[#141414]"
+                      style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                    >
+                      {ex}
+                    </p>
+                  )}
+
+                  <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ===== Blog Posts ===== */}
-        <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
-          <div className="px-4 py-12 space-y-16">
-            <BlogPostsMobile posts={pf.posts || []} />
-            <BlogPostsMobile posts={pf.posts || []} />
-            <BlogPostsMobile posts={pf.posts || []} />
-          </div>
-        </section>
-
-        {/* ===== Pagination ===== */}
-        <section className="w-full flex items-center justify-center py-8">
-          <div className="flex items-center gap-4">
-            <button type="button" aria-label="Previous page">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M-0.162483 11.5108L11.8267 23.5L13.1332 22.1917L3.37436 12.4347H26.0029V10.5869H0.761427L-0.162483 11.5108ZM2.62549 8.7391H5.24022L13.1711 0.806466L11.8646 -0.5L2.62549 8.7391Z" fill="#979797" />
-              </svg>
-            </button>
-
-            <div className="flex items-center gap-4 text-[16px] font-normal">
-              {[1, 2, 3].map((num) => (
-                <button key={num} type="button" className={`transition-colors ${num === 1 ? "text-[#217598] font-semibold" : "text-[#141414] hover:text-[#217598]"}`}>
-                  {num}
-                </button>
-              ))}
-              <span className="text-[#979797]">...</span>
-              <button type="button" className="text-[#141414] hover:text-[#217598] transition-colors">5</button>
-            </div>
-
-            <button type="button" aria-label="Next page" className="rotate-180">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M-0.162483 11.5108L11.8267 23.5L13.1332 22.1917L3.37436 12.4347H26.0029V10.5869H0.761427L-0.162483 11.5108ZM2.62549 8.7391H5.24022L13.1711 0.806466L11.8646 -0.5L2.62549 8.7391Z" fill="#979797" />
-              </svg>
-            </button>
-          </div>
-        </section>
-
-        {/* ===== CTA ===== */}
-        <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">
-          <video className="absolute inset-0 h-full w-full object-cover" src="/assets/videos/mask.mp4" autoPlay loop muted playsInline />
-          <div className="absolute inset-0 bg-black/60" />
-          <div className="relative z-10 w-full">
-            <CtaSectionMobile data={pf.ctaSection?.fields} />
-          </div>
-        </section>
-      </main>
-
-      {/* global: hide horizontal scrollbar but keep swipe */}
-      <style jsx global>{`
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
-    </>
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
