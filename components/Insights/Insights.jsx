@@ -18,7 +18,7 @@ export default function Insights({ page }) {
     pf.filterSection ||
     [];
 
-  const categories = (mixed || [])
+    const categories = (mixed || [])
     .filter((e) => e?.fields?.category || e?.fields?.categorySlug)
     .map((e) => ({
       id: e?.sys?.id,
@@ -36,7 +36,10 @@ export default function Insights({ page }) {
       id: e?.sys?.id,
       title: e?.fields?.tag || "",
       slug: e?.fields?.tagSlug || "",
-    }));
+    }))
+    .filter((tag, index, self) => 
+      index === self.findIndex((t) => t.id === tag.id)
+    );
 
   // -------- Pagination state (12 posts per page) --------
   const allPosts = Array.isArray(pf.posts) ? pf.posts : [];
