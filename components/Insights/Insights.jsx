@@ -25,6 +25,9 @@ export default function Insights({ page }) {
       title: e?.fields?.category || "",
       slug: e?.fields?.categorySlug || "",
     }))
+    .filter((category, index, self) => 
+      index === self.findIndex((c) => c.id === category.id)
+    )
     .slice(0, 4);
 
   const tags = (mixed || [])

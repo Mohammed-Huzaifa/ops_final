@@ -64,11 +64,23 @@ export default function BackgroundVideo() {
     const bot = bottomRef.current;
     if (!top || !bot) return;
 
+    const playVideo = async (video) => {
+      try {
+        await video.play();
+      } catch (error) {
+        // Silently catch autoplay errors (e.g., browser power-saving, user interaction required)
+        // This prevents "AbortError: The play() request was interrupted" from appearing in console
+        if (error.name !== 'AbortError') {
+          console.error('Video playback error:', error);
+        }
+      }
+    };
+
     if (useBottom) {
-      bot.play?.();
+      if (bot.play) playVideo(bot);
       top.pause?.();
     } else {
-      top.play?.();
+      if (top.play) playVideo(top);
       bot.pause?.();
     }
   }, [useBottom]);
@@ -82,6 +94,10 @@ export default function BackgroundVideo() {
         loop
         muted
         playsInline
+        onError={(e) => {
+          // Silently handle video loading/playback errors
+          console.warn('Top video error:', e.target.error);
+        }}
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
           useBottom ? "opacity-0" : "opacity-100"
         }`}
@@ -99,6 +115,10 @@ export default function BackgroundVideo() {
         loop
         muted
         playsInline
+        onError={(e) => {
+          // Silently handle video loading/playback errors
+          console.warn('Bottom video error:', e.target.error);
+        }}
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
           useBottom ? "opacity-100" : "opacity-0"
         }`}
