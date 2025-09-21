@@ -103,11 +103,11 @@ export default function Solutions({ currentData }) {
 
                         {/* RIGHT (bleeds to screen edge) */}
                         <div className="max-lg:hidden lg:mr-[calc(50%-50vw)] min-w-0">
-                            <HorizontalCardRailDark cards={currentData.whyChooseSection.fields.childItems} />
+                            <HorizontalCardRailDark cards={currentData.whyChooseSection.fields.childitem} />
                         </div>
 
                         <div className="lg:hidden min-w-0">
-                            <HorizontalCardRailMobileDark cards={currentData.whyChooseSection.fields.childItems} />
+                            <HorizontalCardRailMobileDark cards={currentData.whyChooseSection.fields.childitem} />
                         </div>
                     </div>
                 </div>

@@ -7,8 +7,8 @@ import Link from "next/link";
 export default function ServiceTiersSection({ currentData }) {
   const items = useMemo(
     () =>
-      Array.isArray(currentData?.fields?.childItems)
-        ? currentData.fields.childItems
+      Array.isArray(currentData?.fields?.childitem)
+        ? currentData.fields.childitem
         : [],
     [currentData]
   );
@@ -162,7 +162,7 @@ export default function ServiceTiersSection({ currentData }) {
                   </motion.p>
 
                   <div className="flex flex-col items-start gap-[14px] w-full">
-                    {activeItem?.fields?.childItems?.map((subItem) => (
+                    {activeItem?.fields?.childitem?.map((subItem) => (
                       <motion.div
                         key={subItem?.sys?.id ?? subItem?.fields?.heading}
                         variants={itemVariants}
@@ -188,14 +188,14 @@ export default function ServiceTiersSection({ currentData }) {
         </div>
 
         <button
-          className="rounded-[32px] w-[250px] h-[50px] text-[20px] text-white"
+          className="rounded-[32px] w-[250px] min-h-[50px] mt-8 text-[20px] text-white"
           style={{
             background: "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)",
             boxShadow:
               "0 4px 4px 0 rgba(0, 0, 0, 0.15) inset, 0 7.176px 16.041px 0 rgba(0, 0, 0, 0.05)",
           }}
         >
-          {currentData?.fields.button}
+          {currentData?.fields.description}
         </button>
       </div>
     </section>
