@@ -12,6 +12,7 @@ export default function AWSMobile({ awsData }) {
     subheading,
     partnerCtas,
     partnerBox,
+    partnersCardText,
     partnerLogo,
     partners: partnersRaw,
   } = awsData; // same field names as desktop
@@ -31,7 +32,7 @@ export default function AWSMobile({ awsData }) {
     return [];
   }, [partnersRaw]);
 
-  const items = (partnerCtas || []).map((cta, i) => ({
+  const items = (partnersCardText || []).map((cta, i) => ({
     label: partners[i] || "PARTNER",
     ctaText: cta || "",
   }));
@@ -78,7 +79,7 @@ export default function AWSMobile({ awsData }) {
       </div>
 
       {/* BADGE CAROUSEL — EDGE TO EDGE */}
-      {Array.isArray(partnerCtas) && partnerCtas.length > 0 && (
+      {Array.isArray(partnersCardText) && partnersCardText.length > 0 && (
         <div className="relative mt-8 w-screen -mx-6 overflow-x-hidden">
           {/* fixed-height viewport so absolute track won’t overflow layout */}
           <div
@@ -96,8 +97,8 @@ export default function AWSMobile({ awsData }) {
                 e.currentTarget.style.animationPlayState = "running";
               }}
             >
-              {[...Array(2)].flatMap(() => partnerCtas).map((cta, i) => {
-                const baseLen = partnerCtas.length;
+              {[...Array(2)].flatMap(() => partnersCardText).map((cta, i) => {
+                const baseLen = partnersCardText.length;
                 const j = i % baseLen;
                 return (
                   <div
@@ -129,25 +130,25 @@ export default function AWSMobile({ awsData }) {
                       )}
 
                       {/* Partner label (same placement as desktop) */}
-                      {Array.isArray(partners) && partners[j] && (
+                      {Array.isArray(partners) && (
                         <div className="absolute inset-x-0 bottom-[44px] flex justify-center px-2">
                           <span
                             className="text-black text-[12px] xl:text-xl leading-[15px] text-center max-w-[145px]"
                             style={{ fontFamily: "TestSohne, sans-serif" }}
                           >
-                            {partners[j]}
+                            {partners[0]}
                           </span>
                         </div>
                       )}
 
                       {/* CTA caption (same placement as desktop) */}
-                      {cta && (
+                      {partnersCardText && (
                         <div className="absolute inset-x-0 bottom-[8px] flex justify-center px-2">
                           <span
                             className="text-black text-[10px] sm:text-[11px] xl:text-[12px] leading-[15px] text-right max-w-[145px] -translate-y-2 xl:-translate-y-3"
                             style={{ fontFamily: "TestSohne, sans-serif" }}
                           >
-                            {cta}
+                            {partnersCardText[i]}
                           </span>
                         </div>
                       )}

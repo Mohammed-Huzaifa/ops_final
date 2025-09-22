@@ -96,11 +96,12 @@ export default function AWS({ awsData }) {
               {loop.map((cta, i) => {
                 console.log('loop', loop)
                 console.log('cta', cta)
+                console.log('partners', partners)
                 const idx = i % (base.length || 1);
                 return (
                   <div
                     key={`cta-${i}`}
-                    className="flex flex-col items-center justify-start text-center"
+                    className="flex flex-col items-center justify-start text-center border"
                   >
                     <div className="relative w-[120px] h-[120px] sm:w-[135px] sm:h-[135px] xl:w-[145px] xl:h-[145px]">
                       {/* Box frame */}
@@ -124,22 +125,22 @@ export default function AWS({ awsData }) {
                       )}
 
                       {/* Partner label */}
-                      {partners && partners[idx] && (
-                        <div className="absolute inset-x-0 bottom-[44px] flex justify-center px-2">
+                      {partners && (
+                        <div className="absolute inset-x-0 bottom-[44px] flex justify-center px-2 mb-2">
                           <span
-                            className="text-black text-[12px] xl:text-xl leading-[15px] text-center max-w-[145px]"
+                            className="text-black text-[14px] leading-[15px] text-center max-w-[145px] font-bold tracking-[0.3rem]"
                             style={{ fontFamily: "TestSohne, sans-serif" }}
                           >
-                            {partners[idx]}
+                            {partners[[0]]}
                           </span>
                         </div>
                       )}
 
                       {/* CTA caption */}
                       {cta && (
-                        <div className="absolute inset-x-0 bottom-[8px] flex justify-center px-2">
+                        <div className="absolute inset-x-0 bottom-4 flex justify-end px-2 pl-8">
                           <span
-                            className="text-black text-[10px] sm:text-[11px] xl:text-[12px] leading-[15px] text-right max-w-[145px] -translate-y-2 xl:-translate-y-3"
+                            className="text-black text-[10px] sm:text-[11px] xl:text-[12px] leading-[15px] text-right max-w-[145px] "
                             style={{ fontFamily: "TestSohne, sans-serif" }}
                           >
                             {cta}
