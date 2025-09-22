@@ -28,9 +28,9 @@ export default function HomePage02({ page }) {
   const fields = page?.fields || {};
 
   const { country } = useCountry();
-  console.log("COUNTRY", country);
 
-  console.log("FIELDS", fields);
+
+  // console.log("currentData", page)
 
   return (
     <main className="relative w-full" style={{
@@ -80,7 +80,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* Solutions + Trusted Brands (keeps white bg wrapper) */}
-      <section className="relative z-20 w-full bg-white text-black">
+      <section className="relative z-20 w-full bg-white text-black overflow-hidden">
         <div className="max-w-[1920px] mx-auto px-6 sm:px-12 md:px-16 py-20">
           <div className="hidden md:block">
             <SolutionTrusted

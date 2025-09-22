@@ -10,6 +10,7 @@ export default function AWS({ awsData }) {
     heading,
     subheading,
     partnerCtas,
+    partnersCardText,
     partnerBox,
     partnerLogo,
     partners: partnersRaw,
@@ -36,34 +37,28 @@ export default function AWS({ awsData }) {
     return null;
   };
 
-  // build a long enough sequence to always exceed viewport width
-  const base = partnerCtas || [];
-  const loop = [...base, ...base, ...base]; // 3x for safety
+  /* ▶▶ Infinite, always-filled track
+     - Even number of copies so -50% lines up perfectly
+     - If partnerCtas is empty, still render by repeating a single seed item
+  */
+  const base = partnersCardText || [];
+  const seed = base.length ? base : [null];
+  const COPIES = 12; // even number (keeps halves identical); bump if you ever need more width
+  const loop = Array.from({ length: COPIES }).flatMap(() => seed);
+
+  console.log('partnerCtas', partnerCtas)
 
   return (
-    <div
-      className="
-        mx-auto w-full xl:w-[1371px]
-        min-h-[420px] xl:h-[542px]
-        px-6 sm:px-12 flex flex-col justify-center
-      "
-    >
+    <div className="mx-auto w-full xl:w-[1371px] min-h-[420px] xl:h-[542px] px-6 sm:px-12 flex flex-col justify-center">
       {/* Heading + Subheading */}
-      <div className="flex flex-col items-start gap-[20px] xl:gap-[28px] w-full xl:w-[969px]">
+      <div className="flex flex-col items-start gap-[20px] xl:gap-[28px] font-[400] w-full xl:w-[969px]">
         <h2
-          className="
-            font-light text-white
-            text-[36px] leading-[44px]
-            sm:text-[44px] sm:leading-[52px]
-            md:text-[52px] md:leading-[62px]
-            xl:text-[60px] xl:leading-[72px]
-          "
+          className="font-light text-white text-[36px] leading-[44px] sm:text-[44px] sm:leading-[52px] md:text-[52px] md:leading-[62px] xl:text-[60px] xl:leading-[72px]"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           {typeof heading === "string" && heading.includes("Services Partner") ? (
             <>
-              {heading.split("Services Partner")[0].trim()}{" "}
-              <span className="block">Services Partner</span>
+              {heading.split("Services Partner")[0].trim()} <span className="block">Services Partner</span>
             </>
           ) : (
             renderField(heading)
@@ -73,7 +68,7 @@ export default function AWS({ awsData }) {
         {renderField(
           subheading,
           `
-            font-soehne font-normal text-[#E6E6E6] whitespace-pre-line
+            font-soehne font-[500] text-[#E6E6E6] whitespace-pre-line
             text-[16px] leading-[24px]
             sm:text-[18px] sm:leading-[26px]
             md:text-[20px] md:leading-[30px]
@@ -82,21 +77,16 @@ export default function AWS({ awsData }) {
         )}
       </div>
 
-      {/* Badges row — edge-to-edge, no overflow, smooth edges */}
+      {/* Badges row — edge-to-edge, no overflow */}
       <div className="mt-8 xl:mt-[54px]">
-        {/* Full-bleed without changing page width */}
         <div className="-mx-[calc(50vw-50%)]">
-          {/* Masked + clipped viewport strip */}
           <div className="aws-mask relative w-screen mx-auto overflow-hidden">
-            {/* Marquee track */}
             <div className="aws-badges-marquee flex items-center gap-20 will-change-transform">
               {loop.map((cta, i) => {
-                const idx = i % (base.length || 1);
+                const total = base.length || partners.length || 1;
+                const idx = i % total;
                 return (
-                  <div
-                    key={`cta-${i}`}
-                    className="flex flex-col items-center justify-start text-center"
-                  >
+                  <div key={`cta-${i}`} className="flex flex-col items-center justify-start text-center">
                     <div className="relative w-[120px] h-[120px] sm:w-[135px] sm:h-[135px] xl:w-[145px] xl:h-[145px]">
                       {/* Box frame */}
                       {boxUrl && (
@@ -119,22 +109,22 @@ export default function AWS({ awsData }) {
                       )}
 
                       {/* Partner label */}
-                      {partners && partners[idx] && (
-                        <div className="absolute inset-x-0 bottom-[44px] flex justify-center px-2">
+                      {partners && (
+                        <div className="absolute inset-x-0 bottom-[44px] flex justify-center px-2 mb-2">
                           <span
-                            className="text-black text-[12px] xl:text-xl leading-[15px] text-center max-w-[145px]"
+                            className="text-black text-[14px] leading-[15px] text-center max-w-[145px] font-bold tracking-[0.3rem]"
                             style={{ fontFamily: "TestSohne, sans-serif" }}
                           >
-                            {partners[idx]}
+                            {partners[[0]]}
                           </span>
                         </div>
                       )}
 
-                      {/* CTA caption */}
+                      {/* CTA caption (optional) */}
                       {cta && (
-                        <div className="absolute inset-x-0 bottom-[8px] flex justify-center px-2">
+                        <div className="absolute inset-x-0 bottom-4 flex justify-end px-2 pl-8">
                           <span
-                            className="text-black text-[10px] sm:text-[11px] xl:text-[12px] leading-[15px] text-right max-w-[145px] -translate-y-2 xl:-translate-y-3"
+                            className="text-black text-[10px] sm:text-[11px] xl:text-[12px] leading-[15px] text-right max-w-[145px] "
                             style={{ fontFamily: "TestSohne, sans-serif" }}
                           >
                             {cta}
@@ -149,9 +139,9 @@ export default function AWS({ awsData }) {
           </div>
         </div>
 
-        {/* Styles are scoped */}
+        {/* Local styles */}
         <style jsx>{`
-          /* Soft edge fade using CSS masks (matches any background) */
+          /* Soft edge fade using CSS masks */
           .aws-mask {
             -webkit-mask-image: linear-gradient(
               90deg,
@@ -169,23 +159,31 @@ export default function AWS({ awsData }) {
             );
           }
 
-          /* Ensure the track always exceeds viewport width; animate seamlessly */
-          @keyframes awsMarqueeX {
-            from {
-              transform: translateX(0);
-            }
-            to {
-              transform: translateX(-50%); /* one full base set (we duplicated) */
-            }
-          }
+          /* Faster, responsive speed via CSS var; no forced min-width */
           .aws-badges-marquee {
             width: max-content;
-            min-width: 200vw; /* guarantees no "dead zone" on ultra-wide screens */
-            animation: awsMarqueeX 28s linear infinite;
+            display: inline-flex;
+            --aws-speed: 100s;            /* default */
+            animation: awsMarqueeX var(--aws-speed) linear infinite;
           }
-          /* Remove this rule if you never want the loop to pause on hover */
-          .aws-badges-marquee:hover {
-            animation-play-state: paused;
+
+          @media (max-width: 768px) {
+            .aws-badges-marquee { --aws-speed: 30s; }
+          }
+          @media (min-width: 1536px) {
+            .aws-badges-marquee { --aws-speed: 120s; }
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .aws-badges-marquee { animation: none; }
+          }
+        `}</style>
+
+        {/* Global keyframes */}
+        <style jsx global>{`
+          @keyframes awsMarqueeX {
+            from { transform: translate3d(0, 0, 0); }
+            to   { transform: translate3d(-50%, 0, 0); }
           }
         `}</style>
       </div>

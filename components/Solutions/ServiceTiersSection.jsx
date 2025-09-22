@@ -81,6 +81,8 @@ export default function ServiceTiersSection({ currentData }) {
     show: { opacity: 1, y: 0, transition: { duration: 0.22, ease: "easeOut" } },
   };
 
+  console.log("currentData", currentData)
+
   return (
     <section className="py-[38px] bg-white w-screen h-[850px]">
       <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center">
