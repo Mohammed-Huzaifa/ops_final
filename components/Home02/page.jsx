@@ -30,7 +30,7 @@ export default function HomePage02({ page }) {
   const { country } = useCountry();
 
 
-  console.log("currentData", page)
+  // console.log("currentData", page)
 
   return (
     <main className="relative w-full" style={{
