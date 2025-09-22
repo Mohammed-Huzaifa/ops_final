@@ -3,7 +3,7 @@ import { getContentfulClient } from "../../../lib/contentful";
 import { getPageData } from "../../../lib/getPageData";
 
 export default async function SolutionPage({ params }) {
-  const { slug } = params;
+  const { slug } = await params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
 
   const client = getContentfulClient();
@@ -21,7 +21,7 @@ export default async function SolutionPage({ params }) {
     "SOLUTION PAGE tagId:",
     tagId,
     "found:",
-    solutionRes.items[0].fields || 0
+    solutionRes.items[0]?.fields || 0
   );
 
   if (!solutionRes.items?.length) {

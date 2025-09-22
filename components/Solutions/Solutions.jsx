@@ -8,6 +8,8 @@ import ServiceTiersSection from "./ServiceTiersSection"
 import KeyFeaturesSection from "./KeyFeaturesSection"
 import Link from "next/link"
 import HorizontalCardRailMobileDark from "../Shared/HorizontalCardRailMobileDark"
+import CtaSection from "../Home02/CtaSection"
+import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile"
 
 export default function Solutions({ currentData }) {
     console.log("SOLUTION PAGE", currentData)
@@ -190,6 +192,14 @@ export default function Solutions({ currentData }) {
                             </span>
                         </Link>
                     </div>
+                </div>
+            </section>
+            <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+                <div className="hidden md:block">
+                <CtaSection data={currentData.ctaSection?.fields} />
+                </div>
+                <div className="block md:hidden">
+                <CtaSectionMobile data={currentData.ctaSection?.fields} />
                 </div>
             </section>
         </div>
