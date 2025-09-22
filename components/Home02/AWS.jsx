@@ -10,6 +10,7 @@ export default function AWS({ awsData }) {
     heading,
     subheading,
     partnerCtas,
+    partnersCardText,
     partnerBox,
     partnerLogo,
     partners: partnersRaw,
@@ -40,15 +41,17 @@ export default function AWS({ awsData }) {
      - Even number of copies so -50% lines up perfectly
      - If partnerCtas is empty, still render by repeating a single seed item
   */
-  const base = partnerCtas || [];
+  const base = partnersCardText || [];
   const seed = base.length ? base : [null];
   const COPIES = 12; // even number (keeps halves identical); bump if you ever need more width
   const loop = Array.from({ length: COPIES }).flatMap(() => seed);
 
+  console.log('partnerCtas', partnerCtas)
+
   return (
     <div className="mx-auto w-full xl:w-[1371px] min-h-[420px] xl:h-[542px] px-6 sm:px-12 flex flex-col justify-center">
       {/* Heading + Subheading */}
-      <div className="flex flex-col items-start gap-[20px] xl:gap-[28px] w-full xl:w-[969px]">
+      <div className="flex flex-col items-start gap-[20px] xl:gap-[28px] font-[400] w-full xl:w-[969px]">
         <h2
           className="font-light text-white text-[36px] leading-[44px] sm:text-[44px] sm:leading-[52px] md:text-[52px] md:leading-[62px] xl:text-[60px] xl:leading-[72px]"
           style={{ fontFamily: "TestSohne, sans-serif" }}
@@ -65,7 +68,7 @@ export default function AWS({ awsData }) {
         {renderField(
           subheading,
           `
-            font-soehne font-normal text-[#E6E6E6] whitespace-pre-line
+            font-soehne font-[500] text-[#E6E6E6] whitespace-pre-line
             text-[16px] leading-[24px]
             sm:text-[18px] sm:leading-[26px]
             md:text-[20px] md:leading-[30px]
@@ -82,7 +85,6 @@ export default function AWS({ awsData }) {
               {loop.map((cta, i) => {
                 const total = base.length || partners.length || 1;
                 const idx = i % total;
-
                 return (
                   <div key={`cta-${i}`} className="flex flex-col items-center justify-start text-center">
                     <div className="relative w-[120px] h-[120px] sm:w-[135px] sm:h-[135px] xl:w-[145px] xl:h-[145px]">
@@ -107,22 +109,22 @@ export default function AWS({ awsData }) {
                       )}
 
                       {/* Partner label */}
-                      {partners && partners[idx] && (
-                        <div className="absolute inset-x-0 bottom-[44px] flex justify-center px-2">
+                      {partners && (
+                        <div className="absolute inset-x-0 bottom-[44px] flex justify-center px-2 mb-2">
                           <span
-                            className="text-black text-[12px] xl:text-xl leading-[15px] text-center max-w-[145px]"
+                            className="text-black text-[14px] leading-[15px] text-center max-w-[145px] font-bold tracking-[0.3rem]"
                             style={{ fontFamily: "TestSohne, sans-serif" }}
                           >
-                            {partners[idx]}
+                            {partners[[0]]}
                           </span>
                         </div>
                       )}
 
                       {/* CTA caption (optional) */}
                       {cta && (
-                        <div className="absolute inset-x-0 bottom-[8px] flex justify-center px-2">
+                        <div className="absolute inset-x-0 bottom-4 flex justify-end px-2 pl-8">
                           <span
-                            className="text-black text-[10px] sm:text-[11px] xl:text-[12px] leading-[15px] text-right max-w-[145px] -translate-y-2 xl:-translate-y-3"
+                            className="text-black text-[10px] sm:text-[11px] xl:text-[12px] leading-[15px] text-right max-w-[145px] "
                             style={{ fontFamily: "TestSohne, sans-serif" }}
                           >
                             {cta}

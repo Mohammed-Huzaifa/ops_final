@@ -28,9 +28,9 @@ export default function HomePage02({ page }) {
   const fields = page?.fields || {};
 
   const { country } = useCountry();
-  console.log("COUNTRY", country);
 
-  console.log("FIELDS", fields);
+
+  console.log("currentData", page)
 
   return (
     <main className="relative w-full" style={{
