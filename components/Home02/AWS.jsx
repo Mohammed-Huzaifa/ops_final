@@ -52,7 +52,7 @@ export default function AWS({ awsData }) {
       "
     >
       {/* Heading + Subheading */}
-      <div className="flex flex-col items-start gap-[20px] xl:gap-[28px] w-full xl:w-[969px]">
+      <div className="flex flex-col items-start gap-[20px] xl:gap-[28px] font-[400] w-full xl:w-[969px]">
         <h2
           className="
             font-light text-white
@@ -76,7 +76,7 @@ export default function AWS({ awsData }) {
         {renderField(
           subheading,
           `
-            font-soehne font-normal text-[#E6E6E6] whitespace-pre-line
+            font-soehne font-[500] text-[#E6E6E6] whitespace-pre-line
             text-[16px] leading-[24px]
             sm:text-[18px] sm:leading-[26px]
             md:text-[20px] md:leading-[30px]
@@ -101,7 +101,7 @@ export default function AWS({ awsData }) {
                 return (
                   <div
                     key={`cta-${i}`}
-                    className="flex flex-col items-center justify-start text-center border"
+                    className="flex flex-col items-center justify-start text-center"
                   >
                     <div className="relative w-[120px] h-[120px] sm:w-[135px] sm:h-[135px] xl:w-[145px] xl:h-[145px]">
                       {/* Box frame */}

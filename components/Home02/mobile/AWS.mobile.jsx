@@ -17,7 +17,7 @@ export default function AWSMobile({ awsData }) {
     partners: partnersRaw,
   } = awsData; // same field names as desktop
 
-  const boxUrl  = partnerBox?.fields?.file?.url || null;
+  const boxUrl = partnerBox?.fields?.file?.url || null;
   const logoUrl = partnerLogo?.fields?.file?.url || null;
 
   // normalize partners to array
@@ -65,14 +65,14 @@ export default function AWSMobile({ awsData }) {
       {/* copy blocks */}
       <div className="mx-auto max-w-[340px] flex flex-col items-start gap-[20px]">
         <h2
-          className="text-[32px] leading-[42px] font-light font-soehne  w-full"
-          style={{ fontFamily: "Test SÃ¶hne Breit, sans-serif" }}
+          className="text-[32px] leading-[42px] font-light  w-full"
+          style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           {renderField(heading)}
         </h2>
         <div
-          className="text-[20px] leading-[28px] font-light text-white/90 w-full"
-          style={{ fontFamily: "Test SÃ¶hne, sans-serif" }}
+          className="text-[16px] leading-[28px] text-white/90 w-full font-[500]"
+          style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           {renderField(subheading)}
         </div>
@@ -83,7 +83,7 @@ export default function AWSMobile({ awsData }) {
         <div className="relative mt-8 w-screen -mx-6 overflow-x-hidden">
           {/* fixed-height viewport so absolute track won’t overflow layout */}
           <div
-            className="relative w-full h-[145px]"
+            className="relative w-full h-[245px]"
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
           >
@@ -97,66 +97,68 @@ export default function AWSMobile({ awsData }) {
                 e.currentTarget.style.animationPlayState = "running";
               }}
             >
-              {[...Array(2)].flatMap(() => partnersCardText).map((cta, i) => {
-                const baseLen = partnersCardText.length;
-                const j = i % baseLen;
-                return (
-                  <div
-                    key={`m-cta-${i}`}
-                    className="flex flex-col items-center justify-start text-center shrink-0"
-                  >
-                    {/* >>> EXACT TILE FROM AWS.jsx <<< */}
-                    <div className="relative w-[120px] h-[120px] sm:w-[135px] sm:h-[135px] xl:w-[145px] xl:h-[145px]">
-                      {/* Box frame */}
-                      {boxUrl && (
-                        <Image
-                          src={`https:${boxUrl}`}
-                          alt="Partner Box"
-                          fill
-                          className="object-contain pointer-events-none select-none"
-                          priority={i < 2}
-                        />
-                      )}
+              {[...Array(1)]
+                .flatMap(() => partnersCardText)
+                .map((cta, i) => {
+                  const baseLen = partnersCardText.length;
+                  const j = i % baseLen;
+                  return (
+                    <div
+                      key={`m-cta-${i}`}
+                      className="flex flex-col items-center justify-start text-center shrink-0"
+                    >
+                      {/* >>> EXACT TILE FROM AWS.jsx <<< */}
+                      <div className="relative w-[120px] h-[120px] sm:w-[135px] sm:h-[135px] xl:w-[145px] xl:h-[145px]">
+                        {/* Box frame */}
+                        {boxUrl && (
+                          <Image
+                            src={`https:${boxUrl}`}
+                            alt="Partner Box"
+                            fill
+                            className="object-contain pointer-events-none select-none"
+                            priority={i < 2}
+                          />
+                        )}
 
-                      {/* Center logo */}
-                      {logoUrl && (
-                        <Image
-                          src={`https:${logoUrl}`}
-                          alt="AWS Logo"
-                          fill
-                          className="object-contain p-8 sm:p-10 xl:p-12 -translate-y-7 sm:-translate-y-7 xl:-translate-y-8 -translate-x-2 sm:-translate-x-3 xl:-translate-x-4 transform pointer-events-none select-none"
-                          priority={i < 2}
-                        />
-                      )}
+                        {/* Center logo */}
+                        {logoUrl && (
+                          <Image
+                            src={`https:${logoUrl}`}
+                            alt="AWS Logo"
+                            fill
+                            className="object-contain p-8 sm:p-10 xl:p-12 -translate-y-7 sm:-translate-y-7 xl:-translate-y-8 -translate-x-2 sm:-translate-x-3 xl:-translate-x-4 transform pointer-events-none select-none"
+                            priority={i < 2}
+                          />
+                        )}
 
-                      {/* Partner label (same placement as desktop) */}
-                      {Array.isArray(partners) && (
-                        <div className="absolute inset-x-0 bottom-[44px] flex justify-center px-2">
-                          <span
-                            className="text-black text-[12px] xl:text-xl leading-[15px] text-center max-w-[145px]"
-                            style={{ fontFamily: "TestSohne, sans-serif" }}
-                          >
-                            {partners[0]}
-                          </span>
-                        </div>
-                      )}
+                        {/* Partner label (same placement as desktop) */}
+                        {Array.isArray(partners) && (
+                          <div className="absolute inset-x-0 bottom-[44px] flex justify-center px-2">
+                            <span
+                              className="text-black text-[12px] font-bold tracking-[0.25rem] leading-[15px] text-center max-w-[145px]"
+                              style={{ fontFamily: "TestSohne, sans-serif" }}
+                            >
+                              {partners[0]}
+                            </span>
+                          </div>
+                        )}
 
-                      {/* CTA caption (same placement as desktop) */}
-                      {partnersCardText && (
-                        <div className="absolute inset-x-0 bottom-[8px] flex justify-center px-2">
-                          <span
-                            className="text-black text-[10px] sm:text-[11px] xl:text-[12px] leading-[15px] text-right max-w-[145px] -translate-y-2 xl:-translate-y-3"
-                            style={{ fontFamily: "TestSohne, sans-serif" }}
-                          >
-                            {partnersCardText[i]}
-                          </span>
-                        </div>
-                      )}
+                        {/* CTA caption (same placement as desktop) */}
+                        {partnersCardText && (
+                          <div className="absolute inset-x-0 bottom-[4px] flex justify-end px-4 pl-8">
+                            <span
+                              className="text-black text-[10px] sm:text-[11px] xl:text-[12px] leading-[10px] text-right max-w-[145px] -translate-y-2 xl:-translate-y-3"
+                              style={{ fontFamily: "TestSohne, sans-serif" }}
+                            >
+                              {partnersCardText[i]}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      {/* <<< END exact tile >>> */}
                     </div>
-                    {/* <<< END exact tile >>> */}
-                  </div>
-                );
-              })}
+                  );
+                })}
             </div>
 
             {/* ===== Corner gradients (soft radial fades, no pointer events) ===== */}
@@ -193,8 +195,12 @@ export default function AWSMobile({ awsData }) {
           {/* scoped styles (no multiline strings) */}
           <style jsx>{`
             @keyframes awsMobileMarqueeX {
-              from { transform: translateX(0); }
-              to   { transform: translateX(-50%); }
+              from {
+                transform: translateX(0);
+              }
+              to {
+                transform: translateX(-50%);
+              }
             }
             .aws-mobile-badges-marquee {
               will-change: transform;
