@@ -7,6 +7,8 @@ import StickyCards from "../Shared/StickyCards"
 import AISolutionsSection from "./AISolutions"
 import StickyCardsMobile from "../Shared/StickyCardsMobile"
 import { useCountry } from "../../contexts/CountryContext"
+import CtaSection from "../Home02/CtaSection"
+import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile"
 
 export default function AgenticAIPage({
     currentData,
@@ -192,6 +194,14 @@ export default function AgenticAIPage({
                             </div>
                         ))}
                     </div>
+                </div>
+            </section>
+            <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+                <div className="hidden md:block">
+                <CtaSection data={currentData.ctaSection?.fields} />
+                </div>
+                <div className="block md:hidden">
+                <CtaSectionMobile data={currentData.ctaSection?.fields} />
                 </div>
             </section>
         </div>
