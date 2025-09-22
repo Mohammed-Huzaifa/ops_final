@@ -10,6 +10,7 @@ export default function AWS({ awsData }) {
     heading,
     subheading,
     partnerCtas,
+    partnersCardText,
     partnerBox,
     partnerLogo,
     partners: partnersRaw,
@@ -37,8 +38,10 @@ export default function AWS({ awsData }) {
   };
 
   // build a long enough sequence to always exceed viewport width
-  const base = partnerCtas || [];
+  const base = partnersCardText || [];
   const loop = [...base, ...base, ...base]; // 3x for safety
+
+  console.log('partnerCtas', partnerCtas)
 
   return (
     <div
@@ -91,6 +94,8 @@ export default function AWS({ awsData }) {
             {/* Marquee track */}
             <div className="aws-badges-marquee flex items-center gap-20 will-change-transform">
               {loop.map((cta, i) => {
+                console.log('loop', loop)
+                console.log('cta', cta)
                 const idx = i % (base.length || 1);
                 return (
                   <div
