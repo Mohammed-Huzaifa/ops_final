@@ -163,15 +163,15 @@ export default function AWS({ awsData }) {
           .aws-badges-marquee {
             width: max-content;
             display: inline-flex;
-            --aws-speed: 10s;            /* default */
+            --aws-speed: 100s;            /* default */
             animation: awsMarqueeX var(--aws-speed) linear infinite;
           }
 
           @media (max-width: 768px) {
-            .aws-badges-marquee { --aws-speed: 12s; }
+            .aws-badges-marquee { --aws-speed: 30s; }
           }
           @media (min-width: 1536px) {
-            .aws-badges-marquee { --aws-speed: 8s; }
+            .aws-badges-marquee { --aws-speed: 120s; }
           }
 
           @media (prefers-reduced-motion: reduce) {
