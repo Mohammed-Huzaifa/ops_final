@@ -30,10 +30,10 @@ const options = {
       <ul className="list-disc list-inside mb-4 space-y-1">{children}</ul>
     ),
     [BLOCKS.OL_LIST]: (node, children) => (
-      <ol className="list-decimal list-inside mb-4 space-y-1">{children}</ol>
+      <ol className="list-decimal list-outside mb-4 space-y-2 pl-6 ml-4" style={{ listStyleType: 'decimal' }}>{children}</ol>
     ),
     [BLOCKS.LIST_ITEM]: (node, children) => (
-      <li className="text-gray-700">{children}</li>
+      <li className="text-gray-700 mb-2">{children}</li>
     ),
     [BLOCKS.QUOTE]: (node, children) => (
       <blockquote className="border-l-4 border-gray-300 pl-4 py-2 mb-4 italic text-gray-600">
