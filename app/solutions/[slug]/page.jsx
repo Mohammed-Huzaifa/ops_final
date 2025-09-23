@@ -1,8 +1,11 @@
 import Solutions from "../../../components/Solutions/Solutions";
 import { getContentfulClient } from "../../../lib/contentful";
 
+// Allow dynamic rendering
+export const dynamic = 'force-dynamic';
+
 export default async function SolutionPage({ params }) {
-  const { slug } = await params;
+  const { slug } = params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
 
   const client = getContentfulClient();

@@ -1,6 +1,9 @@
 import Partners from '../../../components/Partners/Partners'
 import { getContentfulClient } from '../../../lib/contentful';
 
+// Allow dynamic rendering
+export const dynamic = 'force-dynamic';
+
 export default async function PartnerPage({ params }) {
   const { slug } = params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
