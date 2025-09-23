@@ -1,6 +1,8 @@
 "use client"; // needed so the page numbers/arrows can change the slice
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useCallback, useRef } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import BlogPosts from "./BlogPosts";
 import CtaSection from "../Home02/CtaSection";
@@ -11,6 +13,9 @@ export default function Insights({ page }) {
   const pf = page?.fields || {};
   const heading = pf.heading || pf.title || "";
   const subheading = pf.subheading || null;
+
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   const mixed =
     pf.categoryTagsSection ||
@@ -46,19 +51,333 @@ export default function Insights({ page }) {
   const pageSize = 12;
   const [pageIndex, setPageIndex] = useState(0); // 0-based
   const pageCount = Math.max(1, Math.ceil(allPosts.length / pageSize));
-
   const pagePosts = useMemo(() => {
     const start = pageIndex * pageSize;
     return allPosts.slice(start, start + pageSize);
   }, [allPosts, pageIndex]);
+  // Helper functions for data extraction
+  const getPostCategories = (post) => {
+    // categoriesList is an array of strings like ["Blogs"]
+    const categories = post?.fields?.categoriesList || post?.fields?.categories || [];
+    return Array.isArray(categories) ? categories : [];
+  };
 
-  const block1 = pagePosts.slice(0, 4);
-  const block2 = pagePosts.slice(4, 8);
-  const block3 = pagePosts.slice(8, 12);
+  const getPostTags = (post) => {
+    // tagsList is an array of strings like ["AWS", "Generative AI"]
+    const tags = post?.fields?.tagsList || post?.fields?.tags || [];
+    return Array.isArray(tags) ? tags : [];
+  };
 
+  // Rich text to plain text converter (same as BlogPosts.jsx)
+  const richToPlain = (node) => {
+    if (!node) return "";
+    const t = node?.nodeType;
+    if (t === "text") return node.value || "";
+    const kids = node.content || [];
+    return kids.map(richToPlain).join("");
+  };
+
+  // Helper function for case-insensitive string comparison
+  const isSameString = (str1, str2) => {
+    if (!str1 || !str2) return false;
+    return str1.toLowerCase() === str2.toLowerCase();
+  };
+
+  const getSearchableContent = (post) => {
+    const title = post?.fields?.postTitle || post?.fields?.title || "";
+    
+    // Handle rich text excerpts
+    const excerptField = post?.fields?.exercpt;
+    let excerpt = "";
+    if (excerptField) {
+      if (typeof excerptField === "string") {
+        excerpt = excerptField;
+      } else {
+        try {
+          excerpt = richToPlain(excerptField).trim();
+        } catch {
+          excerpt = "";
+        }
+      }
+    }
+    
+    return `${title} ${excerpt}`.toLowerCase();
+  };
+
+  // Single-selection state for filters
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedTag, setSelectedTag] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [isInitialized, setIsInitialized] = useState(false);
+  
+  // Search dropdown state
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [searchHistory, setSearchHistory] = useState([]);
+  const searchInputRef = useRef(null);
+  const searchDropdownRef = useRef(null);
+
+  // Initialize from URL parameters on mount
+  useEffect(() => {
+    if (isInitialized) return;
+    
+    const urlSearchQuery = searchParams.get('q');
+    const urlCategoryQuery = searchParams.get('category');
+    const urlTagQuery = searchParams.get('tag');
+
+    if (urlSearchQuery) {
+      setSearchQuery(urlSearchQuery);
+      setDebouncedSearch(urlSearchQuery);
+    }
+
+    if (urlCategoryQuery) {
+      // Find matching category (case insensitive)
+      const matchingCategory = categories.find(cat => 
+        isSameString(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
+      );
+      
+      if (matchingCategory) {
+        setSelectedCategory(matchingCategory.title || matchingCategory.slug);
+      } else {
+        // Fallback: try to match against any available category title directly
+        const fallbackMatch = categories.find(cat => 
+          isSameString(cat.title, urlCategoryQuery)
+        );
+        if (fallbackMatch) {
+          setSelectedCategory(fallbackMatch.title);
+        }
+      }
+    }
+
+    if (urlTagQuery) {
+      // Find matching tag (case insensitive)
+      const matchingTag = tags.find(tag => 
+        isSameString(tag.title, urlTagQuery) || isSameString(tag.slug, urlTagQuery)
+      );
+      if (matchingTag) {
+        setSelectedTag(matchingTag.title || matchingTag.slug);
+      }
+    }
+
+    setIsInitialized(true);
+    
+    // Clear URL parameters after initialization so local interactions don't conflict
+    if (urlSearchQuery || urlCategoryQuery || urlTagQuery) {
+      router.replace('/insights', { scroll: false });
+    }
+  }, [searchParams, categories, tags, isInitialized, router]);
+
+  // Load search history from localStorage
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("og:searchHistory");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setSearchHistory(Array.isArray(parsed) ? parsed.slice(0, 4) : []);
+      }
+    } catch {}
+  }, []);
+
+  // Handle search dropdown focus/blur
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        searchDropdownRef.current &&
+        !searchDropdownRef.current.contains(event.target) &&
+        searchInputRef.current &&
+        !searchInputRef.current.contains(event.target)
+      ) {
+        setIsSearchFocused(false);
+      }
+    };
+
+    const handleEscapeKey = (event) => {
+      if (event.key === 'Escape') {
+        setIsSearchFocused(false);
+        searchInputRef.current?.blur();
+      }
+    };
+
+    if (isSearchFocused) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEscapeKey);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscapeKey);
+    };
+  }, [isSearchFocused]);
+
+  // Debounced search effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+
+  // Calculate filtered posts based on category, tag, and search
+  const filteredPosts = useMemo(() => {
+    let filtered = [...allPosts];
+
+    // 1. Filter by category (if selected) - case insensitive
+    if (selectedCategory) {
+      filtered = filtered.filter(post => {
+        const postCategories = getPostCategories(post);
+        return postCategories.some(category => isSameString(category, selectedCategory));
+      });
+    }
+
+    // 2. Filter by tag (if selected and valid for category) - case insensitive
+    if (selectedTag) {
+      filtered = filtered.filter(post => {
+        const postTags = getPostTags(post);
+        return postTags.some(tag => isSameString(tag, selectedTag));
+      });
+    }
+
+    // 3. Filter by search query (if provided)
+    if (debouncedSearch.trim()) {
+      const searchLower = debouncedSearch.toLowerCase();
+      filtered = filtered.filter(post => {
+        const searchableContent = getSearchableContent(post);
+        return searchableContent.includes(searchLower);
+      });
+    }
+
+    return filtered;
+  }, [allPosts, selectedCategory, selectedTag, debouncedSearch]);
+
+  // Calculate available tags based on selected category (show all tags if no category selected)
+  const availableTags = useMemo(() => {
+    // If no category selected, use the original tags from the page data
+    if (!selectedCategory) {
+      return tags; // Use the original tags array
+    }
+
+    // If category selected, filter tags based on posts in that category - case insensitive
+    const postsToCheck = allPosts.filter(post => {
+      const postCategories = getPostCategories(post);
+      return postCategories.some(category => isSameString(category, selectedCategory));
+    });
+
+    const tagSet = new Set();
+    postsToCheck.forEach(post => {
+      const postTags = getPostTags(post);
+      postTags.forEach(tag => {
+        if (tag && typeof tag === 'string') {
+          tagSet.add(tag);
+        }
+      });
+    });
+
+    // Convert to the same format as the original tags for consistency
+    return Array.from(tagSet).map(tagString => ({
+      id: tagString,
+      title: tagString,
+      slug: tagString
+    }));
+  }, [allPosts, selectedCategory, tags]);
+
+  // Update pagination based on filtered results
+  const filteredPageCount = filteredPosts.length === 0 ? 0 : Math.max(1, Math.ceil(filteredPosts.length / pageSize));
+  const currentFilteredPageIndex = Math.min(pageIndex, Math.max(0, filteredPageCount - 1));
+
+  const paginatedPosts = useMemo(() => {
+    const start = currentFilteredPageIndex * pageSize;
+    return filteredPosts.slice(start, start + pageSize);
+  }, [filteredPosts, currentFilteredPageIndex]);
+
+  
+  const block1 = paginatedPosts.slice(0, 4);
+  const block2 = paginatedPosts.slice(4, 8);
+  const block3 = paginatedPosts.slice(8, 12);
+
+  // Handler functions for filters
+  const handleCategorySelect = useCallback((categorySlug) => {
+    if (categorySlug === null) {
+      // Deselect category
+      setSelectedCategory(null);
+    } else if (selectedCategory === categorySlug) {
+      // Toggle off: clicking the same category that's already selected
+      setSelectedCategory(null);
+    } else {
+      setSelectedCategory(categorySlug);
+      // Clear tag if it's not valid for the new category
+      if (selectedTag && categorySlug) {
+        // We need to calculate if the current tag is valid for the new category - case insensitive
+        const postsInCategory = allPosts.filter(post => {
+          const postCategories = getPostCategories(post);
+          return postCategories.some(category => isSameString(category, categorySlug));
+        });
+        
+        const tagsInCategory = new Set();
+        postsInCategory.forEach(post => {
+          const postTags = getPostTags(post);
+          postTags.forEach(tag => {
+            if (tag && typeof tag === 'string') {
+              tagsInCategory.add(tag.toLowerCase());
+            }
+          });
+        });
+        
+        if (!tagsInCategory.has(selectedTag.toLowerCase())) {
+          setSelectedTag(null);
+        }
+      }
+    }
+    // Reset pagination
+    setPageIndex(0);
+  }, [selectedCategory, selectedTag, allPosts]);
+
+  const handleTagSelect = useCallback((tagSlug) => {
+    if (tagSlug === null) {
+      // Deselect tag
+      setSelectedTag(null);
+    } else if (selectedTag === tagSlug) {
+      // Toggle off: clicking the same tag that's already selected
+      setSelectedTag(null);
+    } else {
+      setSelectedTag(tagSlug);
+    }
+    // Reset pagination
+    setPageIndex(0);
+  }, [selectedTag]);
+
+  const handleSearchChange = useCallback((event) => {
+    setSearchQuery(event.target.value);
+    // Reset pagination when search changes
+    setPageIndex(0);
+  }, []);
+
+  const handleSearchFocus = useCallback(() => {
+    setIsSearchFocused(true);
+  }, []);
+
+  const handleSearchHistorySelect = useCallback((term) => {
+    setSearchQuery(term);
+    setIsSearchFocused(false);
+    setPageIndex(0);
+  }, []);
+
+  const clearSearch = useCallback(() => {
+    setSearchQuery("");
+    setPageIndex(0);
+  }, []);
+
+  // Updated pagination handlers to use filtered results
   const goPrev = () => setPageIndex((p) => Math.max(0, p - 1));
-  const goNext = () => setPageIndex((p) => Math.min(pageCount - 1, p + 1));
-  const goTo = (n) => setPageIndex(n);
+  const goNext = () => setPageIndex((p) => Math.min(Math.max(0, filteredPageCount - 1), p + 1));
+  const goTo = (n) => setPageIndex(Math.max(0, Math.min(n, Math.max(0, filteredPageCount - 1))));
+
+  // Reset page index if it's beyond the filtered page count
+  useEffect(() => {
+    if (filteredPageCount > 0 && pageIndex >= filteredPageCount) {
+      setPageIndex(Math.max(0, filteredPageCount - 1));
+    }
+  }, [filteredPageCount, pageIndex]);
 
   return (
     <>
@@ -109,7 +428,8 @@ export default function Insights({ page }) {
                   <input
                     type="radio"
                     name="insights-category"
-                    defaultChecked
+                    checked={!selectedCategory}
+                    onChange={() => handleCategorySelect(null)}
                     className="sr-only"
                     aria-hidden="true"
                   />
@@ -117,11 +437,17 @@ export default function Insights({ page }) {
                     <label
                       key={c.id || c.slug || i}
                       className="flex items-center justify-center cursor-pointer"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleCategorySelect(c.slug || c.title);
+                      }}
                     >
                       <input
                         type="radio"
                         name="insights-category"
                         value={c.slug || c.title}
+                        checked={selectedCategory === (c.slug || c.title)}
+                        onChange={() => {}} // Disabled - handled by label click
                         className="peer sr-only"
                       />
                       {/* Shows a thin gradient ring ONLY when selected */}
@@ -157,22 +483,32 @@ export default function Insights({ page }) {
             )}
 
             {/* Tags + Search */}
-            {tags.length > 0 && (
               <div className="mt-8 inline-flex items-start gap-[120px] w-full">
+              {availableTags.length > 0 && (
                 <div className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[16px]">
                   <input
                     type="radio"
                     name="insights-tag"
-                    defaultChecked
+                    checked={!selectedTag}
+                    onChange={() => handleTagSelect(null)}
                     className="sr-only"
                     aria-hidden="true"
                   />
-                  {tags.map((t, i) => (
-                    <label key={t.id || t.slug || i} className="cursor-pointer">
+                  {availableTags.map((t, i) => (
+                    <label 
+                      key={t.id || t.slug || i} 
+                      className="cursor-pointer"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleTagSelect(t.slug || t.title);
+                      }}
+                    >
                       <input
                         type="radio"
                         name="insights-tag"
                         value={t.slug || t.title}
+                        checked={selectedTag === (t.slug || t.title)}
+                        onChange={() => {}} // Disabled - handled by label click
                         className="peer sr-only"
                       />
                       <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold">
@@ -189,19 +525,43 @@ export default function Insights({ page }) {
                     </label>
                   ))}
                 </div>
+              )}
 
-                {/* Search input */}
+              {/* Search input - always visible with dropdown */}
+              <div className="relative">
                 <div
                   className="w-[291px] h-[54px] flex items-center justify-between px-[14px] py-[12px] border-b-2 border-black"
                   role="search"
                 >
                   <input
+                    ref={searchInputRef}
                     type="text"
                     placeholder="Search"
                     aria-label="Search"
+                    value={searchQuery}
+                    onChange={handleSearchChange}
+                    onFocus={handleSearchFocus}
                     className="flex-1 bg-transparent outline-none text-[24px] leading-[30px]"
                     style={{ fontFamily: "Test Sohne, sans-serif", color: "#000" }}
                   />
+                  {searchQuery ? (
+                    <button
+                      onClick={clearSearch}
+                      className="inline-flex items-center justify-center w-6 h-6 shrink-0 hover:opacity-70 transition-opacity"
+                      aria-label="Clear search"
+                      type="button"
+                    >
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path
+                          d="M15 5L5 15M5 5L15 15"
+                          stroke="black"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  ) : (
                   <span className="inline-flex items-center justify-center w-6 h-6 shrink-0">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -219,22 +579,98 @@ export default function Insights({ page }) {
                       />
                     </svg>
                   </span>
+                  )}
                 </div>
+
+                {/* Search History Dropdown */}
+                {isSearchFocused && searchHistory.length > 0 && (
+                  <div
+                    ref={searchDropdownRef}
+                    className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-[#E5E5E5] rounded-[8px] shadow-[0_8px_24px_rgba(0,0,0,0.12)] overflow-hidden"
+                  >
+                    <div className="py-2">
+                      {searchHistory.slice(0, 4).map((term, i) => (
+                        <button
+                          key={`${term}-${i}`}
+                          type="button"
+                          onClick={() => handleSearchHistorySelect(term)}
+                          className="w-full px-4 py-2 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
+                        >
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 19 19"
+                            fill="none"
+                            className="opacity-40 group-hover:opacity-60 transition-opacity"
+                          >
+                            <path
+                              d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
+                              stroke="#141414"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                          <span
+                            className="text-[16px] leading-[24px] text-[#141414] group-hover:text-black transition-colors"
+                            style={{ fontFamily: "Test Sohne, sans-serif" }}
+                          >
+                            {term}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </section>
 
         {/* ===== Blog Posts Section (12 posts / page: 3 × 4) ===== */}
         <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
           <div className="px-4 md:px-8 xl:px-[184px] py-[80px] space-y-[120px]">
+            {filteredPosts.length === 0 ? (
+              <div className="text-center py-20">
+                <h3 
+                  className="text-[32px] leading-[40px] font-light text-[#141414] mb-4"
+                  style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
+                >
+                  No results found
+                </h3>
+                <p 
+                  className="text-[18px] leading-[26px] text-[#7a7a7a] mb-8"
+                  style={{ fontFamily: 'Test Sohne, sans-serif' }}
+                >
+                  Try adjusting your filters or search terms
+                </p>
+                {(selectedCategory || selectedTag || searchQuery) && (
+                  <button
+                    onClick={() => {
+                      setSelectedCategory(null);
+                      setSelectedTag(null);
+                      setSearchQuery("");
+                      setPageIndex(0);
+                    }}
+                    className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
+                    style={{ fontFamily: 'Test Sohne, sans-serif' }}
+                  >
+                    Clear all filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
             {block1.length > 0 && <BlogPosts posts={block1} />}
             {block2.length > 0 && <BlogPosts posts={block2} />}
             {block3.length > 0 && <BlogPosts posts={block3} />}
+              </>
+            )}
           </div>
         </section>
 
         {/* ===== Pagination Section (functional, same UI) ===== */}
+        {filteredPosts.length > 0 && filteredPageCount > 1 && (
         <section className="w-full flex items-center justify-center py-12">
           <div className="flex items-center gap-6">
             {/* Left Arrow */}
@@ -243,23 +679,20 @@ export default function Insights({ page }) {
               aria-label="Previous page"
               onClick={goPrev}
               disabled={pageIndex === 0}
-              className={pageIndex === 0 ? "opacity-40 cursor-not-allowed" : ""}
+              className={`transition-opacity ${pageIndex === 0 ? "opacity-30 cursor-not-allowed grayscale" : "hover:opacity-80"}`}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <g clip-path="url(#clip0_5703_3524)">
-                  <path d="M24.1625 11.5108L12.1733 23.5L10.8668 22.1917L20.6256 12.4347H-2.00293V10.5869H23.2386L24.1625 11.5108ZM21.3745 8.7391H18.7598L10.8289 0.806466L12.1354 -0.5L21.3745 8.7391Z" fill="#141414"/>
-                </g>
-                <defs>
-                  <clipPath id="clip0_5703_3524">
-                    <rect width="24" height="24" fill="white" transform="translate(24) rotate(90)"/>
-                  </clipPath>
-                </defs>
-              </svg>
+              <Image
+                src="/assets/images/arrow-left.png"
+                alt="Previous page"
+                width={24}
+                height={24}
+                className="w-6 h-6"
+              />
             </button>
 
             {/* Page numbers */}
             <div className="flex items-center gap-6 text-[18px] font-normal">
-              {Array.from({ length: pageCount }, (_, i) => i + 1).map((num, idx) => (
+              {Array.from({ length: filteredPageCount }, (_, i) => i + 1).map((num, idx) => (
                 <button
                   key={num}
                   type="button"
@@ -280,26 +713,20 @@ export default function Insights({ page }) {
               type="button"
               aria-label="Next page"
               onClick={goNext}
-              disabled={pageIndex >= pageCount - 1}
-              className={`rotate-180 ${
-                pageIndex >= pageCount - 1 ? "opacity-40 cursor-not-allowed" : ""
-              }`}
+              disabled={pageIndex >= filteredPageCount - 1}
+              className={`transition-opacity ${pageIndex >= filteredPageCount - 1 ? "opacity-30 cursor-not-allowed grayscale" : "hover:opacity-80"}`}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <path
-                  d="M-0.162483 11.5108L11.8267 23.5L13.1332 22.1917L3.37436 12.4347H26.0029V10.5869H0.761427L-0.162483 11.5108ZM2.62549 8.7391H5.24022L13.1711 0.806466L11.8646 -0.5L2.62549 8.7391Z"
-                  fill="#979797"
-                />
-              </svg>
+              <Image
+                src="/assets/images/arrow-right.png"
+                alt="Next page"
+                width={24}
+                height={24}
+                className="w-6 h-6"
+              />
             </button>
           </div>
         </section>
+        )}
 
         {/* ===== CTA Section (with background) ===== */}
         <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">

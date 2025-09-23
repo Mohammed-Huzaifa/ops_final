@@ -2,20 +2,13 @@
 
 import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import ContactModal from "./ContactModal";
 
 /** Centered, shared mega panel — one box for all menus (desktop) */
 const PANEL_W = 2288;
 const PANEL_H = 500;
 
-/** Default suggestions for the search panel */
-const DEFAULT_SUGGESTIONS = [
-  "Gen AI",
-  "Agentic AI",
-  "AI for Business",
-  "Demystifying AI/Agentic",
-];
 
 /** Helpers */
 function splitIntoCols(items = [], cols = 3, rowsPerCol = 5) {
@@ -37,7 +30,8 @@ export default function Header({ data }) {
   const { logo, menu, button, ctaText, url } = (data && data.fields) || {};
 
   const pathname = usePathname();
-  // ❷ update helper to accept locale and build localized hrefs
+  const router = useRouter();
+  
   // Unified href builder (no locale segments). Handles external urls, relative urls, and slugs.
   const hrefFor = (label, f = {}) => {
     const ll = (label || "").trim().toLowerCase();
@@ -137,16 +131,20 @@ export default function Header({ data }) {
     };
   }, [isSearchOpen]);
 
-  // hydrate history from localStorage
+  // hydrate history from localStorage (max 4 items)
   useEffect(() => {
     try {
       const raw = localStorage.getItem("og:searchHistory");
-      if (raw) setHistory(JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setHistory(Array.isArray(parsed) ? parsed.slice(0, 4) : []);
+      }
     } catch {}
   }, []);
+  
   useEffect(() => {
     try {
-      localStorage.setItem("og:searchHistory", JSON.stringify(history));
+      localStorage.setItem("og:searchHistory", JSON.stringify(history.slice(0, 4)));
     } catch {}
   }, [history]);
 
@@ -159,16 +157,39 @@ export default function Header({ data }) {
     const t = term.trim();
     if (!t) return;
     setHistory((prev) => {
-      const next = [
-        t,
-        ...prev.filter((x) => x.toLowerCase() !== t.toLowerCase()),
-      ].slice(0, 8);
+      const next = [t, ...prev.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 4);
       return next;
     });
   };
+
+  const handleSearchSubmit = (searchTerm) => {
+    const term = searchTerm.trim();
+    if (!term) return;
+    
+    addToHistory(term);
+    setIsSearchOpen(false);
+    setQuery("");
+    
+    // Navigate to insights with search query
+    const params = new URLSearchParams();
+    params.set('q', term);
+    router.push(`/insights?${params.toString()}`);
+  };
+
+  const handlePopularSearchClick = (label) => {
+    if (!label) return;
+    
+    setIsSearchOpen(false);
+    
+    // Navigate to insights with tag filter using the label directly
+    const params = new URLSearchParams();
+    params.set('tag', label);
+    router.push(`/insights?${params.toString()}`);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    addToHistory(query);
+    handleSearchSubmit(query);
   };
 
   const clearQuery = () => setQuery("");
@@ -428,130 +449,114 @@ export default function Header({ data }) {
     rounded-none border-0
     bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
   "
-            style={{
-              width: "100vw",
-              height: `${PANEL_H}px`,
-              top: `${headerH}px`,
-              // remove maxWidth
-              // maxWidth: "calc(100vw - 64px)",
-            }}
-            role="dialog"
-            aria-label="Search"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setIsSearchOpen(false);
-            }}
-          >
-            <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
-              {/* search input */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const t = (query || "").trim();
-                  if (t) addToHistory(t);
-                }}
-              >
-                <div className="relative mx-auto w-full max-w-[560px]">
-                  <input
-                    ref={searchInputRef}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search content"
-                    className="
-              w-full h-[38px] border pr-4 rounded-full
+  style={{
+    width: '100vw',
+    height: `${PANEL_H}px`,
+    top: `${headerH}px`,
+    // remove maxWidth
+    // maxWidth: "calc(100vw - 64px)",
+  }}
+
+    role="dialog"
+    aria-label="Search"
+    onKeyDown={(e) => {
+      if (e.key === "Escape") setIsSearchOpen(false);
+    }}
+  >
+    <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
+      {/* search input */}
+      <form onSubmit={handleSubmit}>
+        <div className="relative mx-auto w-full max-w-[560px]">
+          <input
+            ref={searchInputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search content"
+            className="
+              w-full h-[38px] pl-10 pr-4 rounded-full
               bg-white/10 text-white placeholder:text-white/55
               outline-none ring-1 ring-white/10 focus:ring-white/20
               [font-family:'Test_Söhne',sans-serif] text-[14px]
             "
-                  />
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80">
-                    <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
-                      <path
-                        d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
-                        stroke="#fff"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </span>
-                </div>
-              </form>
+          />
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80">
+            <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
+              <path
+                d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
+                stroke="#fff"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+      </form>
 
-              {/* label */}
-              <div className="mx-auto w-full max-w-[560px] text-white/55 text-[11px] tracking-[0.12em] uppercase px-1">
-                SEARCH RESULTS
-              </div>
+      {/* Popular search (chips sourced from Contentful "Popular search" item) */}
+      {popularSearchLinks.length > 0 && (
+        <div className="mx-auto w-full max-w-[560px] flex items-center gap-2 flex-wrap">
+          <span className="text-white/55 text-[11px] tracking-[0.12em] uppercase">
+            Popular search
+          </span>
 
-              {/* Popular search (chips sourced from Contentful “Popular search” item) */}
-              {popularSearchLinks.length > 0 && (
-                <div className="mx-auto w-full max-w-[560px] flex items-center gap-2 flex-wrap">
-                  <span className="text-white/55 text-[11px] tracking-[0.12em] uppercase">
-                    Popular search
-                  </span>
-
-                  {popularSearchLinks.map((l, i) => {
-                    const lf = l?.fields || {};
-                    const label =
-                      lf.heading || lf.internalTitle || lf.title || ""; // be forgiving about the field name
-                    if (!label) return null;
-                    return (
-                      <button
-                        key={`${label}-${i}`}
-                        type="button"
-                        onClick={() => {
-                          setQuery(label);
-                          addToHistory(label);
-                        }}
-                        className="
+          {popularSearchLinks.map((l, i) => {
+            const lf = l?.fields || {};
+            const label =
+              lf.heading || lf.internalTitle || lf.title || ""; // be forgiving about the field name
+            if (!label) return null;
+            return (
+              <button
+                key={`${label}-${i}`}
+                type="button"
+                onClick={() => handlePopularSearchClick(label)}
+                className="
                   h-[26px] px-3 rounded-full
                   bg-white/10 hover:bg-white/15
                   text-white/85 text-[12px]
                   transition
                 "
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-              {/* recent/history (fallback to DEFAULT_SUGGESTIONS) */}
-              <div className="mx-auto w-full max-w-[560px]">
-                {(history.length ? history : DEFAULT_SUGGESTIONS)
-                  .slice(0, 4)
-                  .map((term, i) => (
-                    <button
-                      key={`${term}-${i}`}
-                      type="button"
-                      onClick={() => {
-                        setQuery(term);
-                        addToHistory(term);
-                      }}
-                      className="group flex items-center gap-3 py-1.5 text-white/85 hover:text-white [font-family:'Test_Söhne',sans-serif] text-[14px]"
-                    >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 19 19"
-                        fill="none"
-                        className="opacity-70 group-hover:opacity-100"
-                      >
-                        <path
-                          d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <span>{term}</span>
-                    </button>
-                  ))}
-              </div>
-            </div>
-          </div>
-        )}
+      {/* recent search history (max 4 items) */}
+      {history.length > 0 && (
+        <div className="mx-auto w-full max-w-[560px]">
+          {history.slice(0, 4).map((term, i) => (
+            <button
+              key={`${term}-${i}`}
+              type="button"
+              onClick={() => handleSearchSubmit(term)}
+              className="group flex items-center gap-3 py-1.5 text-white/85 hover:text-white [font-family:'Test_Söhne',sans-serif] text-[14px]"
+            >
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 19 19"
+                fill="none"
+                className="opacity-70 group-hover:opacity-100"
+              >
+                <path
+                  d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>{term}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+)}
 
         {/* CENTERED DESKTOP MEGA PANEL — menus (hidden while search is open) */}
         {isOpen && !isSearchOpen && (links?.length || 0) > 0 && (
