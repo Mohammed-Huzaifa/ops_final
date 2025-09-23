@@ -10,7 +10,7 @@ export default async function GenAI() {
 
     const genAIRes = await client.getEntries({ content_type: 'genAiPage', include: 3 })
 
-    console.log("GEN AI", genAIRes.items[0].fields)
+    console.log("GEN AI", genAIRes.items?.[0]?.fields)
 
     return (
         <GenAIPage currentData={genAIRes.items[0].fields} />

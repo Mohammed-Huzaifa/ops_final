@@ -20,7 +20,7 @@ export default async function IndustryPage({ params }) {
 
   const industriesRes = await client.getEntries(query);
 
-  console.log('INDUSTRIES PAGE tagId:', tagId, 'found:', industriesRes.items[0].fields.sections[0] || 0);
+  console.log('INDUSTRIES PAGE tagId:', tagId, 'found:', industriesRes.items?.[0]?.fields?.sections?.[0] || 0);
 
   if (!industriesRes.items?.length) {
     // Helpful debug: try the `[in]` form and log both
