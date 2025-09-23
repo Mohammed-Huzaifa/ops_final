@@ -14,10 +14,10 @@ export default function KeyFeaturesSection({ currentData }) {
             const scrollY = window.scrollY + window.innerHeight / 2
 
             const relativeY = scrollY - sectionTop - 100
-            const itemHeight = sectionHeight / currentData.fields.childItems.length
+            const itemHeight = sectionHeight / currentData.fields.childitem.length
             const index = Math.min(
                 Math.floor(relativeY / itemHeight),
-                currentData.fields.childItems.length - 1
+                currentData.fields.childitem.length - 1
             )
 
             if (index !== activeIndex) {
@@ -33,7 +33,7 @@ export default function KeyFeaturesSection({ currentData }) {
         <section
             id="benefits-scroll-section"
             className="text-black  bg-white px-8 relative"
-            style={{ height: `${currentData.fields.childItems.length * 100}vh` }}
+            style={{ height: `${currentData.fields.childitem.length * 100}vh` }}
         >
             {/* sticky viewport */}
             <div
@@ -66,7 +66,7 @@ export default function KeyFeaturesSection({ currentData }) {
 
                     {/* RIGHT */}
                     <div className="w-[60%] max-lg:w-full flex h-full flex-col justify-center">
-                        {currentData.fields.childItems.map((item, index) => {
+                        {currentData.fields.childitem.map((item, index) => {
                             const isActive = index === activeIndex
                             return (
                                 <motion.div

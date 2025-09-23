@@ -163,7 +163,7 @@ export default function AcceleratorMobile({ data }) {
                     </h4>
 
                     <div
-                      className="text-[16px] leading-[22px] font-light text-white/90"
+                      className="text-[14px] font-[500] leading-[22px]  text-white/90"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {rich(item.description)}
@@ -171,7 +171,7 @@ export default function AcceleratorMobile({ data }) {
 
                     {item.bulletLabel && (
                       <h5
-                        className="text-[16px] leading-[22px] font-light text-white/90"
+                        className="text-[14px] leading-[22px] font-[500] text-white/90"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
                         {item.bulletLabel}
@@ -180,7 +180,7 @@ export default function AcceleratorMobile({ data }) {
 
                     {maxPairs > 0 && (
                       <ul
-                        className="list-disc list-outside pl-5 space-y-2 text-[16px] leading-[22px] font-light text-white/90"
+                        className="list-disc list-outside pl-5 pb-4 space-y-2 text-[14px] leading-[16px] font-[500] text-white/90"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
                         {Array.from({ length: maxPairs }).map((_, bi) => {

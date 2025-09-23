@@ -2,11 +2,13 @@
 
 import Image from "next/image"
 import React, { useRef } from "react"
+import CtaSection from "../Home02/CtaSection"
+import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile"
+
 
 export default function AboutUsPage({
     currentData
 }) {
-
     const scrollRef = useRef(null);
 
     const nudge = (dir) => {
@@ -277,6 +279,14 @@ export default function AboutUsPage({
                             </p>
                         </div>
                     </div>
+                </div>
+            </section>
+            <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+                <div className="hidden md:block">
+                <CtaSection data={currentData.ctaSection?.fields} />
+                </div>
+                <div className="block md:hidden">
+                <CtaSectionMobile data={currentData.ctaSection?.fields} />
                 </div>
             </section>
         </div>

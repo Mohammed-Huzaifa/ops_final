@@ -6,6 +6,8 @@ import HorizontalCardRail from "../Shared/HorizontalCardRail"
 import StickyCards from "../Shared/StickyCards"
 import StickyCardsMobile from "../Shared/StickyCardsMobile"
 import HorizontalCardRailMobile from "../Shared/HorizontalCardRailMobile"
+import CtaSection from "../Home02/CtaSection"
+import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile"
 
 export default function GenAIPage({
     currentData
@@ -187,6 +189,14 @@ export default function GenAIPage({
                             />
                         ))}
                     </div>
+                </div>
+            </section>
+            <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+                <div className="hidden md:block">
+                <CtaSection data={currentData.ctaSection?.fields} />
+                </div>
+                <div className="block md:hidden">
+                <CtaSectionMobile data={currentData.ctaSection?.fields} />
                 </div>
             </section>
         </div>

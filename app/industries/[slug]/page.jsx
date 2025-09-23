@@ -1,8 +1,11 @@
 import Industries from '../../../components/Industries/Industries';
 import { getContentfulClient } from '../../../lib/contentful';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0; // disable ISR to avoid caching headers variation
+
 export default async function IndustryPage({ params }) {
-  const { slug } = await params;
+  const { slug } = params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
   console.log("INDUSTRY PAGE slug:", slug, tagId)
 
