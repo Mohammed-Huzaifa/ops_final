@@ -1,6 +1,5 @@
 import Solutions from "../../../components/Solutions/Solutions";
 import { getContentfulClient } from "../../../lib/contentful";
-import { getPageData } from "../../../lib/getPageData";
 
 export default async function SolutionPage({ params }) {
   const { slug } = await params;
