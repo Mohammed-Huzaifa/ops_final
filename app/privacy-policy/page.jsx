@@ -1,6 +1,5 @@
 import PrivacyPolicy from '../../components/PrivacyPolicy/PrivacyPolicy';
 import { getContentfulClient } from '../../lib/contentful';
-import { getPageData } from '../../lib/getPageData'
 
 export default async function PrivacyPolicyPage({ params }) {
   const { locale, slug } = await params;
