@@ -31,7 +31,7 @@ export default function Hero({
       <div
         className={`relative z-10 flex flex-col justify-center items-start text-left ${textColor}
                     w-full max-w-[1184px] mx-auto
-                    pl-6 sm:pl-10 md:pl-16 lg:pl-24 xl:pl-[84px] pr-6 ml-24`}
+                    pl-6 sm:pl-10 md:pl-16 lg:pl-24 xl:pl-[84px] pr-6 ml-0 xl:ml-24`}
       >
         {/* Heading with manual <br/> from Contentful */}
         {headingLine1 && (

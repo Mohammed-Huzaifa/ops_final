@@ -1,3 +1,4 @@
+// components/HomeShared/SolutionTrusted.jsx
 "use client";
 
 import React from "react";
@@ -14,14 +15,14 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
     (solutionsSectionData?.cards || []).map((c) => ({
       label: c?.fields?.label || "",
       image: c?.fields?.image?.fields?.file?.url ? `https:${c.fields.image.fields.file.url}` : "",
-      url: c?.fields?.url || "",
+      // NEW: Contentful "link" field, fallback to legacy "url"
+      url: (c?.fields?.link || c?.fields?.url || "").trim(),
     })) ?? [];
 
   const headingHtml = headingRaw.replace(/(world[Ã¢â‚¬â„¢']s)\s+/i, "$1<wbr/> ");
 
   const CARD_W = 424;
   const GAP = 22;
-  const PEEK = 300;
   const VISIBLE = 3;
 
   const [index, setIndex] = React.useState(0);
@@ -31,8 +32,7 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
   const goNext = () => setIndex((i) => clamp(i + 1));
   const offset = -(index * (CARD_W + GAP));
 
-  // drag + wheel support
-  const grabbingRef = React.useRef(false);
+  // gesture helpers (drag + click-cancel on swipe)
   const gestureRef = React.useRef({ startX: 0, swiped: false });
   const lastWheelRef = React.useRef(0);
 
@@ -40,12 +40,9 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
     "touches" in e ? (e.touches[0]?.clientX ?? 0) : e.clientX ?? 0;
 
   const onPointerDown = (e) => {
-    grabbingRef.current = true;
     gestureRef.current = { startX: getClientX(e), swiped: false };
   };
-
   const onPointerMove = (e) => {
-    if (!grabbingRef.current) return;
     const dx = getClientX(e) - gestureRef.current.startX;
     if (!gestureRef.current.swiped && Math.abs(dx) > 40) {
       if (dx < 0) goNext();
@@ -53,28 +50,26 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       gestureRef.current.swiped = true;
     }
   };
-
-  const endDrag = () => {
-    grabbingRef.current = false;
-  };
-
   const onClickCapture = (e) => {
     if (gestureRef.current.swiped) {
-      e.preventDefault();
+      e.preventDefault(); // cancel link if it was a swipe
       e.stopPropagation();
       gestureRef.current.swiped = false;
     }
   };
 
+  // Only act on horizontal wheel; let vertical scroll pass through
   const onWheel = (e) => {
     const now = Date.now();
-    if (now - lastWheelRef.current < 250) return;
-    lastWheelRef.current = now;
+    if (now - lastWheelRef.current < 180) return;
+    const ax = Math.abs(e.deltaX);
+    const ay = Math.abs(e.deltaY);
+    if (ax <= ay) return; // vertical dominates: do nothing
 
-    const magX = Math.abs(e.deltaX);
-    const magY = Math.abs(e.deltaY);
-    const forward = magX >= magY ? e.deltaX > 0 : e.deltaY > 0;
-    if (forward) goNext();
+    lastWheelRef.current = now;
+    e.preventDefault?.();
+
+    if (e.deltaX > 0) goNext();
     else goPrev();
   };
 
@@ -86,13 +81,11 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       href: e?.fields?.ctaLink || "#",
       alt: e?.fields?.internalTitle || "Brand",
     })) ?? [];
-
   const loopLogos = [...logos, ...logos];
 
-  // Add overflow hidden to document body to prevent page scrolling
   React.useEffect(() => {
     const originalOverflow = document.body.style.overflowX;
-    document.body.style.overflowX = 'hidden';
+    document.body.style.overflowX = "hidden";
     return () => {
       document.body.style.overflowX = originalOverflow;
     };
@@ -108,96 +101,72 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
 
-        {/* Carousel - Original structure with viewport width */}
+        {/* Carousel (single visible row: hover + drag + click all work) */}
         <div className="relative" style={{ paddingTop: "60px", paddingBottom: "60px" }}>
-          {/* Outer wrapper extends to viewport width */}
-          <div className="w-[100vw] relative">
-            {/* Inner track allows flow outside */}
-            <div
-              className="w-full select-none cursor-grab active:cursor-grabbing overflow-visible"
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={endDrag}
-              onPointerLeave={endDrag}
-              onTouchStart={onPointerDown}
-              onTouchMove={onPointerMove}
-              onTouchEnd={endDrag}
-              onWheel={onWheel}
-              onClickCapture={onClickCapture}
-            >
-              <motion.div
-                className="flex"
-                style={{ gap: GAP }}
-                animate={{ x: offset }}
-                transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
-              >
-                {cards.map((card, i) => (
-                  <div
-                    key={`${card.label}-${i}-spacer`}
-                    className="shrink-0"
-                    style={{ width: CARD_W, height: CARD_W }}
-                  />
-                ))}
-              </motion.div>
-            </div>
-          </div>
-
-          {/* Visible cards overlay */}
           <div
-            className="absolute inset-0 pointer-events-none overflow-visible"
-            style={{ paddingTop: "60px", paddingBottom: "60px" }}
+            className="w-[100vw] relative select-none"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onClickCapture={onClickCapture}
+            onWheel={onWheel}
           >
-            <div className="relative w-full h-full overflow-visible">
-              <motion.div
-                className="flex relative"
-                style={{ gap: GAP }}
-                animate={{ x: offset }}
-                transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
-              >
-                {cards.map((card, i) => (
-                  <div
-                    key={`${card.label}-${i}`}
-                    className="group relative shrink-0 overflow-visible bg-black/5 pointer-events-auto transform-gpu will-change-transform transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] rounded-[24px] hover:scale-105 hover:z-50 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.5)]"
-                    style={{ width: CARD_W, height: CARD_W, fontFamily: "TestSohne, sans-serif" }}
-                  >
-                    <div className="absolute inset-0 rounded-[24px] overflow-hidden">
-                      {card.image ? (
-                        <Image
-                          src={card.image}
-                          alt={card.label || `industry-${i}`}
-                          fill
-                          sizes={`${CARD_W}px`}
-                          className="object-cover transition-none"
-                          draggable={false}
-                          onDragStart={(e) => e.preventDefault()}
-                        />
-                      ) : (
-                        <div className="absolute inset-0 bg-gray-100" />
-                      )}
-                    </div>
-
-                    <div className="absolute bottom-4 right-5 z-10">
-                      <span className="text-white text-[24px] leading-[30px] font-normal drop-shadow-lg">
-                        {card.label}
-                      </span>
-                    </div>
-
-                    {card.url ? (
-                      <a
-                        href={card.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="absolute inset-0 z-20"
-                        aria-label={card.label || `Open ${i + 1}`}
+            <motion.div
+              className="flex"
+              style={{ gap: GAP }}
+              animate={{ x: offset }}
+              transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
+              drag="x"
+              dragElastic={0.06}
+              dragMomentum={false}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -40) goNext();
+                else if (info.offset.x > 40) goPrev();
+              }}
+            >
+              {cards.map((card, i) => (
+                <div
+                  key={`${card.label}-${i}`}
+                  className="group relative shrink-0 overflow-visible bg-black/5 transform-gpu will-change-transform transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] rounded-[24px] hover:scale-105 hover:z-50 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.5)]"
+                  style={{ width: CARD_W, height: CARD_W, fontFamily: "TestSohne, sans-serif" }}
+                >
+                  <div className="absolute inset-0 rounded-[24px] overflow-hidden">
+                    {card.image ? (
+                      <Image
+                        src={card.image}
+                        alt={card.label || `industry-${i}`}
+                        fill
+                        sizes={`${CARD_W}px`}
+                        className="object-cover transition-none"
+                        draggable={false}
+                        onDragStart={(e) => e.preventDefault()}
                       />
-                    ) : null}
+                    ) : (
+                      <div className="absolute inset-0 bg-gray-100" />
+                    )}
                   </div>
-                ))}
-              </motion.div>
-            </div>
+
+                  <div className="absolute bottom-4 right-5 z-10">
+                    <span className="text-white text-[24px] leading-[30px] font-normal drop-shadow-lg">
+                      {card.label}
+                    </span>
+                  </div>
+
+                  {/* Clickable overlay with new Link field */}
+                  {card.url ? (
+                    <a
+                      href={card.url}
+                      target={/^https?:\/\//i.test(card.url) ? "_blank" : undefined}
+                      rel={/^https?:\/\//i.test(card.url) ? "noopener noreferrer" : undefined}
+                      className="absolute inset-0 z-20"
+                      aria-label={card.label || `Open ${i + 1}`}
+                    />
+                  ) : null}
+                </div>
+              ))}
+            </motion.div>
           </div>
 
-          {/* arrows */}
+          {/* arrows (unchanged) */}
           <div className="mt-6 pl-4 flex items-center gap-3" style={{ marginTop: "36px" }}>
             <button
               type="button"
@@ -261,17 +230,12 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
           <div className="relative mt-10 overflow-x-hidden">
             <div
               className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 z-10"
-              style={{
-                background: "linear-gradient(to right, rgba(255,255,255,1), rgba(255,255,255,0))",
-              }}
+              style={{ background: "linear-gradient(to right, rgba(255,255,255,1), rgba(255,255,255,0))" }}
             />
             <div
               className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 z-10"
-              style={{
-                background: "linear-gradient(to left, rgba(255,255,255,1), rgba(255,255,255,0))",
-              }}
+              style={{ background: "linear-gradient(to left, rgba(255,255,255,1), rgba(255,255,255,0))" }}
             />
-
             <div className="overflow-hidden w-full max-w-screen">
               <div className="marquee flex items-center gap-20 hover:paused">
                 {loopLogos.map((logo, i) => (
@@ -302,27 +266,12 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       </div>
 
       <style jsx>{`
-        @keyframes marqueeX {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
-        }
-        .marquee {
-          width: max-content;
-          animation: marqueeX 30s linear infinite;
-        }
-        .marquee:hover {
-          animation-play-state: paused;
-        }
-
-        /* Default logos to B/W; reveal color on hover/focus */
-        .marquee :global(.logo-img) {
-          filter: grayscale(1) saturate(0);
-          transition: filter 200ms ease;
-        }
+        @keyframes marqueeX { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .marquee { width: max-content; animation: marqueeX 30s linear infinite; }
+        .marquee:hover { animation-play-state: paused; }
+        .marquee :global(.logo-img) { filter: grayscale(1) saturate(0); transition: filter 200ms ease; }
         .marquee .group:hover :global(.logo-img),
-        .marquee .group:focus-visible :global(.logo-img) {
-          filter: none;
-        }
+        .marquee .group:focus-visible :global(.logo-img) { filter: none; }
       `}</style>
     </>
   );

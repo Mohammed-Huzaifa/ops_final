@@ -37,20 +37,34 @@ export default function Header({ data }) {
   const { logo, menu, button, ctaText, url } = (data && data.fields) || {};
 
   const pathname = usePathname();
-  const locale = (pathname?.split("/")[1] || "en");
+// ❷ update helper to accept locale and build localized hrefs
+  // Unified href builder (no locale segments). Handles external urls, relative urls, and slugs.
+const hrefFor = (label, f = {}) => {
+  const ll = (label || "").trim().toLowerCase();
+  const url = f?.url || f?.href || "";
+  const slug = f?.slug || f?.pageSlug || f?.path || "";
+  if (url) {
+    // Absolute external
+    if (/^https?:\/\//.test(url)) return url;
+    // Relative provided
+    return url.startsWith("/") ? url : `/${url}`;
+  }
+  // Section path inference (Solutions, AI, Industries, Partners)
+  const section =
+    ll.includes("solution") ? "solutions" :
+    ll === "ai"              ? "ai" :
+    ll.includes("industr")   ? "industries" :
+    ll.includes("partner")   ? "partners" :
+    ll;
+  if (slug) return `/${section}/${slug}`;
 
-  // ❷ update helper to accept locale and build localized hrefs
-  const hrefFor = (label, f = {}, loc = "en") => {
-    const ll = (label || "").trim().toLowerCase();
-    const base = `/${loc}`;
-    if (f.url) {
-      if (/^https?:\/\//.test(f.url)) return f.url;              // external
-      return f.url.startsWith("/") ? `${base}${f.url}` : `${base}/${f.url}`;
-    }
-    return ll === "insights" ? `${base}/insights`
-         : ll === "about"    ? `${base}/about`
-         : "#";
-  };
+  // Top-level pages
+  if (ll === "insights") return "/insights";
+  if (ll === "about")    return "/about-us";
+  if (ll === "contact")  return "/contact";
+
+  return "#";
+};
 
 
 
@@ -101,9 +115,9 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
   useEffect(() => {
     if (!isSearchOpen) return;
     const onDocClick = (e) => {
-      if (searchPanelRef.current && !searchPanelRef.current.contains(e.target)) {
-        setIsSearchOpen(false);
-      }
+      if (searchPanelRef.current && searchPanelRef.current.contains(e.target)) return;
+      if (e.target && e.target.closest && e.target.closest("[data-search-toggle]")) return;
+      setIsSearchOpen(false);
     };
     const onKey = (e) => {
       if (e.key === "Escape") setIsSearchOpen(false);
@@ -177,27 +191,28 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
           ref={headerRef}
           className="
             fixed inset-x-0 top-0 z-[100]
-            h-[135px] px-4 md:px-8 xl:px-[184px]
-            flex items-center justify-between
+            h-[135px] px-0 md:px-8 xl:px-[184px]
+            grid grid-cols-[1fr_auto_1fr] items-center gap-x-6 md:gap-x-8 lg:gap-x-10
             bg-[#0A0A0A]/30 backdrop-blur-lg
           "
         >
+          
           {/* LEFT — logo */}
-          {/* LEFT — logo */}
-<div className="flex items-center shrink-0 mr-4">
-  {logo?.fields?.file?.url && (
-    <img
-      src={`https:${logo.fields.file.url}`}
-      alt="OpsGuru"
-      className="w-auto h-[24px] sm:h-[26px] md:h-[28px] lg:h-[32px] xl:h-[36px]"
-    />
-  )}
-</div>
-
+          <div className="flex items-center shrink-0 justify-self-start min-w-[180px] md:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px]">
+            {logo?.fields?.file?.url && (
+              <Link href="/" aria-label="Home">
+              <img
+                src={`https:${logo.fields.file.url}`}
+                alt="OpsGuru"
+                className="block w-auto h-[32px] md:h-[34px] lg:h-[36px] xl:h-[38px] 2xl:h-[40px] select-none"
+                draggable="false"
+              />
+            </Link>
+            )}
+          </div>
 
           {/* CENTER — DESKTOP nav */}
-          {/* CENTER — DESKTOP nav */}
-          <nav className="hidden md:flex items-center gap-2 text-white">
+          <nav className="hidden md:flex items-center justify-self-center gap-2 text-white">
   {(menu || []).map((item, i) => {
     const f = item?.fields || {};
     const label = (f.heading || "").trim();
@@ -214,7 +229,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
       return (
         <div key={i} className="relative group/nav">
           <Link
-            href={hrefFor(label, f, locale)}
+            href={hrefFor(label, f)}
             className="
               relative inline-flex items-center justify-center
               h-[53px] min-w-[138px] px-5 gap-2 rounded-[12px]
@@ -297,10 +312,10 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
 
 
           {/* RIGHT — DESKTOP: search + contact */}
-          <div className="hidden md:flex items-center justify-end gap-6">
+          <div className="hidden md:flex items-center justify-end gap-6 justify-self-end min-w-[180px] md:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px]">
             <button
               type="button"
-              aria-label="Open search"
+              aria-label="Open search" data-search-toggle
               onClick={() => {
                 setIsSearchOpen((v) => !v); // toggle open/close
                 setIsOpen(false);
@@ -319,41 +334,41 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
             </button>
 
             <Link
-  href={url || "#"}
-  aria-label={ctaText || "Contact"}
-  className="
-    group relative inline-flex
-    h-[50px] w-[250px] items-center justify-center
-    rounded-[32px]
-    transition-[transform,opacity,border-color]
-    hover:opacity-150 active:scale-95
-    border-[0.5px] border-white bg-transparent
-  "
-  style={{ fontFamily: "TestSohne, sans-serif" }}
->
-  {/* soft gradient wash */}
-  <span
-    className="pointer-events-none absolute inset-0 rounded-[32px]"
-    style={{
-      background:
-        "linear-gradient(137deg, rgba(89,179,228,1) 100%, rgba(18,15,63,1) 100%)",
-      opacity: 0.10,
-    }}
-  />
-  <span className="relative text-white tracking-[1px] text-[16px]">
-    {ctaText || "CONTACT"}
-  </span>
-</Link>
+              href={url || "#"}
+              aria-label={ctaText || "Contact"}
+              className="
+                group relative inline-flex
+                h-[50px] w-[250px] items-center justify-center
+                rounded-[32px]
+                transition-[transform,opacity,border-color]
+                hover:opacity-150 active:scale-95
+                border-[0.5px] border-white bg-transparent
+              "
+              style={{ fontFamily: "TestSohne, sans-serif" }}
+            >
+              {/* soft gradient wash */}
+              <span
+                className="pointer-events-none absolute inset-0 rounded-[32px]"
+                style={{
+                  background:
+                    "linear-gradient(137deg, rgba(89,179,228,1) 100%, rgba(18,15,63,1) 100%)",
+                  opacity: 0.10,
+                }}
+              />
+              <span className="relative text-white tracking-[1px] text-[16px]">
+                {ctaText || "CONTACT"}
+              </span>
+            </Link>
 
           </div>
 
           {/* MOBILE: hamburger */}
-          <div className="md:hidden flex items-center gap-3">
+          <div className="md:hidden flex items-center gap-3 justify-self-end pr-2">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
-              className="h-9 w-9 flex items-center justify-center rounded-xl bg-[#1E1E1E] text-white/90"
+              className="h-9 w-9 flex items-center justify-center text-white/90"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                 <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
@@ -618,7 +633,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                           return (
                             <Link
                               key={i}
-                              href={lf.url || "#"}
+                              href={hrefFor((typeof sectionLabel !== "undefined" ? sectionLabel : label), lf)}
                               className="w-[297px] h-[52px] rounded-md flex items-center justify-center"
                             >
                               {iconUrl ? (
@@ -664,7 +679,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                           return (
                             <Link
                               key={j}
-                              href={lf.url || "#"}
+                              href={hrefFor((typeof sectionLabel !== "undefined" ? sectionLabel : label), lf)}
                               className="text-white/90 hover:text-white text-[16px] leading-[30px] [font-family:'Test_Söhne',sans-serif]"
                             >
                               {lf.heading || "—"}
@@ -710,7 +725,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                   return (
                     <Link
                       key={i}
-                      href={lf.url || "#"}
+                      href={hrefFor((typeof sectionLabel !== "undefined" ? sectionLabel : label), lf)}
                       className={`${i > 0 ? "relative md:pl-10" : ""} group/item block`}
                     >
                       {/* short, brighter divider between columns */}
@@ -758,16 +773,16 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
         {/* ===== MOBILE DRAWER (dark) ===== */}
 {mobileOpen && (
   <div className="md:hidden fixed inset-0 z-[9999] bg-black/40">
-    <div className="absolute inset-x-2 top-2 bottom-2 rounded-[28px] bg-[#0A0A0A] text-white overflow-hidden flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+    <div className="absolute inset-0 rounded-none bg-[#0A0A0A] text-white overflow-hidden flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
       {/* Top bar */}
       <div className="flex items-center justify-between px-5 pt-4 pb-2">
         <div className="flex items-center gap-2">
           {logo?.fields?.file?.url ? (
-            <img
+            <Link href="/" aria-label="Home"><img
             src={`https:${logo.fields.file.url}`}
             alt="OpsGuru"
             className="h-[30px] w-auto grayscale brightness-0 invert"
-          />
+          /></Link>
           ) : (
             <span className="text-[16px] font-semibold" style={{ fontFamily: "TestSohne, sans-serif" }}>
               opsguru
@@ -779,16 +794,14 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
           onClick={() => setMobileOpen(false)}
           className="h-9 w-9 flex items-center justify-center text-white/90"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M17.8852 0.73046L19.3674 2.21263L11.2141 10.3659L19.3674 18.5178L17.8852 20L9.73193 11.8481L1.58001 20L0.0978443 18.5178L17.8852 0.73046ZM1.57592 0.730461L7.4691 6.62228L5.98693 8.10581L0.0937492 2.21263L1.57592 0.730461Z" fill="white"/></svg>
         </button>
       </div>
 
       {/* Scrollable content */}
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[340px] px-1 pt-6 pb-2 space-y-8 mt-20">
-          {(menu || []).map((item, idx) => {
+          {((menu || []).filter(m => ((m?.fields?.heading || m?.label || "").trim().toLowerCase() !== "popular search"))).map((item, idx) => {
             const f = item?.fields || {};
             const sectionLabel = (f.heading || "").trim();
             const lks = f.links || [];
@@ -806,7 +819,8 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
               <div key={idx}>
                 {isNonDropdown ? (
                   <Link
-                    href={f.url || lks?.[0]?.fields?.url || "#"}
+                    href={hrefFor((typeof sectionLabel !== "undefined" ? sectionLabel : label), f)}
+                    onClick={() => setMobileOpen(false)}
                     className="block text-white/90 pl-2 pr-1 py-2"
                     style={{ fontFamily: "TestSohne, sans-serif" }}
                   >
@@ -861,7 +875,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                                 lf.logo?.fields?.file?.url ||
                                 "";
                               return (
-                                <Link key={i} href={lf.url || "#"} className="flex items-center gap-3 py-[10px] pl-[1px]">
+                                <Link key={i} href={hrefFor((typeof sectionLabel !== "undefined" ? sectionLabel : label), lf)} onClick={() => setMobileOpen(false)} className="flex items-center gap-3 py-[10px] pl-[1px]">
                                   {iconUrl ? (
                                     <img
                                       src={`https:${iconUrl}`}
@@ -889,7 +903,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                               return (
                                 <Link
                                   key={i}
-                                  href={lf.url || "#"}
+                                  href={hrefFor((typeof sectionLabel !== "undefined" ? sectionLabel : label), lf)}
                                   className="text-[14px] leading-[20px] text-white/85"
                                   style={{ fontFamily: "TestSohne, sans-serif" }}
                                 >
@@ -913,7 +927,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                                   lf.logo?.fields?.file?.url
                                   || "";
                                 return (
-                                  <Link key={i} href={lf.url || "#"} className="flex items-center">
+                                  <Link key={i} href={hrefFor((typeof sectionLabel !== "undefined" ? sectionLabel : label), lf)} onClick={() => setMobileOpen(false)} className="flex items-center">
                                     {iconUrl ? (
                                       <img
                                         src={`https:${iconUrl}`}
@@ -933,7 +947,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
                               return (
                                 <Link
                                   key={i}
-                                  href={lf.url || "#"}
+                                  href={hrefFor((typeof sectionLabel !== "undefined" ? sectionLabel : label), lf)}
                                   className="text-[14px] text-white/90"
                                   style={{ fontFamily: "TestSohne, sans-serif" }}
                                 >
