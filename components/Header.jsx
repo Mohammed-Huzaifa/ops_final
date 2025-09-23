@@ -2,20 +2,13 @@
 
 import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 
 /** Centered, shared mega panel — one box for all menus (desktop) */
 const PANEL_W = 2288;
 const PANEL_H = 500;
 
-/** Default suggestions for the search panel */
-const DEFAULT_SUGGESTIONS = [
-  "Gen AI",
-  "Agentic AI",
-  "AI for Business",
-  "Demystifying AI/Agentic",
-];
 
 /** Helpers */
 function splitIntoCols(items = [], cols = 3, rowsPerCol = 5) {
@@ -37,6 +30,7 @@ export default function Header({ data }) {
   const { logo, menu, button, ctaText, url } = (data && data.fields) || {};
 
   const pathname = usePathname();
+  const router = useRouter();
 // ❷ update helper to accept locale and build localized hrefs
   // Unified href builder (no locale segments). Handles external urls, relative urls, and slugs.
 const hrefFor = (label, f = {}) => {
@@ -130,16 +124,20 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
     };
   }, [isSearchOpen]);
 
-  // hydrate history from localStorage
+  // hydrate history from localStorage (max 4 items)
   useEffect(() => {
     try {
       const raw = localStorage.getItem("og:searchHistory");
-      if (raw) setHistory(JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setHistory(Array.isArray(parsed) ? parsed.slice(0, 4) : []);
+      }
     } catch {}
   }, []);
+  
   useEffect(() => {
     try {
-      localStorage.setItem("og:searchHistory", JSON.stringify(history));
+      localStorage.setItem("og:searchHistory", JSON.stringify(history.slice(0, 4)));
     } catch {}
   }, [history]);
 
@@ -152,13 +150,39 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
     const t = term.trim();
     if (!t) return;
     setHistory((prev) => {
-      const next = [t, ...prev.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 8);
+      const next = [t, ...prev.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 4);
       return next;
     });
   };
+
+  const handleSearchSubmit = (searchTerm) => {
+    const term = searchTerm.trim();
+    if (!term) return;
+    
+    addToHistory(term);
+    setIsSearchOpen(false);
+    setQuery("");
+    
+    // Navigate to insights with search query
+    const params = new URLSearchParams();
+    params.set('q', term);
+    router.push(`/insights?${params.toString()}`);
+  };
+
+  const handlePopularSearchClick = (label) => {
+    if (!label) return;
+    
+    setIsSearchOpen(false);
+    
+    // Navigate to insights with tag filter using the label directly
+    const params = new URLSearchParams();
+    params.set('tag', label);
+    router.push(`/insights?${params.toString()}`);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    addToHistory(query);
+    handleSearchSubmit(query);
   };
 
   const clearQuery = () => setQuery("");
@@ -403,13 +427,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
   >
     <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
       {/* search input */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const t = (query || "").trim();
-          if (t) addToHistory(t);
-        }}
-      >
+      <form onSubmit={handleSubmit}>
         <div className="relative mx-auto w-full max-w-[560px]">
           <input
             ref={searchInputRef}
@@ -437,12 +455,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
         </div>
       </form>
 
-      {/* label */}
-      <div className="mx-auto w-full max-w-[560px] text-white/55 text-[11px] tracking-[0.12em] uppercase px-1">
-        SEARCH RESULTS
-      </div>
-
-      {/* Popular search (chips sourced from Contentful “Popular search” item) */}
+      {/* Popular search (chips sourced from Contentful "Popular search" item) */}
       {popularSearchLinks.length > 0 && (
         <div className="mx-auto w-full max-w-[560px] flex items-center gap-2 flex-wrap">
           <span className="text-white/55 text-[11px] tracking-[0.12em] uppercase">
@@ -458,10 +471,7 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
               <button
                 key={`${label}-${i}`}
                 type="button"
-                onClick={() => {
-                  setQuery(label);
-                  addToHistory(label);
-                }}
+                onClick={() => handlePopularSearchClick(label)}
                 className="
                   h-[26px] px-3 rounded-full
                   bg-white/10 hover:bg-white/15
@@ -476,18 +486,14 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
         </div>
       )}
 
-      {/* recent/history (fallback to DEFAULT_SUGGESTIONS) */}
-      <div className="mx-auto w-full max-w-[560px]">
-        {(history.length ? history : DEFAULT_SUGGESTIONS)
-          .slice(0, 4)
-          .map((term, i) => (
+      {/* recent search history (max 4 items) */}
+      {history.length > 0 && (
+        <div className="mx-auto w-full max-w-[560px]">
+          {history.slice(0, 4).map((term, i) => (
             <button
               key={`${term}-${i}`}
               type="button"
-              onClick={() => {
-                setQuery(term);
-                addToHistory(term);
-              }}
+              onClick={() => handleSearchSubmit(term)}
               className="group flex items-center gap-3 py-1.5 text-white/85 hover:text-white [font-family:'Test_Söhne',sans-serif] text-[14px]"
             >
               <svg
@@ -508,7 +514,8 @@ const popularSearchLinks = popularSearchItem?.fields?.links || [];
               <span>{term}</span>
             </button>
           ))}
-      </div>
+        </div>
+      )}
     </div>
   </div>
 )}
