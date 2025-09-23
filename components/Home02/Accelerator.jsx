@@ -30,7 +30,7 @@ export default function Accelerator({ data }) {
       fontFamily: "TestSohne, sans-serif",
     }}>
       {/* 50/50 layout */}
-      <div className="grid grid-cols-2 gap-12 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
         {/* LEFT: Heading + Subheading + Menu */}
         <div className="flex flex-col">
           <div className="mb-10">

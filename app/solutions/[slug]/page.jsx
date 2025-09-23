@@ -17,13 +17,6 @@ export default async function SolutionPage({ params }) {
 
   const solutionRes = await client.getEntries(query);
 
-  console.log(
-    "SOLUTION PAGE tagId:",
-    tagId,
-    "found:",
-    solutionRes.items[0]?.fields || 0
-  );
-
   if (!solutionRes.items?.length) {
     // Helpful debug: try the `[in]` form and log both
     const fallback = await client.getEntries({
