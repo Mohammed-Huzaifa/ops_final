@@ -196,7 +196,7 @@ export default function AgenticAIPage({
                     </div>
                 </div>
             </section>
-            <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+            <section className="relative z-10 min-h-[82vh] flex items-center justify-center text-white">
                 <div className="hidden md:block">
                 <CtaSection data={currentData.ctaSection?.fields} />
                 </div>

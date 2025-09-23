@@ -732,7 +732,7 @@ export default function Insights({ page }) {
           <div className="absolute inset-0 bg-black/60" />
 
           {/* Content */}
-          <div className="relative z-10 w-full">
+          <div className="relative min-h-[82vh] z-10 w-full">
             <div className="hidden md:block">
               <CtaSection data={pf.ctaSection?.fields} />
             </div>

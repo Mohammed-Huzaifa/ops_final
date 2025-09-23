@@ -123,7 +123,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* CTA Section */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+      <section className="relative z-10 min-h-[82vh] flex items-center justify-center text-white">
         <div className="hidden md:block">
           <CtaSection data={fields.ctaSection?.fields} />
         </div>
