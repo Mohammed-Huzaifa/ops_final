@@ -1,6 +1,9 @@
 import Post from '../../../components/PostPage/Post';
 import { getContentfulClient } from '../../../lib/contentful';
 
+// Allow dynamic rendering
+export const dynamic = 'force-dynamic';
+
 export default async function PostPage({ params }) {
   const { locale, slug } = await params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
