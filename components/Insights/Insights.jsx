@@ -109,7 +109,6 @@ export default function Insights({ page }) {
   const [selectedTag, setSelectedTag] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [isInitialized, setIsInitialized] = useState(false);
   
   // Search dropdown state
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -117,41 +116,31 @@ export default function Insights({ page }) {
   const searchInputRef = useRef(null);
   const searchDropdownRef = useRef(null);
 
-  // Initialize from URL parameters on mount
+  // Always react to URL parameters (q, category, tag) and clear them immediately
   useEffect(() => {
-    if (isInitialized) return;
-    
     const urlSearchQuery = searchParams.get('q');
     const urlCategoryQuery = searchParams.get('category');
     const urlTagQuery = searchParams.get('tag');
 
+    if (!urlSearchQuery && !urlCategoryQuery && !urlTagQuery) return;
+
+    // Apply URL-driven state
     if (urlSearchQuery) {
       setSearchQuery(urlSearchQuery);
       setDebouncedSearch(urlSearchQuery);
     }
 
     if (urlCategoryQuery) {
-      // Find matching category (case insensitive)
-      const matchingCategory = categories.find(cat => 
+      const matchingCategory = categories.find(cat =>
         isSameString(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
       );
-      
       if (matchingCategory) {
         setSelectedCategory(matchingCategory.title || matchingCategory.slug);
-      } else {
-        // Fallback: try to match against any available category title directly
-        const fallbackMatch = categories.find(cat => 
-          isSameString(cat.title, urlCategoryQuery)
-        );
-        if (fallbackMatch) {
-          setSelectedCategory(fallbackMatch.title);
-        }
       }
     }
 
     if (urlTagQuery) {
-      // Find matching tag (case insensitive)
-      const matchingTag = tags.find(tag => 
+      const matchingTag = tags.find(tag =>
         isSameString(tag.title, urlTagQuery) || isSameString(tag.slug, urlTagQuery)
       );
       if (matchingTag) {
@@ -159,13 +148,12 @@ export default function Insights({ page }) {
       }
     }
 
-    setIsInitialized(true);
-    
-    // Clear URL parameters after initialization so local interactions don't conflict
-    if (urlSearchQuery || urlCategoryQuery || urlTagQuery) {
-      router.replace('/insights', { scroll: false });
-    }
-  }, [searchParams, categories, tags, isInitialized, router]);
+    // Reset pagination for new inbound queries
+    setPageIndex(0);
+
+    // Clear URL so local interactions don't conflict
+    router.replace('/insights', { scroll: false });
+  }, [searchParams, categories, tags, router]);
 
   // Load search history from localStorage
   useEffect(() => {
@@ -484,48 +472,49 @@ export default function Insights({ page }) {
 
             {/* Tags + Search */}
               <div className="mt-8 inline-flex items-start gap-[120px] w-full">
-              {availableTags.length > 0 && (
-                <div className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[16px]">
-                  <input
-                    type="radio"
-                    name="insights-tag"
-                    checked={!selectedTag}
-                    onChange={() => handleTagSelect(null)}
-                    className="sr-only"
-                    aria-hidden="true"
-                  />
-                  {availableTags.map((t, i) => (
-                    <label 
-                      key={t.id || t.slug || i} 
-                      className="cursor-pointer"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleTagSelect(t.slug || t.title);
-                      }}
-                    >
-                      <input
-                        type="radio"
-                        name="insights-tag"
-                        value={t.slug || t.title}
-                        checked={selectedTag === (t.slug || t.title)}
-                        onChange={() => {}} // Disabled - handled by label click
-                        className="peer sr-only"
-                      />
-                      <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold">
-                        <span
-                          className="text-[20px] leading-[26px]"
-                          style={{
-                            fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
-                            color: "#141414",
-                          }}
-                        >
-                          {t.title}
+              <div className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[16px] min-h-[40px]">
+                {/* Keep hidden "All" radio for accessibility and deselection */}
+                <input
+                  type="radio"
+                  name="insights-tag"
+                  checked={!selectedTag}
+                  onChange={() => handleTagSelect(null)}
+                  className="sr-only"
+                  aria-hidden="true"
+                />
+                {availableTags.length > 0
+                  ? availableTags.map((t, i) => (
+                      <label
+                        key={t.id || t.slug || i}
+                        className="cursor-pointer"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleTagSelect(t.slug || t.title);
+                        }}
+                      >
+                        <input
+                          type="radio"
+                          name="insights-tag"
+                          value={t.slug || t.title}
+                          checked={selectedTag === (t.slug || t.title)}
+                          onChange={() => {}} // Disabled - handled by label click
+                          className="peer sr-only"
+                        />
+                        <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold">
+                          <span
+                            className="text-[20px] leading-[26px]"
+                            style={{
+                              fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
+                              color: "#141414",
+                            }}
+                          >
+                            {t.title}
+                          </span>
                         </span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              )}
+                      </label>
+                    ))
+                  : null}
+              </div>
 
               {/* Search input - always visible with dropdown */}
               <div className="relative">
