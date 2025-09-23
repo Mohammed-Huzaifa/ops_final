@@ -17,7 +17,7 @@ export default async function PartnerPage({ params }) {
 
   const partnerRes = await client.getEntries(query);
 
-  console.log('PARTNER PAGE tagId:', tagId, 'found:', partnerRes.items[0].fields || 0);
+  console.log('PARTNER PAGE tagId:', tagId, 'found:', partnerRes.items?.[0]?.fields || 0);
 
   if (!partnerRes.items?.length) {
     // Helpful debug: try the `[in]` form and log both

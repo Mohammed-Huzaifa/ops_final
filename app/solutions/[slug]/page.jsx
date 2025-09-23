@@ -17,12 +17,17 @@ export default async function SolutionPage({ params }) {
 
   const solutionRes = await client.getEntries(query);
 
+<<<<<<< HEAD
   console.log(
     "SOLUTION PAGE tagId:",
     tagId,
     "found:",
     solutionRes.items[0].fields || 0
   );
+=======
+  console.log('SOLUTION PAGE tagId:', tagId, 'found:', solutionRes.items?.[0]?.fields || 0);
+
+>>>>>>> ab2cc1b (bugs fixed)
 
   if (!solutionRes.items?.length) {
     // Helpful debug: try the `[in]` form and log both
