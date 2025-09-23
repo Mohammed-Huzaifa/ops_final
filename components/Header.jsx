@@ -3,6 +3,7 @@
 import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ContactModal from "./ContactModal";
 
 /** Centered, shared mega panel — one box for all menus (desktop) */
 const PANEL_W = 2288;
@@ -178,6 +179,9 @@ export default function Header({ data }) {
   const toggleMobileSection = (idx) => {
     setMobileActive((cur) => (cur === idx ? null : idx));
   };
+
+  // Contact modal state
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   // Current DESKTOP menu
   const current =
@@ -366,8 +370,8 @@ export default function Header({ data }) {
               </svg>
             </button>
 
-            <Link
-              href={url || "#"}
+            <button
+              onClick={() => setIsContactModalOpen(true)}
               aria-label={ctaText || "Contact"}
               className="
                 group relative inline-flex
@@ -391,7 +395,7 @@ export default function Header({ data }) {
               <span className="relative text-white tracking-[1px] text-[16px]">
                 {ctaText || "CONTACT"}
               </span>
-            </Link>
+            </button>
           </div>
 
           {/* MOBILE: hamburger */}
@@ -740,7 +744,7 @@ export default function Header({ data }) {
                                      {/* blue gradient underline (hover) */}
                                      <span
                                        className="
-                                         pointer-events-none absolute left-0 bottom-[6px]
+                                         pointer-events-none absolute left-0 bottom-[-2px]
                                          h-[1px] w-full rounded-full origin-left
                                          transition-transform duration-1000 ease-out
                                          scale-x-0 group-hover/industry:scale-x-100
@@ -1186,20 +1190,45 @@ export default function Header({ data }) {
               {/* Sticky footer contact */}
               <div className="sticky bottom-0 z-[1] bg-[#0A0A0A] px-5 pt-5 pb-7">
                 <div className="mx-auto w-full max-w-[340px]">
-                  <Link href={url || "#"} className="block">
+                  <button 
+                    onClick={() => {
+                      setIsContactModalOpen(true);
+                      setMobileOpen(false);
+                    }}
+                    className="block w-full"
+                  >
                     <span
                       className="block mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {ctaText || "CONTACT"}
                     </span>
-                  </Link>
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         )}
       </div>
+
+      {/* Contact Modal */}
+      <ContactModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        contactData={{
+          fields: {
+            heading: "Get in Touch",
+            firstName: "First Name",
+            lastName: "Last Name",
+            email: "Email",
+            company: "Company",
+            interestedIn: "What are you interested in?",
+            message: "Message",
+            description: "We'll get back to you as soon as possible.",
+            button: "Send Message"
+          }
+        }}
+      />
     </>
   );
 }
