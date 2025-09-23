@@ -1,6 +1,5 @@
 import Partners from '../../../components/Partners/Partners'
 import { getContentfulClient } from '../../../lib/contentful';
-import { getPageData } from '../../../lib/getPageData'
 
 export default async function PartnerPage({ params }) {
   const { slug } = params;

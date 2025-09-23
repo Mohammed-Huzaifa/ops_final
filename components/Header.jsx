@@ -83,7 +83,7 @@ export default function Header({ data }) {
   }, []);
 
   // DESKTOP hover panel
-  const [activeIndex, setActiveIndex] = useState(3);
+  const [activeIndex, setActiveIndex] = useState(1);
   const [isOpen, setIsOpen] = useState(true);
   const closeT = useRef(null);
   const clearClose = () => {
@@ -254,7 +254,7 @@ export default function Header({ data }) {
                         className="
                 pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
                 h-[1px] w-[150px] rounded-full origin-left
-                transition-transform duration-300 ease-out
+                transition-transform duration-1000 ease-out
                 scale-x-0 group-hover/nav:scale-x-100
               "
                         style={{
@@ -297,6 +297,7 @@ export default function Header({ data }) {
                         height="8"
                         viewBox="0 0 15 8"
                         aria-hidden="true"
+                        className="transition-transform duration-1000 ease-out group-hover/nav:[transform:rotateX(180deg)]"
                       >
                         <defs>
                           <linearGradient
@@ -326,7 +327,7 @@ export default function Header({ data }) {
                       className={`
               pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
               h-[1px] w-[150px] rounded-full origin-left
-              transition-transform duration-300 ease-out
+              transition-transform duration-1000 ease-out
               ${
                 active ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"
               }
@@ -570,19 +571,19 @@ export default function Header({ data }) {
           >
             {/* AI — two equal columns with full-height center divider */}
             {isAI ? (
-              <div className="h-full w-full p-6 flex flex-col gap-6 border border-red-500 max-w-[1500px] mx-auto">
+              <div className="h-full w-full p-6 flex flex-col gap-6 max-w-[1500px] mx-auto">
                 {(subheading || label) && (
-                  <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300] border">
+                  <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300]">
                     {subheading || label}
                   </div>
                 )}
-                <div className="border w-full h-full flex items-center">
+                <div className="w-full h-full flex items-center">
                   <div className="flex items-center justify-center gap-10 h-full w-full">
                     {/* left card */}
                     {links[0] ? (
                       <Link
                         href={links[0]?.fields?.url || "#"}
-                        className="flex items-start gap-4 w-[520px] min-h-[116px]"
+                        className="flex items-start gap-4 w-[520px] min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                       >
                         {links[0]?.fields?.icon?.fields?.file?.url ? (
                           <img
@@ -595,12 +596,12 @@ export default function Header({ data }) {
                           <span className="w-[42px] h-[42px]" />
                         )}
                         <div className="flex flex-col gap-2">
-                          <div className="text-white text-[20px] leading-[30px] font-[300] w-[241px]">
+                          <div className="text-white text-[20px] leading-[30px] font-[400] w-[241px]">
                             {links[0]?.fields?.heading || ""}
                           </div>
                           {typeof links[0]?.fields?.description ===
                             "string" && (
-                            <p className="text-white/85 text-[16px] leading-[24px] font-[500]  w-[488px]">
+                            <p className="text-white/85 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif] w-[488px]">
                               {links[0].fields.description}
                             </p>
                           )}
@@ -617,7 +618,7 @@ export default function Header({ data }) {
                     {links[1] ? (
                       <Link
                         href={links[1]?.fields?.url || "#"}
-                        className="flex items-start gap-4 w-[520px] min-h-[116px] mr-50"
+                        className="flex items-start gap-4 w-[520px] min-h-[116px] mr-50 transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                       >
                         {links[1]?.fields?.icon?.fields?.file?.url ? (
                           <img
@@ -630,12 +631,12 @@ export default function Header({ data }) {
                           <span className="w-[42px] h-[42px]" />
                         )}
                         <div className="flex flex-col gap-2">
-                          <div className="text-white text-[20px] leading-[30px] font-[300]  w-[241px]">
+                          <div className="text-white text-[20px] leading-[30px] font-[400]  w-[241px]">
                             {links[1]?.fields?.heading || ""}
                           </div>
                           {typeof links[1]?.fields?.description ===
                             "string" && (
-                            <p className="text-white/85 text-[16px] leading-[24px] font-[500]  w-[488px]">
+                            <p className="text-white/85 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif] w-[488px]">
                               {links[1].fields.description}
                             </p>
                           )}
@@ -649,11 +650,11 @@ export default function Header({ data }) {
               </div>
             ) : isPartners ? (
               /* PARTNERS — logos only + right copy with divider */
-              <div className="h-full w-full p-6 flex flex-col gap-6 border border-red-500 max-w-[1500px] mx-auto">
-                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400] border">
+              <div className="h-full w-full p-6 flex flex-col gap-6 max-w-[1500px] mx-auto">
+                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]">
                   {label}
                 </div>
-                <div className="border w-full h-full flex items-center">
+                <div className="w-full h-full flex items-center">
                   <div className="flex items-center gap-10 mt-0 w-full">
                     <div className="flex-[0_0_auto] w-[969px] h-[264px]">
                       <div className="grid grid-cols-3 gap-x-[39px] gap-y-[28px]">
@@ -678,7 +679,7 @@ export default function Header({ data }) {
                                     : label,
                                   lf
                                 )}
-                                className="w-[297px] h-[60px] rounded-md flex items-center justify-center"
+                                className="w-[297px] h-[60px] rounded-md flex items-center justify-center transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                               >
                                 {iconUrl ? (
                                   <img
@@ -704,8 +705,8 @@ export default function Header({ data }) {
               </div>
             ) : isIndustries ? (
               /* INDUSTRIES — 3 columns/5 rows */
-              <div className="h-full w-full p-6 flex flex-col gap-6 border border-red-500 max-w-[1500px] mx-auto">
-                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300] border flex gap-x-8">
+              <div className="h-full w-full p-6 flex flex-col gap-6 max-w-[1500px] mx-auto">
+                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300] flex gap-x-8">
                   <h2 className="font-[300]">{label}</h2>
                   <div className="flex items-start gap-8">
                     {subheading ? (
@@ -715,12 +716,12 @@ export default function Header({ data }) {
                     ) : null}
                   </div>
                 </div>
-                <div className="border w-full h-full flex items-center">
+                <div className="w-full h-full flex items-center">
                   <div className="flex gap-10 w-full">
                     <div className="flex-[0_0_1052px] flex flex-col overflow-hidden">
                       <div className="flex items-start gap-[70px]">
                          {splitIntoCols(links, 3, 5).map((col, cIdx) => (
-                           <div key={cIdx} className="flex flex-col gap-6 border w-full">
+                           <div key={cIdx} className="flex flex-col gap-6 w-full">
                              {col.map((l, j) => {
                                const lf = l?.fields || {};
                                return (
@@ -732,7 +733,7 @@ export default function Header({ data }) {
                                          : label,
                                        lf
                                      )}
-                                     className="relative inline-block text-white/90 hover:text-white text-[20px] border leading-[30px] font-[300] [font-family:'Test_Söhne',sans-serif]"
+                                     className="relative inline-block text-white/90 hover:text-white text-[20px] leading-[30px] font-[300] [font-family:'Test_Söhne',sans-serif]"
                                    >
                                      {lf.heading || "—"}
                                      
@@ -741,7 +742,7 @@ export default function Header({ data }) {
                                        className="
                                          pointer-events-none absolute left-0 bottom-[6px]
                                          h-[1px] w-full rounded-full origin-left
-                                         transition-transform duration-300 ease-out
+                                         transition-transform duration-1000 ease-out
                                          scale-x-0 group-hover/industry:scale-x-100
                                        "
                                        style={{
@@ -772,12 +773,12 @@ export default function Header({ data }) {
               </div>
             ) : (
               /* default / solutions — 4 columns with gentle hover zoom */
-              <div className="h-full w-full p-6 flex flex-col gap-6 border border-red-500 max-w-[1500px] mx-auto">
-                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300] border">
+              <div className="h-full w-full p-6 flex flex-col gap-6 max-w-[1500px] mx-auto">
+                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300]">
                   {label}
                 </div>
-                <div className="border w-full h-full flex items-center">
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-8 border-2">
+                <div className="w-full h-full flex items-center">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                     {links.map((l, i) => {
                       const lf = l?.fields || {};
                       const iconUrl =
