@@ -22,8 +22,8 @@
     "isomorphic-dompurify": "^2.26.0",
     "lucide-react": "^0.525.0",
     "next": "^15.5.3",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@types/node": "^20",
