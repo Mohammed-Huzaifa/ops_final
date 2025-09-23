@@ -215,182 +215,185 @@ export default function Industries({ currentData }) {
           </div>
         </div>
       </section>
+      {currentData.caseStudies && (
+        <section className="w-screen md:h-[808px] max-md:h-content max-lg:py-16 bg-white">
+          <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col gap-y-[38px] max-md:gap-[20px]">
+            <h3 className="text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300]">
+              {currentData.caseStudies.fields.heading}
+            </h3>
+            <p className="font-[300] md:hidden max-md:text-[16px] leading-[140%] mb-4">
+              {currentData.caseStudies.fields.description}
+            </p>
+            <Link
+              href={currentData.caseStudies.fields.url}
+              className="group max-md:hidden self-end text-[16px] font-[300] leading-[120%] flex items-center"
+            >
+              {currentData.caseStudies.fields.button}
 
-      <section className="w-screen md:h-[808px] max-md:h-content max-lg:py-16 bg-white">
-        <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col gap-y-[38px] max-md:gap-[20px]">
-          <h3 className="text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300]">
-            {currentData.caseStudies.fields.heading}
-          </h3>
-          <p className="font-[300] md:hidden max-md:text-[16px] leading-[140%] mb-4">
-            {currentData.caseStudies.fields.description}
-          </p>
-          <Link
-            href={currentData.caseStudies.fields.url}
-            className="group max-md:hidden self-end text-[16px] font-[300] leading-[120%] flex items-center"
-          >
-            {currentData.caseStudies.fields.button}
-
-            {/* Arrow swap on hover (from left) */}
-            <span className="relative ml-2 mt-[2px] h-[24px] w-[24px] overflow-hidden inline-block">
-              {/* Start shifted left by 24px so the RIGHT icon is visible initially.
+              {/* Arrow swap on hover (from left) */}
+              <span className="relative ml-2 mt-[2px] h-[24px] w-[24px] overflow-hidden inline-block">
+                {/* Start shifted left by 24px so the RIGHT icon is visible initially.
         On hover/focus/active, slide RIGHT to reveal the LEFT icon. */}
-              <span className="absolute inset-0 flex translate-x-[-24px] transition-transform duration-300 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-0 motion-reduce:transition-none motion-reduce:transform-none">
-                {/* LEFT (enters) */}
-                <Image
-                  width={24}
-                  height={24}
-                  className="object-contain shrink-0"
-                  src="/assets/images/mdi-light_arrow-up.svg"
-                  alt="Arrow Right (hover)"
-                  aria-hidden="true"
-                />
-                {/* RIGHT (initially visible) */}
-                <Image
-                  width={24}
-                  height={24}
-                  className="object-contain shrink-0"
-                  src="/assets/images/mdi-light_arrow-up.svg"
-                  alt="Arrow Right"
-                  aria-hidden="true"
-                />
+                <span className="absolute inset-0 flex translate-x-[-24px] transition-transform duration-300 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-0 motion-reduce:transition-none motion-reduce:transform-none">
+                  {/* LEFT (enters) */}
+                  <Image
+                    width={24}
+                    height={24}
+                    className="object-contain shrink-0"
+                    src="/assets/images/mdi-light_arrow-up.svg"
+                    alt="Arrow Right (hover)"
+                    aria-hidden="true"
+                  />
+                  {/* RIGHT (initially visible) */}
+                  <Image
+                    width={24}
+                    height={24}
+                    className="object-contain shrink-0"
+                    src="/assets/images/mdi-light_arrow-up.svg"
+                    alt="Arrow Right"
+                    aria-hidden="true"
+                  />
+                </span>
               </span>
-            </span>
-          </Link>
+            </Link>
 
-          <div className="flex max-md:flex-col items-center gap-x-[40px] max-md:gap-[36px]">
-            {currentData.caseStudies.fields.childItems
-              .slice(0, smallDesktop && !mobile ? 2 : 3)
-              .map((item, index) => (
-                <div
-                  key={index}
-                  className={` ${
-                    smallDesktop ? "w-1/2 max-md:w-full" : "w-1/3"
-                  }  flex flex-col`}
-                >
+            <div className="flex max-md:flex-col items-center gap-x-[40px] max-md:gap-[36px]">
+              {currentData.caseStudies.fields.childItems
+                .slice(0, smallDesktop && !mobile ? 2 : 3)
+                .map((item, index) => (
                   <div
-                    className={`rounded-[32px] overflow-hidden relative w-full flex items-center justify-center aspect-[151/85] mb-[18px]`}
+                    key={index}
+                    className={` ${
+                      smallDesktop ? "w-1/2 max-md:w-full" : "w-1/3"
+                    }  flex flex-col`}
                   >
-                    <Image
-                      width={469}
-                      height={264}
-                      className="absolute w-full h-full object-cover z-[0]"
-                      src={`https:${item.fields.media.fields.file.url}`}
-                      alt="Case Background"
-                    />
+                    <div
+                      className={`rounded-[32px] overflow-hidden relative w-full flex items-center justify-center aspect-[151/85] mb-[18px]`}
+                    >
+                      <Image
+                        width={469}
+                        height={264}
+                        className="absolute w-full h-full object-cover z-[0]"
+                        src={`https:${item.fields.media.fields.file.url}`}
+                        alt="Case Background"
+                      />
+                      <p
+                        className="text-[24px] max-sm:text-[18px] leading-[44px] max-sm:leading-[28px] text-white z-[21] max-w-[80%] md:max-h-[80%]"
+                        style={{
+                          display: !mobile && "-webkit-box",
+                          WebkitBoxOrient: !mobile && "vertical",
+                          WebkitLineClamp: !mobile && 3,
+                          overflow: !mobile && "hidden",
+                        }}
+                      >
+                        {item.fields.heading}
+                      </p>
+                    </div>
+
                     <p
-                      className="text-[24px] max-sm:text-[18px] leading-[44px] max-sm:leading-[28px] text-white z-[21] max-w-[80%] md:max-h-[80%]"
+                      className="text-[16px] max-sm:text-[14px] leading-[30px] max-md:leading-[22px] md:h-[127px] mb-[18px]"
                       style={{
                         display: !mobile && "-webkit-box",
                         WebkitBoxOrient: !mobile && "vertical",
-                        WebkitLineClamp: !mobile && 3,
+                        WebkitLineClamp: !mobile && 4,
                         overflow: !mobile && "hidden",
                       }}
                     >
-                      {item.fields.heading}
+                      {item.fields.description}
                     </p>
-                  </div>
 
-                  <p
-                    className="text-[16px] max-sm:text-[14px] leading-[30px] max-md:leading-[22px] md:h-[127px] mb-[18px]"
-                    style={{
-                      display: !mobile && "-webkit-box",
-                      WebkitBoxOrient: !mobile && "vertical",
-                      WebkitLineClamp: !mobile && 4,
-                      overflow: !mobile && "hidden",
-                    }}
-                  >
-                    {item.fields.description}
-                  </p>
+                    <div
+                      className="w-full h-[2px] mb-6"
+                      style={{
+                        background:
+                          "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)",
+                      }}
+                    />
 
-                  <div
-                    className="w-full h-[2px] mb-6"
-                    style={{
-                      background:
-                        "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)",
-                    }}
-                  />
+                    <div className="flex flex-wrap items-center gap-[12px] justify-between">
+                      <div className="flex flex-wrap items-center gap-[12px]">
+                        {item.fields.industriesList.industries.map(
+                          (item, i) => (
+                            <Link
+                              key={i}
+                              href={`/industries${item.url}`}
+                              className="px-[10.5px] max-md:px-[9.5px] h-[22.5px] max-md:h-[21px] leading-[22.5px] max-md:leading-[21px] text-[9px] max-md:text-[10px] font-[300] text-center"
+                              style={{
+                                borderRadius: "20px",
+                                border: "1px solid #F2F2F2",
+                                background: "rgba(0, 0, 0, 0.00)",
+                                boxShadow:
+                                  "0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset",
+                              }}
+                            >
+                              {item.heading}
+                            </Link>
+                          )
+                        )}
+                      </div>
 
-                  <div className="flex flex-wrap items-center gap-[12px] justify-between">
-                    <div className="flex flex-wrap items-center gap-[12px]">
-                      {item.fields.industriesList.industries.map((item, i) => (
-                        <Link
-                          key={i}
-                          href={`/industries${item.url}`}
-                          className="px-[10.5px] max-md:px-[9.5px] h-[22.5px] max-md:h-[21px] leading-[22.5px] max-md:leading-[21px] text-[9px] max-md:text-[10px] font-[300] text-center"
-                          style={{
-                            borderRadius: "20px",
-                            border: "1px solid #F2F2F2",
-                            background: "rgba(0, 0, 0, 0.00)",
-                            boxShadow:
-                              "0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset",
-                          }}
-                        >
-                          {item.heading}
-                        </Link>
-                      ))}
-                    </div>
-
-                    <Link
-                      href={item.fields.url}
-                      className="group flex items-center gap-x-[8px] text-[16px] leading-[120%] font-[300]"
-                    >
-                      <span className="max-lg:hidden">
-                        {item.fields.button}
-                      </span>
-
-                      {/* Horizontal arrow swap (enters from left) */}
-                      <span className="relative ml-1 mt-[2px] inline-block overflow-hidden h-[24px] w-[24px] max-sm:h-[17px] max-sm:w-[17px]">
-                        {/* Start shifted left by the icon width; slide right on hover */}
-                        <span className="absolute inset-0 flex translate-x-[-24px] max-sm:translate-x-[-17px] transition-transform duration-300 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-0 motion-reduce:transition-none motion-reduce:transform-none">
-                          {/* LEFT (enters) */}
-                          <Image
-                            width={24}
-                            height={24}
-                            className="object-contain shrink-0 max-sm:w-[17px] max-sm:h-[17px]"
-                            src="/assets/images/mdi-light_arrow-up.svg"
-                            alt=""
-                            aria-hidden="true"
-                          />
-                          {/* RIGHT (initially visible) */}
-                          <Image
-                            width={24}
-                            height={24}
-                            className="object-contain shrink-0 max-sm:w-[17px] max-sm:h-[17px]"
-                            src="/assets/images/mdi-light_arrow-up.svg"
-                            alt=""
-                            aria-hidden="true"
-                          />
+                      <Link
+                        href={item.fields.url}
+                        className="group flex items-center gap-x-[8px] text-[16px] leading-[120%] font-[300]"
+                      >
+                        <span className="max-lg:hidden">
+                          {item.fields.button}
                         </span>
-                      </span>
-                    </Link>
-                  </div>
-                </div>
-              ))}
-          </div>
 
-          <Link
-            href={currentData.caseStudies.fields.url}
-            className="md:hidden mt-4 self-end text-[16px] font-[300] leading-[120%] flex items-center"
-          >
-            {currentData.caseStudies.fields.button}
-            <Image
-              width={24}
-              height={24}
-              className="object-contain mt-[2px] ml-2"
-              src={`/assets/images/mdi-light_arrow-up.svg`}
-              alt="Arrow Right"
-            />
-          </Link>
-        </div>
-      </section>
+                        {/* Horizontal arrow swap (enters from left) */}
+                        <span className="relative ml-1 mt-[2px] inline-block overflow-hidden h-[24px] w-[24px] max-sm:h-[17px] max-sm:w-[17px]">
+                          {/* Start shifted left by the icon width; slide right on hover */}
+                          <span className="absolute inset-0 flex translate-x-[-24px] max-sm:translate-x-[-17px] transition-transform duration-300 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-0 motion-reduce:transition-none motion-reduce:transform-none">
+                            {/* LEFT (enters) */}
+                            <Image
+                              width={24}
+                              height={24}
+                              className="object-contain shrink-0 max-sm:w-[17px] max-sm:h-[17px]"
+                              src="/assets/images/mdi-light_arrow-up.svg"
+                              alt=""
+                              aria-hidden="true"
+                            />
+                            {/* RIGHT (initially visible) */}
+                            <Image
+                              width={24}
+                              height={24}
+                              className="object-contain shrink-0 max-sm:w-[17px] max-sm:h-[17px]"
+                              src="/assets/images/mdi-light_arrow-up.svg"
+                              alt=""
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </span>
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+            </div>
+
+            <Link
+              href={currentData.caseStudies.fields.url}
+              className="md:hidden mt-4 self-end text-[16px] font-[300] leading-[120%] flex items-center"
+            >
+              {currentData.caseStudies.fields.button}
+              <Image
+                width={24}
+                height={24}
+                className="object-contain mt-[2px] ml-2"
+                src={`/assets/images/mdi-light_arrow-up.svg`}
+                alt="Arrow Right"
+              />
+            </Link>
+          </div>
+        </section>
+      )}
       <div className="relative z-10 w-full">
-          <div className="hidden md:block">
-            <CtaSection data={currentData.ctaSection?.fields} />
-          </div>
-          <div className="block md:hidden">
-            <CtaSectionMobile data={currentData.ctaSection?.fields} />
-          </div>
+        <div className="hidden md:block">
+          <CtaSection data={currentData.ctaSection?.fields} />
         </div>
+        <div className="block md:hidden">
+          <CtaSectionMobile data={currentData.ctaSection?.fields} />
+        </div>
+      </div>
     </div>
   );
 }
