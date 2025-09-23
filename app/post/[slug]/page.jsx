@@ -1,6 +1,5 @@
 import Post from '../../../components/PostPage/Post';
 import { getContentfulClient } from '../../../lib/contentful';
-import { getPageData } from '../../../lib/getPageData'
 
 export default async function PostPage({ params }) {
   const { locale, slug } = await params;
