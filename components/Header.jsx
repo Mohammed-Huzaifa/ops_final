@@ -4,10 +4,35 @@ import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import ContactModal from "./ContactModal";
+import { motion, AnimatePresence } from "framer-motion";
 
 /** Centered, shared mega panel — one box for all menus (desktop) */
 const PANEL_W = 2288;
 const PANEL_H = 500;
+
+/** Animation variants */
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.5,
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.3,
+      ease: "easeOut"
+    }
+  }
+};
 
 /** Helpers */
 function splitIntoCols(items = [], cols = 3, rowsPerCol = 5) {
@@ -15,12 +40,6 @@ function splitIntoCols(items = [], cols = 3, rowsPerCol = 5) {
   const max = Math.min(items.length, cols * rowsPerCol);
   for (let i = 0; i < max; i++) out[Math.floor(i / rowsPerCol)].push(items[i]);
   return out;
-}
-function splitTwoCols15(items = []) {
-  const first15 = items.slice(0, 15);
-  const left = first15.slice(0, Math.ceil(first15.length / 2));
-  const right = first15.slice(left.length);
-  return [left, right];
 }
 
 export default function Header({ data }) {
@@ -77,7 +96,7 @@ export default function Header({ data }) {
   }, []);
 
   // DESKTOP hover panel
-  const [activeIndex, setActiveIndex] = useState(1);
+  const [activeIndex, setActiveIndex] = useState(null);
   const [isOpen, setIsOpen] = useState(true);
   const closeT = useRef(null);
   const clearClose = () => {
@@ -99,7 +118,7 @@ export default function Header({ data }) {
   };
 
   // SEARCH panel state (desktop + mobile trigger)
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(true);
   const [query, setQuery] = useState("");
   const [history, setHistory] = useState([]);
   const searchInputRef = useRef(null);
@@ -153,6 +172,39 @@ export default function Header({ data }) {
   // focus the input when opening
   useEffect(() => {
     if (isSearchOpen) setTimeout(() => searchInputRef.current?.focus(), 0);
+  }, [isSearchOpen]);
+
+  // Apply placeholder styles directly
+  useEffect(() => {
+    if (searchInputRef.current) {
+      const input = searchInputRef.current;
+      
+      // Create a style element for this specific input
+      const styleId = 'search-input-placeholder-style';
+      let styleElement = document.getElementById(styleId);
+      
+      if (!styleElement) {
+        styleElement = document.createElement('style');
+        styleElement.id = styleId;
+        styleElement.textContent = `
+          #${input.id || 'search-input'}::placeholder {
+            font-weight: 400 !important;
+            font-family: 'TestSohne', sans-serif !important;
+          }
+        `;
+        document.head.appendChild(styleElement);
+      }
+      
+      // Also try setting CSS custom properties
+      input.style.setProperty('--placeholder-font-weight', '400');
+      input.style.setProperty('--placeholder-font-family', "'TestSohne', sans-serif");
+      
+      return () => {
+        if (styleElement && styleElement.parentNode) {
+          styleElement.parentNode.removeChild(styleElement);
+        }
+      };
+    }
   }, [isSearchOpen]);
 
   const addToHistory = (term) => {
@@ -245,6 +297,34 @@ export default function Header({ data }) {
 
   return (
     <>
+      <style dangerouslySetInnerHTML={{
+        __html: `
+          #search-input {
+            font-family: 'TestSohne', sans-serif !important;
+            font-weight: 500 !important;
+            border: 1px solid #818181 !important;
+          }
+          #search-input:focus {
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2) !important;
+          }
+          #search-input::placeholder {
+            font-family: 'TestSohne', sans-serif !important;
+            font-weight: 400 !important;
+            color: #A7A4A4 !important;
+            
+          }
+          .search-input::placeholder {
+            font-family: 'TestSohne', sans-serif !important;
+            font-weight: 400 !important;
+            color: #A7A4A4 !important;
+          }
+          input[placeholder="Search content"]::placeholder {
+            font-family: 'TestSohne', sans-serif !important;
+            font-weight: 400 !important;
+            color: #A7A4A4 !important;
+          }
+        `
+      }} />
       <div style={{ fontFamily: "TestSohne, sans-serif" }}>
         {/* HEADER BAR */}
         <header
@@ -448,45 +528,55 @@ export default function Header({ data }) {
 
         {/* SEARCH PANEL — smaller centered pills, max 4 items, transparent */}
         {/* SEARCH PANEL — transparent, under the navbar, with Popular search from Contentful */}
-        {isSearchOpen && (
-          <div
-            ref={searchPanelRef}
-            className="
-    fixed inset-x-0 z-[120] overflow-hidden
+        <AnimatePresence>
+          {isSearchOpen && (
+            <motion.div
+              ref={searchPanelRef}
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+              variants={containerVariants}
+              className="
+    hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
     rounded-none border-0
     bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
   "
-            style={{
-              width: "100vw",
-              height: `${PANEL_H}px`,
-              top: `${headerH}px`,
-              // remove maxWidth
-              // maxWidth: "calc(100vw - 64px)",
-            }}
-            role="dialog"
-            aria-label="Search"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setIsSearchOpen(false);
-            }}
-          >
+              style={{
+                width: "100vw",
+                height: `${PANEL_H}px`,
+                top: `${headerH}px`,
+                // remove maxWidth
+                // maxWidth: "calc(100vw - 64px)",
+              }}
+              role="dialog"
+              aria-label="Search"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setIsSearchOpen(false);
+              }}
+            >
             <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
               {/* search input */}
-              <form onSubmit={handleSubmit}>
-                <div className="relative mx-auto w-full max-w-[560px]">
+              <motion.form onSubmit={handleSubmit} variants={itemVariants}>
+                <div className="relative mx-auto w-full max-w-[880px]">
                   <input
+                    id="search-input"
                     ref={searchInputRef}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search content"
                     className="
-              w-full h-[38px] pl-10 pr-4 rounded-full
-              bg-white/10 text-white placeholder:text-white/55
-              outline-none ring-1 ring-white/10 focus:ring-white/20
-              [font-family:'Test_Söhne',sans-serif] text-[14px]
+              w-full h-[74px] !pl-24 pr-4 rounded-full 
+              text-white bg-white/30
+              outline-none focus:ring-2 focus:ring-white/20
+              text-[14px] search-input tracking-[0.15em]
             "
+                    style={{
+                      fontFamily: "'TestSohne', sans-serif",
+                      fontWeight: 500
+                    }}
                   />
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80">
-                    <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80 p-4">
+                    <svg width="24" height="24" viewBox="0 0 19 19" fill="none">
                       <path
                         d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
                         stroke="#fff"
@@ -497,12 +587,15 @@ export default function Header({ data }) {
                     </svg>
                   </span>
                 </div>
-              </form>
+              </motion.form>
 
               {/* Popular search (chips sourced from Contentful "Popular search" item) */}
               {popularSearchLinks.length > 0 && (
-                <div className="mx-auto w-full max-w-[560px] flex items-center gap-2 flex-wrap">
-                  <span className="text-white/55 text-[11px] tracking-[0.12em] uppercase">
+                <motion.div 
+                  className="mx-auto w-full max-w-[880px] flex items-center justify-center gap-2 flex-wrap"
+                  variants={itemVariants}
+                >
+                  <span className="text-white [font-family:'Test_Söhne',sans-serif] text-[11px] tracking-[0.12em]">
                     Popular search
                   </span>
 
@@ -527,12 +620,15 @@ export default function Header({ data }) {
                       </button>
                     );
                   })}
-                </div>
+                </motion.div>
               )}
 
               {/* recent search history (max 4 items) */}
               {history.length > 0 && (
-                <div className="mx-auto w-full max-w-[560px]">
+                <motion.div 
+                  className="mx-auto w-full max-w-[560px]"
+                  variants={itemVariants}
+                >
                   {history.slice(0, 4).map((term, i) => (
                     <button
                       key={`${term}-${i}`}
@@ -558,48 +654,62 @@ export default function Header({ data }) {
                       <span>{term}</span>
                     </button>
                   ))}
-                </div>
+                </motion.div>
               )}
             </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* CENTERED DESKTOP MEGA PANEL — menus (hidden while search is open) */}
-        {isOpen && !isSearchOpen && (links?.length || 0) > 0 && (
-          <div
-            className="
-            fixed inset-x-0 z-[120] overflow-hidden
-            rounded-none border-0
-            bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
-          "
-            style={{
-              width: "100vw",
-              height: `${PANEL_H}px`,
-              top: `${headerH}px`,
-              // remove maxWidth
-              // maxWidth: "calc(100vw - 64px)",
-            }}
-            onMouseEnter={clearClose}
-            onMouseLeave={scheduleClose}
-            role="menu"
-            aria-label={`${label} menu`}
-          >
+        <AnimatePresence>
+          {isOpen && !isSearchOpen && (links?.length || 0) > 0 && (
+            <motion.div
+              key={activeIndex}
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+              variants={containerVariants}
+              className="
+              hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
+              rounded-none border-0
+              bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
+            "
+              style={{
+                width: "100vw",
+                height: `${PANEL_H}px`,
+                top: `${headerH}px`,
+                // remove maxWidth
+                // maxWidth: "calc(100vw - 64px)",
+              }}
+              onMouseEnter={clearClose}
+              onMouseLeave={scheduleClose}
+              role="menu"
+              aria-label={`${label} menu`}
+            >
             {/* AI — two equal columns with full-height center divider */}
             {isAI ? (
-              <div className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 xl:gap-6 max-w-[1500px] mx-auto">
+              <motion.div 
+                className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 xl:gap-6 max-w-[1500px] mx-auto"
+                variants={containerVariants}
+              >
                 {(subheading || label) && (
-                  <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300]">
+                  <motion.div 
+                    className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]"
+                    variants={itemVariants}
+                  >
                     {subheading || label}
-                  </div>
+                  </motion.div>
                 )}
                 <div className="w-full h-full flex items-center">
                   <div className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 h-full w-full">
                     {/* left card */}
                     {links[0] ? (
-                      <Link
-                        href={links[0]?.fields?.url || "#"}
-                        className="flex items-start gap-4 w-full lg:w-1/2 min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
-                      >
+                      <motion.div variants={itemVariants} className="w-full lg:w-1/2">
+                        <Link
+                          href={links[0]?.fields?.url || "#"}
+                          className="flex items-start gap-4 w-full min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
+                        >
                         {links[0]?.fields?.icon?.fields?.file?.url ? (
                           <img
                             src={`https:${links[0].fields.icon.fields.file.url}`}
@@ -621,20 +731,25 @@ export default function Header({ data }) {
                             </p>
                           )}
                         </div>
-                      </Link>
+                        </Link>
+                      </motion.div>
                     ) : (
                       <div className="w-full lg:w-1/2" />
                     )}
 
                     {/* center divider */}
-                    <div className="w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] bg-white/90 flex-shrink-0" />
+                    <motion.div 
+                      className="w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] bg-white/90 flex-shrink-0"
+                      variants={itemVariants}
+                    />
 
                     {/* right card */}
                     {links[1] ? (
-                      <Link
-                        href={links[1]?.fields?.url || "#"}
-                        className="flex items-start gap-4 w-full lg:w-1/2 min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
-                      >
+                      <motion.div variants={itemVariants} className="w-full lg:w-1/2">
+                        <Link
+                          href={links[1]?.fields?.url || "#"}
+                          className="flex items-start gap-4 w-full min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
+                        >
                         {links[1]?.fields?.icon?.fields?.file?.url ? (
                           <img
                             src={`https:${links[1].fields.icon.fields.file.url}`}
@@ -656,19 +771,26 @@ export default function Header({ data }) {
                             </p>
                           )}
                         </div>
-                      </Link>
+                        </Link>
+                      </motion.div>
                     ) : (
                       <div className="w-full lg:w-1/2" />
                     )}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ) : isPartners ? (
               /* PARTNERS — logos only + right copy with divider */
-              <div className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 xl:gap-6 max-w-[1500px] mx-auto">
-                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]">
+              <motion.div 
+                className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 xl:gap-6 max-w-[1500px] mx-auto"
+                variants={containerVariants}
+              >
+                <motion.div 
+                  className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]"
+                  variants={itemVariants}
+                >
                   {label}
-                </div>
+                </motion.div>
                 <div className="w-full h-full flex items-center">
                   <div className="flex flex-col lg:flex-row items-center gap-6 lg:gap-10 mt-0 w-full">
                     <div className="flex-1 min-w-0">
@@ -688,7 +810,11 @@ export default function Header({ data }) {
                           ];
                           
                           return columns.map((columnLinks, colIndex) => (
-                            <div key={colIndex} className="flex flex-col gap-y-4 lg:gap-y-[28px] flex-1 min-w-0">
+                            <motion.div 
+                              key={colIndex} 
+                              className="flex flex-col gap-y-4 lg:gap-y-[28px] flex-1 min-w-0"
+                              variants={itemVariants}
+                            >
                               {columnLinks.map((l, i) => {
                                 const lf = l.fields || {};
                                 const iconUrl =
@@ -717,25 +843,37 @@ export default function Header({ data }) {
                                   </Link>
                                 );
                               })}
-                            </div>
+                            </motion.div>
                           ));
                         })()}
                       </div>
                     </div>
-                    <div className="w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] bg-white/90 flex-shrink-0" />
+                    <motion.div 
+                      className="w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] bg-white/90 flex-shrink-0"
+                      variants={itemVariants}
+                    />
                     {subheading ? (
-                      <p className="w-full lg:w-[300px] xl:w-[384px] text-white text-[14px] lg:text-[16px] leading-[20px] lg:leading-[24px] lg:mr-10 font-light [font-family:'Test_Söhne',sans-serif] flex-shrink-0">
+                      <motion.p 
+                        className="w-full lg:w-[300px] xl:w-[384px] text-white text-[14px] lg:text-[16px] leading-[20px] lg:leading-[24px] lg:mr-10 font-light [font-family:'Test_Söhne',sans-serif] flex-shrink-0"
+                        variants={itemVariants}
+                      >
                         {subheading}
-                      </p>
+                      </motion.p>
                     ) : null}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ) : isIndustries ? (
               /* INDUSTRIES — 3 columns/5 rows */
-              <div className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 xl:gap-6 max-w-[1500px] mx-auto">
-                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300] flex gap-x-8">
-                  <h2 className="font-[300]">{label}</h2>
+              <motion.div 
+                className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 xl:gap-6 max-w-[1500px] mx-auto relative"
+                variants={containerVariants}
+              >
+                <motion.div 
+                  className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300] flex gap-x-8"
+                  variants={itemVariants}
+                >
+                  <h2 className="font-[400]">{label}</h2>
                   <div className="flex items-start gap-8">
                     {subheading ? (
                       <p className="w-[412px] text-white/90 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]">
@@ -743,15 +881,16 @@ export default function Header({ data }) {
                       </p>
                     ) : null}
                   </div>
-                </div>
+                </motion.div>
                 <div className="w-full h-full flex items-center">
                   <div className="flex gap-10 w-full">
                     <div className="flex-[0_0_1052px] flex flex-col overflow-hidden">
                       <div className="flex items-start gap-[70px] overflow-visible pb-4">
                         {splitIntoCols(links, 3, 5).map((col, cIdx) => (
-                          <div
+                          <motion.div
                             key={cIdx}
                             className="flex flex-col gap-6 w-full"
+                            variants={itemVariants}
                           >
                             {col.map((l, j) => {
                               const lf = l?.fields || {};
@@ -785,29 +924,38 @@ export default function Header({ data }) {
                                 </div>
                               );
                             })}
-                          </div>
+                          </motion.div>
                         ))}
                       </div>
                     </div>
-                    <div className="flex-1  hidden md:block ">
+                    <div className="flex-1 hidden md:block">
                       {current?.icon?.fields?.file?.url && (
-                        <img
+                        <motion.img
                           src={`https:${current.icon.fields.file.url}`}
                           alt={label || "Industries"}
-                          className="absolute right-[-5%] top-1/2 -translate-y-1/2 w-[580px] h-full object-cover  object-left pointer-events-none select-none"
+                          className="absolute right-[-5%] top-0 -translate-y-1/2 w-[580px] h-full object-cover object-left pointer-events-none select-none"
                           loading="lazy"
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
                         />
                       )}
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ) : (
               /* default / solutions — 4 columns with gentle hover zoom */
-              <div className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 max-w-[1500px] mx-auto">
-                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]">
+              <motion.div 
+                className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 max-w-[1500px] mx-auto"
+                variants={containerVariants}
+              >
+                <motion.div 
+                  className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]"
+                  variants={itemVariants}
+                >
                   {label}
-                </div>
+                </motion.div>
                 <div className="w-full h-full flex items-center">
                   <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-6">
                     {links.map((l, i) => {
@@ -829,23 +977,26 @@ export default function Header({ data }) {
                               .trim();
 
                       return (
-                        <Link
+                        <motion.div
                           key={i}
-                          href={hrefFor(
-                            typeof sectionLabel !== "undefined"
-                              ? sectionLabel
-                              : label,
-                            lf
-                          )}
-                          className={`${
-                            i > 0 ? "relative md:pl-6 xl:pl-10" : ""
-                          } block group`}
+                          variants={itemVariants}
                         >
+                          <Link
+                            href={hrefFor(
+                              typeof sectionLabel !== "undefined"
+                                ? sectionLabel
+                                : label,
+                              lf
+                            )}
+                            className={`${
+                              i > 0 ? "relative md:pl-6 xl:pl-10" : ""
+                            } block group max-h-[250px]`}
+                          >
                           {/* short, brighter divider between columns */}
                           {i > 0 && (
                             <span
                               aria-hidden="true"
-                              className="hidden md:block absolute left-0 h-full w-[2px] bg-white/30 rounded-full"
+                              className="hidden md:block absolute left-0 h-full w-[1px] bg-white rounded-full"
                             />
                           )}
 
@@ -871,32 +1022,45 @@ export default function Header({ data }) {
                               </div>
 
                               {subText && (
-                                <p className="text-white/80 text-[14px] xl:text-[16px] leading-[23px] font-[500]">
+                                <p className="text-white/80 text-[14px] xl:text-[16px] leading-[23px] font-[300] [font-family:'Test_Söhne',sans-serif]">
                                   {subText}
                                 </p>
                               )}
                             </div>
                           </div>
-                        </Link>
+                          </Link>
+                        </motion.div>
                       );
                     })}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             )}
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* ===== MOBILE DRAWER (dark) ===== */}
-        {mobileOpen && (
-          <div className="lg:hidden fixed inset-0 z-[9999] bg-black/40">
-            <div 
-              className="absolute inset-0 rounded-none bg-[#0A0A0A] text-white flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
-              style={{ 
-                WebkitOverflowScrolling: 'touch',
-                overscrollBehavior: 'contain'
-              }}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div 
+              className="lg:hidden fixed inset-0 z-[9999] bg-black/40"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
             >
+              <motion.div 
+                className="absolute inset-0 rounded-none bg-[#0A0A0A] text-white flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+                style={{ 
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain'
+                }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+              >
               {/* Top bar */}
               <div className="flex items-center justify-between px-4 pt-8 pb-2 flex-shrink-0">
                 <div className="flex items-center gap-2">
@@ -1021,11 +1185,22 @@ export default function Header({ data }) {
                               </button>
 
                               {/* Dropdown body */}
-                              {!mOpen ? null : (
-                                <div className="mt-5 pl-2 overflow-visible">
+                              <AnimatePresence>
+                                {mOpen && (
+                                  <motion.div 
+                                    key={idx}
+                                    className="mt-5 pl-2 overflow-visible"
+                                    initial="hidden"
+                                    animate="visible"
+                                    exit="hidden"
+                                    variants={containerVariants}
+                                  >
                                   {sectionIsSolutions || sectionIsAI ? (
                                     // SOLUTIONS / AI — tighter to screenshot: bigger font, comfy spacing
-                                    <div className="space-y-[6px]">
+                                    <motion.div 
+                                      className="space-y-[6px]"
+                                      variants={containerVariants}
+                                    >
                                       {lks.map((l, i) => {
                                         const lf = l?.fields || {};
                                         const iconUrl =
@@ -1033,21 +1208,24 @@ export default function Header({ data }) {
                                           lf.logo?.fields?.file?.url ||
                                           "";
                                         return (
-                                          <Link
+                                          <motion.div
                                             key={i}
-                                            href={hrefFor(
-                                              typeof sectionLabel !==
-                                                "undefined"
-                                                ? sectionLabel
-                                                : label,
-                                              lf
-                                            )}
-                                            onClick={() => {
-                                              setMobileOpen(false);
-                                              setMobileActive(null);
-                                            }}
-                                            className="flex items-center gap-3 py-[10px] pl-[1px]"
+                                            variants={itemVariants}
                                           >
+                                            <Link
+                                              href={hrefFor(
+                                                typeof sectionLabel !==
+                                                  "undefined"
+                                                  ? sectionLabel
+                                                  : label,
+                                                lf
+                                              )}
+                                              onClick={() => {
+                                                setMobileOpen(false);
+                                                setMobileActive(null);
+                                              }}
+                                              className="flex items-center gap-3 py-[10px] pl-[1px]"
+                                            >
                                             {iconUrl ? (
                                               <img
                                                 src={`https:${iconUrl}`}
@@ -1067,41 +1245,52 @@ export default function Header({ data }) {
                                             >
                                               {lf.heading || "—"}
                                             </span>
-                                          </Link>
+                                            </Link>
+                                          </motion.div>
                                         );
                                       })}
-                                    </div>
+                                    </motion.div>
                                   ) : sectionIsIndustries ? (
-                                    <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+                                    <motion.div 
+                                      className="grid grid-cols-2 gap-x-6 gap-y-3"
+                                      variants={containerVariants}
+                                    >
                                       {lks.slice(0, 15).map((l, i) => {
                                         const lf = l?.fields || {};
                                         return (
-                                          <Link
+                                          <motion.div
                                             key={i}
-                                            href={hrefFor(
-                                              typeof sectionLabel !==
-                                                "undefined"
-                                                ? sectionLabel
-                                                : label,
-                                              lf
-                                            )}
-                                            onClick={() => {
-                                              setMobileOpen(false);
-                                              setMobileActive(null);
-                                            }}
-                                            className="text-[14px] leading-[20px] text-white/85 font-[300] [font-family:'Test_Söhne',sans-serif]"
-                                            // style={{
-                                            //   fontFamily:
-                                            //     "TestSohne, sans-serif",
-                                            // }}
+                                            variants={itemVariants}
                                           >
-                                            {lf.heading || "—"}
-                                          </Link>
+                                            <Link
+                                              href={hrefFor(
+                                                typeof sectionLabel !==
+                                                  "undefined"
+                                                  ? sectionLabel
+                                                  : label,
+                                                lf
+                                              )}
+                                              onClick={() => {
+                                                setMobileOpen(false);
+                                                setMobileActive(null);
+                                              }}
+                                              className="text-[14px] leading-[20px] text-white/85 font-[300] [font-family:'Test_Söhne',sans-serif]"
+                                              // style={{
+                                              //   fontFamily:
+                                              //     "TestSohne, sans-serif",
+                                              // }}
+                                            >
+                                              {lf.heading || "—"}
+                                            </Link>
+                                          </motion.div>
                                         );
                                       })}
-                                    </div>
+                                    </motion.div>
                                   ) : sectionIsPartners ? (
-                                    <div className="grid grid-cols-2 gap-x-4 gap-y-6">
+                                    <motion.div 
+                                      className="grid grid-cols-2 gap-x-4 gap-y-6"
+                                      variants={containerVariants}
+                                    >
                                       {lks
                                         .filter(
                                           (l) =>
@@ -1117,8 +1306,50 @@ export default function Header({ data }) {
                                             lf.logo?.fields?.file?.url ||
                                             "";
                                           return (
-                                            <Link
+                                            <motion.div
                                               key={i}
+                                              variants={itemVariants}
+                                            >
+                                              <Link
+                                                href={hrefFor(
+                                                  typeof sectionLabel !==
+                                                    "undefined"
+                                                    ? sectionLabel
+                                                    : label,
+                                                  lf
+                                                )}
+                                                onClick={() => {
+                                                  setMobileOpen(false);
+                                                  setMobileActive(null);
+                                                }}
+                                                className="flex items-center justify-center"
+                                              >
+                                                {iconUrl ? (
+                                                  <img
+                                                    src={`https:${iconUrl}`}
+                                                    alt={lf.heading || "Partner"}
+                                                    className="w-[120px] h-[45px] object-contain filter grayscale brightness-0 invert opacity-95"
+                                                    loading="lazy"
+                                                  />
+                                                ) : null}
+                                              </Link>
+                                            </motion.div>
+                                          );
+                                        })}
+                                    </motion.div>
+                                  ) : (
+                                    <motion.div 
+                                      className="space-y-3"
+                                      variants={containerVariants}
+                                    >
+                                      {lks.map((l, i) => {
+                                        const lf = l?.fields || {};
+                                        return (
+                                          <motion.div
+                                            key={i}
+                                            variants={itemVariants}
+                                          >
+                                            <Link
                                               href={hrefFor(
                                                 typeof sectionLabel !==
                                                   "undefined"
@@ -1130,52 +1361,22 @@ export default function Header({ data }) {
                                                 setMobileOpen(false);
                                                 setMobileActive(null);
                                               }}
-                                              className="flex items-center justify-center"
+                                              className="text-[14px] text-white/90 font-[300] [font-family:'Test_Söhne',sans-serif]"
+                                              // style={{
+                                              //   fontFamily:
+                                              //     "TestSohne, sans-serif",
+                                              // }}
                                             >
-                                              {iconUrl ? (
-                                                <img
-                                                  src={`https:${iconUrl}`}
-                                                  alt={lf.heading || "Partner"}
-                                                  className="w-[120px] h-[45px] object-contain filter grayscale brightness-0 invert opacity-95"
-                                                  loading="lazy"
-                                                />
-                                              ) : null}
+                                              {lf.heading || "—"}
                                             </Link>
-                                          );
-                                        })}
-                                    </div>
-                                  ) : (
-                                    <div className="space-y-3">
-                                      {lks.map((l, i) => {
-                                        const lf = l?.fields || {};
-                                        return (
-                                          <Link
-                                            key={i}
-                                            href={hrefFor(
-                                              typeof sectionLabel !==
-                                                "undefined"
-                                                ? sectionLabel
-                                                : label,
-                                              lf
-                                            )}
-                                            onClick={() => {
-                                              setMobileOpen(false);
-                                              setMobileActive(null);
-                                            }}
-                                            className="text-[14px] text-white/90 font-[300] [font-family:'Test_Söhne',sans-serif]"
-                                            // style={{
-                                            //   fontFamily:
-                                            //     "TestSohne, sans-serif",
-                                            // }}
-                                          >
-                                            {lf.heading || "—"}
-                                          </Link>
+                                          </motion.div>
                                         );
                                       })}
-                                    </div>
+                                    </motion.div>
                                   )}
-                                </div>
-                              )}
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
                             </>
                           )}
                         </div>
@@ -1237,9 +1438,10 @@ export default function Header({ data }) {
                   </button>
                 </div>
               </div>
-            </div>
-          </div>
-        )}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Contact Modal */}
