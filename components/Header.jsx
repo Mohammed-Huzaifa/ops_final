@@ -162,8 +162,8 @@ export default function Header({ data }) {
   }, []);
 
   // DESKTOP hover panel
-  const [activeIndex, setActiveIndex] = useState(3);
-  const [isOpen, setIsOpen] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
   const closeT = useRef(null);
   
   const clearClose = () => {

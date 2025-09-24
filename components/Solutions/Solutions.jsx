@@ -133,20 +133,15 @@ export default function Solutions({ currentData }) {
           </div>
         </div>
       </section>
-
-      <ServiceTiersSection currentData={currentData.serviceTiersSection} />
+      {currentData.serviceTiersSection && (
+        <ServiceTiersSection currentData={currentData.serviceTiersSection} />
+      )}
 
       <KeyFeaturesSection currentData={currentData.keyFeaturesSection} />
 
       <section className="bg-white lg:h-[900px] max-lg:h-[1350px]  max-lg:py-0 lg:px-8 lg:pb-8">
         <div
           className="relative lg:rounded-[24px] pt-[70px] pb-[150px] md:py-[70px] !overflow-hidden h-full mx-auto max-w-[1760px] flex items-center max-lg:items-start max-lg:py-[108px]"
-          // style={{
-          //     backgroundImage: `url(https:${currentData?.whyOpsguruSection?.fields?.mediaMobile?.fields?.file?.url})`,
-          //     backgroundSize: "contain",
-          //     backgroundPosition: "right",
-          //     backgroundRepeat: 'no-repeat'
-          // }}
         >
           <Image
             width={1920}
