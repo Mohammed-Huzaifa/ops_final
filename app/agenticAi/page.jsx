@@ -9,8 +9,6 @@ export default async function AgenticAi() {
 
     const agenticAiRes = await client.getEntries({ content_type: 'agenticAiPage', include: 3 })
 
-    // console.log("agenticAiPage", agenticAiRes.items[0].fields)
-
     return (
         <AgenticAIPage currentData={agenticAiRes.items[0].fields} />
     )

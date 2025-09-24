@@ -244,7 +244,6 @@ export default function Industries({ currentData }) {
           </div>
         </section>
       )}
-
       {/* Case Studies Section - Only render if exists */}
       {caseStudies && caseStudies.childItems && caseStudies.childItems.length > 0 && (
         <section className="w-screen md:h-[808px] max-md:h-content max-lg:py-16 bg-white">
@@ -288,7 +287,6 @@ export default function Industries({ currentData }) {
                 </span>
               </Link>
             )}
-
             <div className="flex max-md:flex-col items-center gap-x-[40px] max-md:gap-[36px]">
               {caseStudies.childItems
                 .slice(0, smallDesktop && !mobile ? 2 : 3)
@@ -339,7 +337,6 @@ export default function Industries({ currentData }) {
                           {item.fields.description}
                         </p>
                       )}
-
                       <div
                         className="w-full h-[2px] mb-6"
                         style={{
@@ -423,7 +420,6 @@ export default function Industries({ currentData }) {
           </div>
         </section>
       )}
-
       {/* CTA Section - Only render if exists */}
       {ctaSection && (
         <div className="relative min-h-[82vh] z-10 w-full">
@@ -435,6 +431,7 @@ export default function Industries({ currentData }) {
           </div>
         </div>
       )}
+
     </div>
   );
 }

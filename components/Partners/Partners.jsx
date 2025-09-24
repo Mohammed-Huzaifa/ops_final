@@ -202,8 +202,8 @@ export default function Partners({ currentData }) {
       <section className="w-full bg-white overflow-x-clip max-lg:overflow-hidden max-lg:py-10 lg:h-[750px]">
         <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex">
           <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
-            {/* LEFT (38% on lg+) */}
             <div className="space-y-5 lg:space-y-8 max-w-[620px]">
+              {/* Heading → font-light */}
               <h2 className="font-light leading-[1.1] text-[28px] lg:text-[42px] break-words">
                 {horizontalFields?.heading || "Our Services"}
                 <br />
@@ -214,7 +214,6 @@ export default function Partners({ currentData }) {
               </p>
             </div>
 
-            {/* RIGHT (bleeds to screen edge on lg+) */}
             <div className="max-lg:hidden lg:mr-[calc(50%-50vw)] min-w-0">
               <HorizontalCardRail
                 cards={horizontalFields?.childitem || []}

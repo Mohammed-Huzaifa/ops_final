@@ -448,7 +448,6 @@ export default function Header({ data }) {
                     `}
                   >
                     <span className="whitespace-nowrap">{label}</span>
-
                     {hasLinks && (
                       <img
                         src={getImageSrc('chevron')}
@@ -500,7 +499,6 @@ export default function Header({ data }) {
                 />
               </svg>
             </button>
-
             <button
               onClick={() => {
                 setIsContactModalOpen(true);
@@ -1036,7 +1034,6 @@ export default function Header({ data }) {
                               className={`hidden md:block absolute left-0 h-full w-[1px] ${isLightTheme ? 'bg-black' : 'bg-white'} rounded-full`}
                             />
                           )}
-
                           <div className="flex items-start gap-4 lg:gap-6 transform-gpu transition-transform duration-500 ease-out group-hover:translate-y-[-4px]">
                             {iconUrl ? (
                               <img
@@ -1123,7 +1120,6 @@ export default function Header({ data }) {
                   </svg>
                 </button>
               </div>
-
               {/* Scrollable mobile content */}
               <div className="flex-1 overflow-y-auto min-h-0" style={{ 
                 WebkitOverflowScrolling: 'touch',

@@ -9,6 +9,16 @@ import DOMPurify from "isomorphic-dompurify";
 export default function SolutionTrusted({ solutionsSectionData, trustedBrandSectionData }) {
   if (!solutionsSectionData) return null;
 
+  // -- helper to create a safe kebab-case slug from label
+  const slugify = (s) =>
+    (s || "")
+      .toString()
+      .trim()
+      .toLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
   /* ========= SOLUTIONS (CMS) ========= */
   const headingRaw = solutionsSectionData?.heading || "";
   const cards =
@@ -150,7 +160,6 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
                       {card.label}
                     </span>
                   </div>
-
                   {/* Clickable overlay with new Link field */}
                   {card.url ? (
                     <a
