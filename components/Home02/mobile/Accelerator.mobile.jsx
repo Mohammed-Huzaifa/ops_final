@@ -26,10 +26,53 @@ export default function AcceleratorMobile({ data }) {
 
   // swipe gestures
   const startX = useRef(0);
-  const onTouchStart = (e) => (startX.current = e.touches[0].clientX);
+  const startY = useRef(0);
+  const isScrolling = useRef(false);
+  
+  const onTouchStart = (e) => {
+    startX.current = e.touches[0].clientX;
+    startY.current = e.touches[0].clientY;
+    isScrolling.current = false;
+  };
+  
+  const onTouchMove = (e) => {
+    if (!startX.current || !startY.current) return;
+    
+    const currentX = e.touches[0].clientX;
+    const currentY = e.touches[0].clientY;
+    const dx = Math.abs(currentX - startX.current);
+    const dy = Math.abs(currentY - startY.current);
+    
+    // If vertical movement is greater than horizontal, allow normal scrolling
+    if (dy > dx) {
+      isScrolling.current = true;
+      return;
+    }
+    
+    // If horizontal movement is significant, prevent default to allow carousel scrolling
+    if (dx > 10) {
+      e.preventDefault();
+    }
+  };
+  
   const onTouchEnd = (e) => {
+    if (isScrolling.current || !startX.current) {
+      startX.current = 0;
+      startY.current = 0;
+      return;
+    }
+    
     const dx = e.changedTouches[0].clientX - startX.current;
-    if (Math.abs(dx) > 40) goTo(idx + (dx < 0 ? 1 : -1));
+    const dy = Math.abs(e.changedTouches[0].clientY - startY.current);
+    
+    // Only trigger carousel navigation if horizontal movement is significant
+    // and vertical movement is minimal
+    if (Math.abs(dx) > 40 && dy < 50) {
+      goTo(idx + (dx < 0 ? 1 : -1));
+    }
+    
+    startX.current = 0;
+    startY.current = 0;
   };
 
   const rich = (val) =>
@@ -109,6 +152,7 @@ export default function AcceleratorMobile({ data }) {
               transform: `translateX(-${idx * (SLIDE_W + GAP)}px)`,
             }}
             onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
           >
             {items.map((item, i) => {
