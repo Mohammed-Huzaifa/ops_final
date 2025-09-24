@@ -4,10 +4,35 @@ import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+import { motion, AnimatePresence } from "framer-motion";
 import BlogPosts from "./BlogPosts";
 import CtaSection from "../Home02/CtaSection";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile"; // ensure this exists
 import HeaderLight from "../Home02/HeaderLight";   //<-- added
+
+/** Animation variants - matching Header.jsx patterns */
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.5,
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.3,
+      ease: "easeOut"
+    }
+  }
+};
 
 export default function Insights({ page }) {
   const pf = page?.fields || {};
@@ -440,11 +465,11 @@ export default function Insights({ page }) {
                         onChange={() => {}} // Disabled - handled by label click
                         className="peer sr-only"
                       />
-                      {/* Shows a thin gradient ring ONLY when selected */}
+                      {/* Shows a thin gradient ring ONLY when selected - with smooth animation */}
                       <span
                         className="
                           p-[1.1px] rounded-[28.8px]
-                          transition-[background]
+                          transition-all duration-500 ease-out
                           bg-transparent
                           peer-checked:bg-[linear-gradient(268deg,#59B3E4_0%,#0E3EAF_100%)]
                         "
@@ -456,10 +481,12 @@ export default function Insights({ page }) {
                             rounded-[28.8px]
                             bg-white px-[14.4px]
                             border border-transparent shadow-none
+                            transition-transform duration-500 ease-out
+                            peer-checked:scale-[1.02]
                           "
                         >
                           <span
-                            className="text-[22px] leading-[30px] font-normal"
+                            className="text-[22px] leading-[30px] font-normal transition-colors duration-500 ease-out"
                             style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
                           >
                             {c.title}
@@ -474,49 +501,59 @@ export default function Insights({ page }) {
 
             {/* Tags + Search */}
               <div className="mt-8 inline-flex items-start gap-[120px] w-full">
-              <div className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[16px] min-h-[40px]">
-                {/* Keep hidden "All" radio for accessibility and deselection */}
-                  <input
-                    type="radio"
-                    name="insights-tag"
-                  checked={!selectedTag}
-                  onChange={() => handleTagSelect(null)}
-                    className="sr-only"
-                    aria-hidden="true"
-                  />
-                {availableTags.length > 0
-                  ? availableTags.map((t, i) => (
-                      <label
-                        key={t.id || t.slug || i}
-                        className="cursor-pointer"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleTagSelect(t.slug || t.title);
-                        }}
-                      >
-                      <input
-                        type="radio"
-                        name="insights-tag"
-                        value={t.slug || t.title}
-                          checked={selectedTag === (t.slug || t.title)}
-                          onChange={() => {}} // Disabled - handled by label click
-                        className="peer sr-only"
-                      />
-                      <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold">
-                        <span
-                          className="text-[20px] leading-[26px]"
-                          style={{
-                            fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
-                            color: "#141414",
+              <AnimatePresence mode="wait">
+                <motion.div 
+                  key={selectedCategory || 'all-categories'}
+                  className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[16px] min-h-[40px]"
+                  initial="hidden"
+                  animate="visible"
+                  exit="hidden"
+                  variants={containerVariants}
+                >
+                  {/* Keep hidden "All" radio for accessibility and deselection */}
+                    <input
+                      type="radio"
+                      name="insights-tag"
+                    checked={!selectedTag}
+                    onChange={() => handleTagSelect(null)}
+                      className="sr-only"
+                      aria-hidden="true"
+                    />
+                  {availableTags.length > 0
+                    ? availableTags.map((t, i) => (
+                        <motion.label
+                          key={t.id || t.slug || i}
+                          className="cursor-pointer"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleTagSelect(t.slug || t.title);
                           }}
+                          variants={itemVariants}
                         >
-                          {t.title}
+                        <input
+                          type="radio"
+                          name="insights-tag"
+                          value={t.slug || t.title}
+                            checked={selectedTag === (t.slug || t.title)}
+                            onChange={() => {}} // Disabled - handled by label click
+                          className="peer sr-only"
+                        />
+                        <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold">
+                          <span
+                            className="text-[20px] leading-[26px]"
+                            style={{
+                              fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
+                              color: "#141414",
+                            }}
+                          >
+                            {t.title}
+                          </span>
                         </span>
-                      </span>
-                    </label>
-                    ))
-                  : null}
-                </div>
+                      </motion.label>
+                      ))
+                    : null}
+                  </motion.div>
+                </AnimatePresence>
 
               {/* Search input - always visible with dropdown */}
               <div className="relative">
@@ -621,42 +658,64 @@ export default function Insights({ page }) {
         {/* ===== Blog Posts Section (12 posts / page: 3 × 4) ===== */}
         <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
           <div className="px-4 md:px-8 xl:px-[184px] py-[80px] space-y-[120px]">
-            {filteredPosts.length === 0 ? (
-              <div className="text-center py-20">
-                <h3 
-                  className="text-[32px] leading-[40px] font-light text-[#141414] mb-4"
-                  style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
-                >
-                  No results found
-                </h3>
-                <p 
-                  className="text-[18px] leading-[26px] text-[#7a7a7a] mb-8"
-                  style={{ fontFamily: 'Test Sohne, sans-serif' }}
-                >
-                  Try adjusting your filters or search terms
-                </p>
-                {(selectedCategory || selectedTag || searchQuery) && (
-                  <button
-                    onClick={() => {
-                      setSelectedCategory(null);
-                      setSelectedTag(null);
-                      setSearchQuery("");
-                      setPageIndex(0);
-                    }}
-                    className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
-                    style={{ fontFamily: 'Test Sohne, sans-serif' }}
-                  >
-                    Clear all filters
-                  </button>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${selectedCategory || 'all'}-${selectedTag || 'all'}-${pageIndex}`}
+                initial="hidden"
+                animate="visible"
+                exit="hidden"
+                variants={containerVariants}
+              >
+                {filteredPosts.length === 0 ? (
+                  <motion.div className="text-center py-20" variants={itemVariants}>
+                    <h3 
+                      className="text-[32px] leading-[40px] font-light text-[#141414] mb-4"
+                      style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
+                    >
+                      No results found
+                    </h3>
+                    <p 
+                      className="text-[18px] leading-[26px] text-[#7a7a7a] mb-8"
+                      style={{ fontFamily: 'Test Sohne, sans-serif' }}
+                    >
+                      Try adjusting your filters or search terms
+                    </p>
+                    {(selectedCategory || selectedTag || searchQuery) && (
+                      <button
+                        onClick={() => {
+                          setSelectedCategory(null);
+                          setSelectedTag(null);
+                          setSearchQuery("");
+                          setPageIndex(0);
+                        }}
+                        className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
+                        style={{ fontFamily: 'Test Sohne, sans-serif' }}
+                      >
+                        Clear all filters
+                      </button>
+                    )}
+                  </motion.div>
+                ) : (
+                  <>
+                    {block1.length > 0 && (
+                      <motion.div variants={itemVariants}>
+                        <BlogPosts posts={block1} />
+                      </motion.div>
+                    )}
+                    {block2.length > 0 && (
+                      <motion.div variants={itemVariants}>
+                        <BlogPosts posts={block2} />
+                      </motion.div>
+                    )}
+                    {block3.length > 0 && (
+                      <motion.div variants={itemVariants}>
+                        <BlogPosts posts={block3} />
+                      </motion.div>
+                    )}
+                  </>
                 )}
-              </div>
-            ) : (
-              <>
-            {block1.length > 0 && <BlogPosts posts={block1} />}
-            {block2.length > 0 && <BlogPosts posts={block2} />}
-            {block3.length > 0 && <BlogPosts posts={block3} />}
-              </>
-            )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </section>
 

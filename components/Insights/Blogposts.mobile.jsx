@@ -37,14 +37,19 @@ function excerptOf(it) {
   }
 }
 
-/** tags from fields.tags (string[]) or metadata.tags (sys.id[]) */
+/** tags from fields.tagsList (string[]) or fields.tags (string[]) or metadata.tags (sys.id[]) */
 function tagsOf(it) {
-  const a = Array.isArray(it?.fields?.tags) ? it.fields.tags : [];
-  if (a.length) return a.filter(Boolean);
-  const b = Array.isArray(it?.metadata?.tags)
+  // First try tagsList (matches Insights.jsx approach)
+  const tagsList = it?.fields?.tagsList || it?.fields?.tags || [];
+  if (Array.isArray(tagsList) && tagsList.length) {
+    return tagsList.filter(Boolean);
+  }
+  
+  // Fallback to metadata.tags
+  const metaTags = Array.isArray(it?.metadata?.tags)
     ? it.metadata.tags.map((t) => t?.sys?.id).filter(Boolean)
     : [];
-  return b;
+  return metaTags;
 }
 
 /** date + time helpers (used in top hero only) */
@@ -166,7 +171,7 @@ export default function BlogPostsMobile({ posts = [] }) {
 
           {heroExcerpt && (
             <p
-              className="text-[18px] leading-[26px] text-[#141414] font-normal"
+              className="text-[18px] leading-[26px] text-[#141414] font-normal line-clamp-4"
               style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
             >
               {heroExcerpt}
@@ -242,7 +247,7 @@ export default function BlogPostsMobile({ posts = [] }) {
                   {/* excerpt */}
                   {ex && (
                     <p 
-                      className="mb-3 text-[14px] leading-[22px] text-[#141414]" 
+                      className="mb-3 text-[14px] leading-[22px] text-[#141414] line-clamp-4" 
                       style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
                     >
                       {ex}

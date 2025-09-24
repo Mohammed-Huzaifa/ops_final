@@ -448,6 +448,9 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           alt={contactData?.fields?.title || "Success"}
                           className="w-full max-w-[600px] h-auto object-contain mb-6"
                           loading="lazy"
+                          style={{
+                            filter: 'brightness(1.6) contrast(1.2) saturate(0.9) hue-rotate(5deg)'
+                          }}
                         />
                       ) : null}
                       <p
