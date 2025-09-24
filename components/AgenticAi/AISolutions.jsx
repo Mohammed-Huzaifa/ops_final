@@ -94,10 +94,10 @@ export default function AISolutionsSection({ currentData, locale }) {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className={`max-md:font-[300] h-[64px] max-md:h-[42px] text-left px-[15px] max-md:px-[10px] text-[24px] max-md:text-[16px] leading-[30px] max-md:leading-[20px] bg-white
+          className={`font-[200] h-[64px] max-md:h-[42px] text-left px-[15px] max-md:px-[10px] text-[24px] max-md:text-[16px] leading-[30px] max-md:leading-[20px] bg-white
                      border-b-2 border-[#ABABAB] focus:outline-none focus:border-black
                      flex items-center justify-between w-full`}
-          style={{ maxWidth: mobile ? '100%' : width }}
+          style={{ maxWidth: mobile ? '100%' : width, fontFamily: "TestSohne, sans-serif" }}
           aria-haspopup="listbox"
           aria-expanded={open}
         >
@@ -204,8 +204,10 @@ export default function AISolutionsSection({ currentData, locale }) {
         }}
       >
         <div>
-          <h3 className="text-[24px] max-md:text-[15px] leading-[30px] max-md:leading-[28px] mb-[22px] max-md:mb-[12px] font-light">{f.heading}</h3>
-          <p className="font-medium text-[#141414] text-[18px] max-md:text-[14px] leading-[26px] max-md:leading-[22px]">{f.description}</p>
+          <h3 
+          style={{ fontFamily: "TestSohne, sans-serif" }}
+          className="text-[24px] max-md:text-[15px] leading-[30px] max-md:leading-[28px] mb-[22px] max-md:mb-[12px] font-light">{f.heading}</h3>
+          <p className="font-[300] text-[#141414] text-[18px] max-md:text-[14px] leading-[26px] max-md:leading-[22px]">{f.description}</p>
         </div>
 
         <div className="flex flex-wrap gap-2 mb-2">

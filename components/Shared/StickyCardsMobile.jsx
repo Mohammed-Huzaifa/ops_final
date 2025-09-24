@@ -112,6 +112,15 @@ export default function StickyCardsMobile({ data, className = "" }) {
 
   return (
     <section ref={sectionRef} className={`relative w-full text-white py-[110px] ${className}`}>
+      <style>{`
+        .card-hover:hover .hover-gradient {
+          opacity: 0.3 !important;
+        }
+        .hover-gradient {
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+      `}</style>
       <div className="mx-auto w-full max-w-[490px] px-4">
         {/* Sticky wrapper */}
         <div className="sticky z-10" style={{ top: mounted ? wrapperTop - 10 : 0 }}>
@@ -180,10 +189,33 @@ export default function StickyCardsMobile({ data, className = "" }) {
 function CardMobile({ heading, fixedH, description }) {
   return (
     <div
-      className="rounded-[14px] border-[0.5px] border-white/20 bg-black/50 shadow-[2.85px_2.85px_4.56px_rgba(0,0,0,0.05)_inset]"
+      className="group relative rounded-[14px] border-[0.5px] border-white/20 bg-black/50 shadow-[2.85px_2.85px_4.56px_rgba(0,0,0,0.05)_inset] card-hover"
       style={{ height: "fit-content" || undefined }}
     >
-      <div className="p-[24px] h-full">
+      {/* Hover gradient overlay */}
+      <div
+        className="absolute inset-0 rounded-[14px] pointer-events-none hover-gradient"
+        style={{
+          background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+          zIndex: 1,
+        }}
+      />
+      
+      {/* Gradient border overlay */}
+      <div
+        className="absolute inset-0 rounded-[14px] pointer-events-none"
+        style={{
+          background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+          padding: '1px',
+          mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          maskComposite: 'xor',
+          WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          WebkitMaskComposite: 'xor',
+          zIndex: 2
+        }}
+      />
+      
+      <div className="p-[24px] h-full relative z-10">
         <CardText heading={heading} description={description} />
       </div>
     </div>
@@ -203,7 +235,7 @@ function CardText({ heading, description }) {
     <>
       {hasHeading && (
         <div
-          className="text-[18px] leading-[28px]"
+          className="text-[18px] leading-[28px] relative z-10"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           {isHeadingString ? heading : documentToReactComponents(heading)}
@@ -212,7 +244,7 @@ function CardText({ heading, description }) {
 
       {hasDesc && (
         <div
-          className="mt-[12px] text-[16px] leading-[22px] font-light"
+          className="mt-[12px] text-[16px] leading-[22px] font-light relative z-10"
           style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
         >
           {isDescString ? description : documentToReactComponents(description)}

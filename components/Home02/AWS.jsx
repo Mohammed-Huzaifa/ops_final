@@ -22,17 +22,20 @@ export default function AWS({ awsData }) {
   const partners = Array.isArray(partnersRaw)
     ? partnersRaw
     : typeof partnersRaw === "string"
-      ? partnersRaw
-          .split(",")
-          .map((s) => s.replace(/^["']|["']$/g, "").trim())
-          .filter(Boolean)
-      : [];
+    ? partnersRaw
+        .split(",")
+        .map((s) => s.replace(/^["']|["']$/g, "").trim())
+        .filter(Boolean)
+    : [];
 
   const renderField = (field, className) => {
     if (!field) return null;
-    if (typeof field === "string") return <span className={className}>{field}</span>;
+    if (typeof field === "string")
+      return <span className={className}>{field}</span>;
     if (typeof field === "object" && field.nodeType) {
-      return <div className={className}>{documentToReactComponents(field)}</div>;
+      return (
+        <div className={className}>{documentToReactComponents(field)}</div>
+      );
     }
     return null;
   };
@@ -46,7 +49,7 @@ export default function AWS({ awsData }) {
   const COPIES = 12; // even number (keeps halves identical); bump if you ever need more width
   const loop = Array.from({ length: COPIES }).flatMap(() => seed);
 
-  console.log('partnerCtas', partnerCtas)
+  console.log("partnerCtas", partnerCtas);
 
   return (
     <div className="mx-auto w-full xl:w-[1371px] min-h-[420px] xl:h-[542px] px-6 sm:px-12 flex flex-col justify-center">
@@ -56,9 +59,11 @@ export default function AWS({ awsData }) {
           className="font-light text-white text-[36px] leading-[44px] sm:text-[44px] sm:leading-[52px] md:text-[52px] md:leading-[62px] xl:text-[60px] xl:leading-[72px]"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
-          {typeof heading === "string" && heading.includes("Services Partner") ? (
+          {typeof heading === "string" &&
+          heading.includes("Services Partner") ? (
             <>
-              {heading.split("Services Partner")[0].trim()} <span className="block font-light">Services Partner</span>
+              {heading.split("Services Partner")[0].trim()}{" "}
+              <span className="block font-light">Services Partner</span>
             </>
           ) : (
             renderField(heading)
@@ -68,8 +73,9 @@ export default function AWS({ awsData }) {
         {renderField(
           subheading,
           `
-            font-soehne font-medium text-[#E6E6E6] whitespace-pre-line
+            text-white whitespace-pre-line
             text-[16px] leading-[24px]
+          [font-family:'Test_Söhne',sans-serif] font-[300]
             sm:text-[18px] sm:leading-[26px]
             md:text-[20px] md:leading-[30px]
             xl:text-[24px] xl:leading-[34px]
@@ -86,7 +92,10 @@ export default function AWS({ awsData }) {
                 const total = base.length || partners.length || 1;
                 const idx = i % total;
                 return (
-                  <div key={`cta-${i}`} className="flex flex-col items-center justify-start text-center">
+                  <div
+                    key={`cta-${i}`}
+                    className="flex flex-col items-center justify-start text-center"
+                  >
                     <div className="relative w-[120px] h-[120px] sm:w-[135px] sm:h-[135px] xl:w-[145px] xl:h-[145px]">
                       {/* Box frame */}
                       {boxUrl && (
@@ -163,27 +172,37 @@ export default function AWS({ awsData }) {
           .aws-badges-marquee {
             width: max-content;
             display: inline-flex;
-            --aws-speed: 100s;            /* default */
+            --aws-speed: 100s; /* default */
             animation: awsMarqueeX var(--aws-speed) linear infinite;
           }
 
           @media (max-width: 768px) {
-            .aws-badges-marquee { --aws-speed: 30s; }
+            .aws-badges-marquee {
+              --aws-speed: 30s;
+            }
           }
           @media (min-width: 1536px) {
-            .aws-badges-marquee { --aws-speed: 120s; }
+            .aws-badges-marquee {
+              --aws-speed: 120s;
+            }
           }
 
           @media (prefers-reduced-motion: reduce) {
-            .aws-badges-marquee { animation: none; }
+            .aws-badges-marquee {
+              animation: none;
+            }
           }
         `}</style>
 
         {/* Global keyframes */}
         <style jsx global>{`
           @keyframes awsMarqueeX {
-            from { transform: translate3d(0, 0, 0); }
-            to   { transform: translate3d(-50%, 0, 0); }
+            from {
+              transform: translate3d(0, 0, 0);
+            }
+            to {
+              transform: translate3d(-50%, 0, 0);
+            }
           }
         `}</style>
       </div>

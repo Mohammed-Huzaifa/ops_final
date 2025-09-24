@@ -84,39 +84,68 @@ export default function StickyCards({ heading, description = "", cards, classNam
 
   const Card = ({ it }) => {
     const { iconUrl, title, subtitle } = it || {};
-    return (
-      <div className={`group relative rounded-2xl border border-white/20 ml-0 w-full ${isWide ? 'max-w-[767px]' : 'max-w-full'}`}>
-        <div className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]" />
-        <article className={`relative rounded-2xl bg-black/50 shadow p-6 lg:p-8 flex items-start gap-6 lg:gap-10 w-full ${isWide ? 'max-w-[767px]' : 'max-w-full'} h-auto ${title ? 'lg:min-h-[302px]' : 'lg:min-h-[252px]'}`}>
-          <div key={fadeKey} className="opacity-0 animate-fadeIn flex items-start gap-6 lg:gap-10 w-full">
-            {iconUrl && (
-              <Image
-                src={iconUrl}
-                alt={title || "icon"}
-                width={45}
-                height={45}
-                className="w-[36px] h-[36px] lg:w-[45px] lg:h-[45px] object-contain shrink-0"
-              />
-            )}
-            <div className="w-full max-w-full flex flex-col items-start gap-4 lg:gap-6">
-              {title && (
-                <h3
-                  className="text-[24px] leading-[30px] lg:text-[24px] lg:leading-[30px] font-light"
-                  style={{ fontFamily: "TestSohne, sans-serif" }}
-                >
-                  {title}
-                </h3>
-              )}
-              {subtitle && (
-                <div
-                  className="text-[16px] leading-[24px] lg:text-[18px] lg:leading-[26px] text-white/90 [&_p]:m-0"
-                  style={{ fontFamily: "TestSohne, sans-serif" }}
-                >
-                  <RenderSubtitle sub={subtitle} />
-                </div>
-              )}
+    
+    const content = useMemo(() => (
+      <div key={`content-${fadeKey}`} className="opacity-0 animate-fadeIn flex items-start gap-6 lg:gap-10 w-full relative z-10">
+        {iconUrl && (
+          <Image
+            src={iconUrl}
+            alt={title || "icon"}
+            width={45}
+            height={45}
+            className="w-[36px] h-[36px] lg:w-[45px] lg:h-[45px] object-contain shrink-0"
+          />
+        )}
+        <div className="w-full max-w-full flex flex-col items-start gap-4 lg:gap-6">
+          {title && (
+            <h3
+              className="text-[24px] leading-[30px] lg:text-[24px] lg:leading-[30px] font-light relative z-10"
+              style={{ fontFamily: "TestSohne, sans-serif" }}
+            >
+              {title}
+            </h3>
+          )}
+          {subtitle && (
+            <div
+              className="text-[16px] leading-[24px] lg:text-[18px] lg:leading-[26px] text-white/90 [&_p]:m-0 relative z-10"
+              style={{ fontFamily: "TestSohne, sans-serif" }}
+            >
+              <RenderSubtitle sub={subtitle} />
             </div>
-          </div>
+          )}
+        </div>
+      </div>
+    ), [fadeKey, iconUrl, title, subtitle]);
+    
+    return (
+      <div 
+        className={`group relative rounded-2xl border border-white/20 ml-0 w-full card-hover ${isWide ? 'max-w-[767px]' : 'max-w-full'}`}
+      >
+        {/* Hover gradient overlay */}
+        <div
+          className="absolute inset-0 rounded-2xl pointer-events-none hover-gradient"
+          style={{
+            background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+            zIndex: 1,
+          }}
+        />
+        
+        {/* Gradient border overlay */}
+        <div
+          className="absolute inset-0 rounded-2xl pointer-events-none"
+          style={{
+            background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+            padding: '1px',
+            mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+            maskComposite: 'xor',
+            WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+            WebkitMaskComposite: 'xor',
+            zIndex: 2
+          }}
+        />
+        
+        <article className={`relative rounded-2xl bg-black/50 shadow p-6 lg:p-8 flex items-start gap-6 lg:gap-10 w-full ${isWide ? 'max-w-[767px]' : 'max-w-full'} h-auto ${title ? 'lg:min-h-[302px]' : 'lg:min-h-[252px]'}`}>
+          {content}
         </article>
       </div>
     );
@@ -124,6 +153,15 @@ export default function StickyCards({ heading, description = "", cards, classNam
 
   return (
     <section ref={containerRef} className={`relative w-full py-20 text-white ${className}`}>
+      <style>{`
+        .card-hover:hover .hover-gradient {
+          opacity: 0.3 !important;
+        }
+        .hover-gradient {
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+      `}</style>
       <div className={`mx-auto w-full max-w-[1492px] px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-[40%_minmax(0,1fr)] ${!isWide ? 'gap-[60px]' : 'gap-[140px]'}`}>
         <aside className="relative">
           <div className="lg:sticky lg:top-0">
@@ -138,8 +176,7 @@ export default function StickyCards({ heading, description = "", cards, classNam
               )}
               {description  !== '' && (
                 <p
-                  className={`max-w-[525px] mt-[55px] w-full ${isWide ? 'max-w-[625px]' : 'max-w-[593px]'} text-[24px] leading-[34px] sm:text-[44px] sm:leading-[52px] ${isWide ? 'lg:text-[24px] lg:leading-[34px]' : 'lg:text-[24px] lg:leading-[34px]'} font-light tracking-[-0.01em]`}
-                  style={{ fontFamily: "TestSohne, sans-serif" }}
+                  className={`max-w-[525px] mt-[55px] w-full ${isWide ? 'max-w-[625px]' : 'max-w-[593px]'} text-[24px] leading-[34px] sm:text-[44px] sm:leading-[52px] ${isWide ? 'lg:text-[24px] lg:leading-[34px]' : 'lg:text-[24px] lg:leading-[34px]'} font-[300] tracking-[-0.01em]`}
                 >
                   {description}
                 </p>

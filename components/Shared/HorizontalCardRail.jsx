@@ -9,6 +9,7 @@ export default function HorizontalCardRail({ cards }) {
     // drag state
     const pos = useRef({ active: false, startX: 0, startScrollLeft: 0 });
     const [isDragging, setIsDragging] = useState(false);
+    const [hoveredCard, setHoveredCard] = useState(null);
 
     // buttons state
     const [step, setStep] = useState(400); // px to nudge = cardWidth + gap (computed)
@@ -92,6 +93,15 @@ export default function HorizontalCardRail({ cards }) {
 
     return (
         <div className="w-full">
+            <style>{`
+                .card-hover:hover .hover-gradient {
+                    opacity: 0.3 !important;
+                }
+                .hover-gradient {
+                    opacity: 0;
+                    transition: opacity 0.3s ease;
+                }
+            `}</style>
             {/* SCROLL CONTAINER */}
             <div
                 ref={trackRef}
@@ -125,7 +135,7 @@ export default function HorizontalCardRail({ cards }) {
                 snap-start shrink-0
                 w-[350px] h-[350px]
                 p-[29px] rounded-[24px]
-                relative
+                relative card-hover
               "
                             style={{
                                 background: 'rgba(255, 255, 255, 0.30)',
@@ -135,7 +145,19 @@ export default function HorizontalCardRail({ cards }) {
                                 // border: '1px solid rgba(0, 0, 0, 0.5)',
                                 position: 'relative'
                             }}
+                            onMouseEnter={() => setHoveredCard(idx)}
+                            onMouseLeave={() => setHoveredCard(null)}
                         >
+                            {/* Hover gradient overlay */}
+                            <div
+                                className="absolute inset-0 rounded-[24px] pointer-events-none hover-gradient"
+                                style={{
+                                    background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                                    zIndex: 1,
+                                    opacity: hoveredCard === idx ? 0.3 : 0,
+                                }}
+                            />
+                            
                             {/* Gradient border overlay */}
                             <div
                                 className="absolute inset-0 rounded-[24px] pointer-events-none"
@@ -145,11 +167,12 @@ export default function HorizontalCardRail({ cards }) {
                                     mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                                     maskComposite: 'xor',
                                     WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                                    WebkitMaskComposite: 'xor'
+                                    WebkitMaskComposite: 'xor',
+                                    zIndex: 2
                                 }}
                             />
-                            <h3 className="text-[24px] leading-[30px]">{item.fields.heading}</h3>
-                            <p className="mt-[22px] text-[18px] leading-[26px] font-[500]">{item.fields.description}</p>
+                            <h3 className="text-[24px] leading-[30px] relative z-10">{item.fields.heading}</h3>
+                            <p className="mt-[22px] text-[18px] leading-[26px] font-[500] relative z-10">{item.fields.description}</p>
                         </li>
                     ))}
 
