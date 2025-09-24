@@ -14,10 +14,11 @@ export default function KeyFeaturesSection({ currentData }) {
             const scrollY = window.scrollY + window.innerHeight / 2
 
             const relativeY = scrollY - sectionTop - 100
-            const itemHeight = sectionHeight / currentData.fields.childitem.length
+            const itemCount = currentData?.fields?.childitem?.length || 1
+            const itemHeight = sectionHeight / itemCount
             const index = Math.min(
                 Math.floor(relativeY / itemHeight),
-                currentData.fields.childitem.length - 1
+                itemCount - 1
             )
 
             if (index !== activeIndex) {
@@ -33,7 +34,7 @@ export default function KeyFeaturesSection({ currentData }) {
         <section
             id="benefits-scroll-section"
             className="text-black  bg-white px-8 relative"
-            style={{ height: `${currentData.fields.childitem.length * 100}vh` }}
+            style={{ height: `${(currentData?.fields?.childitem?.length || 1) * 100}vh` }}
         >
             {/* sticky viewport */}
             <div
@@ -48,7 +49,7 @@ export default function KeyFeaturesSection({ currentData }) {
                     {/* LEFT */}
                     <div className="w-[40%] max-lg:w-full flex h-full flex-col max-w-[625px] justify-center">
                         <div className="text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-[600] max-lg:mb-[12px] font-[600]">
-                            {currentData.fields.heading}
+                            {currentData?.fields?.heading || ''}
                         </div>
                         <p
                             className="text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px]  font-[300]"
@@ -60,13 +61,13 @@ export default function KeyFeaturesSection({ currentData }) {
                                 backdropFilter: 'blur(10px)'
                             }}
                         >
-                            {currentData.fields.description}
+                            {currentData?.fields?.description || ''}
                         </p>
                     </div>
 
                     {/* RIGHT */}
                     <div className="w-[60%] max-lg:w-full flex h-full flex-col justify-center">
-                        {currentData.fields.childitem.map((item, index) => {
+                        {(currentData?.fields?.childitem || []).map((item, index) => {
                             const isActive = index === activeIndex
                             return (
                                 <motion.div
@@ -82,13 +83,13 @@ export default function KeyFeaturesSection({ currentData }) {
                                 >
                                     <div className="w-full">
                                         <motion.p
-                                            className={`mb-[10px] w-fill ${isActive ? 'h-[5px] max-lg:h-[3px]' : 'h-[2px] max-lg:h-[2px]'}`}
+                                            className={`mb-[10px] w-full  ${isActive ? 'h-[5px] max-lg:h-[3px]' : 'h-[2px] max-lg:h-[2px]'}`}
                                             style={{
                                                 background: isActive ? 'linear-gradient(270deg, #59B3E4 0%, #43388D 100%)' : 'black'
                                             }}
                                             transition={{ duration: 0.3 }}
                                         />
-                                        <p className="font-[300] max-lg:font-[400] text-[32px] max-lg:text-[18px] leading-[46px] max-lg:leading-[28px]">{item.fields.heading}</p>
+                                        <p className="font-[300] max-lg:font-[400] text-[32px] max-lg:text-[18px] leading-[36px] max-lg:leading-[28px]">{item.fields.heading}</p>
                                         <AnimatePresence>
                                             {isActive && (
                                                 <motion.p
