@@ -36,7 +36,7 @@ export default function GenAIPage({
                             alt="GenAI Icon"
                         />
 
-                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[300] text-balance">
+                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[400] [font-family:'Test_Söhne',sans-serif] text-balance">
                             {currentData.heroSection.fields.heading}
                         </h1>
 
