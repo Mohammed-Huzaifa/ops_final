@@ -170,11 +170,11 @@ export default function AgenticAIPage({
                         {currentData.successSection.fields.description}
                     </p>
 
-                    <div className="w-full flex max-lg:flex-col items-start justify-between gap-[64px] max-lg:gap-[38px]">
+                    <div className="w-full flex max-lg:flex-col items-stretch justify-between gap-[64px] max-lg:gap-[38px]">
                         {currentData.successSection.fields.childItems.map((item, index) => (
                             <div
                                 key={index}
-                                className="w-1/3 max-lg:w-full flex flex-col items-start"
+                                className="w-1/3 max-lg:w-full flex flex-col items-start h-full"
                             >
                                 <span
                                     className="relative px-[18px] max-lg:px-[15px] py-[6px] max-lg:py-[4px] text-[20px] max-lg:text-[16px] leading-[30px] max-lg:leading-[25px] mb-[26px] max-lg:mb-[18px]"
@@ -193,14 +193,14 @@ export default function AgenticAIPage({
                                 {/* Heading → font-light */}
                                 <div
                                 style={{ fontFamily: "TestSohne, sans-serif" }}
-                                    className="text-[32px] max-lg:text-[20px] leading-[36px] text-left text-[#141414] font-light mb-[36px] max-lg:mb-[10px]"
+                                    className="text-[40px] font-[200] max-lg:text-[20px] leading-[42px] text-left text-[#141414] mb-[36px] max-lg:mb-[10px] min-h-[72px] max-lg:min-h-[40px]"
                                 >
                                     {item.fields.heading}
                                 </div>
 
                                 {/* Subheading → font-medium */}
                                 <p
-                                    className="font-[300] text-left text-[22px] max-lg:text-[16px] leading-[140%]"
+                                    className="font-[300] text-left text-[22px] max-lg:text-[16px] leading-[140%] flex-grow mt-auto"
                                 >
                                     {item.fields.description}
                                 </p>

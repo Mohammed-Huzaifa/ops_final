@@ -40,8 +40,14 @@ module.exports = {
           '100%': { transform: 'translate(-6px,-6px) scale(1.02)', opacity: '1' },
         },
         cornerFill: {
-          '0%': { transform: 'translateX(100%)', opacity: '0' },
-          '100%': { transform: 'translateX(0)', opacity: '1' },
+          '0%': { 
+            transform: 'translateX(100%) rotate(-45deg)', 
+            opacity: '0' 
+          },
+          '100%': { 
+            transform: 'translateX(0) rotate(-45deg)', 
+            opacity: '1' 
+          },
         },
         blobFloat: {
           '0%,100%': { transform: 'translateX(0) scale(1)' },
@@ -51,8 +57,15 @@ module.exports = {
       animation: {
         sheen: 'sheen 900ms ease-out forwards',
         cornerSweep: 'cornerSweep 800ms ease-out forwards',
-        cornerFill: 'cornerFill 1100ms cubic-bezier(0.2, 0, 0, 1) forwards',
+        cornerFill: 'cornerFill 1.2s ease-out alternate infinite',
         blobFloat: 'blobFloat 4.5s ease-in-out infinite',
+      },
+      transitionDuration: {
+        '1200': '1200ms',
+        '1500': '1500ms',
+      },
+      transitionTimingFunction: {
+        'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
       },
     },
   },

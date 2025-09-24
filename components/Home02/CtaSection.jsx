@@ -21,7 +21,7 @@ export default function CtaSection({ data }) {
         {/* Headings (keep desktop the same, scale down below lg) */}
         <h2
           className="
-            text-white font-light
+            text-white font-[200]
             text-[36px] leading-[44px]
             sm:text-[44px] sm:leading-[52px]
             md:text-[52px] md:leading-[60px]

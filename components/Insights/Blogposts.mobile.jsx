@@ -127,9 +127,9 @@ export default function BlogPostsMobile({ posts = [] }) {
   return (
     <section className="w-full">
       {/* Mobile Hero: Full width, stacked layout */}
-      <div className="space-y-6">
+      <a href={heroHref} className="block space-y-6 group">
         {/* Featured image with centered title */}
-        <a href={heroHref} className="relative block">
+        <div className="relative block">
           <div className="relative overflow-hidden rounded-[16px]">
             {heroImg ? (
               <Image
@@ -153,7 +153,7 @@ export default function BlogPostsMobile({ posts = [] }) {
               </h3>
             </div>
           </div>
-        </a>
+        </div>
 
         {/* Hero content below image on mobile */}
         <div className="flex flex-col gap-4">
@@ -181,10 +181,12 @@ export default function BlogPostsMobile({ posts = [] }) {
                 <TagPill key={`${String(t?.sys?.id ?? t ?? "")}-${i}`}>{fmtTag(t)}</TagPill>
               ))}
             </div>
-            <LearnMore href={heroHref} />
+            <div className="group-hover:translate-x-0.5 transition-transform duration-200">
+              Learn more →
+            </div>
           </div>
         </div>
-      </div>
+      </a>
 
       {/* Bottom cards - Mobile: Single column stack */}
       {rest.length > 0 && (
