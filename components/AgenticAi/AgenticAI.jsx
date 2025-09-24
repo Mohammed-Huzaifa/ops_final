@@ -89,7 +89,7 @@ export default function AgenticAIPage({
                 </div>
             </section>
 
-            <section id="agenticAiStickyCards" className="relative z-10 min-h-[700px] flex items-center justify-center text-white border">
+            <section id="agenticAiStickyCards" className="relative z-10 min-h-[700px] flex items-center justify-center text-white">
                 <StickyCards
                     isWide={true}
                     className="max-lg:hidden"
