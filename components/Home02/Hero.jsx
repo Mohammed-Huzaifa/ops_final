@@ -58,7 +58,7 @@ export default function Hero({
             className="
               mt-8 max-w-[530px] text-white font-soehne
               text-[15px] lg:text-[16px]             /* slight step-down for md screens */
-              font-light leading-[160%]
+              font-medium leading-[160%]
             "
           >
             {typeof subheading === "string"

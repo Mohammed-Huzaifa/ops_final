@@ -38,11 +38,13 @@ export default function AgenticAIPage({
                             alt="AgenticAI Icon"
                         />
 
-                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[300] text-balance">
+                        {/* Heading → font-light */}
+                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-light text-balance">
                             {currentData.heroSection.fields.heading}
                         </h1>
 
-                        <p className="max-w-[886px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mt-[-24px] mb-[50px] max-md:mb-[38px] max-md:font-[300]">
+                        {/* Subheading → font-medium */}
+                        <p className="max-w-[886px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mt-[-24px] mb-[50px] max-md:mb-[38px] font-medium">
                             {currentData.heroSection.fields.description}
                         </p>
 
@@ -59,11 +61,8 @@ export default function AgenticAIPage({
                         >
                             {currentData.heroSection.fields.button}
 
-                            {/* Vertical arrow swap (enters from top) */}
                             <span className="relative inline-block h-[13px] w-[14px] overflow-hidden">
-                                {/* Start shifted UP by 13px so bottom icon shows first; slide DOWN on hover/focus/active */}
                                 <span className="absolute inset-0 flex flex-col translate-y-[-13px] transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 group-active:translate-y-0 motion-reduce:transition-none motion-reduce:transform-none">
-                                    {/* TOP (enters) */}
                                     <Image
                                         width={14}
                                         height={13}
@@ -72,7 +71,6 @@ export default function AgenticAIPage({
                                         alt=""
                                         aria-hidden="true"
                                     />
-                                    {/* BOTTOM (initially visible) */}
                                     <Image
                                         width={14}
                                         height={13}
@@ -94,8 +92,8 @@ export default function AgenticAIPage({
                     isWide={true}
                     className="max-lg:hidden"
                     description={currentData.ourApproachSection.fields.description}
-                    heading={currentData.ourApproachSection.fields.heading /* optional */}
-                    cards={currentData.ourApproachSection.fields.childItems /* this is your array of entries with item.fields.heading */}
+                    heading={currentData.ourApproachSection.fields.heading}
+                    cards={currentData.ourApproachSection.fields.childItems}
                 />
                 <StickyCardsMobile
                     className="lg:hidden"
@@ -108,13 +106,15 @@ export default function AgenticAIPage({
             <section className="w-full md:h-[800px] max-md:h-content max-md:py-16 bg-white">
                 <div className="h-full mx-auto max-w-[1368px] px-8 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center max-md:text-start">
                     <div>
+                        {/* Heading → font-light */}
                         <h2
-                            className=" text-[#120F3F] text-[40px] max-md:text-[28px] leading-[110%] font-[300] max-w-[880px] mb-[30px] max-md:mb-[20px] color-[#120F3F]"
+                            className="text-[#120F3F] text-[40px] max-md:text-[28px] leading-[110%] font-light max-w-[880px] mb-[30px] max-md:mb-[20px] color-[#120F3F]"
                         >
                             {currentData.whyChooseSection.fields.heading}
                         </h2>
 
-                        <p className="max-md:font-[300] text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">
+                        {/* Subheading → font-medium */}
+                        <p className="font-medium text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">
                             {currentData.whyChooseSection.fields.description}
                         </p>
                     </div>
@@ -134,11 +134,13 @@ export default function AgenticAIPage({
                                 />
 
                                 <div className="items-start text-start w-full flex flex-col gap-y-[35px] max-md:gap-y-[10px]">
-                                    <p className="text-[24px] max-md:text-[20px] leading-[100%] leading-[28px] font-[600]">
+                                    {/* Heading → font-light */}
+                                    <p className="text-[24px] max-md:text-[20px] leading-[28px] font-light">
                                         {item.fields.heading}
                                     </p>
 
-                                    <p className="max-md:font-[300] text-[20px] max-md:text-[16px] leading-[140%]">
+                                    {/* Subheading → font-medium */}
+                                    <p className="font-medium text-[20px] max-md:text-[16px] leading-[140%]">
                                         {item.fields.description}
                                     </p>
                                 </div>
@@ -150,13 +152,15 @@ export default function AgenticAIPage({
 
             <section className="w-full lg:h-[645px] max-lg:content max-lg:py-[50px] bg-white">
                 <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center items-center max-lg:items-start text-center max-lg:text-start">
+                    {/* Heading → font-light */}
                     <h2
-                        className="text-[#120F3F] text-[40px] max-lg:text-[28px] leading-[110%] max-lg:leading-[34px] font-[300] max-w-[880px] mb-[30px] max-lg:mb-5 color-[#120F3F]"
+                        className="text-[#120F3F] text-[40px] max-lg:text-[28px] leading-[110%] max-lg:leading-[34px] font-light max-w-[880px] mb-[30px] max-lg:mb-5 color-[#120F3F]"
                     >
                         {currentData.successSection.fields.heading}
                     </h2>
 
-                    <p className="max-lg:font-[300] text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px] mb-[60px] max-lg:mb-10">
+                    {/* Subheading → font-medium */}
+                    <p className="font-medium text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px] mb-[60px] max-lg:mb-10">
                         {currentData.successSection.fields.description}
                     </p>
 
@@ -180,14 +184,16 @@ export default function AgenticAIPage({
                                     </span>
                                 </span>
 
+                                {/* Heading → font-light */}
                                 <div
-                                    className="text-[24px] max-lg:text-[20px] leading-[100%] max-lg:leading-[28px] font-[600] mb-[36px] max-lg:mb-[10px]"
+                                    className="text-[24px] max-lg:text-[20px] leading-[28px] font-light mb-[36px] max-lg:mb-[10px]"
                                 >
                                     {item.fields.heading}
                                 </div>
 
+                                {/* Subheading → font-medium */}
                                 <p
-                                    className="max-md:font-[300] text-left text-[22px] max-lg:text-[16px] leading-[140%]"
+                                    className="font-medium text-left text-[22px] max-lg:text-[16px] leading-[140%]"
                                 >
                                     {item.fields.description}
                                 </p>

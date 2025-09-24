@@ -38,22 +38,27 @@ export default function Footer({ locale, data }) {
               {data.menu[5].fields.subheading}
             </p>
             <div className="flex items-center gap-4">
-              {data.menu[5].fields.socialIcons?.map((icon, i) => (
-                <Link
-                  key={i}
-                  href={icon.fields.file?.url ? `https:${icon.fields.file.url}` : '#'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image
-                    src={`https:${icon.fields.file.url}`}
-                    alt={icon.fields.title || 'social-icon'}
-                    width={24}
-                    height={24}
-                    className="object-contain"
-                  />
-                </Link>
-              ))}
+              {(data.menu[5].fields.socialIcons ?? []).map((icon, i) => {
+                const raw = data.menu[5].fields.links?.[i]?.fields?.url || '#';
+                const href = raw && !raw.startsWith('http') && !raw.startsWith('/') && raw.includes('@') ? `mailto:${raw}` : raw;
+                
+                return (
+                  <Link
+                    key={i}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Image
+                      src={`https:${icon.fields.file.url}`}
+                      alt={icon.fields.title || 'social-icon'}
+                      width={24}
+                      height={24}
+                      className="object-contain"
+                    />
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -192,22 +197,27 @@ export default function Footer({ locale, data }) {
                   {data.menu[5].fields.subheading}
                 </p>
                 <div className="flex items-center gap-4">
-                  {data.menu[5].fields.socialIcons?.map((icon, i) => (
-                    <Link
-                      key={i}
-                      href={icon.fields.file?.url ? `https:${icon.fields.file.url}` : '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Image
-                        src={`https:${icon.fields.file.url}`}
-                        alt={icon.fields.title || 'social-icon'}
-                        width={24}
-                        height={24}
-                        className="object-contain"
-                      />
-                    </Link>
-                  ))}
+                  {(data.menu[5].fields.socialIcons ?? []).map((icon, i) => {
+                    const raw = data.menu[5].fields.links?.[i]?.fields?.url || '#';
+                    const href = raw && !raw.startsWith('http') && !raw.startsWith('/') && raw.includes('@') ? `mailto:${raw}` : raw;
+                    
+                    return (
+                      <Link
+                        key={i}
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Image
+                          src={`https:${icon.fields.file.url}`}
+                          alt={icon.fields.title || 'social-icon'}
+                          width={24}
+                          height={24}
+                          className="object-contain"
+                        />
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             </div>

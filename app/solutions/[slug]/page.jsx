@@ -1,3 +1,4 @@
+// app/solutions/[slug]/page.jsx
 import Solutions from "../../../components/Solutions/Solutions";
 import { getContentfulClient } from "../../../lib/contentful";
 
@@ -57,5 +58,5 @@ export default async function SolutionPage({ params }) {
 }
 
 export async function generateStaticParams() {
-  return [];
+  return []; // keep your SSG behavior the same
 }

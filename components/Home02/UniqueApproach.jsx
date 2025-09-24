@@ -58,7 +58,7 @@ export default function UniqueApproach({ data }) {
             {iconUrl && <Image src={iconUrl} alt={it?.title || "icon"} width={45} height={45} className="w-[36px] h-[36px] xl:w-[45px] xl:h-[45px] object-contain shrink-0" />}
             <div className="w-full xl:w-[440px] max-w-full flex flex-col items-start gap-4 xl:gap-6">
               <h3 className="text-[24px] leading-[34px] xl:text-[32px] xl:leading-[46px] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>{it?.title}</h3>
-              <div className="text-[16px] leading-[24px] xl:text-[18px] xl:leading-[26px] text-white/90 [&_p]:m-0" style={{ fontFamily: "TestSohne, sans-serif" }}>
+              <div className="text-[16px] leading-[24px] xl:text-[18px] xl:leading-[26px] text-white/90 [&_p]:m-0 font-medium" style={{ fontFamily: "TestSohne, sans-serif" }}>
                 {it?.subtitle && documentToReactComponents(it.subtitle)}
               </div>
             </div>

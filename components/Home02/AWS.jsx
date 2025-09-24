@@ -58,7 +58,7 @@ export default function AWS({ awsData }) {
         >
           {typeof heading === "string" && heading.includes("Services Partner") ? (
             <>
-              {heading.split("Services Partner")[0].trim()} <span className="block">Services Partner</span>
+              {heading.split("Services Partner")[0].trim()} <span className="block font-light">Services Partner</span>
             </>
           ) : (
             renderField(heading)
@@ -68,7 +68,7 @@ export default function AWS({ awsData }) {
         {renderField(
           subheading,
           `
-            font-soehne font-[500] text-[#E6E6E6] whitespace-pre-line
+            font-soehne font-medium text-[#E6E6E6] whitespace-pre-line
             text-[16px] leading-[24px]
             sm:text-[18px] sm:leading-[26px]
             md:text-[20px] md:leading-[30px]

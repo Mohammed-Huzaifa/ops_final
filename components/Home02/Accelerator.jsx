@@ -34,7 +34,7 @@ export default function Accelerator({ data }) {
         {/* LEFT: Heading + Subheading + Menu */}
         <div className="flex flex-col">
           <div className="mb-10">
-            <h3 className="text-[24px] leading-[30px] font-normal" style={{ fontFamily: "TestSohne, sans-serif" }}>
+            <h3 className="text-[24px] leading-[30px] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>
               {typeof heading === "string" ? heading : documentToReactComponents(heading)}
             </h3>
             <h2 className="mt-2 text-[40px] leading-[56px] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>
