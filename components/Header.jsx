@@ -233,6 +233,15 @@ export default function Header({ data }) {
     router.push(`/insights?${params.toString()}`);
   };
 
+  // Close all submenus when navigating to a new page
+  const closeAllMenus = () => {
+    setIsOpen(false);
+    setActiveIndex(null);
+    setIsSearchOpen(false);
+    setMobileOpen(false);
+    setMobileActive(null);
+  };
+
   const handlePopularSearchClick = (label) => {
     if (!label) return;
 
@@ -373,6 +382,7 @@ export default function Header({ data }) {
                   <div key={i} className="relative group/nav">
                     <Link
                       href={hrefFor(label, f)}
+                      onClick={closeAllMenus}
                       className="
               relative inline-flex items-center justify-center
               h-[53px] min-w-[100px] gap-2 rounded-[12px]
@@ -479,7 +489,10 @@ export default function Header({ data }) {
             </button>
 
             <button
-              onClick={() => setIsContactModalOpen(true)}
+              onClick={() => {
+                setIsContactModalOpen(true);
+                closeAllMenus();
+              }}
               aria-label={ctaText || "Contact"}
               className="
                 group relative inline-flex
@@ -708,6 +721,7 @@ export default function Header({ data }) {
                       <motion.div variants={itemVariants} className="w-full lg:w-1/2">
                         <Link
                           href={links[0]?.fields?.url || "#"}
+                          onClick={closeAllMenus}
                           className="flex items-start gap-4 w-full min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                         >
                         {links[0]?.fields?.icon?.fields?.file?.url ? (
@@ -748,6 +762,7 @@ export default function Header({ data }) {
                       <motion.div variants={itemVariants} className="w-full lg:w-1/2">
                         <Link
                           href={links[1]?.fields?.url || "#"}
+                          onClick={closeAllMenus}
                           className="flex items-start gap-4 w-full min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                         >
                         {links[1]?.fields?.icon?.fields?.file?.url ? (
@@ -830,6 +845,7 @@ export default function Header({ data }) {
                                         : label,
                                       lf
                                     )}
+                                    onClick={closeAllMenus}
                                     className="w-full h-[50px] lg:h-[60px] rounded-md flex items-center justify-center transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                                   >
                                     {iconUrl ? (
@@ -903,6 +919,7 @@ export default function Header({ data }) {
                                         : label,
                                       lf
                                     )}
+                                    onClick={closeAllMenus}
                                     className="relative inline-block text-white/90 hover:text-white text-[20px] leading-[30px] font-[300] [font-family:'Test_Söhne',sans-serif]"
                                   >
                                     {lf.heading || "—"}
@@ -988,6 +1005,7 @@ export default function Header({ data }) {
                                 : label,
                               lf
                             )}
+                            onClick={closeAllMenus}
                             className={`${
                               i > 0 ? "relative md:pl-6 xl:pl-10" : ""
                             } block group max-h-[250px]`}
@@ -1151,7 +1169,7 @@ export default function Header({ data }) {
                                   : label,
                                 f
                               )}
-                              onClick={() => setMobileOpen(false)}
+                              onClick={closeAllMenus}
                               className="block text-white/90 pl-2 pr-1 py-2"
                               style={{ fontFamily: "TestSohne, sans-serif" }}
                             >
@@ -1220,10 +1238,7 @@ export default function Header({ data }) {
                                                   : label,
                                                 lf
                                               )}
-                                              onClick={() => {
-                                                setMobileOpen(false);
-                                                setMobileActive(null);
-                                              }}
+                                              onClick={closeAllMenus}
                                               className="flex items-center gap-3 py-[10px] pl-[1px]"
                                             >
                                             {iconUrl ? (
@@ -1270,10 +1285,7 @@ export default function Header({ data }) {
                                                   : label,
                                                 lf
                                               )}
-                                              onClick={() => {
-                                                setMobileOpen(false);
-                                                setMobileActive(null);
-                                              }}
+                                              onClick={closeAllMenus}
                                               className="text-[14px] leading-[20px] text-white/85 font-[300] [font-family:'Test_Söhne',sans-serif]"
                                               // style={{
                                               //   fontFamily:
@@ -1318,10 +1330,7 @@ export default function Header({ data }) {
                                                     : label,
                                                   lf
                                                 )}
-                                                onClick={() => {
-                                                  setMobileOpen(false);
-                                                  setMobileActive(null);
-                                                }}
+                                                onClick={closeAllMenus}
                                                 className="flex items-center justify-center"
                                               >
                                                 {iconUrl ? (
@@ -1357,10 +1366,7 @@ export default function Header({ data }) {
                                                   : label,
                                                 lf
                                               )}
-                                              onClick={() => {
-                                                setMobileOpen(false);
-                                                setMobileActive(null);
-                                              }}
+                                              onClick={closeAllMenus}
                                               className="text-[14px] text-white/90 font-[300] [font-family:'Test_Söhne',sans-serif]"
                                               // style={{
                                               //   fontFamily:
@@ -1425,12 +1431,12 @@ export default function Header({ data }) {
                   <button
                     onClick={() => {
                       setIsContactModalOpen(true);
-                      setMobileOpen(false);
+                      closeAllMenus();
                     }}
                     className="block w-full"
                   >
                     <span
-                      className="block mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center"
+                      className="mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {ctaText || "CONTACT"}
