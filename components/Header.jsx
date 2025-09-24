@@ -321,6 +321,8 @@ export default function Header({ data }) {
 
   // Contact modal state
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  // Hovered partner description (desktop Partners submenu)
+  const [hoveredPartnerDesc, setHoveredPartnerDesc] = useState(null);
 
   // Current DESKTOP menu
   const current =
@@ -845,37 +847,55 @@ export default function Header({ data }) {
                               className="flex flex-col gap-y-4 lg:gap-y-[28px] flex-1 min-w-0"
                               variants={itemVariants}
                             >
-                              {columnLinks.map((l, i) => {
-                                const lf = l.fields || {};
-                                const iconUrl =
-                                  lf.icon?.fields?.file?.url ||
-                                  lf.logo?.fields?.file?.url ||
-                                  "";
-                                return (
-                                  <Link
-                                    key={i}
-                                    href={hrefFor(
-                                      typeof sectionLabel !== "undefined"
-                                        ? sectionLabel
-                                        : label,
-                                      lf
-                                    )}
-                                    onClick={closeAllMenus}
-                                    className="w-full h-[50px] lg:h-[60px] rounded-md flex items-center justify-center transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
-                                  >
-                                    {iconUrl ? (
-                                      <img
-                                        src={`https:${iconUrl}`}
-                                        alt={lf.heading || "Partner"}
-                                        className={`w-[100px] lg:w-[128px] h-[35px] lg:h-[35px] object-contain filter ${
-                                          isLightTheme ? '' : 'grayscale brightness-0 invert opacity-95'
-                                        }`}
-                                        loading="lazy"
-                                      />
-                                    ) : null}
-                                  </Link>
-                                );
-                              })}
+                               {columnLinks.map((l, i) => {
+                                 const lf = l.fields || {};
+                                 const iconUrl =
+                                   lf.icon?.fields?.file?.url ||
+                                   lf.logo?.fields?.file?.url ||
+                                   "";
+                                 // Extract plain text description for hover (string or rich text)
+                                 const hoverDesc =
+                                   typeof lf.description === "string"
+                                     ? lf.description
+                                     : (lf.description?.content || [])
+                                         .map((b) =>
+                                           (b?.content || [])
+                                             .map((s) => s?.value || "")
+                                             .join("")
+                                         )
+                                         .join(" ")
+                                         .trim();
+                                 return (
+                                   <Link
+                                     key={i}
+                                     href={hrefFor(
+                                       typeof sectionLabel !== "undefined"
+                                         ? sectionLabel
+                                         : label,
+                                       lf
+                                     )}
+                                     onMouseEnter={() =>
+                                       setHoveredPartnerDesc(hoverDesc || "")
+                                     }
+                                     onMouseLeave={() =>
+                                       setHoveredPartnerDesc(null)
+                                     }
+                                     onClick={closeAllMenus}
+                                     className="w-full h-[50px] lg:h-[60px] rounded-md flex items-center justify-center transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
+                                   >
+                                     {iconUrl ? (
+                                       <img
+                                         src={`https:${iconUrl}`}
+                                         alt={lf.heading || "Partner"}
+                                         className={`w-[100px] lg:w-[128px] h-[35px] lg:h-[35px] object-contain filter ${
+                                           isLightTheme ? '' : 'grayscale brightness-0 invert opacity-95'
+                                         }`}
+                                         loading="lazy"
+                                       />
+                                     ) : null}
+                                   </Link>
+                                 );
+                               })}
                             </motion.div>
                           ));
                         })()}
@@ -885,14 +905,73 @@ export default function Header({ data }) {
                       className={`w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] ${isLightTheme ? 'bg-black/90' : 'bg-white/90'} flex-shrink-0`}
                       variants={itemVariants}
                     />
-                    {subheading ? (
-                      <motion.p 
-                        className={`w-full lg:w-[300px] xl:w-[384px] ${themeClasses.panelText} text-[14px] lg:text-[16px] leading-[20px] lg:leading-[24px] lg:mr-10 font-light [font-family:'Test_Söhne',sans-serif] flex-shrink-0`}
-                        variants={itemVariants}
-                      >
-                        {subheading}
-                      </motion.p>
-                    ) : null}
+                     {subheading || hoveredPartnerDesc ? (
+                       <AnimatePresence mode="wait">
+                         <motion.p
+                           key={(() => {
+                             const partnerLinksFiltered = (
+                               links || []
+                             ).filter(
+                               (l) =>
+                                 l?.fields?.icon?.fields?.file?.url ||
+                                 l?.fields?.logo?.fields?.file?.url
+                             );
+                             const firstFields =
+                               partnerLinksFiltered[0]?.fields || {};
+                             const defaultPartnerDesc =
+                               typeof firstFields.description === "string"
+                                 ? firstFields.description
+                                 : (firstFields.description?.content || [])
+                                     .map((b) =>
+                                       (b?.content || [])
+                                         .map((s) => s?.value || "")
+                                         .join("")
+                                     )
+                                     .join(" ")
+                                     .trim();
+                             return (
+                               hoveredPartnerDesc ||
+                               defaultPartnerDesc ||
+                               subheading ||
+                               "base"
+                             ).slice(0, 64);
+                           })()}
+                           className={`w-full lg:w-[300px] xl:w-[384px] ${themeClasses.panelText} text-[14px] lg:text-[16px] leading-[20px] lg:leading-[24px] lg:mr-10 font-light [font-family:'Test_Söhne',sans-serif] flex-shrink-0`}
+                           initial={{ opacity: 0, y: 6 }}
+                           animate={{ opacity: 1, y: 0 }}
+                           exit={{ opacity: 0, y: -6 }}
+                           transition={{ duration: 0.3, ease: "easeOut" }}
+                         >
+                           {(() => {
+                             const partnerLinksFiltered = (
+                               links || []
+                             ).filter(
+                               (l) =>
+                                 l?.fields?.icon?.fields?.file?.url ||
+                                 l?.fields?.logo?.fields?.file?.url
+                             );
+                             const firstFields =
+                               partnerLinksFiltered[0]?.fields || {};
+                             const defaultPartnerDesc =
+                               typeof firstFields.description === "string"
+                                 ? firstFields.description
+                                 : (firstFields.description?.content || [])
+                                     .map((b) =>
+                                       (b?.content || [])
+                                         .map((s) => s?.value || "")
+                                         .join("")
+                                     )
+                                     .join(" ")
+                                     .trim();
+                             return (
+                               hoveredPartnerDesc ||
+                               defaultPartnerDesc ||
+                               subheading
+                             );
+                           })()}
+                         </motion.p>
+                       </AnimatePresence>
+                     ) : null}
                   </div>
                 </div>
               </motion.div>
