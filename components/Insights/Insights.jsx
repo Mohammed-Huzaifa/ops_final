@@ -474,14 +474,14 @@ export default function Insights({ page }) {
               <div className="mt-8 inline-flex items-start gap-[120px] w-full">
               <div className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[16px] min-h-[40px]">
                 {/* Keep hidden "All" radio for accessibility and deselection */}
-                <input
-                  type="radio"
-                  name="insights-tag"
+                  <input
+                    type="radio"
+                    name="insights-tag"
                   checked={!selectedTag}
                   onChange={() => handleTagSelect(null)}
-                  className="sr-only"
-                  aria-hidden="true"
-                />
+                    className="sr-only"
+                    aria-hidden="true"
+                  />
                 {availableTags.length > 0
                   ? availableTags.map((t, i) => (
                       <label
@@ -492,29 +492,29 @@ export default function Insights({ page }) {
                           handleTagSelect(t.slug || t.title);
                         }}
                       >
-                        <input
-                          type="radio"
-                          name="insights-tag"
-                          value={t.slug || t.title}
+                      <input
+                        type="radio"
+                        name="insights-tag"
+                        value={t.slug || t.title}
                           checked={selectedTag === (t.slug || t.title)}
                           onChange={() => {}} // Disabled - handled by label click
-                          className="peer sr-only"
-                        />
-                        <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold">
-                          <span
-                            className="text-[20px] leading-[26px]"
-                            style={{
-                              fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
-                              color: "#141414",
-                            }}
-                          >
-                            {t.title}
-                          </span>
+                        className="peer sr-only"
+                      />
+                      <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold">
+                        <span
+                          className="text-[20px] leading-[26px]"
+                          style={{
+                            fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
+                            color: "#141414",
+                          }}
+                        >
+                          {t.title}
                         </span>
-                      </label>
+                      </span>
+                    </label>
                     ))
                   : null}
-              </div>
+                </div>
 
               {/* Search input - always visible with dropdown */}
               <div className="relative">
