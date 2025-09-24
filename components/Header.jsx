@@ -47,8 +47,77 @@ export default function Header({ data }) {
 
   const { logo, menu, button, ctaText, url, ctaForm } = (data && data.fields) || {};
   console.log(data)
+  const { logo, logoDark, menu, button, ctaText, url } = (data && data.fields) || {};
+
   const pathname = usePathname();
   const router = useRouter();
+
+  // Theme detection based on current route
+  const isLightTheme = pathname.startsWith('/insights') || 
+                       pathname.startsWith('/partners') || 
+                       pathname.startsWith('/industries');
+
+  // Dynamic image sources based on theme
+  const getImageSrc = (imageName) => {
+    const imageMap = {
+      chevron: {
+        light: '/assets/images/og-chevron.svg',
+        dark: '/assets/images/og-chevron.svg'
+      },
+      hamburger: {
+        light: '/assets/images/og-hamburger.svg', 
+        dark: '/assets/images/og-hamburger.svg'
+      },
+      logo: {
+        light: logoDark?.fields?.file?.url ? `https:${logoDark.fields.file.url}` : '',
+        dark: logo.fields?.file?.url ? `https:${logo.fields.file.url}` : ''
+      }
+    };
+
+    return imageMap[imageName]?.[isLightTheme ? 'light' : 'dark'] || 
+           imageMap[imageName]?.dark || '';
+  };
+
+  // Theme-based styling classes
+  const getThemeClasses = () => {
+    if (isLightTheme) {
+      return {
+        background: 'bg-white/60',
+        text: 'text-black',
+        textSecondary: 'text-black',
+        textHover: 'hover:text-black',
+        buttonText: 'text-black',
+        buttonBorder: 'border-black',
+        panelBg: 'bg-white/95',
+        panelText: 'text-black',
+        panelTextSecondary: 'text-black',
+        inputBg: 'bg-black/20',
+        inputText: 'text-black',
+        inputBorder: 'border-black/30',
+        focusRing: 'focus:ring-black/50',
+        searchStroke: '#000'
+      };
+    } else {
+      return {
+        background: 'bg-[#0A0A0A]/30',
+        text: 'text-white',
+        textSecondary: 'text-white/90',
+        textHover: 'hover:text-white',
+        buttonText: 'text-white',
+        buttonBorder: 'border-white',
+        panelBg: 'bg-[#0B0B0B]/95',
+        panelText: 'text-white',
+        panelTextSecondary: 'text-white/90',
+        inputBg: 'bg-white/30',
+        inputText: 'text-white',
+        inputBorder: 'border-white/30',
+        focusRing: 'focus:ring-white/50',
+        searchStroke: '#fff'
+      };
+    }
+  };
+
+  const themeClasses = getThemeClasses();
 
   // Unified href builder (no locale segments). Handles external urls, relative urls, and slugs.
   const hrefFor = (label, f = {}) => {
@@ -81,7 +150,6 @@ export default function Header({ data }) {
     return "#";
   };
 
-  // Popular search (Contentful -> Menu Item named exactly "Popular search")
   // Popular search (Contentful -> Menu Item with heading "Popular search")
   const popularSearchItem = (menu || []).find(
     (m) => (m?.fields?.heading || "").trim().toLowerCase() === "popular search"
@@ -97,24 +165,29 @@ export default function Header({ data }) {
 
   // DESKTOP hover panel
   const [activeIndex, setActiveIndex] = useState(null);
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const closeT = useRef(null);
+  
   const clearClose = () => {
     if (closeT.current) {
       clearTimeout(closeT.current);
       closeT.current = null;
     }
   };
+  
   const openMenu = (i) => {
     clearClose();
     setActiveIndex(i);
     setIsOpen(true);
-    setIsSearchOpen(false); // hide search if a menu opens
+    setIsSearchOpen(false);
   };
 
   const scheduleClose = () => {
     clearClose();
-    closeT.current = setTimeout(() => setIsOpen(false), 120);
+    closeT.current = setTimeout(() => {
+      setIsOpen(false);
+      setActiveIndex(null);
+    }, 120);
   };
 
   // SEARCH panel state (desktop + mobile trigger)
@@ -123,7 +196,7 @@ export default function Header({ data }) {
   const [history, setHistory] = useState([]);
   const searchInputRef = useRef(null);
 
-  // NEW: ref to the search panel + outside-click / Escape close
+  // Search panel + outside-click / Escape close
   const searchPanelRef = useRef(null);
   useEffect(() => {
     if (!isSearchOpen) return;
@@ -174,39 +247,6 @@ export default function Header({ data }) {
     if (isSearchOpen) setTimeout(() => searchInputRef.current?.focus(), 0);
   }, [isSearchOpen]);
 
-  // Apply placeholder styles directly
-  useEffect(() => {
-    if (searchInputRef.current) {
-      const input = searchInputRef.current;
-      
-      // Create a style element for this specific input
-      const styleId = 'search-input-placeholder-style';
-      let styleElement = document.getElementById(styleId);
-      
-      if (!styleElement) {
-        styleElement = document.createElement('style');
-        styleElement.id = styleId;
-        styleElement.textContent = `
-          #${input.id || 'search-input'}::placeholder {
-            font-weight: 400 !important;
-            font-family: 'TestSohne', sans-serif !important;
-          }
-        `;
-        document.head.appendChild(styleElement);
-      }
-      
-      // Also try setting CSS custom properties
-      input.style.setProperty('--placeholder-font-weight', '400');
-      input.style.setProperty('--placeholder-font-family', "'TestSohne', sans-serif");
-      
-      return () => {
-        if (styleElement && styleElement.parentNode) {
-          styleElement.parentNode.removeChild(styleElement);
-        }
-      };
-    }
-  }, [isSearchOpen]);
-
   const addToHistory = (term) => {
     const t = term.trim();
     if (!t) return;
@@ -233,6 +273,15 @@ export default function Header({ data }) {
     router.push(`/insights?${params.toString()}`);
   };
 
+  // Close all submenus when navigating to a new page
+  const closeAllMenus = () => {
+    setIsOpen(false);
+    setActiveIndex(null);
+    setIsSearchOpen(false);
+    setMobileOpen(false);
+    setMobileActive(null);
+  };
+
   const handlePopularSearchClick = (label) => {
     if (!label) return;
 
@@ -249,9 +298,7 @@ export default function Header({ data }) {
     handleSearchSubmit(query);
   };
 
-  const clearQuery = () => setQuery("");
-
-  // MOBILE drawer state (new)
+  // MOBILE drawer state
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileActive, setMobileActive] = useState(null);
   const toggleMobileSection = (idx) => {
@@ -261,18 +308,13 @@ export default function Header({ data }) {
   // Disable Lenis smooth scroll when mobile menu is open
   useEffect(() => {
     if (mobileOpen) {
-      // Disable Lenis by adding a class to body
       document.body.classList.add('lenis-disabled');
-      // Prevent body scroll
       document.body.style.overflow = 'hidden';
     } else {
-      // Re-enable Lenis
       document.body.classList.remove('lenis-disabled');
-      // Restore body scroll
       document.body.style.overflow = '';
     }
 
-    // Cleanup on unmount
     return () => {
       document.body.classList.remove('lenis-disabled');
       document.body.style.overflow = '';
@@ -302,26 +344,11 @@ export default function Header({ data }) {
           #search-input {
             font-family: 'TestSohne', sans-serif !important;
             font-weight: 500 !important;
-            border: 1px solid #818181 !important;
-          }
-          #search-input:focus {
-            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2) !important;
           }
           #search-input::placeholder {
             font-family: 'TestSohne', sans-serif !important;
             font-weight: 400 !important;
-            color: #A7A4A4 !important;
-            
-          }
-          .search-input::placeholder {
-            font-family: 'TestSohne', sans-serif !important;
-            font-weight: 400 !important;
-            color: #A7A4A4 !important;
-          }
-          input[placeholder="Search content"]::placeholder {
-            font-family: 'TestSohne', sans-serif !important;
-            font-weight: 400 !important;
-            color: #A7A4A4 !important;
+            color: ${isLightTheme ? '#666666' : '#A7A4A4'} !important;
           }
         `
       }} />
@@ -329,13 +356,13 @@ export default function Header({ data }) {
         {/* HEADER BAR */}
         <header
           ref={headerRef}
-          className="
+          className={`
             fixed inset-x-0 top-0 z-[100]
             h-[100px] px-4 xl:px-[135px] gap-4
             flex items-center justify-center
-            bg-[#0A0A0A]/30 backdrop-blur-lg
-            
-          "
+            ${themeClasses.background} backdrop-blur-lg
+            transition-colors duration-300
+          `}
         >
           <div className="w-full max-w-[1920px] gap-x-4 flex items-center justify-between">
           {/* LEFT — logo */}
@@ -343,9 +370,9 @@ export default function Header({ data }) {
             {logo?.fields?.file?.url && (
               <Link href="/" aria-label="Home">
                 <img
-                  src={`https:${logo.fields.file.url}`}
+                  src={getImageSrc('logo')}
                   alt="OpsGuru"
-                  className="block  h-[32px] md:h-[34px] lg:h-[36px] xl:h-[38px] 2xl:h-[40px] select-none w-full max-w-[110px] object-contain"
+                  className="block h-[32px] md:h-[34px] lg:h-[36px] xl:h-[38px] 2xl:h-[40px] select-none w-full max-w-[110px] object-contain transition-all duration-300"
                   draggable="false"
                 />
               </Link>
@@ -353,7 +380,7 @@ export default function Header({ data }) {
           </div>
 
           {/* CENTER — DESKTOP nav */}
-          <nav className="hidden lg:flex items-center justify-evenly gap-2 text-white flex-1 max-w-[888px]">
+          <nav className={`hidden lg:flex items-center justify-evenly gap-2 ${themeClasses.text} flex-1 max-w-[888px]`}>
             {(menu || []).map((item, i) => {
               const f = item?.fields || {};
               const label = (f.heading || "").trim();
@@ -373,23 +400,24 @@ export default function Header({ data }) {
                   <div key={i} className="relative group/nav">
                     <Link
                       href={hrefFor(label, f)}
-                      className="
-              relative inline-flex items-center justify-center
-              h-[53px] min-w-[100px] gap-2 rounded-[12px]
-              lg:text-[16px] leading-[20px] tracking-[0.16px] font-light
-              text-white/90 hover:text-white transition bg-transparent 
-            "
+                      onClick={closeAllMenus}
+                      className={`
+                        relative inline-flex items-center justify-center
+                        h-[53px] min-w-[100px] gap-2 rounded-[12px]
+                        lg:text-[16px] leading-[20px] tracking-[0.16px] font-light
+                        ${themeClasses.textSecondary} ${themeClasses.textHover} transition bg-transparent 
+                      `}
                     >
                       <span className="whitespace-nowrap">{label}</span>
 
                       {/* blue gradient underline (hover) */}
                       <span
                         className="
-                pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
-                h-[1px] w-[100px] rounded-full origin-left
-                transition-transform duration-500 ease-out
-                scale-x-0 group-hover/nav:scale-x-100
-              "
+                          pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
+                          h-[1px] w-[100px] rounded-full origin-left
+                          transition-transform duration-500 ease-out
+                          scale-x-0 group-hover/nav:scale-x-100
+                        "
                         style={{
                           background:
                             "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
@@ -400,7 +428,7 @@ export default function Header({ data }) {
                 );
               }
 
-              // DROPDOWNS (unchanged behavior), but keep underline for hover/active
+              // DROPDOWNS
               return (
                 <div
                   key={i}
@@ -411,22 +439,21 @@ export default function Header({ data }) {
                   <button
                     type="button"
                     className={`
-            relative inline-flex items-center justify-center
-            h-[53px] min-w-[100px] gap-2 rounded-[12px]
-            text-[16px] leading-[20px] tracking-[0.16px] font-light 
-            ${
-              active
-                ? "text-white bg-white/0"
-                : "text-white/90 hover:text-white hover:bg-white/5"
-            }
-            transition
-          `}
+                      relative inline-flex items-center justify-center
+                      h-[53px] min-w-[100px] gap-2 rounded-[12px]
+                      text-[16px] leading-[20px] tracking-[0.16px] font-light 
+                      ${active
+                        ? `${themeClasses.text} bg-white/0`
+                        : `${themeClasses.textSecondary} ${themeClasses.textHover} hover:bg-white/5`
+                      }
+                      transition
+                    `}
                   >
                     <span className="whitespace-nowrap">{label}</span>
 
                     {hasLinks && (
                       <img
-                        src="/assets/images/og-chevron.svg"
+                        src={getImageSrc('chevron')}
                         alt=""
                         width="15"
                         height="8"
@@ -437,13 +464,11 @@ export default function Header({ data }) {
                     {/* blue gradient underline (active OR hover) */}
                     <span
                       className={`
-              pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
-              h-[1px] w-[100px] rounded-full origin-left
-              transition-transform duration-500 ease-out
-              ${
-                active ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"
-              }
-            `}
+                        pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
+                        h-[1px] w-[100px] rounded-full origin-left
+                        transition-transform duration-500 ease-out
+                        ${active ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"}
+                      `}
                       style={{
                         background:
                           "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
@@ -462,15 +487,15 @@ export default function Header({ data }) {
               aria-label="Open search"
               data-search-toggle
               onClick={() => {
-                setIsSearchOpen((v) => !v); // toggle open/close
+                setIsSearchOpen((v) => !v);
                 setIsOpen(false);
               }}
-              className="flex items-center justify-center text-white transition"
+              className={`flex items-center justify-center ${themeClasses.text} transition`}
             >
               <svg width="24" height="24" viewBox="0 0 19 19" fill="none">
                 <path
                   d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
-                  stroke="#fff"
+                  stroke={themeClasses.searchStroke}
                   strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -479,9 +504,12 @@ export default function Header({ data }) {
             </button>
 
             <button
-              onClick={() => setIsContactModalOpen(true)}
+              onClick={() => {
+                setIsContactModalOpen(true);
+                closeAllMenus();
+              }}
               aria-label={ctaText || "Contact"}
-              className="
+              className={`
                 group relative inline-flex
                 h-[50px] w-[230px] items-center justify-center
                 rounded-[32px]
@@ -490,6 +518,8 @@ export default function Header({ data }) {
                 border-[0.5px] border-white bg-transparent
                 overflow-hidden
               "
+                border-[0.5px] ${themeClasses.buttonBorder} bg-transparent
+              `}
               style={{ fontFamily: "TestSohne, sans-serif" }}
             >
               {/* soft gradient wash */}
@@ -510,6 +540,7 @@ export default function Header({ data }) {
                 }}
               />
               <span className="relative z-[1] text-white tracking-[1px] text-[16px]">
+              <span className={`relative ${themeClasses.buttonText} tracking-[1px] text-[16px]`}>
                 {ctaText || "CONTACT"}
               </span>
             </button>
@@ -521,22 +552,21 @@ export default function Header({ data }) {
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
-              className="h-9 w-9 flex items-center justify-center text-white/90"
+              className={`h-9 w-9 flex items-center justify-center ${themeClasses.textSecondary}`}
             >
               <img
-                src="/assets/images/og-hamburger.svg"
-                alt="Close menu"
+                src={getImageSrc('hamburger')}
+                alt=""
                 width="20"
                 height="20"
-                className="w-5 h-5"
+                className={`w-5 h-5 transition-all duration-300 ${isLightTheme ? 'invert' : ''}`}
               />
             </button>
           </div>
           </div>
         </header>
 
-        {/* SEARCH PANEL — smaller centered pills, max 4 items, transparent */}
-        {/* SEARCH PANEL — transparent, under the navbar, with Popular search from Contentful */}
+        {/* SEARCH PANEL */}
         <AnimatePresence>
           {isSearchOpen && (
             <motion.div
@@ -545,17 +575,15 @@ export default function Header({ data }) {
               animate="visible"
               exit="hidden"
               variants={containerVariants}
-              className="
-    hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
-    rounded-none border-0
-    bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
-  "
+              className={`
+                hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
+                rounded-none border-0
+                ${themeClasses.panelBg} shadow-[0_24px_80px_rgba(0,0,0,0.55)]
+              `}
               style={{
                 width: "100vw",
                 height: `${PANEL_H}px`,
                 top: `${headerH}px`,
-                // remove maxWidth
-                // maxWidth: "calc(100vw - 64px)",
               }}
               role="dialog"
               aria-label="Search"
@@ -573,12 +601,13 @@ export default function Header({ data }) {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search content"
-                    className="
-              w-full h-[74px] !pl-24 pr-4 rounded-full 
-              text-white bg-white/30
-              outline-none focus:ring-2 focus:ring-white/20
-              text-[14px] search-input tracking-[0.15em]
-            "
+                    className={`
+                      w-full h-[74px] !pl-24 pr-4 rounded-full 
+                      ${themeClasses.inputText} ${themeClasses.inputBg}
+                      outline-none focus:ring-2 ${themeClasses.focusRing}
+                      text-[14px] tracking-[0.15em]
+                      border ${themeClasses.inputBorder}
+                    `}
                     style={{
                       fontFamily: "'TestSohne', sans-serif",
                       fontWeight: 500
@@ -588,7 +617,7 @@ export default function Header({ data }) {
                     <svg width="24" height="24" viewBox="0 0 19 19" fill="none">
                       <path
                         d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
-                        stroke="#fff"
+                        stroke={themeClasses.searchStroke}
                         strokeWidth="1.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -598,32 +627,31 @@ export default function Header({ data }) {
                 </div>
               </motion.form>
 
-              {/* Popular search (chips sourced from Contentful "Popular search" item) */}
+              {/* Popular search */}
               {popularSearchLinks.length > 0 && (
                 <motion.div 
                   className="mx-auto w-full max-w-[880px] flex items-center justify-center gap-2 flex-wrap"
                   variants={itemVariants}
                 >
-                  <span className="text-white [font-family:'Test_Söhne',sans-serif] text-[11px] tracking-[0.12em]">
+                  <span className={`${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[11px] tracking-[0.12em]`}>
                     Popular search
                   </span>
 
                   {popularSearchLinks.map((l, i) => {
                     const lf = l?.fields || {};
-                    const label =
-                      lf.heading || lf.internalTitle || lf.title || ""; // be forgiving about the field name
+                    const label = lf.heading || lf.internalTitle || lf.title || "";
                     if (!label) return null;
                     return (
                       <button
                         key={`${label}-${i}`}
                         type="button"
                         onClick={() => handlePopularSearchClick(label)}
-                        className="
-                  h-[26px] px-3 rounded-full
-                  bg-white/10 hover:bg-white/15
-                  text-white/85 text-[12px]
-                  transition
-                "
+                        className={`
+                          h-[26px] px-3 rounded-full
+                          ${isLightTheme ? 'bg-black/10 hover:bg-black/15' : 'bg-white/10 hover:bg-white/15'}
+                          ${themeClasses.panelTextSecondary} text-[12px]
+                          transition
+                        `}
                       >
                         {label}
                       </button>
@@ -632,7 +660,7 @@ export default function Header({ data }) {
                 </motion.div>
               )}
 
-              {/* recent search history (max 4 items) */}
+              {/* recent search history */}
               {history.length > 0 && (
                 <motion.div 
                   className="mx-auto w-full max-w-[560px]"
@@ -643,7 +671,7 @@ export default function Header({ data }) {
                       key={`${term}-${i}`}
                       type="button"
                       onClick={() => handleSearchSubmit(term)}
-                      className="group flex items-center gap-3 py-1.5 text-white/85 hover:text-white [font-family:'Test_Söhne',sans-serif] text-[14px]"
+                      className={`group flex items-center gap-3 py-1.5 ${themeClasses.panelTextSecondary} hover:${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[14px]`}
                     >
                       <svg
                         width="12"
@@ -670,7 +698,7 @@ export default function Header({ data }) {
           )}
         </AnimatePresence>
 
-        {/* CENTERED DESKTOP MEGA PANEL — menus (hidden while search is open) */}
+        {/* DESKTOP MEGA PANEL — menus */}
         <AnimatePresence>
           {isOpen && !isSearchOpen && (links?.length || 0) > 0 && (
             <motion.div
@@ -679,17 +707,15 @@ export default function Header({ data }) {
               animate="visible"
               exit="hidden"
               variants={containerVariants}
-              className="
-              hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
-              rounded-none border-0
-              bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
-            "
+              className={`
+                hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
+                rounded-none border-0
+                ${themeClasses.panelBg}
+              `}
               style={{
                 width: "100vw",
                 height: `${PANEL_H}px`,
                 top: `${headerH}px`,
-                // remove maxWidth
-                // maxWidth: "calc(100vw - 64px)",
               }}
               onMouseEnter={clearClose}
               onMouseLeave={scheduleClose}
@@ -704,7 +730,7 @@ export default function Header({ data }) {
               >
                 {(subheading || label) && (
                   <motion.div 
-                    className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]"
+                    className={`${themeClasses.panelTextSecondary} text-[24px] leading-[18px] mt-4 font-[400]`}
                     variants={itemVariants}
                   >
                     {subheading || label}
@@ -717,29 +743,29 @@ export default function Header({ data }) {
                       <motion.div variants={itemVariants} className="w-full lg:w-1/2">
                         <Link
                           href={links[0]?.fields?.url || "#"}
+                          onClick={closeAllMenus}
                           className="flex items-start gap-4 w-full min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                         >
-                        {links[0]?.fields?.icon?.fields?.file?.url ? (
-                          <img
-                            src={`https:${links[0].fields.icon.fields.file.url}`}
-                            alt=""
-                            className="w-[42px] h-[42px] grayscale brightness-0 invert flex-shrink-0"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span className="w-[42px] h-[42px] flex-shrink-0" />
-                        )}
-                        <div className="flex flex-col gap-2 flex-1 min-w-0">
-                          <div className="text-white text-[20px] leading-[30px] font-[400]">
-                            {links[0]?.fields?.heading || ""}
-                          </div>
-                          {typeof links[0]?.fields?.description ===
-                            "string" && (
-                            <p className="text-white/85 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]">
-                              {links[0].fields.description}
-                            </p>
+                          {links[0]?.fields?.icon?.fields?.file?.url ? (
+                            <img
+                              src={`https:${links[0].fields.icon.fields.file.url}`}
+                              alt=""
+                              className={`w-[42px] h-[42px] flex-shrink-0 ${isLightTheme ? 'grayscale brightness-0' : 'grayscale brightness-0 invert'}`}
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="w-[42px] h-[42px] flex-shrink-0" />
                           )}
-                        </div>
+                          <div className="flex flex-col gap-2 flex-1 min-w-0">
+                            <div className={`${themeClasses.panelText} text-[20px] leading-[30px] font-[400]`}>
+                              {links[0]?.fields?.heading || ""}
+                            </div>
+                            {typeof links[0]?.fields?.description === "string" && (
+                              <p className={`${themeClasses.panelTextSecondary} text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
+                                {links[0].fields.description}
+                              </p>
+                            )}
+                          </div>
                         </Link>
                       </motion.div>
                     ) : (
@@ -748,7 +774,7 @@ export default function Header({ data }) {
 
                     {/* center divider */}
                     <motion.div 
-                      className="w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] bg-white/90 flex-shrink-0"
+                      className={`w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] ${isLightTheme ? 'bg-black/90' : 'bg-white/90'} flex-shrink-0`}
                       variants={itemVariants}
                     />
 
@@ -757,29 +783,29 @@ export default function Header({ data }) {
                       <motion.div variants={itemVariants} className="w-full lg:w-1/2">
                         <Link
                           href={links[1]?.fields?.url || "#"}
+                          onClick={closeAllMenus}
                           className="flex items-start gap-4 w-full min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                         >
-                        {links[1]?.fields?.icon?.fields?.file?.url ? (
-                          <img
-                            src={`https:${links[1].fields.icon.fields.file.url}`}
-                            alt=""
-                            className="w-[42px] h-[42px] grayscale brightness-0 invert flex-shrink-0"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span className="w-[42px] h-[42px] flex-shrink-0" />
-                        )}
-                        <div className="flex flex-col gap-2 flex-1 min-w-0">
-                          <div className="text-white text-[20px] leading-[30px] font-[400]">
-                            {links[1]?.fields?.heading || ""}
-                          </div>
-                          {typeof links[1]?.fields?.description ===
-                            "string" && (
-                            <p className="text-white/85 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]">
-                              {links[1].fields.description}
-                            </p>
+                          {links[1]?.fields?.icon?.fields?.file?.url ? (
+                            <img
+                              src={`https:${links[1].fields.icon.fields.file.url}`}
+                              alt=""
+                              className={`w-[42px] h-[42px] flex-shrink-0 ${isLightTheme ? 'grayscale brightness-0' : 'grayscale brightness-0 invert'}`}
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="w-[42px] h-[42px] flex-shrink-0" />
                           )}
-                        </div>
+                          <div className="flex flex-col gap-2 flex-1 min-w-0">
+                            <div className={`${themeClasses.panelText} text-[20px] leading-[30px] font-[400]`}>
+                              {links[1]?.fields?.heading || ""}
+                            </div>
+                            {typeof links[1]?.fields?.description === "string" && (
+                              <p className={`${themeClasses.panelTextSecondary} text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
+                                {links[1].fields.description}
+                              </p>
+                            )}
+                          </div>
                         </Link>
                       </motion.div>
                     ) : (
@@ -795,7 +821,7 @@ export default function Header({ data }) {
                 variants={containerVariants}
               >
                 <motion.div 
-                  className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]"
+                  className={`${themeClasses.panelTextSecondary} text-[24px] leading-[18px] mt-4 font-[400]`}
                   variants={itemVariants}
                 >
                   {label}
@@ -839,13 +865,16 @@ export default function Header({ data }) {
                                         : label,
                                       lf
                                     )}
+                                    onClick={closeAllMenus}
                                     className="w-full h-[50px] lg:h-[60px] rounded-md flex items-center justify-center transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                                   >
                                     {iconUrl ? (
                                       <img
                                         src={`https:${iconUrl}`}
                                         alt={lf.heading || "Partner"}
-                                        className="w-[100px] lg:w-[128px] h-[35px] lg:h-[45px] object-contain filter grayscale brightness-0 invert opacity-95"
+                                        className={`w-[100px] lg:w-[128px] h-[35px] lg:h-[35px] object-contain filter ${
+                                          isLightTheme ? '' : 'grayscale brightness-0 invert opacity-95'
+                                        }`}
                                         loading="lazy"
                                       />
                                     ) : null}
@@ -858,12 +887,12 @@ export default function Header({ data }) {
                       </div>
                     </div>
                     <motion.div 
-                      className="w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] bg-white/90 flex-shrink-0"
+                      className={`w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] ${isLightTheme ? 'bg-black/90' : 'bg-white/90'} flex-shrink-0`}
                       variants={itemVariants}
                     />
                     {subheading ? (
                       <motion.p 
-                        className="w-full lg:w-[300px] xl:w-[384px] text-white text-[14px] lg:text-[16px] leading-[20px] lg:leading-[24px] lg:mr-10 font-light [font-family:'Test_Söhne',sans-serif] flex-shrink-0"
+                        className={`w-full lg:w-[300px] xl:w-[384px] ${themeClasses.panelText} text-[14px] lg:text-[16px] leading-[20px] lg:leading-[24px] lg:mr-10 font-light [font-family:'Test_Söhne',sans-serif] flex-shrink-0`}
                         variants={itemVariants}
                       >
                         {subheading}
@@ -879,13 +908,13 @@ export default function Header({ data }) {
                 variants={containerVariants}
               >
                 <motion.div 
-                  className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300] flex gap-x-8"
+                  className={`${themeClasses.panelTextSecondary} text-[24px] leading-[18px] mt-4 font-[300] flex gap-x-8`}
                   variants={itemVariants}
                 >
                   <h2 className="font-[400]">{label}</h2>
                   <div className="flex items-start gap-8">
                     {subheading ? (
-                      <p className="w-[412px] text-white/90 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]">
+                      <p className={`w-[412px] ${themeClasses.panelTextSecondary} text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
                         {subheading}
                       </p>
                     ) : null}
@@ -912,7 +941,8 @@ export default function Header({ data }) {
                                         : label,
                                       lf
                                     )}
-                                    className="relative inline-block text-white/90 hover:text-white text-[20px] leading-[30px] font-[300] [font-family:'Test_Söhne',sans-serif]"
+                                    onClick={closeAllMenus}
+                                    className={`relative inline-block ${themeClasses.panelTextSecondary} hover:${themeClasses.panelText} text-[20px] leading-[30px] font-[300] [font-family:'Test_Söhne',sans-serif]`}
                                   >
                                     {lf.heading || "—"}
 
@@ -942,7 +972,9 @@ export default function Header({ data }) {
                         <motion.img
                           src={`https:${current.icon.fields.file.url}`}
                           alt={label || "Industries"}
-                          className="absolute right-[-5%] top-0 -translate-y-1/2 w-[580px] h-full object-cover object-left pointer-events-none select-none"
+                          className={`absolute right-[-5%] top-0 -translate-y-1/2 w-[580px] h-full object-cover object-left pointer-events-none select-none ${
+                            isLightTheme ? '' : 'grayscale brightness-0 invert'
+                          }`}
                           loading="lazy"
                           initial={{ opacity: 0, scale: 0.95 }}
                           animate={{ opacity: 1, scale: 1 }}
@@ -960,7 +992,7 @@ export default function Header({ data }) {
                 variants={containerVariants}
               >
                 <motion.div 
-                  className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]"
+                  className={`${themeClasses.panelTextSecondary} text-[24px] leading-[18px] mt-4 font-[400]`}
                   variants={itemVariants}
                 >
                   {label}
@@ -997,6 +1029,7 @@ export default function Header({ data }) {
                                 : label,
                               lf
                             )}
+                            onClick={closeAllMenus}
                             className={`${
                               i > 0 ? "relative md:pl-6 xl:pl-10" : ""
                             } block group max-h-[250px]`}
@@ -1005,7 +1038,7 @@ export default function Header({ data }) {
                           {i > 0 && (
                             <span
                               aria-hidden="true"
-                              className="hidden md:block absolute left-0 h-full w-[1px] bg-white rounded-full"
+                              className={`hidden md:block absolute left-0 h-full w-[1px] ${isLightTheme ? 'bg-black' : 'bg-white'} rounded-full`}
                             />
                           )}
 
@@ -1016,7 +1049,7 @@ export default function Header({ data }) {
                                 alt=""
                                 className={`min-w-[30px] h-[30px] object-contain mt-[2px] flex-shrink-0 ${
                                   isSolutions
-                                    ? "grayscale brightness-0 invert"
+                                    ? (isLightTheme ? "grayscale brightness-0" : "grayscale brightness-0 invert")
                                     : ""
                                 }`}
                                 loading="lazy"
@@ -1026,12 +1059,12 @@ export default function Header({ data }) {
                             )}
 
                             <div className="flex flex-col gap-3 flex-1 min-w-0">
-                              <div className="text-white text-[20px] xl:text-[24px] leading-[28px] xl:leading-[32px] font-[400]">
+                              <div className={`${themeClasses.panelText} text-[20px] xl:text-[24px] leading-[28px] xl:leading-[32px] font-[400]`}>
                                 {lf.heading || "Untitled"}
                               </div>
 
                               {subText && (
-                                <p className="text-white/80 text-[14px] xl:text-[16px] leading-[23px] font-[300] [font-family:'Test_Söhne',sans-serif]">
+                                <p className={`${themeClasses.panelTextSecondary} text-[14px] xl:text-[16px] leading-[23px] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
                                   {subText}
                                 </p>
                               )}
@@ -1049,7 +1082,7 @@ export default function Header({ data }) {
           )}
         </AnimatePresence>
 
-        {/* ===== MOBILE DRAWER (dark) ===== */}
+        {/* MOBILE DRAWER remains unchanged but could apply theme classes similarly */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div 
@@ -1060,32 +1093,27 @@ export default function Header({ data }) {
               transition={{ duration: 0.3 }}
             >
               <motion.div 
-                className="absolute inset-0 rounded-none bg-[#0A0A0A] text-white flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
-                style={{ 
-                  WebkitOverflowScrolling: 'touch',
-                  overscrollBehavior: 'contain'
-                }}
+                className={`absolute inset-0 rounded-none ${isLightTheme ? 'bg-white/95' : 'bg-[#0A0A0A]'} ${themeClasses.text} flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
-              {/* Top bar */}
+              {/* Mobile menu content - keeping original dark theme for now */}
               <div className="flex items-center justify-between px-4 pt-8 pb-2 flex-shrink-0">
                 <div className="flex items-center gap-2">
                   {logo?.fields?.file?.url ? (
                     <Link href="/" aria-label="Home">
                       <img
-                        src={`https:${logo.fields.file.url}`}
+                        src={getImageSrc('logo')}
                         alt="OpsGuru"
-                        className="h-[30px] w-auto max-w-[110px] object-contain grayscale brightness-0 invert"
+                        className={`h-[30px] w-auto max-w-[110px] object-contain transition-all duration-300 ${
+                          isLightTheme ? '' : 'grayscale brightness-0 invert'
+                        }`}
                       />
                     </Link>
                   ) : (
-                    <span
-                      className="text-[16px] font-semibold"
-                      style={{ fontFamily: "TestSohne, sans-serif" }}
-                    >
+                    <span className={`text-[16px] font-semibold ${themeClasses.text}`} style={{ fontFamily: "TestSohne, sans-serif" }}>
                       opsguru
                     </span>
                   )}
@@ -1093,103 +1121,62 @@ export default function Header({ data }) {
                 <button
                   aria-label="Close"
                   onClick={() => setMobileOpen(false)}
-                  className="h-9 w-9 flex items-center justify-center text-white/90"
+                  className={`h-9 w-9 flex items-center justify-center ${themeClasses.textSecondary}`}
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                  >
-                    <path
-                      d="M17.8852 0.73046L19.3674 2.21263L11.2141 10.3659L19.3674 18.5178L17.8852 20L9.73193 11.8481L1.58001 20L0.0978443 18.5178L17.8852 0.73046ZM1.57592 0.730461L7.4691 6.62228L5.98693 8.10581L0.0937492 2.21263L1.57592 0.730461Z"
-                      fill="white"
-                    />
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M17.8852 0.73046L19.3674 2.21263L11.2141 10.3659L19.3674 18.5178L17.8852 20L9.73193 11.8481L1.58001 20L0.0978443 18.5178L17.8852 0.73046ZM1.57592 0.730461L7.4691 6.62228L5.98693 8.10581L0.0937492 2.21263L1.57592 0.730461Z" fill="currentColor"/>
                   </svg>
                 </button>
               </div>
 
-              {/* Scrollable content */}
-              <div 
-                className="flex-1 overflow-y-auto min-h-0"
-                style={{ 
-                  WebkitOverflowScrolling: 'touch',
-                  overscrollBehavior: 'contain'
-                }}
-              >
+              {/* Scrollable mobile content */}
+              <div className="flex-1 overflow-y-auto min-h-0" style={{ 
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain'
+              }}>
                 <div className="px-4 pt-6 pb-4 space-y-8">
                   {(menu || [])
-                    .filter(
-                      (m) =>
-                        (m?.fields?.heading || m?.label || "")
-                          .trim()
-                          .toLowerCase() !== "popular search"
-                    )
+                    .filter(m => (m?.fields?.heading || "").trim().toLowerCase() !== "popular search")
                     .map((item, idx) => {
                       const f = item?.fields || {};
                       const sectionLabel = (f.heading || "").trim();
                       const lks = f.links || [];
                       const mOpen = mobileActive === idx;
 
-                      const sectionIsAI =
-                        sectionLabel.toLowerCase() === "ai" ||
-                        sectionLabel.toLowerCase().includes("gen ai");
-                      const sectionIsSolutions = sectionLabel
-                        .toLowerCase()
-                        .includes("solution");
-                      const sectionIsIndustries = sectionLabel
-                        .toLowerCase()
-                        .includes("industr");
-                      const sectionIsPartners = sectionLabel
-                        .toLowerCase()
-                        .includes("partner");
+                      const sectionIsAI = sectionLabel.toLowerCase() === "ai" || sectionLabel.toLowerCase().includes("gen ai");
+                      const sectionIsSolutions = sectionLabel.toLowerCase().includes("solution");
+                      const sectionIsIndustries = sectionLabel.toLowerCase().includes("industr");
+                      const sectionIsPartners = sectionLabel.toLowerCase().includes("partner");
 
-                      // Make "About" and "Insights" non-expandable (no arrow, no dropdown)
-                      const isNonDropdown = /^(about|insights)\b/i.test(
-                        sectionLabel
-                      );
+                      const isNonDropdown = /^(about|insights)\b/i.test(sectionLabel);
 
                       return (
                         <div key={idx}>
                           {isNonDropdown ? (
                             <Link
-                              href={hrefFor(
-                                typeof sectionLabel !== "undefined"
-                                  ? sectionLabel
-                                  : label,
-                                f
-                              )}
-                              onClick={() => setMobileOpen(false)}
-                              className="block text-white/90 pl-2 pr-1 py-2"
+                              href={hrefFor(sectionLabel, f)}
+                              onClick={closeAllMenus}
+                              className={`block ${themeClasses.textSecondary} pl-2 pr-1 py-2`}
                               style={{ fontFamily: "TestSohne, sans-serif" }}
                             >
-                              <span className="text-[16px] leading-[22px] font-[400">
-                                {sectionLabel}
-                              </span>
+                              <span className="text-[16px] leading-[22px] font-[400">{sectionLabel}</span>
                             </Link>
                           ) : (
                             <>
                               {/* Section button */}
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setMobileActive(mOpen ? null : idx)
-                                }
-                                className="group w-full flex items-center justify-between text-white pl-2 pr-2"
+                                onClick={() => toggleMobileSection(idx)}
+                                className={`group w-full flex items-center justify-between ${themeClasses.text} pl-2 pr-2`}
                                 style={{ fontFamily: "TestSohne, sans-serif" }}
                               >
-                                <span className="text-[17px] leading-[22px] font-[400] tracking-[0.01em]">
-                                  {sectionLabel}
-                                </span>
+                                <span className="text-[17px] leading-[22px] font-[400] tracking-[0.01em]">{sectionLabel}</span>
                                 <img
-                                  src="/assets/images/og-chevron.svg"
+                                  src={getImageSrc('chevron')}
                                   alt=""
                                   width="14"
                                   height="8"
-                                  className={`ml-3 transition-transform ${
-                                    mOpen ? "rotate-180" : ""
-                                  }`}
+                                  className={`ml-3 transition-transform ${mOpen ? "rotate-180" : ""} ${isLightTheme ? 'invert' : ''}`}
                                 />
                               </button>
 
@@ -1205,34 +1192,18 @@ export default function Header({ data }) {
                                     variants={containerVariants}
                                   >
                                   {sectionIsSolutions || sectionIsAI ? (
-                                    // SOLUTIONS / AI — tighter to screenshot: bigger font, comfy spacing
                                     <motion.div 
                                       className="space-y-[6px]"
                                       variants={containerVariants}
                                     >
                                       {lks.map((l, i) => {
                                         const lf = l?.fields || {};
-                                        const iconUrl =
-                                          lf.icon?.fields?.file?.url ||
-                                          lf.logo?.fields?.file?.url ||
-                                          "";
+                                        const iconUrl = lf.icon?.fields?.file?.url || lf.logo?.fields?.file?.url || "";
                                         return (
-                                          <motion.div
-                                            key={i}
-                                            variants={itemVariants}
-                                          >
+                                          <motion.div key={i} variants={itemVariants}>
                                             <Link
-                                              href={hrefFor(
-                                                typeof sectionLabel !==
-                                                  "undefined"
-                                                  ? sectionLabel
-                                                  : label,
-                                                lf
-                                              )}
-                                              onClick={() => {
-                                                setMobileOpen(false);
-                                                setMobileActive(null);
-                                              }}
+                                              href={hrefFor(sectionLabel, lf)}
+                                              onClick={closeAllMenus}
                                               className="flex items-center gap-3 py-[10px] pl-[1px]"
                                             >
                                             {iconUrl ? (
@@ -1245,13 +1216,7 @@ export default function Header({ data }) {
                                             ) : (
                                               <span className="w-[22px] h-[22px]" />
                                             )}
-                                            <span
-                                              className="text-[16px] leading-[22px] text-white/95 font-[300] [font-family:'Test_Söhne',sans-serif]"
-                                              // style={{
-                                              //   fontFamily:
-                                              //     "TestSohne, sans-serif",
-                                              // }}
-                                            >
+                                            <span className={`text-[16px] leading-[22px] ${themeClasses.textSecondary} font-[300] [font-family:'Test_Söhne',sans-serif]`}>
                                               {lf.heading || "—"}
                                             </span>
                                             </Link>
@@ -1267,27 +1232,11 @@ export default function Header({ data }) {
                                       {lks.slice(0, 15).map((l, i) => {
                                         const lf = l?.fields || {};
                                         return (
-                                          <motion.div
-                                            key={i}
-                                            variants={itemVariants}
-                                          >
+                                          <motion.div key={i} variants={itemVariants}>
                                             <Link
-                                              href={hrefFor(
-                                                typeof sectionLabel !==
-                                                  "undefined"
-                                                  ? sectionLabel
-                                                  : label,
-                                                lf
-                                              )}
-                                              onClick={() => {
-                                                setMobileOpen(false);
-                                                setMobileActive(null);
-                                              }}
-                                              className="text-[14px] leading-[20px] text-white/85 font-[300] [font-family:'Test_Söhne',sans-serif]"
-                                              // style={{
-                                              //   fontFamily:
-                                              //     "TestSohne, sans-serif",
-                                              // }}
+                                              href={hrefFor(sectionLabel, lf)}
+                                              onClick={closeAllMenus}
+                                              className={`text-[14px] leading-[20px] ${themeClasses.textSecondary} font-[300] [font-family:'Test_Söhne',sans-serif]`}
                                             >
                                               {lf.heading || "—"}
                                             </Link>
@@ -1301,43 +1250,25 @@ export default function Header({ data }) {
                                       variants={containerVariants}
                                     >
                                       {lks
-                                        .filter(
-                                          (l) =>
-                                            l?.fields?.icon?.fields?.file
-                                              ?.url ||
-                                            l?.fields?.logo?.fields?.file?.url
-                                        )
+                                        .filter(l => l?.fields?.icon?.fields?.file?.url || l?.fields?.logo?.fields?.file?.url)
                                         .slice(0, 8)
                                         .map((l, i) => {
                                           const lf = l?.fields || {};
-                                          const iconUrl =
-                                            lf.icon?.fields?.file?.url ||
-                                            lf.logo?.fields?.file?.url ||
-                                            "";
+                                          const iconUrl = lf.icon?.fields?.file?.url || lf.logo?.fields?.file?.url || "";
                                           return (
-                                            <motion.div
-                                              key={i}
-                                              variants={itemVariants}
-                                            >
+                                            <motion.div key={i} variants={itemVariants}>
                                               <Link
-                                                href={hrefFor(
-                                                  typeof sectionLabel !==
-                                                    "undefined"
-                                                    ? sectionLabel
-                                                    : label,
-                                                  lf
-                                                )}
-                                                onClick={() => {
-                                                  setMobileOpen(false);
-                                                  setMobileActive(null);
-                                                }}
+                                                href={hrefFor(sectionLabel, lf)}
+                                                onClick={closeAllMenus}
                                                 className="flex items-center justify-center"
                                               >
                                                 {iconUrl ? (
                                                   <img
                                                     src={`https:${iconUrl}`}
                                                     alt={lf.heading || "Partner"}
-                                                    className="w-[120px] h-[45px] object-contain filter grayscale brightness-0 invert opacity-95"
+                                                    className={`w-[120px] h-[45px] object-contain filter ${
+                                                      isLightTheme ? '' : 'grayscale brightness-0 invert opacity-95'
+                                                    }`}
                                                     loading="lazy"
                                                   />
                                                 ) : null}
@@ -1354,27 +1285,11 @@ export default function Header({ data }) {
                                       {lks.map((l, i) => {
                                         const lf = l?.fields || {};
                                         return (
-                                          <motion.div
-                                            key={i}
-                                            variants={itemVariants}
-                                          >
+                                          <motion.div key={i} variants={itemVariants}>
                                             <Link
-                                              href={hrefFor(
-                                                typeof sectionLabel !==
-                                                  "undefined"
-                                                  ? sectionLabel
-                                                  : label,
-                                                lf
-                                              )}
-                                              onClick={() => {
-                                                setMobileOpen(false);
-                                                setMobileActive(null);
-                                              }}
-                                              className="text-[14px] text-white/90 font-[300] [font-family:'Test_Söhne',sans-serif]"
-                                              // style={{
-                                              //   fontFamily:
-                                              //     "TestSohne, sans-serif",
-                                              // }}
+                                              href={hrefFor(sectionLabel, lf)}
+                                              onClick={closeAllMenus}
+                                              className={`text-[14px] ${themeClasses.textSecondary} font-[300] [font-family:'Test_Söhne',sans-serif]`}
                                             >
                                               {lf.heading || "—"}
                                             </Link>
@@ -1392,7 +1307,7 @@ export default function Header({ data }) {
                       );
                     })}
 
-                  {/* Search (optional shortcut) */}
+                  {/* Search shortcut */}
                   {mobileActive === null && (
                     <button
                       type="button"
@@ -1400,15 +1315,10 @@ export default function Header({ data }) {
                         setIsSearchOpen(true);
                         setMobileOpen(false);
                       }}
-                      className="flex items-center gap-2 text-white/90 pl-2"
+                      className={`flex items-center gap-2 ${themeClasses.textSecondary} pl-2`}
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 19 19"
-                        fill="none"
-                      >
+                      <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
                         <path
                           d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
                           stroke="currentColor"
@@ -1417,29 +1327,24 @@ export default function Header({ data }) {
                           strokeLinejoin="round"
                         />
                       </svg>
-                      <span
-                        className="text-[14px]"
-                        style={{ fontFamily: "TestSohne, sans-serif" }}
-                      >
-                        Search
-                      </span>
+                      <span className="text-[14px]">Search</span>
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Sticky footer contact */}
-              <div className="flex-shrink-0 bg-[#0A0A0A] px-5 pt-5 pb-7">
+              {/* Contact footer */}
+              <div className={`flex-shrink-0 ${isLightTheme ? 'bg-white/95' : 'bg-[#0A0A0A]'} px-5 pt-5 pb-7`}>
                 <div className="mx-auto w-full max-w-[340px]">
                   <button
                     onClick={() => {
                       setIsContactModalOpen(true);
-                      setMobileOpen(false);
+                      closeAllMenus();
                     }}
                     className="block w-full"
                   >
                     <span
-                      className="block mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center"
+                      className="mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {ctaText || "CONTACT"}
@@ -1459,6 +1364,17 @@ export default function Header({ data }) {
         onClose={() => setIsContactModalOpen(false)}
         contactData={{
           fields: ctaForm?.fields
+          fields: {
+            heading: "Get in Touch",
+            firstName: "First Name",
+            lastName: "Last Name", 
+            email: "Email",
+            company: "Company",
+            interestedIn: "What are you interested in?",
+            message: "Message",
+            description: "We'll get back to you as soon as possible.",
+            button: "Send Message",
+          },
         }}
       />
     </>
