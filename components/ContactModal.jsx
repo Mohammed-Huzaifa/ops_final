@@ -91,9 +91,12 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex justify-center items-end transition-all duration-500 ${
-        isOpen ? "translate-y-[20vh] opacity-100" : "translate-y-full opacity-100"
-      }`}
+      className={`fixed inset-0 z-[9999] flex justify-center items-end transition-transform duration-500 ${
+        isOpen ? "translate-y-0" : "translate-y-full"
+      } ${!isOpen ? "pointer-events-none" : ""}`}
+      style={{
+        visibility: isOpen ? "visible" : "hidden"
+      }}
     >
       {/* Transparent background overlay for clicking outside to close */}
       <div

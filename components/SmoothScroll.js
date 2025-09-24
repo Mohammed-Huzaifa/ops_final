@@ -12,7 +12,10 @@ export default function SmoothScroll({ children }) {
     })
 
     function raf(time) {
-      lenis.raf(time)
+      // Check if Lenis is disabled (e.g., when mobile menu is open)
+      if (!document.body.classList.contains('lenis-disabled')) {
+        lenis.raf(time)
+      }
       requestAnimationFrame(raf)
     }
 
