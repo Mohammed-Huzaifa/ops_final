@@ -10,17 +10,17 @@ import "../styles/globals.css";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { Providers } from "./providers";
 
-// export const metadata = {
-//   title: "OpsGuru",
-//   description:
-//     "A modern, internationalized website built with Next.js 15, Tailwind CSS, and Contentful CMS",
-// };
-
 export async function generateMetadata() {
   return {
     title: "OpsGuru",
     description: "Powering the Future of AI through Cloud Innovation",
-
+    images: [
+      {
+        url: "https://salt-storage-bucket.s3.us-east-1.amazonaws.com/og-og.png",
+        width: 1200,
+        height: 630,
+      },
+    ],
     openGraph: {
       title: "OpsGuru",
       description: "Powering the Future of AI through Cloud Innovation",
