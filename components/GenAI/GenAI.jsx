@@ -14,7 +14,7 @@ export default function GenAIPage({
 }) {
 
     return (
-        <div>
+        <div style={{ fontFamily: "TestSohne, sans-serif" }}>
             <video
                 autoPlay
                 loop
@@ -37,12 +37,12 @@ export default function GenAIPage({
                         />
 
                         {/* Heading → font-light */}
-                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-light text-balance">
+                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[200] text-balance">
                             {currentData.heroSection.fields.heading}
                         </h1>
 
                         {/* Subheading/description → font-medium */}
-                        <p className="max-w-[886px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-16 max-md:mb-[38px] font-medium">
+                        <p className="max-w-[886px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-16 max-md:mb-[38px] font-[300] [font-family:'Test_Söhne',sans-serif]">
                             {currentData.heroSection.fields.description}
                             <br /><br />
                             {currentData.heroSection.fields.subdescription}
