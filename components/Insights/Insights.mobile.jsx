@@ -1,242 +1,680 @@
 "use client";
 
+import { useMemo, useState, useEffect, useCallback, useRef } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
+import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+import BlogPostsMobile from "./Blogposts.mobile";
+import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
+import HeaderLight from "../Home02/HeaderLight";
 
-/* -------------------- helpers (same signatures as desktop) -------------------- */
+export default function InsightsMobile({ page }) {
+  const pf = page?.fields || {};
+  const heading = pf.heading || pf.title || "";
+  const subheading = pf.subheading || null;
 
-function titleOf(it) {
-  return it?.fields?.postTitle || it?.fields?.title || "";
-}
-function hrefOf(it) {
-  const slug = it?.fields?.slug;
-  return slug ? `/insights/${slug}` : "#";
-}
-function imageUrlOf(it) {
-  const url = it?.fields?.image?.fields?.file?.url;
-  return url ? `https:${url}` : null;
-}
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
-/** Minimal rich-text -> plain text (no external deps) */
-function richToPlain(node) {
+  const mixed =
+    pf.categoryTagsSection ||
+    pf.categoryAndTagsSection ||
+    pf.filterSection ||
+    [];
+
+  const categories = (mixed || [])
+    .filter((e) => e?.fields?.category || e?.fields?.categorySlug)
+    .map((e) => ({
+      id: e?.sys?.id,
+      title: e?.fields?.category || "",
+      slug: e?.fields?.categorySlug || "",
+    }))
+    .filter((category, index, self) => 
+      index === self.findIndex((c) => c.id === category.id)
+    )
+    .slice(0, 4);
+
+  const tags = (mixed || [])
+    .filter((e) => e?.fields?.tag || e?.fields?.tagSlug)
+    .map((e) => ({
+      id: e?.sys?.id,
+      title: e?.fields?.tag || "",
+      slug: e?.fields?.tagSlug || "",
+    }))
+    .filter((tag, index, self) => 
+      index === self.findIndex((t) => t.id === tag.id)
+    );
+
+  // -------- Pagination state (12 posts per page) --------
+  const allPosts = Array.isArray(pf.posts) ? pf.posts : [];
+  const pageSize = 12;
+  const [pageIndex, setPageIndex] = useState(0);
+
+  // Helper functions for data extraction
+  const getPostCategories = (post) => {
+    const categories = post?.fields?.categoriesList || post?.fields?.categories || [];
+    return Array.isArray(categories) ? categories : [];
+  };
+
+  const getPostTags = (post) => {
+    const tags = post?.fields?.tagsList || post?.fields?.tags || [];
+    return Array.isArray(tags) ? tags : [];
+  };
+
+  // Rich text to plain text converter
+  const richToPlain = (node) => {
   if (!node) return "";
   const t = node?.nodeType;
   if (t === "text") return node.value || "";
   const kids = node.content || [];
   return kids.map(richToPlain).join("");
-}
-function excerptOf(it) {
-  // EXACT key: exercpt
-  const ex = it?.fields?.exercpt;
-  if (!ex) return "";
-  if (typeof ex === "string") return ex;
-  try {
-    return richToPlain(ex).trim();
+  };
+
+  // Helper function for case-insensitive string comparison
+  const isSameString = (str1, str2) => {
+    if (!str1 || !str2) return false;
+    return str1.toLowerCase() === str2.toLowerCase();
+  };
+
+  const getSearchableContent = (post) => {
+    const title = post?.fields?.postTitle || post?.fields?.title || "";
+    
+    // Handle rich text excerpts
+    const excerptField = post?.fields?.exercpt;
+    let excerpt = "";
+    if (excerptField) {
+      if (typeof excerptField === "string") {
+        excerpt = excerptField;
+      } else {
+        try {
+          excerpt = richToPlain(excerptField).trim();
   } catch {
-    return "";
-  }
-}
+          excerpt = "";
+        }
+      }
+    }
+    
+    return `${title} ${excerpt}`.toLowerCase();
+  };
 
-/** tags from fields.tags (string[]) or metadata.tags (sys.id[]) */
-function tagsOf(it) {
-  const a = Array.isArray(it?.fields?.tags) ? it.fields.tags : [];
-  if (a.length) return a.filter(Boolean);
-  const b = Array.isArray(it?.metadata?.tags)
-    ? it.metadata.tags.map((t) => t?.sys?.id).filter(Boolean)
-    : [];
-  return b;
-}
+  // Single-selection state for filters
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedTag, setSelectedTag] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  // No one-time init flag; we always respond to URL changes
+  
+  // Mobile-specific state
+  const [isTagDropdownOpen, setIsTagDropdownOpen] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [searchHistory, setSearchHistory] = useState([]);
+  const searchInputRef = useRef(null);
+  const searchDropdownRef = useRef(null);
+  const tagDropdownRef = useRef(null);
 
-/** date + time helpers */
-function dateText(it) {
-  return it?.fields?.date || it?.fields?.publishedAt || "";
-}
-function timeText(it) {
-  return it?.fields?.time || "";
-}
+  // Always react to URL parameters (q, category, tag) and clear them immediately
+  useEffect(() => {
+    const urlSearchQuery = searchParams.get('q');
+    const urlCategoryQuery = searchParams.get('category');
+    const urlTagQuery = searchParams.get('tag');
 
-/** small helper – turns "5 min ago" into "5 min read" */
-function readTimeOf(it) {
-  const raw = it?.fields?.time ?? "";
-  return String(raw).replace(/\bago\b/i, "read");
-}
+    if (!urlSearchQuery && !urlCategoryQuery && !urlTagQuery) return;
 
-/* the blue clock icon used for read-time (same as desktop) */
-/* ref: BlogPosts.jsx ClockIcon */ // :contentReference[oaicite:0]{index=0} :contentReference[oaicite:1]{index=1}
-function ClockIcon({ className = "", size = 14 }) {
+    if (urlSearchQuery) {
+      setSearchQuery(urlSearchQuery);
+      setDebouncedSearch(urlSearchQuery);
+    }
+
+    if (urlCategoryQuery) {
+      const matchingCategory = categories.find(cat => 
+        isSameString(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
+      );
+      if (matchingCategory) {
+        setSelectedCategory(matchingCategory.title || matchingCategory.slug);
+      }
+    }
+
+    if (urlTagQuery) {
+      const matchingTag = tags.find(tag => 
+        isSameString(tag.title, urlTagQuery) || isSameString(tag.slug, urlTagQuery)
+      );
+      if (matchingTag) {
+        setSelectedTag(matchingTag.title || matchingTag.slug);
+      }
+    }
+
+    setPageIndex(0);
+    router.replace('/insights', { scroll: false });
+  }, [searchParams, categories, tags, router]);
+
+  // Load search history from localStorage
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("og:searchHistory");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setSearchHistory(Array.isArray(parsed) ? parsed.slice(0, 4) : []);
+      }
+    } catch {}
+  }, []);
+
+  // Debounced search effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Calculate filtered posts (same logic as desktop)
+  const filteredPosts = useMemo(() => {
+    let filtered = [...allPosts];
+
+    if (selectedCategory) {
+      filtered = filtered.filter(post => {
+        const postCategories = getPostCategories(post);
+        return postCategories.some(category => isSameString(category, selectedCategory));
+      });
+    }
+
+    if (selectedTag) {
+      filtered = filtered.filter(post => {
+        const postTags = getPostTags(post);
+        return postTags.some(tag => isSameString(tag, selectedTag));
+      });
+    }
+
+    if (debouncedSearch.trim()) {
+      const searchLower = debouncedSearch.toLowerCase();
+      filtered = filtered.filter(post => {
+        const searchableContent = getSearchableContent(post);
+        return searchableContent.includes(searchLower);
+      });
+    }
+
+    return filtered;
+  }, [allPosts, selectedCategory, selectedTag, debouncedSearch]);
+
+  // Calculate available tags based on selected category
+  const availableTags = useMemo(() => {
+    if (!selectedCategory) {
+      return tags;
+    }
+
+    const postsToCheck = allPosts.filter(post => {
+      const postCategories = getPostCategories(post);
+      return postCategories.some(category => isSameString(category, selectedCategory));
+    });
+
+    const tagSet = new Set();
+    postsToCheck.forEach(post => {
+      const postTags = getPostTags(post);
+      postTags.forEach(tag => {
+        if (tag && typeof tag === 'string') {
+          tagSet.add(tag);
+        }
+      });
+    });
+
+    return Array.from(tagSet).map(tagString => ({
+      id: tagString,
+      title: tagString,
+      slug: tagString
+    }));
+  }, [allPosts, selectedCategory, tags]);
+
+  // Pagination logic
+  const filteredPageCount = filteredPosts.length === 0 ? 0 : Math.max(1, Math.ceil(filteredPosts.length / pageSize));
+  const currentFilteredPageIndex = Math.min(pageIndex, Math.max(0, filteredPageCount - 1));
+
+  const paginatedPosts = useMemo(() => {
+    const start = currentFilteredPageIndex * pageSize;
+    return filteredPosts.slice(start, start + pageSize);
+  }, [filteredPosts, currentFilteredPageIndex]);
+
+  // Handler functions
+  const handleCategorySelect = useCallback((categorySlug) => {
+    if (categorySlug === null) {
+      setSelectedCategory(null);
+    } else if (selectedCategory === categorySlug) {
+      setSelectedCategory(null);
+    } else {
+      setSelectedCategory(categorySlug);
+      if (selectedTag && categorySlug) {
+        const postsInCategory = allPosts.filter(post => {
+          const postCategories = getPostCategories(post);
+          return postCategories.some(category => isSameString(category, categorySlug));
+        });
+        
+        const tagsInCategory = new Set();
+        postsInCategory.forEach(post => {
+          const postTags = getPostTags(post);
+          postTags.forEach(tag => {
+            if (tag && typeof tag === 'string') {
+              tagsInCategory.add(tag.toLowerCase());
+            }
+          });
+        });
+        
+        if (!tagsInCategory.has(selectedTag.toLowerCase())) {
+          setSelectedTag(null);
+        }
+      }
+    }
+    setPageIndex(0);
+  }, [selectedCategory, selectedTag, allPosts]);
+
+  const handleTagSelect = useCallback((tagSlug) => {
+    if (tagSlug === null) {
+      setSelectedTag(null);
+    } else if (selectedTag === tagSlug) {
+      setSelectedTag(null);
+    } else {
+      setSelectedTag(tagSlug);
+    }
+    setIsTagDropdownOpen(false);
+    setPageIndex(0);
+  }, [selectedTag]);
+
+  const handleSearchChange = useCallback((event) => {
+    setSearchQuery(event.target.value);
+    setPageIndex(0);
+  }, []);
+
+  const handleSearchFocus = useCallback(() => {
+    setIsSearchFocused(true);
+  }, []);
+
+  const handleSearchHistorySelect = useCallback((term) => {
+    setSearchQuery(term);
+    setIsSearchFocused(false);
+    setPageIndex(0);
+  }, []);
+
+  const clearSearch = useCallback(() => {
+    setSearchQuery("");
+    setPageIndex(0);
+  }, []);
+
+  // Pagination handlers
+  const goPrev = () => setPageIndex((p) => Math.max(0, p - 1));
+  const goNext = () => setPageIndex((p) => Math.min(Math.max(0, filteredPageCount - 1), p + 1));
+
+  // Handle dropdown outside clicks
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (tagDropdownRef.current && !tagDropdownRef.current.contains(event.target)) {
+        setIsTagDropdownOpen(false);
+      }
+      if (
+        searchDropdownRef.current &&
+        !searchDropdownRef.current.contains(event.target) &&
+        searchInputRef.current &&
+        !searchInputRef.current.contains(event.target)
+      ) {
+        setIsSearchFocused(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Reset page index if beyond bounds
+  useEffect(() => {
+    if (filteredPageCount > 0 && pageIndex >= filteredPageCount) {
+      setPageIndex(Math.max(0, filteredPageCount - 1));
+    }
+  }, [filteredPageCount, pageIndex]);
+
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 14 14"
-      className={className}
-      aria-hidden="true"
-      fill="var(--NewPrimaryBlue, #217598)"
-    >
-      <path d="M6.81055 0.189453C10.572 0.189453 13.6211 3.23862 13.6211 7.00008C13.6211 10.7615 10.572 13.8106 6.81055 13.8106C3.04908 13.8106 0 10.7615 0 7.00008C0 3.23862 3.04908 0.189453 6.81055 0.189453ZM6.81055 1.35774C3.69317 1.35774 1.16829 3.88263 1.16829 7.00001C1.16829 10.1174 3.69317 12.6423 6.81055 12.6423C9.92794 12.6423 12.4528 10.1174 12.4528 7.00001C12.4528 3.88263 9.92794 1.35774 6.81055 1.35774ZM7.39258 3.9375C7.71475 3.9375 7.97656 4.19931 7.97656 4.52148V7.29297L9.98266 8.44903C10.2619 8.61339 10.3527 8.96586 10.1883 9.24512C10.0239 9.52438 9.67145 9.61523 9.39219 9.45086L7.14131 8.12031C6.98088 8.02594 6.88477 7.85207 6.88477 7.66406V4.52148C6.88477 4.19931 7.14658 3.9375 7.39258 3.9375Z" />
-    </svg>
-  );
-}
+    <>
+      <HeaderLight />
+      <main className="relative w-full bg-white text-[#141414]">
+        {/* ===== MOBILE HERO ===== */}
+        <section className="relative isolate z-10 w-full overflow-visible">
+          <video
+            className="absolute inset-0 h-full w-full object-cover"
+            src="/assets/videos/white.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+          />
+          <div className="pointer-events-none absolute inset-0 bg-white/70" />
 
-/* ---------------------------- Component (mobile) ---------------------------- */
-
-export default function BlogPostsMobile({ posts = [] }) {
-  const seen = new Set();
-  const items = posts.filter((p) => {
-    const id = p?.sys?.id || Math.random().toString(36);
-    if (seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
-  if (!items.length) return null;
-
-  const first = items[0];
-  const rest = items.slice(1, 4);
-
-  const heroImg = imageUrlOf(first);
-  const heroTitle = titleOf(first);
-  const heroExcerpt = excerptOf(first);
-  const heroTags = tagsOf(first);
-  const heroDate = dateText(first);
-  const heroTime = timeText(first);
-  const heroHref = hrefOf(first);
-
-  return (
-    <section className="w-full">
-      {/* Featured card */}
-      <a href={heroHref} className="relative block">
-        <div className="relative overflow-hidden rounded-[24px]">
-          {heroImg ? (
-            <Image
-              src={heroImg}
-              alt={heroTitle || "post image"}
-              width={1200}
-              height={675}
-              className="h-full w-full aspect-[16/9] object-cover"
-              priority
-            />
-          ) : (
-            <div className="aspect-[16/9] w-full rounded-[24px] bg-[#f2f2f2]" />
-          )}
-
-          {/* overlay title (same approach as desktop) */}
-          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center">
-            <h3
-              className="whitespace-pre-line text-[24px] leading-[1.4] font-normal text-white"
+          <div className="relative z-10 w-full px-4 pt-[160px] pb-8">
+            {/* Mobile Heading / Subheading */}
+            <div className="w-full flex flex-col gap-6">
+              <h1
+                className="text-[32px] leading-[40px] font-light tracking-[-0.01em]"
               style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
             >
-              {heroTitle}
-            </h3>
+                {heading}
+              </h1>
+
+              {subheading && (
+                <div
+                  className="text-[16px] leading-[24px] font-normal"
+                  style={{ fontFamily: "Test Sohne, sans-serif" }}
+                >
+                  {documentToReactComponents(subheading)}
           </div>
+              )}
         </div>
-      </a>
 
-      {/* Meta + excerpt + tags */}
-      <div className="mt-5 flex flex-col gap-4">
-        {(heroDate || heroTime) && (
-          <div className="flex items-center justify-between text-[13px] text-[#7a7a7a]">
-            <span>{heroDate}</span>
-
-            {/* time with CLOCK ICON (blue) */}
-            {heroTime ? (
-              <span className="flex items-center gap-2 text-[var(--NewPrimaryBlue,#217598)]">
-                <ClockIcon size={14} />
-                <span>{readTimeOf(first)}</span>
+            {/* Horizontal Scroll Categories inside rounded container (match desktop style) */}
+            {categories.length > 0 && (
+              <div
+                className="mt-8 -mx-4 w-[calc(100%+32px)] h-[74px] rounded-[380px] border border-[#F2F2F2] bg-white/30 backdrop-blur-[3.42px] p-1.5 overflow-hidden"
+                style={{
+                  boxShadow:
+                    "inset 0 0.6px 3.5px rgba(0,0,0,0.15), 0 6.459px 14px rgba(0,0,0,0.10)",
+                }}
+              >
+                <div className="flex gap-2 h-full overflow-x-auto scrollbar-hide px-3">
+                  {categories.map((c, i) => {
+                    const isSelected = selectedCategory === (c.slug || c.title);
+                    return (
+                      <button
+                        key={c.id || c.slug || i}
+                        onClick={() => handleCategorySelect(c.slug || c.title)}
+                        className="flex-shrink-0 flex items-center justify-center cursor-pointer"
+                        type="button"
+                      >
+                        {/* Shows a thin gradient ring ONLY when selected - same as desktop */}
+                        <span
+                          className={`
+                            p-[1.1px] rounded-[28.8px]
+                            transition-[background]
+                            ${isSelected 
+                              ? 'bg-[linear-gradient(268deg,#59B3E4_0%,#0E3EAF_100%)]' 
+                              : 'bg-transparent'
+                            }
+                          `}
+                        >
+                          {/* Inner pill: opaque (no gradient bleed), no shadow */}
+                          <span
+                            className="
+                              h-[57px] px-[24px] flex items-center justify-center
+                              rounded-[28.8px]
+                              bg-white
+                              border border-transparent shadow-none
+                            "
+                          >
+                            <span
+                              className="text-[18px] leading-[24px] font-normal whitespace-nowrap"
+                              style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
+                            >
+                              {c.title}
+                            </span>
+                          </span>
               </span>
-            ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
           </div>
         )}
 
-        {heroExcerpt && (
-          <p
-            className="text-[18px] leading-[28px] text-[#141414]"
+            {/* Tag Dropdown - Underlined style to match design */}
+            <div className="mt-8 sticky top-[64px] z-20 bg-white/80 backdrop-blur-sm">
+              <div className="relative" ref={tagDropdownRef}>
+                <button
+                  onClick={() => setIsTagDropdownOpen(!isTagDropdownOpen)}
+                  className="flex items-center justify-between w-full py-3 border-b-2 border-black bg-transparent hover:bg-white/20 transition-colors"
+                >
+                  <span
+                    className="text-[20px] leading-[26px] text-[#141414]"
             style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
           >
-            {heroExcerpt}
-          </p>
-        )}
+                    Category: {selectedTag || 'All'}
+                  </span>
+                  <svg
+                    className={`w-5 h-5 transition-transform ${isTagDropdownOpen ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="#141414"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
 
-        <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
-
-        <div className="flex items-center justify-between">
-          <div className="flex flex-wrap gap-2">
-            {heroTags.slice(0, 3).map((t, i) => (
-              <span
-                key={`${String(t?.sys?.id ?? t ?? "")}-${i}`}
-                className="inline-flex items-center justify-center h-[28px] px-[12px] rounded-[22px] border border-[#F2F2F2] bg-transparent text-[#141414] text-[12px] leading-[28px] font-light"
+                {/* Dropdown Menu */}
+                {isTagDropdownOpen && (
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-sm border border-[#F2F2F2] rounded-[12px] shadow-[0_8px_24px_rgba(0,0,0,0.12)] z-[60] max-h-[240px] overflow-y-auto">
+                    <div className="py-2">
+                      <button
+                        onClick={() => handleTagSelect(null)}
+                        className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
+                          !selectedTag ? 'bg-white/80 text-[#217598] font-semibold' : 'text-[#141414]'
+                        }`}
+                        style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                      >
+                        <span className="text-[18px] leading-[24px]">All</span>
+                      </button>
+                      {availableTags.map((tag, i) => (
+                        <button
+                          key={tag.id || tag.slug || i}
+                          onClick={() => handleTagSelect(tag.slug || tag.title)}
+                          className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
+                            selectedTag === (tag.slug || tag.title) 
+                              ? 'bg-white/80 text-[#217598] font-semibold' 
+                              : 'text-[#141414]'
+                          }`}
                 style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
               >
-                {typeof t === "string" ? t : t?.sys?.id || ""}
-              </span>
+                          <span className="text-[18px] leading-[24px]">{tag.title}</span>
+                        </button>
             ))}
           </div>
-
-          <a href={heroHref} className="group inline-flex items-center gap-2 text-[13px] font-medium text-[#141414]">
-            Learn more
-            <span className="block translate-x-0 transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-          </a>
+                  </div>
+                )}
         </div>
       </div>
 
-      {/* Next items (up to three) */}
-      {rest.length > 0 && (
-        <div className="mt-10 grid grid-cols-1 gap-8">
-          {rest.map((it) => {
-            const img = imageUrlOf(it);
-            const t = titleOf(it);
-            const tm = timeText(it);
-            const ex = excerptOf(it);
-            const hr = hrefOf(it);
-
-            return (
-              <a href={hr} key={it?.sys?.id || t} className="group block overflow-hidden rounded-[20px] bg-white">
-                <div className="relative overflow-hidden rounded-[20px]">
-                  {img ? (
-                    <Image
-                      src={img}
-                      alt={t || "post image"}
-                      width={1200}
-                      height={675}
-                      className="aspect-[16/9] w-full object-cover"
-                    />
-                  ) : (
-                    <div className="aspect-[16/9] w-full bg-[#f2f2f2]" />
-                  )}
-                  <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4 text-center">
-                    <h4
-                      className="whitespace-pre-line text-[18px] leading-[1.35] font-normal text-white"
-                      style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+            {/* Mobile Search Input - Underlined style */}
+            <div className="mt-8 relative">
+              <div className="relative">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  placeholder="Search"
+                  aria-label="Search"
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  onFocus={handleSearchFocus}
+                  className="w-full h-[54px] px-4 pr-12 bg-transparent border-b-2 border-black outline-none focus:border-[#217598] transition-colors text-[20px] leading-[26px]"
+                  style={{ fontFamily: "Test Sohne, sans-serif", color: "#000" }}
+                />
+                
+                {/* Search icon or clear button */}
+                <div className="absolute right-0 top-1/2 -translate-y-1/2">
+                  {searchQuery ? (
+                    <button
+                      onClick={clearSearch}
+                      className="flex items-center justify-center w-6 h-6 hover:opacity-70 transition-opacity"
+                      aria-label="Clear search"
+                      type="button"
                     >
-                      {t}
-                    </h4>
+                      <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                        <path
+                          d="M15 5L5 15M5 5L15 15"
+                          stroke="black"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  ) : (
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 18 18"
+                      fill="none"
+                      className="opacity-40"
+                    >
+                      <path
+                        d="M13.893 13.92L16.973 17M16 8.5C16 10.4891 15.2098 12.3968 13.8033 13.8033C12.3968 15.2098 10.4891 16 8.5 16C6.51088 16 4.60322 15.2098 3.1967 13.8033C1.79018 12.3968 1 10.4891 1 8.5C1 6.51088 1.79018 4.60322 3.1967 3.1967C4.60322 1.79018 6.51088 1 8.5 1C10.4891 1 12.3968 1.79018 13.8033 3.1967C15.2098 4.60322 16 6.51088 16 8.5Z"
+                        stroke="black"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </div>
+              </div>
+
+              {/* Search History Dropdown */}
+              {isSearchFocused && searchHistory.length > 0 && (
+                <div
+                  ref={searchDropdownRef}
+                  className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-[#E5E5E5] rounded-lg shadow-lg overflow-hidden"
+                >
+                  <div className="py-2">
+                    {searchHistory.slice(0, 4).map((term, i) => (
+                      <button
+                        key={`${term}-${i}`}
+                        type="button"
+                        onClick={() => handleSearchHistorySelect(term)}
+                        className="w-full px-4 py-3 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 19 19"
+                          fill="none"
+                          className="opacity-40 group-hover:opacity-60 transition-opacity"
+                        >
+                          <path
+                            d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
+                            stroke="#141414"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span
+                          className="text-[16px] leading-[24px] text-[#141414] group-hover:text-black transition-colors"
+                          style={{ fontFamily: "Test Sohne, sans-serif" }}
+                        >
+                          {term}
+                        </span>
+                      </button>
+                    ))}
                   </div>
                 </div>
-
-                <div className="px-2 pt-3">
-                  {tm && (
-                    <div className="mb-2 flex items-center gap-2 text-[12px] text-[var(--NewPrimaryBlue,#217598)]">
-                      <ClockIcon />
-                      <span>{readTimeOf(it)}</span>
+              )}
+            </div>
                     </div>
-                  )}
+        </section>
 
-                  {ex && (
-                    <p
-                      className="mb-3 text-[16px] leading-[28px] text-[#141414]"
-                      style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
-                    >
-                      {ex}
-                    </p>
-                  )}
-
-                  <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
+        {/* ===== Mobile Blog Posts Section ===== */}
+        <section className="relative w-full bg-[#FFFFFF] z-0">
+          <div className="px-4 py-12">
+            {filteredPosts.length === 0 ? (
+              <div className="text-center py-12">
+                <h3 
+                  className="text-[24px] leading-[32px] font-light text-[#141414] mb-4"
+                  style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
+                >
+                  No results found
+                </h3>
+                <p 
+                  className="text-[16px] leading-[24px] text-[#7a7a7a] mb-6"
+                  style={{ fontFamily: 'Test Sohne, sans-serif' }}
+                >
+                  Try adjusting your filters or search terms
+                </p>
+                {(selectedCategory || selectedTag || searchQuery) && (
+                  <button
+                    onClick={() => {
+                      setSelectedCategory(null);
+                      setSelectedTag(null);
+                      setSearchQuery("");
+                      setPageIndex(0);
+                    }}
+                    className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
+                    style={{ fontFamily: 'Test Sohne, sans-serif' }}
+                  >
+                    Clear all filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <BlogPostsMobile posts={paginatedPosts} />
+            )}
                 </div>
-              </a>
-            );
-          })}
+        </section>
+
+        {/* ===== Mobile Pagination ===== */}
+        {filteredPosts.length > 0 && filteredPageCount > 1 && (
+          <section className="w-full flex items-center justify-center py-8">
+            <div className="flex items-center gap-6">
+              {/* Left Arrow */}
+              <button
+                type="button"
+                aria-label="Previous page"
+                onClick={goPrev}
+                disabled={pageIndex === 0}
+                className={`transition-opacity ${pageIndex === 0 ? "opacity-30 cursor-not-allowed grayscale" : "hover:opacity-80"}`}
+              >
+                <Image
+                  src="/assets/images/arrow-left.png"
+                  alt="Previous page"
+                  width={20}
+                  height={20}
+                  className="w-5 h-5"
+                />
+              </button>
+
+              {/* Page Counter */}
+              <span 
+                className="text-[16px] leading-[24px] text-[#141414] font-normal"
+                style={{ fontFamily: "Test Sohne, sans-serif" }}
+              >
+                {pageIndex + 1} of {filteredPageCount}
+              </span>
+
+              {/* Right Arrow */}
+              <button
+                type="button"
+                aria-label="Next page"
+                onClick={goNext}
+                disabled={pageIndex >= filteredPageCount - 1}
+                className={`transition-opacity ${pageIndex >= filteredPageCount - 1 ? "opacity-30 cursor-not-allowed grayscale" : "hover:opacity-80"}`}
+              >
+                <Image
+                  src="/assets/images/arrow-right.png"
+                  alt="Next page"
+                  width={20}
+                  height={20}
+                  className="w-5 h-5"
+                />
+              </button>
         </div>
-      )}
+          </section>
+        )}
+
+        {/* ===== CTA Section ===== */}
+        <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">
+          <video
+            className="absolute inset-0 h-full w-full object-cover"
+            src="/assets/videos/mask.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+          />
+          <div className="absolute inset-0 bg-black/60" />
+          
+          <div className="relative z-10 w-full">
+            <CtaSectionMobile data={pf.ctaSection?.fields} />
+          </div>
     </section>
+      </main>
+    </>
   );
 }

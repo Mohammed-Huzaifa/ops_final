@@ -2,7 +2,7 @@
 export const dynamic = 'force-dynamic';
 
 export default async function BlogDetailPage({ params }) {
-  const { slug } = params
+  const { slug } = await params
   
   return (
     <div className="min-h-screen p-8">

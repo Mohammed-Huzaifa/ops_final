@@ -45,7 +45,7 @@ function splitIntoCols(items = [], cols = 3, rowsPerCol = 5) {
 export default function Header({ data }) {
   if (!data) return null;
 
-  const { logo, logoDark, menu, button, ctaText, url } = (data && data.fields) || {};
+  const { logo, logoDark, menu, button, ctaText, url, ctaForm } = (data && data.fields) || {};
 
   const pathname = usePathname();
   const router = useRouter();
@@ -514,9 +514,27 @@ export default function Header({ data }) {
                 transition-[transform,opacity,border-color]
                 hover:opacity-150 active:scale-95
                 border-[0.5px] ${themeClasses.buttonBorder} bg-transparent
+                overflow-hidden
               `}
               style={{ fontFamily: "TestSohne, sans-serif" }}
             >
+              {/* soft gradient wash */}
+              <span
+                className="pointer-events-none absolute inset-0 rounded-[32px]"
+                style={{
+                  background:
+                    "linear-gradient(137deg, rgba(89,179,228,1) 100%, rgba(18,15,63,1) 100%)",
+                  opacity: 0.1,
+                }}
+              />
+              {/* Hover: compressed smooth gradient — white/blue to 0% by 50% */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-[32px] opacity-0 group-hover:opacity-100 motion-safe:group-hover:animate-cornerFill"
+                style={{
+                  background: "linear-gradient(to left, rgba(255,255,255,0.95) 0%, rgba(240,240,255,0.9) 2%, rgba(220,235,255,0.85) 4%, rgba(200,225,250,0.8) 6%, rgba(180,215,245,0.75) 8%, rgba(160,205,240,0.7) 10%, rgba(140,195,235,0.65) 12%, rgba(120,185,230,0.6) 15%, rgba(100,175,225,0.55) 18%, rgba(85,165,220,0.5) 22%, rgba(70,155,215,0.45) 26%, rgba(60,145,210,0.4) 30%, rgba(50,135,205,0.35) 34%, rgba(45,125,200,0.3) 38%, rgba(40,115,195,0.25) 42%, rgba(35,105,190,0.2) 46%, rgba(30,95,185,0.15) 50%, rgba(28,85,180,0.1) 54%, rgba(26,75,175,0.06) 58%, rgba(24,65,170,0.03) 62%, rgba(22,55,165,0.01) 66%, rgba(20,45,160,0) 70%)",
+                }}
+              />
               <span className={`relative ${themeClasses.buttonText} tracking-[1px] text-[16px]`}>
                 {ctaText || "CONTACT"}
               </span>
@@ -1340,17 +1358,7 @@ export default function Header({ data }) {
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
         contactData={{
-          fields: {
-            heading: "Get in Touch",
-            firstName: "First Name",
-            lastName: "Last Name", 
-            email: "Email",
-            company: "Company",
-            interestedIn: "What are you interested in?",
-            message: "Message",
-            description: "We'll get back to you as soon as possible.",
-            button: "Send Message",
-          },
+          fields: ctaForm?.fields
         }}
       />
     </>
