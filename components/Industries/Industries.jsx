@@ -426,7 +426,7 @@ export default function Industries({ currentData }) {
 
       {/* CTA Section - Only render if exists */}
       {ctaSection && (
-        <div className="relative z-10 w-full">
+        <div className="relative min-h-[82vh] z-10 w-full">
           <div className="hidden md:block">
             <CtaSection data={ctaSection} />
           </div>

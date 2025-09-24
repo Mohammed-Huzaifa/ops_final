@@ -5,7 +5,7 @@ import { getContentfulClient } from '../../../lib/contentful';
 export const dynamic = 'force-dynamic';
 
 export default async function PartnerPage({ params }) {
-  const { slug } = params;
+  const { slug } = await params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;
 
   const client = getContentfulClient();
