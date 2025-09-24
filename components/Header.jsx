@@ -118,7 +118,7 @@ export default function Header({ data }) {
   };
 
   // SEARCH panel state (desktop + mobile trigger)
-  const [isSearchOpen, setIsSearchOpen] = useState(true);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [history, setHistory] = useState([]);
   const searchInputRef = useRef(null);
