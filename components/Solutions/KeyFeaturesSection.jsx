@@ -82,13 +82,13 @@ export default function KeyFeaturesSection({ currentData }) {
                                 >
                                     <div className="w-full">
                                         <motion.p
-                                            className={`mb-[10px] w-fill ${isActive ? 'h-[5px] max-lg:h-[3px]' : 'h-[2px] max-lg:h-[2px]'}`}
+                                            className={`mb-[10px] w-full  ${isActive ? 'h-[5px] max-lg:h-[3px]' : 'h-[2px] max-lg:h-[2px]'}`}
                                             style={{
                                                 background: isActive ? 'linear-gradient(270deg, #59B3E4 0%, #43388D 100%)' : 'black'
                                             }}
                                             transition={{ duration: 0.3 }}
                                         />
-                                        <p className="font-[300] max-lg:font-[400] text-[32px] max-lg:text-[18px] leading-[46px] max-lg:leading-[28px]">{item.fields.heading}</p>
+                                        <p className="font-[300] max-lg:font-[400] text-[32px] max-lg:text-[18px] leading-[36px] max-lg:leading-[28px]">{item.fields.heading}</p>
                                         <AnimatePresence>
                                             {isActive && (
                                                 <motion.p

@@ -81,11 +81,11 @@ export default function ServiceTiersSection({ currentData }) {
     show: { opacity: 1, y: 0, transition: { duration: 0.22, ease: "easeOut" } },
   };
 
-  console.log("currentData", currentData)
+  
 
   return (
-    <section className="py-[38px] bg-white w-screen h-[850px]">
-      <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center">
+    <section className="py-[38px] bg-white w-screen h-full">
+      <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
         <div className="flex flex-col items-center w-full">
           <h2 className="text-[40px] leading-[56px] mb-[50px] font-[300]">
             {currentData?.fields?.heading}
@@ -109,8 +109,8 @@ export default function ServiceTiersSection({ currentData }) {
                   transition:
                     "left 280ms cubic-bezier(.2,.7,.2,1), width 280ms cubic-bezier(.2,.7,.2,1)",
                   background: "rgba(255, 255, 255, 0.15)",
-                  backdropFilter: "blur(1px) saturate(120%)",
-                  WebkitBackdropFilter: "blur(1px) saturate(120%)",
+                  backdropFilter: "blur(2.5px) saturate(120%)",
+                  WebkitBackdropFilter: "blur(2.5px) saturate(120%)",
                   border: "1px solid rgba(255, 255, 255, 0.3)",
                   boxShadow:
                     "inset 0 12px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 16px rgba(255, 255, 255, 0.2), inset 0 0 16px rgba(0, 0, 0, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.1)",
@@ -127,7 +127,7 @@ export default function ServiceTiersSection({ currentData }) {
                       ref={(el) => (btnRefs.current[i] = el)}
                       type="button"
                       onClick={() => setSelectedTier(title)}
-                      className="flex-1 h-[62px] text-center text-[20px] leading-[30px] font-[600]"
+                      className="flex-1 h-[62px] text-center text-[20px] leading-[30px] font-[400]"
                       aria-selected={isActive}
                     >
                       <span
@@ -154,16 +154,16 @@ export default function ServiceTiersSection({ currentData }) {
                   initial="hidden"
                   animate="show"
                   exit="exit"
-                  className="w-full flex items-start gap-8"
+                  className="w-full flex items-center lg:items-start gap-8 flex-col lg:flex-row"
                 >
                   <motion.p
                     variants={itemVariants}
-                    className="text-[18px] leading-[26px] max-w-[460px] font-[500]"
+                    className="text-[18px] leading-[26px] lg:max-w-[460px] font-[500] [font-family:'Test_Söhne',sans-serif]"
                   >
                     {activeItem?.fields?.description ?? ""}
                   </motion.p>
 
-                  <div className="flex flex-col items-start gap-[14px] w-full">
+                  <div className="flex flex-col items-start gap-[14px] w-full max-w-[700px] lg:w-full lg:max-w-full">
                     {activeItem?.fields?.childitem?.map((subItem) => (
                       <motion.div
                         key={subItem?.sys?.id ?? subItem?.fields?.heading}
@@ -177,7 +177,7 @@ export default function ServiceTiersSection({ currentData }) {
                           src="/assets/images/check.png"
                           alt="Check"
                         />
-                        <p className="text-[20px] leading-[135%]">
+                        <p className="text-[20px] leading-[135%] !font-[200]">
                           {subItem?.fields?.heading}
                         </p>
                       </motion.div>
@@ -190,7 +190,7 @@ export default function ServiceTiersSection({ currentData }) {
         </div>
 
         <button
-          className="rounded-[32px] w-[250px] min-h-[50px] mt-8 text-[20px] text-white"
+          className="rounded-[32px] w-[250px] min-h-[50px] mt-8 text-[20px] text-white "
           style={{
             background: "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)",
             boxShadow:

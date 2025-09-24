@@ -109,7 +109,12 @@ export default function HorizontalCardRailDark({ cards }) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        <style>{`.group::-webkit-scrollbar{display:none}`}</style>
+        <style>{`
+          .group::-webkit-scrollbar{display:none}
+          .card-hover:hover .hover-gradient {
+            opacity: 0.3;
+          }
+        `}</style>
 
         <ul ref={listRef} className="flex snap-x snap-mandatory gap-8 mr-16">
           {cards.map((item, idx) => (
@@ -121,6 +126,7 @@ export default function HorizontalCardRailDark({ cards }) {
                 w-[350px] h-[350px]
                 p-[29px] rounded-[24px]
                 relative
+                card-hover
               "
               style={{
                 background: "rgba(0, 0, 0, 0.5)",
@@ -145,12 +151,22 @@ export default function HorizontalCardRailDark({ cards }) {
                   WebkitMaskComposite: "xor",
                 }}
               />
-              <h3 className="text-[24px] leading-[30px]">
+              
+              <h3 className="text-[24px] leading-[30px] font-[300] relative z-10">
                 {item.fields.heading}
               </h3>
-              <p className="mt-[22px] text-[18px] leading-[26px] font-[500]">
+              <p className="mt-[22px] text-[18px] leading-[26px] font-[300] [font-family:'Test_Söhne',sans-serif] relative z-10">
                 {item.fields.description}
               </p>
+              
+              {/* Hover gradient overlay */}
+              <div
+                className="hover-gradient absolute inset-0 rounded-[24px] pointer-events-none opacity-0 transition-opacity duration-300"
+                style={{
+                  background: "linear-gradient(-45deg, #120F3F 0%, #59B3E4 45%, #120F3F 100%)",
+                  zIndex: 1,
+                }}
+              />
             </li>
           ))}
 
