@@ -14,6 +14,8 @@ export default function Insights({ page }) {
   const heading = pf.heading || pf.title || "";
   const subheading = pf.subheading || null;
 
+  console.log("pf", pf);
+
   const searchParams = useSearchParams();
   const router = useRouter();
 

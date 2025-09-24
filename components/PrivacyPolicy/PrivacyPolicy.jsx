@@ -1,7 +1,6 @@
 import RichTextRenderer from "../RichTextRenderer";
 
 export default function PrivacyPolicy(currentData) {
-
     return (
         <div className="mt-[135px] overflow-hidden">
             <section className="h-content w-screen px-8 mb-[87px]">
