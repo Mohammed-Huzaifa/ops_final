@@ -9,15 +9,55 @@ import DOMPurify from "isomorphic-dompurify";
 export default function SolutionTrusted({ solutionsSectionData, trustedBrandSectionData }) {
   if (!solutionsSectionData) return null;
 
+  // -- helper to create a safe kebab-case slug from label
+  const slugify = (s) =>
+    (s || "")
+      .toString()
+      .trim()
+      .toLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
   /* ========= SOLUTIONS (CMS) ========= */
   const headingRaw = solutionsSectionData?.heading || "";
   const cards =
-    (solutionsSectionData?.cards || []).map((c) => ({
-      label: c?.fields?.label || "",
-      image: c?.fields?.image?.fields?.file?.url ? `https:${c.fields.image.fields.file.url}` : "",
-      // NEW: Contentful "link" field, fallback to legacy "url"
-      url: (c?.fields?.link || c?.fields?.url || "").trim(),
-    })) ?? [];
+    (solutionsSectionData?.cards || []).map((c) => {
+      const label = c?.fields?.label || "";
+      const image = c?.fields?.image?.fields?.file?.url ? `https:${c.fields.image.fields.file.url}` : "";
+
+      // Prefer explicit mapping fields if present on the card:
+      // industryTagId > tagId > slug > kebab(label)
+      const tagId =
+        (c?.fields?.industryTagId ||
+          c?.fields?.tagId ||
+          c?.fields?.slug ||
+          slugify(label)) || "";
+
+      // NEW: resolve final href
+      const raw = (c?.fields?.link || c?.fields?.url || "").trim();
+      let href = "";
+      let target;
+      let rel;
+
+      if (raw) {
+        const isExternal = /^https?:\/\//i.test(raw);
+        if (isExternal) {
+          href = raw;
+          target = "_blank";
+          rel = "noopener noreferrer";
+        } else {
+          // If author provided an internal path, respect it.
+          // If it's not already under /industries, still allow arbitrary internal paths.
+          href = raw.startsWith("/") ? raw : `/${raw}`;
+        }
+      } else {
+        // Fallback: point to Industries page by tag
+        href = `/industries/${encodeURIComponent(tagId)}`;
+      }
+
+      return { label, image, href, target, rel };
+    }) ?? [];
 
   const headingHtml = headingRaw.replace(/(world[Ã¢â‚¬â„¢']s)\s+/i, "$1<wbr/> ");
 
@@ -151,16 +191,14 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
                     </span>
                   </div>
 
-                  {/* Clickable overlay with new Link field */}
-                  {card.url ? (
-                    <a
-                      href={card.url}
-                      target={/^https?:\/\//i.test(card.url) ? "_blank" : undefined}
-                      rel={/^https?:\/\//i.test(card.url) ? "noopener noreferrer" : undefined}
-                      className="absolute inset-0 z-20"
-                      aria-label={card.label || `Open ${i + 1}`}
-                    />
-                  ) : null}
+                  {/* Clickable overlay (resolves to industries/<tag> when no link/url provided) */}
+                  <a
+                    href={card.href}
+                    target={card.target}
+                    rel={card.rel}
+                    className="absolute inset-0 z-20"
+                    aria-label={card.label || `Open ${i + 1}`}
+                  />
                 </div>
               ))}
             </motion.div>

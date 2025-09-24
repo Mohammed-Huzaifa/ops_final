@@ -88,7 +88,7 @@ export default function Insights({ page }) {
 
               {subheading && (
                 <div
-                  className="max-w-[534px] text-[18px] leading-[26px] font-normal"
+                  className="max-w-[534px] text-[18px] leading-[26px] font-medium"
                   style={{ fontFamily: "Test Sohne, sans-serif" }}
                 >
                   {documentToReactComponents(subheading)}

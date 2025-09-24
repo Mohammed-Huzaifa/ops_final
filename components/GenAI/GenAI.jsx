@@ -34,11 +34,13 @@ export default function GenAIPage({
                             alt="GenAI Icon"
                         />
 
-                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[300] text-balance">
+                        {/* Heading → font-light */}
+                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-light text-balance">
                             {currentData.heroSection.fields.heading}
                         </h1>
 
-                        <p className="max-w-[886px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-16 max-md:mb-[38px] max-md:font-[300]">
+                        {/* Subheading/description → font-medium */}
+                        <p className="max-w-[886px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-16 max-md:mb-[38px] font-medium">
                             {currentData.heroSection.fields.description}
                             <br /><br />
                             {currentData.heroSection.fields.subdescription}
@@ -99,13 +101,15 @@ export default function GenAIPage({
 
             <section className="w-screen lg:h-[1165px] max-lg:h-content max-lg:py-[60px] bg-white">
                 <div className="h-full items-center justify-center max-lg:items-start mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col">
+                    {/* Heading → font-light */}
                     <h2
-                        className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px] max-lg:max-w-[280px] font-[300]"
+                        className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px] max-lg:max-w-[280px] font-light"
                     >
                         {currentData.servicesSection.fields.heading}
                     </h2>
 
-                    <p className="max-lg:font-[300] mb-[54px] max-lg:mb-0 text-[20px] max-lg:text-[16px] leading-[140%] text-center max-lg:text-start max-lg:text-[#120F3F]">
+                    {/* Subheading → font-medium */}
+                    <p className="font-medium mb-[54px] max-lg:mb-0 text-[20px] max-lg:text-[16px] leading-[140%] text-center max-lg:text-start max-lg:text-[#120F3F]">
                         {currentData.servicesSection.fields.description}
                     </p>
 
@@ -123,11 +127,13 @@ export default function GenAIPage({
                                     alt={item.fields.heading}
                                 />
 
-                                <p className="text-[32px] max-lg:text-[18px] leading-[46px] max-lg:text-[28px] font-[300] max-lg:font-normal mb-[30px] max-lg:mb-2">
+                                {/* Heading → font-light */}
+                                <p className="text-[32px] max-lg:text-[18px] leading-[46px] max-lg:text-[28px] font-light mb-[30px] max-lg:mb-2">
                                     {item.fields.heading}
                                 </p>
 
-                                <p className="max-lg:font-[300] text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px]">
+                                {/* Subheading → font-medium */}
+                                <p className="font-medium text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px]">
                                     {item.fields.description}
                                 </p>
                             </div>
@@ -140,14 +146,16 @@ export default function GenAIPage({
                 <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex items-center">
                     <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
                         <div className="space-y-6 lg:space-y-8 max-w-[620px]">
+                            {/* Heading → font-light */}
                             <h2
-                                className="text-[28px] lg:text-[40px] leading-[1.2] font-[300] break-words"
+                                className="text-[28px] lg:text-[40px] leading-[1.2] font-light break-words"
                             >
                                 {currentData.deploymentAcceleratorsSection.fields.heading}
                                 <br />
                                 {currentData.deploymentAcceleratorsSection.fields.subheading}
                             </h2>
-                            <p className="max-lg:font-[300] text-[16px] lg:text-[20px] leading-[1.4] break-words">
+                            {/* Subheading → font-medium */}
+                            <p className="font-medium text-[16px] lg:text-[20px] leading-[1.4] break-words">
                                 {currentData.deploymentAcceleratorsSection.fields.description}
                             </p>
                         </div>
@@ -165,13 +173,15 @@ export default function GenAIPage({
 
             <section className="w-screen md:h-[710px] max-md:h-content max-md:py-[73px] max-md:pb-[96px] max-md:overflow-hidden bg-white">
                 <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 pt-[100px] max-md:pt-0 flex flex-col items-center max-md:items-start justify-start">
+                    {/* Heading → font-light */}
                     <h3
-                        className="text-[#120F3F] max-md:w-[254px] text-[60px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] mb-12 max-md:mb-5 font-[300]"
+                        className="text-[#120F3F] max-md:w-[254px] text-[60px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] mb-12 max-md:mb-5 font-light"
                     >
                         {currentData.awsServicesSection.fields.heading}
                     </h3>
 
-                    <p className="max-md:font-[300] text-[20px] max-md:text-[16px] max-md:font-300 leading-[140%] mb-[124px] max-md:mb-[45px]">
+                    {/* Subheading → font-medium */}
+                    <p className="font-medium text-[20px] max-md:text-[16px] leading-[140%] mb-[124px] max-md:mb-[45px]">
                         {currentData.awsServicesSection.fields.description}
                     </p>
 

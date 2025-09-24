@@ -10,39 +10,30 @@ import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 
 export default function Industries({ currentData }) {
   const [smallDesktop, setSmallDesktop] = useState(false);
-
   const [mobile, setMobile] = useState(false);
 
   console.log("INDUSTRIES currentData:", currentData);
 
   useEffect(() => {
-    // Function to update state based on window width
     const handleResize = () => {
       setSmallDesktop(window.innerWidth < 1200);
     };
-
-    // Run once on mount
     handleResize();
-
-    // Listen for resize events
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
-    // Function to update state based on window width
     const handleResize = () => {
       setMobile(window.innerWidth < 768);
     };
-
-    // Run once on mount
     handleResize();
-
-    // Listen for resize events
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   console.log(smallDesktop);
+
   return (
     <div style={{ fontFamily: "TestSohne, sans-serif" }}>
       <video
@@ -72,11 +63,13 @@ export default function Industries({ currentData }) {
           />
         </video>
         <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-center md:justify-start md:pt-[46px] md:pb-[130px] gap-y-[35px] text-center text-black">
-          <h1 className="text-[60px] max-md:text-[28px] font-[300] max-md:font-[400] leading-[68px] max-md:leading-[34px] max-md:w-[323px] text-black">
+          {/* Heading → font-light */}
+          <h1 className="text-[60px] max-md:text-[28px] font-light max-md:font-light leading-[68px] max-md:leading-[34px] max-md:w-[323px] text-black">
             {currentData.hero.fields.heading}
           </h1>
 
-          <p className="text-[18px] leading-[26px] font-[500]">
+          {/* Subheading → font-medium */}
+          <p className="text-[18px] leading-[26px] font-medium">
             {currentData.hero.fields.subheading.content[0].content[0].value}
           </p>
 
@@ -85,7 +78,7 @@ export default function Industries({ currentData }) {
             onClick={() => {
               const el = document.getElementById("industriesHorizontalCards");
               if (!el) return;
-              const HEADER_OFFSET = 135; // adjust to your sticky header height
+              const HEADER_OFFSET = 135;
               const y =
                 el.getBoundingClientRect().top +
                 window.pageYOffset -
@@ -95,7 +88,6 @@ export default function Industries({ currentData }) {
           >
             {currentData.hero.fields.ctaLabel}
             <span className="relative h-[13px] w-[14px] overflow-hidden">
-              {/* Stack of two arrows slides up on hover/focus/active */}
               <span className="absolute inset-0 flex flex-col transition-transform duration-300 ease-out group-hover:-translate-y-[15px] group-focus-visible:-translate-y-[15px] group-active:-translate-y-[15px]">
                 <Image
                   width={14}
@@ -125,20 +117,20 @@ export default function Industries({ currentData }) {
       >
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex">
           <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
-            {/* LEFT (38%) */}
             <div className="space-y-6 lg:space-y-8 max-w-[620px]">
-              <h2 className="lg:text-[#120F3F] text-[28px] lg:text-[40px] leading-[1.2] font-[300] break-words">
+              {/* Heading → font-light */}
+              <h2 className="lg:text-[#120F3F] text-[28px] lg:text-[40px] leading-[1.2] font-light break-words">
                 {currentData.cardsSection.fields.heading}
                 <br />
                 {currentData.cardsSection.fields.subheading}
               </h2>
 
-              <p className="font-[500] text-[16px] lg:text-[20px] leading-[1.4] break-words">
+              {/* Subheading → font-medium */}
+              <p className="font-medium text-[16px] lg:text-[20px] leading-[1.4] break-words">
                 {currentData.cardsSection.fields.description}
               </p>
             </div>
 
-            {/* RIGHT (bleeds to screen edge) */}
             <div className="max-lg:hidden lg:mr-[calc(50%-50vw)] min-w-0">
               <HorizontalCardRail
                 cards={currentData.cardsSection.fields.childitem}
@@ -157,11 +149,13 @@ export default function Industries({ currentData }) {
       <section className="w-screen md:h-[790px] max-md:h-content max-md:py-16 bg-white overflow-x-clip">
         <div className="h-full items-center mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center gap-y-[54px] max-md:gap-y-[36px]">
           <div className="w-full flex max-md:flex-col gap-[90px] max-md:gap-[20px] items-start justify-between">
-            <h3 className="text-[#120F3F] text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300] w-[42%] max-md:w-full">
+            {/* Heading → font-light */}
+            <h3 className="text-[#120F3F] text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-light w-[42%] max-md:w-full">
               {currentData.sections[0].fields.heading}
             </h3>
 
-            <p className="max-md:font-[500] w-[58%] max-md:w-full text-[20px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-[500]">
+            {/* Subheading → font-medium */}
+            <p className="w-[58%] max-md:w-full text-[20px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-medium">
               {currentData.sections[0].fields.description}
             </p>
           </div>
@@ -172,18 +166,23 @@ export default function Industries({ currentData }) {
                 className="flex flex-col items-start gap-y-[48px] max-md:gap-y-[10px] w-1/3 max-md:w-full"
                 key={index}
               >
-                <Image
-                  width={50}
-                  height={50}
-                  className="object-contain max-md:mb-[4px] max-md:w-[40px] max-md:h-[40px]"
-                  src={`https:${item.fields.media.fields.file.url}`}
-                  alt={item.fields.heading}
-                />
+                {item?.fields?.media?.fields?.file?.url ? (
+                  <Image
+                    width={50}
+                    height={50}
+                    className="object-contain max-md:mb-[4px] max-md:w-[40px] max-md:h-[40px]"
+                    src={`https:${item.fields.media.fields.file.url}`}
+                    alt={item.fields.heading}
+                  />
+                ) : null}
 
-                <div className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[600]">
+
+                {/* Heading → font-light */}
+                <div className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-light">
                   {item.fields.heading}
                 </div>
-                <p className="max-md:font-[500] font-[500] text-[20px] max-md:text-[16px] leading-[140%]">
+                {/* Subheading → font-medium */}
+                <p className="font-medium text-[20px] max-md:text-[16px] leading-[140%]">
                   {item.fields.description}
                 </p>
               </div>
@@ -203,11 +202,13 @@ export default function Industries({ currentData }) {
           />
 
           <div className="flex flex-col items-start gap-y-[96px] max-md:gap-y-[20px] max-lg:gap-y-[36px]">
-            <h3 className="text-[#120F3F] text-[40px] max-lg:text-[28px] leading-[56px] max-lg:leading-[34px] font-[300]">
+            {/* Heading → font-light */}
+            <h3 className="text-[#120F3F] text-[40px] max-lg:text-[28px] leading-[56px] max-lg:leading-[34px] font-light">
               {currentData.sections[1].fields.heading}
             </h3>
+            {/* Subheading → font-medium */}
             <div
-              className="max-md:font-[500] text-[20px] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-[500]"
+              className="text-[20px] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-medium"
               dangerouslySetInnerHTML={{
                 __html: currentData.sections[1].fields.description,
               }}
@@ -218,33 +219,29 @@ export default function Industries({ currentData }) {
 
       <section className="w-screen md:h-[808px] max-md:h-content max-lg:py-16 bg-white">
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col gap-y-[38px] max-md:gap-[20px]">
-          <h3 className="text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300]">
-            {currentData.caseStudies.fields.heading}
+          {/* Heading → font-light */}
+          <h3 className="text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-light">
+            {currentData?.caseStudies?.fields?.heading}
           </h3>
-          <p className="font-[300] md:hidden max-md:text-[16px] leading-[140%] mb-4">
-            {currentData.caseStudies.fields.description}
+          {/* Subheading → font-medium */}
+          <p className="font-medium md:hidden max-md:text-[16px] leading-[140%] mb-4">
+          {currentData?.caseStudies?.fields?.description}
+
           </p>
           <Link
-            href={currentData.caseStudies.fields.url}
+            href={currentData?.caseStudies?.fields?.url ?? "#"}
             className="group max-md:hidden self-end text-[16px] font-[300] leading-[120%] flex items-center"
           >
-            {currentData.caseStudies.fields.button}
-
-            {/* Arrow swap on hover (from left) */}
+            {currentData?.caseStudies?.fields?.button ?? ""}
             <span className="relative ml-2 mt-[2px] h-[24px] w-[24px] overflow-hidden inline-block">
-              {/* Start shifted left by 24px so the RIGHT icon is visible initially.
-        On hover/focus/active, slide RIGHT to reveal the LEFT icon. */}
               <span className="absolute inset-0 flex translate-x-[-24px] transition-transform duration-300 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-0 motion-reduce:transition-none motion-reduce:transform-none">
-                {/* LEFT (enters) */}
                 <Image
                   width={24}
                   height={24}
                   className="object-contain shrink-0"
                   src="/assets/images/mdi-light_arrow-up.svg"
-                  alt="Arrow Right (hover)"
                   aria-hidden="true"
                 />
-                {/* RIGHT (initially visible) */}
                 <Image
                   width={24}
                   height={24}
@@ -258,9 +255,9 @@ export default function Industries({ currentData }) {
           </Link>
 
           <div className="flex max-md:flex-col items-center gap-x-[40px] max-md:gap-[36px]">
-            {currentData.caseStudies.fields.childItems
-              .slice(0, smallDesktop && !mobile ? 2 : 3)
-              .map((item, index) => (
+          {(currentData?.caseStudies?.fields?.childItems ?? [])
+  .slice(0, smallDesktop && !mobile ? 2 : 3)
+  .map((item, index) => (
                 <div
                   key={index}
                   className={` ${
@@ -274,11 +271,12 @@ export default function Industries({ currentData }) {
                       width={469}
                       height={264}
                       className="absolute w-full h-full object-cover z-[0]"
-                      src={`https:${item.fields.media.fields.file.url}`}
+                      src={`https:${item?.fields?.media?.fields?.file?.url}`}
                       alt="Case Background"
                     />
+                    {/* Heading → font-light */}
                     <p
-                      className="text-[24px] max-sm:text-[18px] leading-[44px] max-sm:leading-[28px] text-white z-[21] max-w-[80%] md:max-h-[80%]"
+                      className="text-[24px] max-sm:text-[18px] leading-[44px] max-sm:leading-[28px] text-white z-[21] max-w-[80%] md:max-h-[80%] font-light"
                       style={{
                         display: !mobile && "-webkit-box",
                         WebkitBoxOrient: !mobile && "vertical",
@@ -290,8 +288,9 @@ export default function Industries({ currentData }) {
                     </p>
                   </div>
 
+                  {/* Subheading → font-medium */}
                   <p
-                    className="text-[16px] max-sm:text-[14px] leading-[30px] max-md:leading-[22px] md:h-[127px] mb-[18px]"
+                    className="text-[16px] max-sm:text-[14px] leading-[30px] max-md:leading-[22px] md:h-[127px] mb-[18px] font-medium"
                     style={{
                       display: !mobile && "-webkit-box",
                       WebkitBoxOrient: !mobile && "vertical",
@@ -337,12 +336,8 @@ export default function Industries({ currentData }) {
                       <span className="max-lg:hidden">
                         {item.fields.button}
                       </span>
-
-                      {/* Horizontal arrow swap (enters from left) */}
                       <span className="relative ml-1 mt-[2px] inline-block overflow-hidden h-[24px] w-[24px] max-sm:h-[17px] max-sm:w-[17px]">
-                        {/* Start shifted left by the icon width; slide right on hover */}
                         <span className="absolute inset-0 flex translate-x-[-24px] max-sm:translate-x-[-17px] transition-transform duration-300 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-0 motion-reduce:transition-none motion-reduce:transform-none">
-                          {/* LEFT (enters) */}
                           <Image
                             width={24}
                             height={24}
@@ -351,7 +346,6 @@ export default function Industries({ currentData }) {
                             alt=""
                             aria-hidden="true"
                           />
-                          {/* RIGHT (initially visible) */}
                           <Image
                             width={24}
                             height={24}
@@ -369,10 +363,10 @@ export default function Industries({ currentData }) {
           </div>
 
           <Link
-            href={currentData.caseStudies.fields.url}
+            href={currentData?.caseStudies?.fields?.url ?? "#"}
             className="md:hidden mt-4 self-end text-[16px] font-[300] leading-[120%] flex items-center"
           >
-            {currentData.caseStudies.fields.button}
+            {currentData?.caseStudies?.fields?.button ?? ""}
             <Image
               width={24}
               height={24}
@@ -383,14 +377,15 @@ export default function Industries({ currentData }) {
           </Link>
         </div>
       </section>
+
       <div className="relative z-10 w-full">
-          <div className="hidden md:block">
-            <CtaSection data={currentData.ctaSection?.fields} />
-          </div>
-          <div className="block md:hidden">
-            <CtaSectionMobile data={currentData.ctaSection?.fields} />
-          </div>
+        <div className="hidden md:block">
+          <CtaSection data={currentData.ctaSection?.fields} />
         </div>
+        <div className="block md:hidden">
+          <CtaSectionMobile data={currentData.ctaSection?.fields} />
+        </div>
+      </div>
     </div>
   );
 }

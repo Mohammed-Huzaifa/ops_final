@@ -47,13 +47,11 @@ export default function Partners({ currentData }) {
             alt="Partner Logo"
           />
 
-          <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[300] max-md:max-w-[337px]">
+          {/* Heading → font-light */}
+          <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-light max-md:max-w-[337px]">
             {currentData.heroSection.fields.heading}
             <br className="md:hidden" />
             <span className="max-md:hidden"> </span>
-
-            {/* <br /> */}
-            {/* {currentData.heroSection.fields.subheading} */}
             <br className="md:hidden" />
             <span className="max-md:hidden"> </span>
             {currentData.heroSection.fields.ctaText}
@@ -61,7 +59,8 @@ export default function Partners({ currentData }) {
             {currentData.heroSection.fields.url}
           </h1>
 
-          <p className="text-[18px] leading-[26px] max-w-[534px] max-md:mt-[-16px]">
+          {/* Subheading → font-medium */}
+          <p className="text-[18px] leading-[26px] max-w-[534px] max-md:mt-[-16px] font-medium">
             {
               currentData.heroSection.fields.subheading.content[0].content[0]
                 .value
@@ -73,7 +72,7 @@ export default function Partners({ currentData }) {
             onClick={() => {
               const el = document.getElementById("partnersStickyCards");
               if (!el) return;
-              const HEADER_OFFSET = 0; // adjust to your sticky header height
+              const HEADER_OFFSET = 0;
               const y =
                 el.getBoundingClientRect().top +
                 window.pageYOffset -
@@ -83,7 +82,6 @@ export default function Partners({ currentData }) {
           >
             {currentData.heroSection.fields.ctaLabel}
             <span className="relative h-[13px] w-[14px] overflow-hidden">
-              {/* Stack of two arrows slides up on hover/focus/active */}
               <span className="absolute inset-0 flex flex-col transition-transform duration-300 ease-out group-hover:-translate-y-[15px] group-focus-visible:-translate-y-[15px] group-active:-translate-y-[15px]">
                 <Image
                   width={14}
@@ -114,13 +112,8 @@ export default function Partners({ currentData }) {
         <StickyCards
           isWide={true}
           className="max-lg:hidden"
-          heading={
-            currentData.verticalCardsSection.fields.heading /* optional */
-          }
-          cards={
-            currentData.verticalCardsSection.fields
-              .childitem /* this is your array of entries with item.fields.heading */
-          }
+          heading={currentData.verticalCardsSection.fields.heading}
+          cards={currentData.verticalCardsSection.fields.childitem}
         />
         <StickyCardsMobile
           className="lg:hidden"
@@ -130,15 +123,17 @@ export default function Partners({ currentData }) {
 
       <section className="w-full lg:h-[800px] max-lg:py-16 max-md:h-content bg-white">
         <div className="h-full mx-auto max-w-[1368px] px-6 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center">
-          <h2 className="text-[40px] max-md:text-[28px] max-md:text-start leading-[110%] font-[300] max-w-[880px]">
+          {/* Heading → font-light */}
+          <h2 className="text-[40px] max-md:text-[28px] max-md:text-start leading-[110%] font-light max-w-[880px]">
             {currentData.serviceSection.fields.heading}
           </h2>
 
-          <p className="max-lg:font-[300] text-[16px] leading-[22px] md:hidden text-start">
+          {/* Subheading → font-medium */}
+          <p className="text-[16px] leading-[22px] md:hidden text-start font-medium">
             {currentData.serviceSection.fields.description}
           </p>
 
-          <div className="w-full flex max-md:flex-col flex-wrap gap-x-[78px] gap-y-[106px] max-md:gap-[38px] items-start">
+          <div className="w-full flex max-md:flex-col flex-wrap gap-x-[78px] gap-y-[106px] max-md:gap-y-[38px] items-start">
             {currentData.serviceSection.fields.childitem.map((item, index) => (
               <div
                 key={index}
@@ -153,11 +148,13 @@ export default function Partners({ currentData }) {
                 />
 
                 <div className="items-start text-start w-full flex flex-col gap-y-[35px] max-md:gap-y-[10px]">
-                  <p className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[600]">
+                  {/* Heading → font-light */}
+                  <p className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-light">
                     {item.fields.heading}
                   </p>
 
-                  <p className="max-lg:font-[300] text-[20px] max-md:text-[16px] leading-[140%]">
+                  {/* Subheading → font-medium */}
+                  <p className="text-[20px] max-md:text-[16px] leading-[140%] font-medium">
                     {item.fields.description}
                   </p>
                 </div>
@@ -170,19 +167,20 @@ export default function Partners({ currentData }) {
       <section className="w-full bg-white overflow-x-clip max-lg:overflow-hidden max-lg:py-10 lg:h-[750px]">
         <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex">
           <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
-            {/* LEFT (38% on lg+) */}
             <div className="space-y-5 lg:space-y-8 max-w-[620px]">
+              {/* Heading → font-light */}
               <h2 className="font-light leading-[1.1] text-[28px] lg:text-[42px] break-words">
                 {currentData.horizontalCardsSection.fields.heading}
                 <br />
                 {currentData.horizontalCardsSection.fields.subheading}
               </h2>
-              <p className="max-lg:font-[300] text-[16px] lg:text-[20px] leading-[1.4] break-words">
+
+              {/* Subheading → font-medium */}
+              <p className="text-[16px] lg:text-[20px] leading-[1.4] break-words font-medium">
                 {currentData.horizontalCardsSection.fields.description}
               </p>
             </div>
 
-            {/* RIGHT (bleeds to screen edge on lg+) */}
             <div className="max-lg:hidden lg:mr-[calc(50%-50vw)] min-w-0">
               <HorizontalCardRail
                 cards={currentData.horizontalCardsSection.fields.childitem}
