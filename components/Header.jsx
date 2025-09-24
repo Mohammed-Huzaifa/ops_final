@@ -9,7 +9,6 @@ import ContactModal from "./ContactModal";
 const PANEL_W = 2288;
 const PANEL_H = 500;
 
-
 /** Helpers */
 function splitIntoCols(items = [], cols = 3, rowsPerCol = 5) {
   const out = Array.from({ length: cols }, () => []);
@@ -31,7 +30,7 @@ export default function Header({ data }) {
 
   const pathname = usePathname();
   const router = useRouter();
-  
+
   // Unified href builder (no locale segments). Handles external urls, relative urls, and slugs.
   const hrefFor = (label, f = {}) => {
     const ll = (label || "").trim().toLowerCase();
@@ -78,7 +77,7 @@ export default function Header({ data }) {
   }, []);
 
   // DESKTOP hover panel
-  const [activeIndex, setActiveIndex] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(1);
   const [isOpen, setIsOpen] = useState(true);
   const closeT = useRef(null);
   const clearClose = () => {
@@ -141,10 +140,13 @@ export default function Header({ data }) {
       }
     } catch {}
   }, []);
-  
+
   useEffect(() => {
     try {
-      localStorage.setItem("og:searchHistory", JSON.stringify(history.slice(0, 4)));
+      localStorage.setItem(
+        "og:searchHistory",
+        JSON.stringify(history.slice(0, 4))
+      );
     } catch {}
   }, [history]);
 
@@ -157,7 +159,10 @@ export default function Header({ data }) {
     const t = term.trim();
     if (!t) return;
     setHistory((prev) => {
-      const next = [t, ...prev.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 4);
+      const next = [
+        t,
+        ...prev.filter((x) => x.toLowerCase() !== t.toLowerCase()),
+      ].slice(0, 4);
       return next;
     });
   };
@@ -165,25 +170,25 @@ export default function Header({ data }) {
   const handleSearchSubmit = (searchTerm) => {
     const term = searchTerm.trim();
     if (!term) return;
-    
+
     addToHistory(term);
     setIsSearchOpen(false);
     setQuery("");
-    
+
     // Navigate to insights with search query
     const params = new URLSearchParams();
-    params.set('q', term);
+    params.set("q", term);
     router.push(`/insights?${params.toString()}`);
   };
 
   const handlePopularSearchClick = (label) => {
     if (!label) return;
-    
+
     setIsSearchOpen(false);
-    
+
     // Navigate to insights with tag filter using the label directly
     const params = new URLSearchParams();
-    params.set('tag', label);
+    params.set("tag", label);
     router.push(`/insights?${params.toString()}`);
   };
 
@@ -200,6 +205,27 @@ export default function Header({ data }) {
   const toggleMobileSection = (idx) => {
     setMobileActive((cur) => (cur === idx ? null : idx));
   };
+
+  // Disable Lenis smooth scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileOpen) {
+      // Disable Lenis by adding a class to body
+      document.body.classList.add('lenis-disabled');
+      // Prevent body scroll
+      document.body.style.overflow = 'hidden';
+    } else {
+      // Re-enable Lenis
+      document.body.classList.remove('lenis-disabled');
+      // Restore body scroll
+      document.body.style.overflow = '';
+    }
+
+    // Cleanup on unmount
+    return () => {
+      document.body.classList.remove('lenis-disabled');
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
 
   // Contact modal state
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
@@ -225,19 +251,21 @@ export default function Header({ data }) {
           ref={headerRef}
           className="
             fixed inset-x-0 top-0 z-[100]
-            h-[135px] px-0 md:px-8 xl:px-[135px]
-            grid grid-cols-[1fr_auto_1fr] items-center gap-x-6 md:gap-x-8 lg:gap-x-10
+            h-[100px] px-4 xl:px-[135px] gap-4
+            flex items-center justify-center
             bg-[#0A0A0A]/30 backdrop-blur-lg
+            
           "
         >
+          <div className="w-full max-w-[1920px] gap-x-4 flex items-center justify-between">
           {/* LEFT — logo */}
-          <div className="flex items-center shrink-0 justify-self-start min-w-[180px] md:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px]">
+          <div className="flex items-center shrink-0 min-w-[150px] lg:min-w-[110px] xl:min-w-[130px] ">
             {logo?.fields?.file?.url && (
               <Link href="/" aria-label="Home">
                 <img
                   src={`https:${logo.fields.file.url}`}
                   alt="OpsGuru"
-                  className="block w-auto h-[32px] md:h-[34px] lg:h-[36px] xl:h-[38px] 2xl:h-[40px] select-none"
+                  className="block  h-[32px] md:h-[34px] lg:h-[36px] xl:h-[38px] 2xl:h-[40px] select-none w-full max-w-[110px] object-contain"
                   draggable="false"
                 />
               </Link>
@@ -245,7 +273,7 @@ export default function Header({ data }) {
           </div>
 
           {/* CENTER — DESKTOP nav */}
-          <nav className="hidden md:flex items-center justify-self-center gap-2 text-white">
+          <nav className="hidden lg:flex items-center justify-evenly gap-2 text-white flex-1 max-w-[888px]">
             {(menu || []).map((item, i) => {
               const f = item?.fields || {};
               const label = (f.heading || "").trim();
@@ -267,9 +295,9 @@ export default function Header({ data }) {
                       href={hrefFor(label, f)}
                       className="
               relative inline-flex items-center justify-center
-              h-[53px] min-w-[138px] px-5 gap-2 rounded-[12px]
-              text-[16px] leading-[20px] tracking-[0.16px] font-light
-              text-white/90 hover:text-white transition bg-transparent
+              h-[53px] min-w-[100px] gap-2 rounded-[12px]
+              lg:text-[16px] leading-[20px] tracking-[0.16px] font-light
+              text-white/90 hover:text-white transition bg-transparent 
             "
                     >
                       <span className="whitespace-nowrap">{label}</span>
@@ -278,8 +306,8 @@ export default function Header({ data }) {
                       <span
                         className="
                 pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
-                h-[1px] w-[150px] rounded-full origin-left
-                transition-transform duration-1000 ease-out
+                h-[1px] w-[100px] rounded-full origin-left
+                transition-transform duration-500 ease-out
                 scale-x-0 group-hover/nav:scale-x-100
               "
                         style={{
@@ -304,8 +332,8 @@ export default function Header({ data }) {
                     type="button"
                     className={`
             relative inline-flex items-center justify-center
-            h-[53px] min-w-[138px] px-5 gap-2 rounded-[12px]
-            text-[16px] leading-[20px] tracking-[0.16px] font-light
+            h-[53px] min-w-[100px] gap-2 rounded-[12px]
+            text-[16px] leading-[20px] tracking-[0.16px] font-light 
             ${
               active
                 ? "text-white bg-white/0"
@@ -317,42 +345,21 @@ export default function Header({ data }) {
                     <span className="whitespace-nowrap">{label}</span>
 
                     {hasLinks && (
-                      <svg
+                      <img
+                        src="/assets/images/og-chevron.svg"
+                        alt=""
                         width="15"
                         height="8"
-                        viewBox="0 0 15 8"
-                        aria-hidden="true"
-                        className="transition-transform duration-1000 ease-out group-hover/nav:[transform:rotateX(180deg)]"
-                      >
-                        <defs>
-                          <linearGradient
-                            id={`navChevronGrad-${i}`}
-                            x1="15"
-                            y1="4"
-                            x2="0"
-                            y2="4"
-                          >
-                            <stop offset="0" stopColor="#CBDDE6" />
-                            <stop offset="1" stopColor="#78B8D3" />
-                          </linearGradient>
-                        </defs>
-                        <path
-                          d="M1 1.25L7.5 6.75L14 1.25"
-                          fill="none"
-                          stroke={`url(#navChevronGrad-${i})`}
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                        className="transition-transform duration-500 ease-out group-hover/nav:[transform:rotateX(180deg)]"
+                      />
                     )}
 
                     {/* blue gradient underline (active OR hover) */}
                     <span
                       className={`
               pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[6px]
-              h-[1px] w-[150px] rounded-full origin-left
-              transition-transform duration-1000 ease-out
+              h-[1px] w-[100px] rounded-full origin-left
+              transition-transform duration-500 ease-out
               ${
                 active ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"
               }
@@ -369,7 +376,7 @@ export default function Header({ data }) {
           </nav>
 
           {/* RIGHT — DESKTOP: search + contact */}
-          <div className="hidden md:flex items-center justify-end gap-6 justify-self-end min-w-[180px] md:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px]">
+          <div className="hidden lg:flex items-center gap-4 min-w-[180px] md:min-w-[200px] lg:min-w-[190px] xl:min-w-[210px] ">
             <button
               type="button"
               aria-label="Open search"
@@ -380,7 +387,7 @@ export default function Header({ data }) {
               }}
               className="flex items-center justify-center text-white transition"
             >
-              <svg width="32" height="32" viewBox="0 0 19 19" fill="none">
+              <svg width="24" height="24" viewBox="0 0 19 19" fill="none">
                 <path
                   d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
                   stroke="#fff"
@@ -396,7 +403,7 @@ export default function Header({ data }) {
               aria-label={ctaText || "Contact"}
               className="
                 group relative inline-flex
-                h-[50px] w-[250px] items-center justify-center
+                h-[50px] w-[230px] items-center justify-center
                 rounded-[32px]
                 transition-[transform,opacity,border-color]
                 hover:opacity-150 active:scale-95
@@ -420,22 +427,22 @@ export default function Header({ data }) {
           </div>
 
           {/* MOBILE: hamburger */}
-          <div className="md:hidden flex items-center gap-3 justify-self-end pr-2">
+          <div className="lg:hidden flex items-center gap-3">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
               className="h-9 w-9 flex items-center justify-center text-white/90"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M4 7h16M4 12h16M4 17h16"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <img
+                src="/assets/images/og-hamburger.svg"
+                alt="Close menu"
+                width="20"
+                height="20"
+                className="w-5 h-5"
+              />
             </button>
+          </div>
           </div>
         </header>
 
@@ -449,114 +456,113 @@ export default function Header({ data }) {
     rounded-none border-0
     bg-[#0B0B0B]/95 shadow-[0_24px_80px_rgba(0,0,0,0.55)]
   "
-  style={{
-    width: '100vw',
-    height: `${PANEL_H}px`,
-    top: `${headerH}px`,
-    // remove maxWidth
-    // maxWidth: "calc(100vw - 64px)",
-  }}
-
-    role="dialog"
-    aria-label="Search"
-    onKeyDown={(e) => {
-      if (e.key === "Escape") setIsSearchOpen(false);
-    }}
-  >
-    <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
-      {/* search input */}
-      <form onSubmit={handleSubmit}>
-        <div className="relative mx-auto w-full max-w-[560px]">
-          <input
-            ref={searchInputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search content"
-            className="
+            style={{
+              width: "100vw",
+              height: `${PANEL_H}px`,
+              top: `${headerH}px`,
+              // remove maxWidth
+              // maxWidth: "calc(100vw - 64px)",
+            }}
+            role="dialog"
+            aria-label="Search"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setIsSearchOpen(false);
+            }}
+          >
+            <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
+              {/* search input */}
+              <form onSubmit={handleSubmit}>
+                <div className="relative mx-auto w-full max-w-[560px]">
+                  <input
+                    ref={searchInputRef}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search content"
+                    className="
               w-full h-[38px] pl-10 pr-4 rounded-full
               bg-white/10 text-white placeholder:text-white/55
               outline-none ring-1 ring-white/10 focus:ring-white/20
               [font-family:'Test_Söhne',sans-serif] text-[14px]
             "
-          />
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80">
-            <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
-              <path
-                d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
-                stroke="#fff"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </div>
-      </form>
+                  />
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80">
+                    <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
+                      <path
+                        d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
+                        stroke="#fff"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+              </form>
 
-      {/* Popular search (chips sourced from Contentful "Popular search" item) */}
-      {popularSearchLinks.length > 0 && (
-        <div className="mx-auto w-full max-w-[560px] flex items-center gap-2 flex-wrap">
-          <span className="text-white/55 text-[11px] tracking-[0.12em] uppercase">
-            Popular search
-          </span>
+              {/* Popular search (chips sourced from Contentful "Popular search" item) */}
+              {popularSearchLinks.length > 0 && (
+                <div className="mx-auto w-full max-w-[560px] flex items-center gap-2 flex-wrap">
+                  <span className="text-white/55 text-[11px] tracking-[0.12em] uppercase">
+                    Popular search
+                  </span>
 
-          {popularSearchLinks.map((l, i) => {
-            const lf = l?.fields || {};
-            const label =
-              lf.heading || lf.internalTitle || lf.title || ""; // be forgiving about the field name
-            if (!label) return null;
-            return (
-              <button
-                key={`${label}-${i}`}
-                type="button"
-                onClick={() => handlePopularSearchClick(label)}
-                className="
+                  {popularSearchLinks.map((l, i) => {
+                    const lf = l?.fields || {};
+                    const label =
+                      lf.heading || lf.internalTitle || lf.title || ""; // be forgiving about the field name
+                    if (!label) return null;
+                    return (
+                      <button
+                        key={`${label}-${i}`}
+                        type="button"
+                        onClick={() => handlePopularSearchClick(label)}
+                        className="
                   h-[26px] px-3 rounded-full
                   bg-white/10 hover:bg-white/15
                   text-white/85 text-[12px]
                   transition
                 "
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      )}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-      {/* recent search history (max 4 items) */}
-      {history.length > 0 && (
-        <div className="mx-auto w-full max-w-[560px]">
-          {history.slice(0, 4).map((term, i) => (
-            <button
-              key={`${term}-${i}`}
-              type="button"
-              onClick={() => handleSearchSubmit(term)}
-              className="group flex items-center gap-3 py-1.5 text-white/85 hover:text-white [font-family:'Test_Söhne',sans-serif] text-[14px]"
-            >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 19 19"
-                fill="none"
-                className="opacity-70 group-hover:opacity-100"
-              >
-                <path
-                  d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>{term}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  </div>
-)}
+              {/* recent search history (max 4 items) */}
+              {history.length > 0 && (
+                <div className="mx-auto w-full max-w-[560px]">
+                  {history.slice(0, 4).map((term, i) => (
+                    <button
+                      key={`${term}-${i}`}
+                      type="button"
+                      onClick={() => handleSearchSubmit(term)}
+                      className="group flex items-center gap-3 py-1.5 text-white/85 hover:text-white [font-family:'Test_Söhne',sans-serif] text-[14px]"
+                    >
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 19 19"
+                        fill="none"
+                        className="opacity-70 group-hover:opacity-100"
+                      >
+                        <path
+                          d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      <span>{term}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* CENTERED DESKTOP MEGA PANEL — menus (hidden while search is open) */}
         {isOpen && !isSearchOpen && (links?.length || 0) > 0 && (
@@ -580,132 +586,145 @@ export default function Header({ data }) {
           >
             {/* AI — two equal columns with full-height center divider */}
             {isAI ? (
-              <div className="h-full w-full p-6 flex flex-col gap-6 max-w-[1500px] mx-auto">
+              <div className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 xl:gap-6 max-w-[1500px] mx-auto">
                 {(subheading || label) && (
                   <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300]">
                     {subheading || label}
                   </div>
                 )}
                 <div className="w-full h-full flex items-center">
-                  <div className="flex items-center justify-center gap-10 h-full w-full">
+                  <div className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 h-full w-full">
                     {/* left card */}
                     {links[0] ? (
                       <Link
                         href={links[0]?.fields?.url || "#"}
-                        className="flex items-start gap-4 w-[520px] min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
+                        className="flex items-start gap-4 w-full lg:w-1/2 min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                       >
                         {links[0]?.fields?.icon?.fields?.file?.url ? (
                           <img
                             src={`https:${links[0].fields.icon.fields.file.url}`}
                             alt=""
-                            className="w-[42px] h-[42px] grayscale brightness-0 invert"
+                            className="w-[42px] h-[42px] grayscale brightness-0 invert flex-shrink-0"
                             loading="lazy"
                           />
                         ) : (
-                          <span className="w-[42px] h-[42px]" />
+                          <span className="w-[42px] h-[42px] flex-shrink-0" />
                         )}
-                        <div className="flex flex-col gap-2">
-                          <div className="text-white text-[20px] leading-[30px] font-[400] w-[241px]">
+                        <div className="flex flex-col gap-2 flex-1 min-w-0">
+                          <div className="text-white text-[20px] leading-[30px] font-[400]">
                             {links[0]?.fields?.heading || ""}
                           </div>
                           {typeof links[0]?.fields?.description ===
                             "string" && (
-                            <p className="text-white/85 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif] w-[488px]">
+                            <p className="text-white/85 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]">
                               {links[0].fields.description}
                             </p>
                           )}
                         </div>
                       </Link>
                     ) : (
-                      <div className="w-[520px]" />
+                      <div className="w-full lg:w-1/2" />
                     )}
 
                     {/* center divider */}
-                    <div className="shrink-0 h-[193px] w-[0.7px] bg-white/90" />
+                    <div className="w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] bg-white/90 flex-shrink-0" />
 
                     {/* right card */}
                     {links[1] ? (
                       <Link
                         href={links[1]?.fields?.url || "#"}
-                        className="flex items-start gap-4 w-[520px] min-h-[116px] mr-50 transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
+                        className="flex items-start gap-4 w-full lg:w-1/2 min-h-[116px] transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
                       >
                         {links[1]?.fields?.icon?.fields?.file?.url ? (
                           <img
                             src={`https:${links[1].fields.icon.fields.file.url}`}
                             alt=""
-                            className="w-[42px] h-[42px] grayscale brightness-0 invert"
+                            className="w-[42px] h-[42px] grayscale brightness-0 invert flex-shrink-0"
                             loading="lazy"
                           />
                         ) : (
-                          <span className="w-[42px] h-[42px]" />
+                          <span className="w-[42px] h-[42px] flex-shrink-0" />
                         )}
-                        <div className="flex flex-col gap-2">
-                          <div className="text-white text-[20px] leading-[30px] font-[400]  w-[241px]">
+                        <div className="flex flex-col gap-2 flex-1 min-w-0">
+                          <div className="text-white text-[20px] leading-[30px] font-[400]">
                             {links[1]?.fields?.heading || ""}
                           </div>
                           {typeof links[1]?.fields?.description ===
                             "string" && (
-                            <p className="text-white/85 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif] w-[488px]">
+                            <p className="text-white/85 text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]">
                               {links[1].fields.description}
                             </p>
                           )}
                         </div>
                       </Link>
                     ) : (
-                      <div className="w-[520px]" />
+                      <div className="w-full lg:w-1/2" />
                     )}
                   </div>
                 </div>
               </div>
             ) : isPartners ? (
               /* PARTNERS — logos only + right copy with divider */
-              <div className="h-full w-full p-6 flex flex-col gap-6 max-w-[1500px] mx-auto">
+              <div className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 xl:gap-6 max-w-[1500px] mx-auto">
                 <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]">
                   {label}
                 </div>
                 <div className="w-full h-full flex items-center">
-                  <div className="flex items-center gap-10 mt-0 w-full">
-                    <div className="flex-[0_0_auto] w-[969px] h-[264px]">
-                      <div className="grid grid-cols-3 gap-x-[39px] gap-y-[28px]">
-                        {(links || [])
-                          .filter(
+                  <div className="flex flex-col lg:flex-row items-center gap-6 lg:gap-10 mt-0 w-full">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-col lg:flex-row gap-x-4 lg:gap-x-[39px] gap-y-4 lg:gap-y-[28px] w-full">
+                        {/* Split links into columns */}
+                        {(() => {
+                          const filteredLinks = (links || []).filter(
                             (l) =>
                               l?.fields?.icon?.fields?.file?.url ||
                               l?.fields?.logo?.fields?.file?.url
-                          )
-                          .map((l, i) => {
-                            const lf = l.fields || {};
-                            const iconUrl =
-                              lf.icon?.fields?.file?.url ||
-                              lf.logo?.fields?.file?.url ||
-                              "";
-                            return (
-                              <Link
-                                key={i}
-                                href={hrefFor(
-                                  typeof sectionLabel !== "undefined"
-                                    ? sectionLabel
-                                    : label,
-                                  lf
-                                )}
-                                className="w-[297px] h-[60px] rounded-md flex items-center justify-center transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
-                              >
-                                {iconUrl ? (
-                                  <img
-                                    src={`https:${iconUrl}`}
-                                    alt={lf.heading || "Partner"}
-                                    className="w-[128px] h-[45px] object-contain filter grayscale brightness-0 invert opacity-95"
-                                    loading="lazy"
-                                  />
-                                ) : null}
-                              </Link>
-                            );
-                          })}
+                          );
+                          const linksPerColumn = Math.ceil(filteredLinks.length / 3);
+                          const columns = [
+                            filteredLinks.slice(0, linksPerColumn),
+                            filteredLinks.slice(linksPerColumn, linksPerColumn * 2),
+                            filteredLinks.slice(linksPerColumn * 2, linksPerColumn * 3)
+                          ];
+                          
+                          return columns.map((columnLinks, colIndex) => (
+                            <div key={colIndex} className="flex flex-col gap-y-4 lg:gap-y-[28px] flex-1 min-w-0">
+                              {columnLinks.map((l, i) => {
+                                const lf = l.fields || {};
+                                const iconUrl =
+                                  lf.icon?.fields?.file?.url ||
+                                  lf.logo?.fields?.file?.url ||
+                                  "";
+                                return (
+                                  <Link
+                                    key={i}
+                                    href={hrefFor(
+                                      typeof sectionLabel !== "undefined"
+                                        ? sectionLabel
+                                        : label,
+                                      lf
+                                    )}
+                                    className="w-full h-[50px] lg:h-[60px] rounded-md flex items-center justify-center transform-gpu transition-transform duration-500 ease-out hover:translate-y-[-4px]"
+                                  >
+                                    {iconUrl ? (
+                                      <img
+                                        src={`https:${iconUrl}`}
+                                        alt={lf.heading || "Partner"}
+                                        className="w-[100px] lg:w-[128px] h-[35px] lg:h-[45px] object-contain filter grayscale brightness-0 invert opacity-95"
+                                        loading="lazy"
+                                      />
+                                    ) : null}
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          ));
+                        })()}
                       </div>
                     </div>
-                    <div className="h-[193px] w-[0.7px] bg-white/90" />
+                    <div className="w-full lg:w-[0.7px] h-[0.7px] lg:h-[193px] bg-white/90 flex-shrink-0" />
                     {subheading ? (
-                      <p className="w-[384px] text-white text-[16px] leading-[24px] mr-10 font-light [font-family:'Test_Söhne',sans-serif]">
+                      <p className="w-full lg:w-[300px] xl:w-[384px] text-white text-[14px] lg:text-[16px] leading-[20px] lg:leading-[24px] lg:mr-10 font-light [font-family:'Test_Söhne',sans-serif] flex-shrink-0">
                         {subheading}
                       </p>
                     ) : null}
@@ -714,7 +733,7 @@ export default function Header({ data }) {
               </div>
             ) : isIndustries ? (
               /* INDUSTRIES — 3 columns/5 rows */
-              <div className="h-full w-full p-6 flex flex-col gap-6 max-w-[1500px] mx-auto">
+              <div className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 xl:gap-6 max-w-[1500px] mx-auto">
                 <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300] flex gap-x-8">
                   <h2 className="font-[300]">{label}</h2>
                   <div className="flex items-start gap-8">
@@ -728,51 +747,54 @@ export default function Header({ data }) {
                 <div className="w-full h-full flex items-center">
                   <div className="flex gap-10 w-full">
                     <div className="flex-[0_0_1052px] flex flex-col overflow-hidden">
-                      <div className="flex items-start gap-[70px]">
-                         {splitIntoCols(links, 3, 5).map((col, cIdx) => (
-                           <div key={cIdx} className="flex flex-col gap-6 w-full">
-                             {col.map((l, j) => {
-                               const lf = l?.fields || {};
-                               return (
-                                 <div key={j} className="group/industry">
-                                   <Link
-                                     href={hrefFor(
-                                       typeof sectionLabel !== "undefined"
-                                         ? sectionLabel
-                                         : label,
-                                       lf
-                                     )}
-                                     className="relative inline-block text-white/90 hover:text-white text-[20px] leading-[30px] font-[300] [font-family:'Test_Söhne',sans-serif]"
-                                   >
-                                     {lf.heading || "—"}
-                                     
-                                     {/* blue gradient underline (hover) */}
-                                     <span
-                                       className="
+                      <div className="flex items-start gap-[70px] overflow-visible pb-4">
+                        {splitIntoCols(links, 3, 5).map((col, cIdx) => (
+                          <div
+                            key={cIdx}
+                            className="flex flex-col gap-6 w-full"
+                          >
+                            {col.map((l, j) => {
+                              const lf = l?.fields || {};
+                              return (
+                                <div key={j} className="group/industry">
+                                  <Link
+                                    href={hrefFor(
+                                      typeof sectionLabel !== "undefined"
+                                        ? sectionLabel
+                                        : label,
+                                      lf
+                                    )}
+                                    className="relative inline-block text-white/90 hover:text-white text-[20px] leading-[30px] font-[300] [font-family:'Test_Söhne',sans-serif]"
+                                  >
+                                    {lf.heading || "—"}
+
+                                    {/* blue gradient underline (hover) */}
+                                    <span
+                                      className="
                                          pointer-events-none absolute left-0 bottom-[-2px]
                                          h-[1px] w-full rounded-full origin-left
-                                         transition-transform duration-1000 ease-out
+                                         transition-transform duration-500 ease-out
                                          scale-x-0 group-hover/industry:scale-x-100
                                        "
-                                       style={{
-                                         background:
-                                           "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
-                                       }}
-                                     />
-                                   </Link>
-                                 </div>
-                               );
-                             })}
-                           </div>
-                         ))}
+                                      style={{
+                                        background:
+                                          "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
+                                      }}
+                                    />
+                                  </Link>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ))}
                       </div>
                     </div>
-                    <div className="flex-1 relative hidden md:block">
+                    <div className="flex-1  hidden md:block ">
                       {current?.icon?.fields?.file?.url && (
                         <img
                           src={`https:${current.icon.fields.file.url}`}
                           alt={label || "Industries"}
-                          className="absolute right-0 top-1/2 -translate-y-1/2 w-[480px] h-auto object-contain"
+                          className="absolute right-[-5%] top-1/2 -translate-y-1/2 w-[580px] h-full object-cover  object-left pointer-events-none select-none"
                           loading="lazy"
                         />
                       )}
@@ -782,12 +804,12 @@ export default function Header({ data }) {
               </div>
             ) : (
               /* default / solutions — 4 columns with gentle hover zoom */
-              <div className="h-full w-full p-6 flex flex-col gap-6 max-w-[1500px] mx-auto">
-                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[300]">
+              <div className="h-full w-full p-4 xl:p-6 flex flex-col gap-4 max-w-[1500px] mx-auto">
+                <div className="text-white/90 text-[24px] leading-[18px] mt-4 font-[400]">
                   {label}
                 </div>
                 <div className="w-full h-full flex items-center">
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                  <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-6">
                     {links.map((l, i) => {
                       const lf = l?.fields || {};
                       const iconUrl =
@@ -816,7 +838,7 @@ export default function Header({ data }) {
                             lf
                           )}
                           className={`${
-                            i > 0 ? "relative md:pl-10" : ""
+                            i > 0 ? "relative md:pl-6 xl:pl-10" : ""
                           } block group`}
                         >
                           {/* short, brighter divider between columns */}
@@ -827,12 +849,12 @@ export default function Header({ data }) {
                             />
                           )}
 
-                          <div className="flex items-start gap-6 transform-gpu transition-transform duration-500 ease-out group-hover:translate-y-[-4px]">
+                          <div className="flex items-start gap-4 lg:gap-6 transform-gpu transition-transform duration-500 ease-out group-hover:translate-y-[-4px]">
                             {iconUrl ? (
                               <img
                                 src={iconUrl}
                                 alt=""
-                                className={`min-w-[30px] h-[30px] object-contain mt:[2px] ${
+                                className={`min-w-[30px] h-[30px] object-contain mt-[2px] flex-shrink-0 ${
                                   isSolutions
                                     ? "grayscale brightness-0 invert"
                                     : ""
@@ -840,16 +862,16 @@ export default function Header({ data }) {
                                 loading="lazy"
                               />
                             ) : (
-                              <span className="w-[40px] h-[40px] inline-block" />
+                              <span className="w-[40px] h-[40px] inline-block flex-shrink-0" />
                             )}
 
-                            <div className="flex flex-col gap-3 md:max-w-[320px]">
-                              <div className="text-white text-[24px] leading-[32px] font-[300]">
+                            <div className="flex flex-col gap-3 flex-1 min-w-0">
+                              <div className="text-white text-[20px] xl:text-[24px] leading-[28px] xl:leading-[32px] font-[400]">
                                 {lf.heading || "Untitled"}
                               </div>
 
                               {subText && (
-                                <p className="text-white/80 text-[15px] leading-[23px] font-[500]">
+                                <p className="text-white/80 text-[14px] xl:text-[16px] leading-[23px] font-[500]">
                                   {subText}
                                 </p>
                               )}
@@ -867,17 +889,23 @@ export default function Header({ data }) {
 
         {/* ===== MOBILE DRAWER (dark) ===== */}
         {mobileOpen && (
-          <div className="md:hidden fixed inset-0 z-[9999] bg-black/40">
-            <div className="absolute inset-0 rounded-none bg-[#0A0A0A] text-white overflow-hidden flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+          <div className="lg:hidden fixed inset-0 z-[9999] bg-black/40">
+            <div 
+              className="absolute inset-0 rounded-none bg-[#0A0A0A] text-white flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+              style={{ 
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain'
+              }}
+            >
               {/* Top bar */}
-              <div className="flex items-center justify-between px-5 pt-4 pb-2">
+              <div className="flex items-center justify-between px-4 pt-8 pb-2 flex-shrink-0">
                 <div className="flex items-center gap-2">
                   {logo?.fields?.file?.url ? (
                     <Link href="/" aria-label="Home">
                       <img
                         src={`https:${logo.fields.file.url}`}
                         alt="OpsGuru"
-                        className="h-[30px] w-auto grayscale brightness-0 invert"
+                        className="h-[30px] w-auto max-w-[110px] object-contain grayscale brightness-0 invert"
                       />
                     </Link>
                   ) : (
@@ -910,8 +938,14 @@ export default function Header({ data }) {
               </div>
 
               {/* Scrollable content */}
-              <div className="flex-1 overflow-y-auto">
-                <div className="mx-auto w-full max-w-[340px] px-1 pt-6 pb-2 space-y-8 mt-20">
+              <div 
+                className="flex-1 overflow-y-auto min-h-0"
+                style={{ 
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain'
+                }}
+              >
+                <div className="px-4 pt-6 pb-4 space-y-8">
                   {(menu || [])
                     .filter(
                       (m) =>
@@ -957,7 +991,7 @@ export default function Header({ data }) {
                               className="block text-white/90 pl-2 pr-1 py-2"
                               style={{ fontFamily: "TestSohne, sans-serif" }}
                             >
-                              <span className="text-[16px] leading-[22px]">
+                              <span className="text-[16px] leading-[22px] font-[400">
                                 {sectionLabel}
                               </span>
                             </Link>
@@ -972,44 +1006,23 @@ export default function Header({ data }) {
                                 className="group w-full flex items-center justify-between text-white pl-2 pr-2"
                                 style={{ fontFamily: "TestSohne, sans-serif" }}
                               >
-                                <span className="text-[17px] leading-[22px] font-medium tracking-[0.01em]">
+                                <span className="text-[17px] leading-[22px] font-[400] tracking-[0.01em]">
                                   {sectionLabel}
                                 </span>
-                                <svg
+                                <img
+                                  src="/assets/images/og-chevron.svg"
+                                  alt=""
                                   width="14"
                                   height="8"
-                                  viewBox="0 0 15 8"
                                   className={`ml-3 transition-transform ${
                                     mOpen ? "rotate-180" : ""
                                   }`}
-                                  aria-hidden="true"
-                                >
-                                  <defs>
-                                    <linearGradient
-                                      id={`mChevron-dark-${idx}`}
-                                      x1="15"
-                                      y1="4"
-                                      x2="0"
-                                      y2="4"
-                                    >
-                                      <stop offset="0" stopColor="#CBDDE6" />
-                                      <stop offset="1" stopColor="#78B8D3" />
-                                    </linearGradient>
-                                  </defs>
-                                  <path
-                                    d="M1 1.25L7.5 6.75L14 1.25"
-                                    fill="none"
-                                    stroke={`url(#mChevron-dark-${idx})`}
-                                    strokeWidth="1.4"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                  />
-                                </svg>
+                                />
                               </button>
 
                               {/* Dropdown body */}
                               {!mOpen ? null : (
-                                <div className="mt-5 pl-2">
+                                <div className="mt-5 pl-2 overflow-visible">
                                   {sectionIsSolutions || sectionIsAI ? (
                                     // SOLUTIONS / AI — tighter to screenshot: bigger font, comfy spacing
                                     <div className="space-y-[6px]">
@@ -1029,7 +1042,10 @@ export default function Header({ data }) {
                                                 : label,
                                               lf
                                             )}
-                                            onClick={() => setMobileOpen(false)}
+                                            onClick={() => {
+                                              setMobileOpen(false);
+                                              setMobileActive(null);
+                                            }}
                                             className="flex items-center gap-3 py-[10px] pl-[1px]"
                                           >
                                             {iconUrl ? (
@@ -1043,11 +1059,11 @@ export default function Header({ data }) {
                                               <span className="w-[22px] h-[22px]" />
                                             )}
                                             <span
-                                              className="text-[16px] leading-[22px] text-white/95"
-                                              style={{
-                                                fontFamily:
-                                                  "TestSohne, sans-serif",
-                                              }}
+                                              className="text-[16px] leading-[22px] text-white/95 font-[300] [font-family:'Test_Söhne',sans-serif]"
+                                              // style={{
+                                              //   fontFamily:
+                                              //     "TestSohne, sans-serif",
+                                              // }}
                                             >
                                               {lf.heading || "—"}
                                             </span>
@@ -1069,11 +1085,15 @@ export default function Header({ data }) {
                                                 : label,
                                               lf
                                             )}
-                                            className="text-[14px] leading-[20px] text-white/85"
-                                            style={{
-                                              fontFamily:
-                                                "TestSohne, sans-serif",
+                                            onClick={() => {
+                                              setMobileOpen(false);
+                                              setMobileActive(null);
                                             }}
+                                            className="text-[14px] leading-[20px] text-white/85 font-[300] [font-family:'Test_Söhne',sans-serif]"
+                                            // style={{
+                                            //   fontFamily:
+                                            //     "TestSohne, sans-serif",
+                                            // }}
                                           >
                                             {lf.heading || "—"}
                                           </Link>
@@ -1081,7 +1101,7 @@ export default function Header({ data }) {
                                       })}
                                     </div>
                                   ) : sectionIsPartners ? (
-                                    <div className="space-y-5">
+                                    <div className="grid grid-cols-2 gap-x-4 gap-y-6">
                                       {lks
                                         .filter(
                                           (l) =>
@@ -1089,6 +1109,7 @@ export default function Header({ data }) {
                                               ?.url ||
                                             l?.fields?.logo?.fields?.file?.url
                                         )
+                                        .slice(0, 8)
                                         .map((l, i) => {
                                           const lf = l?.fields || {};
                                           const iconUrl =
@@ -1105,16 +1126,17 @@ export default function Header({ data }) {
                                                   : label,
                                                 lf
                                               )}
-                                              onClick={() =>
-                                                setMobileOpen(false)
-                                              }
-                                              className="flex items-center"
+                                              onClick={() => {
+                                                setMobileOpen(false);
+                                                setMobileActive(null);
+                                              }}
+                                              className="flex items-center justify-center"
                                             >
                                               {iconUrl ? (
                                                 <img
                                                   src={`https:${iconUrl}`}
                                                   alt={lf.heading || "Partner"}
-                                                  className="w-[120px] h-[42px] object-contain filter grayscale brightness-0 invert opacity-95"
+                                                  className="w-[120px] h-[45px] object-contain filter grayscale brightness-0 invert opacity-95"
                                                   loading="lazy"
                                                 />
                                               ) : null}
@@ -1136,11 +1158,15 @@ export default function Header({ data }) {
                                                 : label,
                                               lf
                                             )}
-                                            className="text-[14px] text-white/90"
-                                            style={{
-                                              fontFamily:
-                                                "TestSohne, sans-serif",
+                                            onClick={() => {
+                                              setMobileOpen(false);
+                                              setMobileActive(null);
                                             }}
+                                            className="text-[14px] text-white/90 font-[300] [font-family:'Test_Söhne',sans-serif]"
+                                            // style={{
+                                            //   fontFamily:
+                                            //     "TestSohne, sans-serif",
+                                            // }}
                                           >
                                             {lf.heading || "—"}
                                           </Link>
@@ -1193,9 +1219,9 @@ export default function Header({ data }) {
               </div>
 
               {/* Sticky footer contact */}
-              <div className="sticky bottom-0 z-[1] bg-[#0A0A0A] px-5 pt-5 pb-7">
+              <div className="flex-shrink-0 bg-[#0A0A0A] px-5 pt-5 pb-7">
                 <div className="mx-auto w-full max-w-[340px]">
-                  <button 
+                  <button
                     onClick={() => {
                       setIsContactModalOpen(true);
                       setMobileOpen(false);
@@ -1230,8 +1256,8 @@ export default function Header({ data }) {
             interestedIn: "What are you interested in?",
             message: "Message",
             description: "We'll get back to you as soon as possible.",
-            button: "Send Message"
-          }
+            button: "Send Message",
+          },
         }}
       />
     </>

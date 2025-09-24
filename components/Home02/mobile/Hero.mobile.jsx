@@ -28,7 +28,7 @@ export default function HeroMobile({
   return (
     <section className="relative min-h-[100svh]">
       {/* Content wrapper */}
-      <div className={`relative z-10 ${textColor} px-6 pt-36 pb-24 flex flex-col`}>
+      <div className={`relative z-10 ${textColor} pt-36 pb-24 flex flex-col`}>
         {/* Heading */}
         {headingLine1 && (
           <motion.h1
