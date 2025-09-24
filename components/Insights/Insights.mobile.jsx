@@ -4,9 +4,34 @@ import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+import { motion, AnimatePresence } from "framer-motion";
 import BlogPostsMobile from "./Blogposts.mobile";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 import HeaderLight from "../Home02/HeaderLight";
+
+/** Animation variants - matching Header.jsx patterns */
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.5,
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.3,
+      ease: "easeOut"
+    }
+  }
+};
 
 export default function InsightsMobile({ page }) {
   const pf = page?.fields || {};
@@ -382,11 +407,11 @@ export default function InsightsMobile({ page }) {
                         className="flex-shrink-0 flex items-center justify-center cursor-pointer"
                         type="button"
                       >
-                        {/* Shows a thin gradient ring ONLY when selected - same as desktop */}
+                        {/* Shows a thin gradient ring ONLY when selected - with smooth animation */}
                         <span
                           className={`
                             p-[1.1px] rounded-[28.8px]
-                            transition-[background]
+                            transition-all duration-500 ease-out
                             ${isSelected 
                               ? 'bg-[linear-gradient(268deg,#59B3E4_0%,#0E3EAF_100%)]' 
                               : 'bg-transparent'
@@ -395,21 +420,23 @@ export default function InsightsMobile({ page }) {
                         >
                           {/* Inner pill: opaque (no gradient bleed), no shadow */}
                           <span
-                            className="
+                            className={`
                               h-[57px] px-[24px] flex items-center justify-center
                               rounded-[28.8px]
                               bg-white
                               border border-transparent shadow-none
-                            "
+                              transition-transform duration-500 ease-out
+                              ${isSelected ? 'scale-[1.02]' : 'scale-100'}
+                            `}
                           >
                             <span
-                              className="text-[18px] leading-[24px] font-normal whitespace-nowrap"
+                              className="text-[18px] leading-[24px] font-normal whitespace-nowrap transition-colors duration-500 ease-out"
                               style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
                             >
                               {c.title}
                             </span>
                           </span>
-              </span>
+                        </span>
                       </button>
                     );
                   })}
@@ -441,35 +468,45 @@ export default function InsightsMobile({ page }) {
                 </button>
 
                 {/* Dropdown Menu */}
-                {isTagDropdownOpen && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-sm border border-[#F2F2F2] rounded-[12px] shadow-[0_8px_24px_rgba(0,0,0,0.12)] z-[60] max-h-[240px] overflow-y-auto">
-                    <div className="py-2">
-                      <button
-                        onClick={() => handleTagSelect(null)}
-                        className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
-                          !selectedTag ? 'bg-white/80 text-[#217598] font-semibold' : 'text-[#141414]'
-                        }`}
-                        style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
-                      >
-                        <span className="text-[18px] leading-[24px]">All</span>
-                      </button>
-                      {availableTags.map((tag, i) => (
-                        <button
-                          key={tag.id || tag.slug || i}
-                          onClick={() => handleTagSelect(tag.slug || tag.title)}
+                <AnimatePresence>
+                  {isTagDropdownOpen && (
+                    <motion.div 
+                      className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-sm border border-[#F2F2F2] rounded-[12px] shadow-[0_8px_24px_rgba(0,0,0,0.12)] z-[60] max-h-[240px] overflow-y-auto"
+                      initial="hidden"
+                      animate="visible"
+                      exit="hidden"
+                      variants={containerVariants}
+                    >
+                      <div className="py-2">
+                        <motion.button
+                          onClick={() => handleTagSelect(null)}
                           className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
-                            selectedTag === (tag.slug || tag.title) 
-                              ? 'bg-white/80 text-[#217598] font-semibold' 
-                              : 'text-[#141414]'
+                            !selectedTag ? 'bg-white/80 text-[#217598] font-semibold' : 'text-[#141414]'
                           }`}
-                style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
-              >
-                          <span className="text-[18px] leading-[24px]">{tag.title}</span>
-                        </button>
-            ))}
-          </div>
-                  </div>
-                )}
+                          style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                          variants={itemVariants}
+                        >
+                          <span className="text-[18px] leading-[24px]">All</span>
+                        </motion.button>
+                        {availableTags.map((tag, i) => (
+                          <motion.button
+                            key={tag.id || tag.slug || i}
+                            onClick={() => handleTagSelect(tag.slug || tag.title)}
+                            className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
+                              selectedTag === (tag.slug || tag.title) 
+                                ? 'bg-white/80 text-[#217598] font-semibold' 
+                                : 'text-[#141414]'
+                            }`}
+                  style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                  variants={itemVariants}
+                >
+                            <span className="text-[18px] leading-[24px]">{tag.title}</span>
+                          </motion.button>
+              ))}
+            </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
         </div>
       </div>
 
@@ -574,38 +611,50 @@ export default function InsightsMobile({ page }) {
         {/* ===== Mobile Blog Posts Section ===== */}
         <section className="relative w-full bg-[#FFFFFF] z-0">
           <div className="px-4 py-12">
-            {filteredPosts.length === 0 ? (
-              <div className="text-center py-12">
-                <h3 
-                  className="text-[24px] leading-[32px] font-light text-[#141414] mb-4"
-                  style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
-                >
-                  No results found
-                </h3>
-                <p 
-                  className="text-[16px] leading-[24px] text-[#7a7a7a] mb-6"
-                  style={{ fontFamily: 'Test Sohne, sans-serif' }}
-                >
-                  Try adjusting your filters or search terms
-                </p>
-                {(selectedCategory || selectedTag || searchQuery) && (
-                  <button
-                    onClick={() => {
-                      setSelectedCategory(null);
-                      setSelectedTag(null);
-                      setSearchQuery("");
-                      setPageIndex(0);
-                    }}
-                    className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
-                    style={{ fontFamily: 'Test Sohne, sans-serif' }}
-                  >
-                    Clear all filters
-                  </button>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${selectedCategory || 'all'}-${selectedTag || 'all'}-${pageIndex}`}
+                initial="hidden"
+                animate="visible"
+                exit="hidden"
+                variants={containerVariants}
+              >
+                {filteredPosts.length === 0 ? (
+                  <motion.div className="text-center py-12" variants={itemVariants}>
+                    <h3 
+                      className="text-[24px] leading-[32px] font-light text-[#141414] mb-4"
+                      style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
+                    >
+                      No results found
+                    </h3>
+                    <p 
+                      className="text-[16px] leading-[24px] text-[#7a7a7a] mb-6"
+                      style={{ fontFamily: 'Test Sohne, sans-serif' }}
+                    >
+                      Try adjusting your filters or search terms
+                    </p>
+                    {(selectedCategory || selectedTag || searchQuery) && (
+                      <button
+                        onClick={() => {
+                          setSelectedCategory(null);
+                          setSelectedTag(null);
+                          setSearchQuery("");
+                          setPageIndex(0);
+                        }}
+                        className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
+                        style={{ fontFamily: 'Test Sohne, sans-serif' }}
+                      >
+                        Clear all filters
+                      </button>
+                    )}
+                  </motion.div>
+                ) : (
+                  <motion.div variants={itemVariants}>
+                    <BlogPostsMobile posts={paginatedPosts} />
+                  </motion.div>
                 )}
-              </div>
-            ) : (
-              <BlogPostsMobile posts={paginatedPosts} />
-            )}
+              </motion.div>
+            </AnimatePresence>
                 </div>
         </section>
 
