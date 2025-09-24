@@ -9,14 +9,19 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@contentful/rich-text-react-renderer": "^15.19.0",
-    "@contentful/rich-text-types": "^16.3.0",
+    "@contentful/rich-text-react-renderer": "^15.22.11",
+    "@contentful/rich-text-types": "^16.8.5",
+    "@developer-hub/liquid-glass": "^1.2.3",
+    "@next/third-parties": "^15.3.2",
     "@studio-freight/lenis": "^1.0.42",
     "contentful": "^10.6.12",
-    "framer-motion": "^12.23.0",
+    "date-fns": "^4.1.0",
+    "developer-hub": "^0.0.1-security",
+    "framer-motion": "^12.23.19",
     "gsap": "^3.13.0",
+    "isomorphic-dompurify": "^2.26.0",
     "lucide-react": "^0.525.0",
-    "next": "15.1.2",
+    "next": "^15.5.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

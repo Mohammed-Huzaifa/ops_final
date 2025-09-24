@@ -11,7 +11,7 @@ export default function SolutionCard({ solution }) {
         height={136}
         className="w-[68px] h-[68px] object-cover"
       />
-      <p className="font-[300] text-[29px]">{solution.fields.heading}</p>
+      <p className="font-[500] text-[29px]">{solution.fields.heading}</p>
       <p className="mt-4">{solution.fields.description}</p>
       <Link
         href={solution.fields.url}
