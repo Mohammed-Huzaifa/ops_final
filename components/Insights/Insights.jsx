@@ -718,7 +718,7 @@ export default function Insights({ page }) {
         )}
 
         {/* ===== CTA Section (with background) ===== */}
-        <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">
+        <section className="relative z-10 min-h-[82vh] flex items-center justify-center text-white overflow-hidden">
           {/* Background video */}
           <video
             className="absolute inset-0 h-full w-full object-cover"

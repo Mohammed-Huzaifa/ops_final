@@ -2,7 +2,7 @@ import { getPageData } from '../../lib/getPageData'
 import Careers from '../../components/Careers/Careers'
 
 export default async function CareersPage({ params }) {
-  const { slug } = params
+  const { slug } = await params
   
   // Get locale from country API instead of params
   let locale = 'us' // default fallback
