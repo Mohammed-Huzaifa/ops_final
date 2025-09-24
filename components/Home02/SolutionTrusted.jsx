@@ -6,30 +6,28 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import DOMPurify from "isomorphic-dompurify";
 
-export default function SolutionTrusted({ solutionsSectionData, trustedBrandSectionData }) {
+export default function SolutionTrusted({
+  solutionsSectionData,
+  trustedBrandSectionData,
+}) {
   if (!solutionsSectionData) return null;
-
-  // -- helper to create a safe kebab-case slug from label
-  const slugify = (s) =>
-    (s || "")
-      .toString()
-      .trim()
-      .toLowerCase()
-      .replace(/&/g, " and ")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
 
   /* ========= SOLUTIONS (CMS) ========= */
   const headingRaw = solutionsSectionData?.heading || "";
   const cards =
     (solutionsSectionData?.cards || []).map((c) => ({
       label: c?.fields?.label || "",
-      image: c?.fields?.image?.fields?.file?.url ? `https:${c.fields.image.fields.file.url}` : "",
+      image: c?.fields?.image?.fields?.file?.url
+        ? `https:${c.fields.image.fields.file.url}`
+        : "",
       // NEW: Contentful "link" field, fallback to legacy "url"
       url: (c?.fields?.link || c?.fields?.url || "").trim(),
     })) ?? [];
 
-  const headingHtml = headingRaw.replace(/(world[Ã¢â‚¬â„¢']s)\s+/i, "$1<wbr/> ");
+  const headingHtml = headingRaw.replace(
+    /(world[Ã¢â‚¬â„¢']s)\s+/i,
+    "$1<wbr/> "
+  );
 
   const CARD_W = 424;
   const GAP = 22;
@@ -47,7 +45,7 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
   const lastWheelRef = React.useRef(0);
 
   const getClientX = (e) =>
-    "touches" in e ? (e.touches[0]?.clientX ?? 0) : e.clientX ?? 0;
+    "touches" in e ? e.touches[0]?.clientX ?? 0 : e.clientX ?? 0;
 
   const onPointerDown = (e) => {
     gestureRef.current = { startX: getClientX(e), swiped: false };
@@ -87,7 +85,9 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
   const trustedHeading = trustedBrandSectionData?.heading || "";
   const logos =
     (trustedBrandSectionData?.logos || []).map((e) => ({
-      src: e?.fields?.logo?.fields?.file?.url ? `https:${e.fields.logo.fields.file.url}` : "",
+      src: e?.fields?.logo?.fields?.file?.url
+        ? `https:${e.fields.logo.fields.file.url}`
+        : "",
       href: e?.fields?.ctaLink || "#",
       alt: e?.fields?.internalTitle || "Brand",
     })) ?? [];
@@ -104,7 +104,7 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
   return (
     <>
       {/* ===== Solutions ===== */}
-      <div className="w-full min-h-[1000px] pr-0 py-14 relative">
+      <div className="w-full min-h-[1000px] pr-0 py-14 relative  max-w-[1920px] pl-[72px] mx-auto">
         <h2
           className="text-[60px] leading-[68px] font-light tracking-[-0.01em] max-w-[980px] mb-10 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingHtml) }}
@@ -112,7 +112,10 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
         />
 
         {/* Carousel (single visible row: hover + drag + click all work) */}
-        <div className="relative" style={{ paddingTop: "60px", paddingBottom: "60px" }}>
+        <div
+          className="relative"
+          style={{ paddingTop: "60px", paddingBottom: "60px" }}
+        >
           <div
             className="w-[100vw] relative select-none"
             onPointerDown={onPointerDown}
@@ -137,7 +140,11 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
                 <div
                   key={`${card.label}-${i}`}
                   className="group relative shrink-0 overflow-visible bg-black/5 transform-gpu will-change-transform transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] rounded-[24px] hover:scale-105 hover:z-50 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.5)]"
-                  style={{ width: CARD_W, height: CARD_W, fontFamily: "TestSohne, sans-serif" }}
+                  style={{
+                    width: CARD_W,
+                    height: CARD_W,
+                    fontFamily: "TestSohne, sans-serif",
+                  }}
                 >
                   <div className="absolute inset-0 rounded-[24px] overflow-hidden">
                     {card.image ? (
@@ -160,12 +167,19 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
                       {card.label}
                     </span>
                   </div>
+
                   {/* Clickable overlay with new Link field */}
                   {card.url ? (
                     <a
                       href={card.url}
-                      target={/^https?:\/\//i.test(card.url) ? "_blank" : undefined}
-                      rel={/^https?:\/\//i.test(card.url) ? "noopener noreferrer" : undefined}
+                      target={
+                        /^https?:\/\//i.test(card.url) ? "_blank" : undefined
+                      }
+                      rel={
+                        /^https?:\/\//i.test(card.url)
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
                       className="absolute inset-0 z-20"
                       aria-label={card.label || `Open ${i + 1}`}
                     />
@@ -176,7 +190,10 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
           </div>
 
           {/* arrows (unchanged) */}
-          <div className="mt-6 pl-4 flex items-center gap-3" style={{ marginTop: "36px" }}>
+          <div
+            className="mt-6 pl-4 flex items-center gap-3"
+            style={{ marginTop: "36px" }}
+          >
             <button
               type="button"
               onClick={goPrev}
@@ -184,7 +201,12 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
               disabled={index === 0}
               className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" className="rotate-90">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                className="rotate-90"
+              >
                 <g clipPath="url(#clipL)">
                   <path
                     d="M24.163 11.5108L12.1738 23.5L0.183594 11.5108L1.41414 10.2802L11.3732 20.2393V0H12.9744V20.2393L22.9335 10.2802L24.163 11.5108Z"
@@ -206,7 +228,12 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
               disabled={index === maxIndex}
               className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" className="-rotate-90">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                className="-rotate-90"
+              >
                 <g clipPath="url(#clipR)">
                   <path
                     d="M24.163 11.5108L12.1738 23.5L0.183594 11.5108L1.41414 10.2802L11.3732 20.2393V0H12.9744V20.2393L22.9335 10.2802L24.163 11.5108Z"
@@ -239,11 +266,17 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
           <div className="relative mt-10 overflow-x-hidden">
             <div
               className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 z-10"
-              style={{ background: "linear-gradient(to right, rgba(255,255,255,1), rgba(255,255,255,0))" }}
+              style={{
+                background:
+                  "linear-gradient(to right, rgba(255,255,255,1), rgba(255,255,255,0))",
+              }}
             />
             <div
               className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 z-10"
-              style={{ background: "linear-gradient(to left, rgba(255,255,255,1), rgba(255,255,255,0))" }}
+              style={{
+                background:
+                  "linear-gradient(to left, rgba(255,255,255,1), rgba(255,255,255,0))",
+              }}
             />
             <div className="overflow-hidden w-full max-w-screen">
               <div className="marquee flex items-center gap-20 hover:paused">
@@ -275,12 +308,29 @@ export default function SolutionTrusted({ solutionsSectionData, trustedBrandSect
       </div>
 
       <style jsx>{`
-        @keyframes marqueeX { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        .marquee { width: max-content; animation: marqueeX 30s linear infinite; }
-        .marquee:hover { animation-play-state: paused; }
-        .marquee :global(.logo-img) { filter: grayscale(1) saturate(0); transition: filter 200ms ease; }
+        @keyframes marqueeX {
+          from {
+            transform: translateX(0);
+          }
+          to {
+            transform: translateX(-50%);
+          }
+        }
+        .marquee {
+          width: max-content;
+          animation: marqueeX 30s linear infinite;
+        }
+        .marquee:hover {
+          animation-play-state: paused;
+        }
+        .marquee :global(.logo-img) {
+          filter: grayscale(1) saturate(0);
+          transition: filter 200ms ease;
+        }
         .marquee .group:hover :global(.logo-img),
-        .marquee .group:focus-visible :global(.logo-img) { filter: none; }
+        .marquee .group:focus-visible :global(.logo-img) {
+          filter: none;
+        }
       `}</style>
     </>
   );

@@ -207,7 +207,7 @@ export default function AcceleratorMobile({ data }) {
                     </h4>
 
                     <div
-                      className="text-[14px] font-[500] leading-[22px]  text-white/90"
+                      className="text-[14px] font-[500] leading-[22px] text-white/90"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {rich(item.description)}

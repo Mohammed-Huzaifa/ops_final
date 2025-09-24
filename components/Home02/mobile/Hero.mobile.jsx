@@ -48,8 +48,8 @@ export default function HeroMobile({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
-            className="mt-6 text-[14px] leading-[22px] opacity-90"
-            style={{ fontFamily: 'TestSohne, sans-serif' }}
+            className="mt-6 text-[14px] leading-[22px] opacity-90 [font-family:'Test_Söhne',sans-serif] font-[300]"
+            // style={{ fontFamily: 'TestSohne, sans-serif' }}
           >
             {typeof subheading === 'string'
               ? subheading

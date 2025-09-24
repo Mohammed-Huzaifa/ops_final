@@ -29,9 +29,6 @@ export default function HomePage02({ page }) {
 
   const { country } = useCountry();
 
-
-  // console.log("currentData", page)
-
   return (
     <main className="relative w-full" style={{
       fontFamily: "TestSohne, sans-serif",
@@ -45,7 +42,7 @@ export default function HomePage02({ page }) {
           <div className="hidden md:block">
             {fields.hero?.fields && <Hero {...fields.hero.fields} />}
           </div>
-          <div className="block md:hidden">
+          <div className="block md:hidden ">
             {fields.hero?.fields && <HeroMobile {...fields.hero.fields} />}
           </div>
         </div>

@@ -39,12 +39,14 @@ export default function AgenticAIPage({
                         />
 
                         {/* Heading → font-light */}
-                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-light text-balance">
+                        <h1 
+                        style={{ fontFamily: "TestSohne, sans-serif" }}
+                        className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[200] text-balance">
                             {currentData.heroSection.fields.heading}
                         </h1>
 
                         {/* Subheading → font-medium */}
-                        <p className="max-w-[886px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mt-[-24px] mb-[50px] max-md:mb-[38px] font-medium">
+                        <p className="max-w-[886px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-[50px] max-md:mb-[38px] font-[300]">
                             {currentData.heroSection.fields.description}
                         </p>
 
@@ -87,7 +89,7 @@ export default function AgenticAIPage({
                 </div>
             </section>
 
-            <section id="agenticAiStickyCards" className="relative z-10 min-h-[700px] flex items-center justify-center text-white">
+            <section id="agenticAiStickyCards" className="relative z-10 min-h-[700px] flex items-center justify-center text-white border">
                 <StickyCards
                     isWide={true}
                     className="max-lg:hidden"
@@ -108,13 +110,14 @@ export default function AgenticAIPage({
                     <div>
                         {/* Heading → font-light */}
                         <h2
-                            className="text-[#120F3F] text-[40px] max-md:text-[28px] leading-[110%] font-light max-w-[880px] mb-[30px] max-md:mb-[20px] color-[#120F3F]"
+                        style={{ fontFamily: "TestSohne, sans-serif" }}
+                            className="text-[#120F3F] text-[40px] max-md:text-[28px] leading-[110%] font-[200] max-w-[880px] mb-[30px] max-md:mb-[20px] color-[#120F3F]"
                         >
                             {currentData.whyChooseSection.fields.heading}
                         </h2>
 
                         {/* Subheading → font-medium */}
-                        <p className="font-medium text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">
+                        <p className=" text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">
                             {currentData.whyChooseSection.fields.description}
                         </p>
                     </div>
@@ -135,12 +138,14 @@ export default function AgenticAIPage({
 
                                 <div className="items-start text-start w-full flex flex-col gap-y-[35px] max-md:gap-y-[10px]">
                                     {/* Heading → font-light */}
-                                    <p className="text-[24px] max-md:text-[20px] leading-[28px] font-light">
+                                    <p 
+                                    style={{ fontFamily: "TestSohne, sans-serif" }}
+                                    className="text-[24px] max-md:text-[20px] leading-[28px] font-[400]">
                                         {item.fields.heading}
                                     </p>
 
                                     {/* Subheading → font-medium */}
-                                    <p className="font-medium text-[20px] max-md:text-[16px] leading-[140%]">
+                                    <p className="font-[300] text-[20px] max-md:text-[16px] leading-[140%]">
                                         {item.fields.description}
                                     </p>
                                 </div>
@@ -154,13 +159,14 @@ export default function AgenticAIPage({
                 <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center items-center max-lg:items-start text-center max-lg:text-start">
                     {/* Heading → font-light */}
                     <h2
+                    style={{ fontFamily: "TestSohne, sans-serif" }}
                         className="text-[#120F3F] text-[40px] max-lg:text-[28px] leading-[110%] max-lg:leading-[34px] font-light max-w-[880px] mb-[30px] max-lg:mb-5 color-[#120F3F]"
                     >
                         {currentData.successSection.fields.heading}
                     </h2>
 
                     {/* Subheading → font-medium */}
-                    <p className="font-medium text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px] mb-[60px] max-lg:mb-10">
+                    <p className="font-[300] text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px] mb-[60px] max-lg:mb-10">
                         {currentData.successSection.fields.description}
                     </p>
 
@@ -186,14 +192,15 @@ export default function AgenticAIPage({
 
                                 {/* Heading → font-light */}
                                 <div
-                                    className="text-[24px] max-lg:text-[20px] leading-[28px] font-light mb-[36px] max-lg:mb-[10px]"
+                                style={{ fontFamily: "TestSohne, sans-serif" }}
+                                    className="text-[32px] max-lg:text-[20px] leading-[36px] text-left text-[#141414] font-light mb-[36px] max-lg:mb-[10px]"
                                 >
                                     {item.fields.heading}
                                 </div>
 
                                 {/* Subheading → font-medium */}
                                 <p
-                                    className="font-medium text-left text-[22px] max-lg:text-[16px] leading-[140%]"
+                                    className="font-[300] text-left text-[22px] max-lg:text-[16px] leading-[140%]"
                                 >
                                     {item.fields.description}
                                 </p>

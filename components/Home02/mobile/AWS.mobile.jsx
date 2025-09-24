@@ -71,8 +71,8 @@ export default function AWSMobile({ awsData }) {
           {renderField(heading)}
         </h2>
         <div
-          className="text-[16px] leading-[28px] text-white/90 w-full font-[500]"
-          style={{ fontFamily: "TestSohne, sans-serif" }}
+          className="text-[16px] leading-[28px] text-white w-full font-[300] [font-family:'Test_Söhne',sans-serif]"
+          // style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           {renderField(subheading)}
         </div>
@@ -160,36 +160,6 @@ export default function AWSMobile({ awsData }) {
                   );
                 })}
             </div>
-
-            {/* ===== Corner gradients (soft radial fades, no pointer events) ===== */}
-            <div
-              className="pointer-events-none absolute left-0 top-0 w-[60px] h-[60px] z-[5]"
-              style={{
-                background:
-                  "radial-gradient(100% 100% at 0% 0%, rgba(10,10,10,0.85) 0%, rgba(10,10,10,0.55) 45%, rgba(10,10,10,0) 75%)",
-              }}
-            />
-            <div
-              className="pointer-events-none absolute right-0 top-0 w-[60px] h-[60px] z-[5]"
-              style={{
-                background:
-                  "radial-gradient(100% 100% at 100% 0%, rgba(10,10,10,0.85) 0%, rgba(10,10,10,0.55) 45%, rgba(10,10,10,0) 75%)",
-              }}
-            />
-            <div
-              className="pointer-events-none absolute left-0 bottom-0 w-[60px] h-[60px] z-[5]"
-              style={{
-                background:
-                  "radial-gradient(100% 100% at 0% 100%, rgba(10,10,10,0.85) 0%, rgba(10,10,10,0.55) 45%, rgba(10,10,10,0) 75%)",
-              }}
-            />
-            <div
-              className="pointer-events-none absolute right-0 bottom-0 w-[60px] h-[60px] z-[5]"
-              style={{
-                background:
-                  "radial-gradient(100% 100% at 100% 100%, rgba(10,10,10,0.85) 0%, rgba(10,10,10,0.55) 45%, rgba(10,10,10,0) 75%)",
-              }}
-            />
           </div>
 
           {/* scoped styles (no multiline strings) */}
