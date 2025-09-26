@@ -35,7 +35,7 @@ export default function HeroMobile({
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="font-light tracking-[0.2px] text-[34px] leading-[48px] sm:text-[44px] sm:leading-[52px] mb-8"
+            className="font-light tracking-[0.2px] text-[34px] leading-[48px] sm:text-[42px] sm:leading-[50px] mb-8"
             // allow <wbr/> or <br/> that may come from CMS for manual breaks
             dangerouslySetInnerHTML={{ __html: headingLine1 }}
             style={{ fontFamily: 'TestSohne, sans-serif' }}

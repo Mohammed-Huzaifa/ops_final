@@ -13,6 +13,7 @@ export default function AcceleratorMobile({ data }) {
   const GAP = 20;
 
   const [idx, setIdx] = useState(0);
+  const [hoveredPill, setHoveredPill] = useState(null);
   const trackRef = useRef(null);
 
   const goTo = (i) => {
@@ -20,7 +21,10 @@ export default function AcceleratorMobile({ data }) {
     const next = ((i % n) + n) % n;
     setIdx(next);
     if (trackRef.current) {
-      trackRef.current.style.transform = `translateX(-${next * (SLIDE_W + GAP)}px)`;
+      // Calculate offset to center the active card
+      const activeCardWidth = 329; // Active card width
+      const normalCardWidth = SLIDE_W; // Normal card width
+      trackRef.current.style.transform = `translateX(calc(50% - ${activeCardWidth/2}px - ${next * (normalCardWidth + GAP)}px))`;
     }
   };
 
@@ -124,10 +128,19 @@ export default function AcceleratorMobile({ data }) {
     <section className="relative w-full text-white px-6 py-10" style={{
       fontFamily: "TestSohne, sans-serif",
     }}>
+      <style jsx>{`
+        .pill-hover:hover .hover-gradient {
+          opacity: 0.3 !important;
+        }
+        .hover-gradient {
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+      `}</style>
       {/* Header */}
       <div className="mx-auto max-w-[340px] inline-flex flex-col items-start gap-[20px]">
         <h3
-          className="text-[20px] leading-[28px] font-semibold"
+          className="text-[20px] leading-[28px] font-[400]"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           Accelerator
@@ -140,16 +153,16 @@ export default function AcceleratorMobile({ data }) {
         </h2>
       </div>
 
-      {/* Carousel - Edge to Edge like AWS */}
-      <div className="relative mt-8 w-screen -mx-6 overflow-x-hidden">
+      {/* Carousel - Centered with side cards visible */}
+      <div className="relative mt-8 w-full overflow-x-hidden">
         {/* fixed-height viewport */}
         <div className="relative w-full h-auto">
           <div
-            className="flex gap-[20px] pl-6 transition-transform duration-500 ease-out will-change-transform"
+            className="flex gap-[20px] transition-transform duration-500 ease-out will-change-transform"
             ref={trackRef}
             style={{
-              width: items.length * (SLIDE_W + GAP) - GAP + 24, // +24 for left padding
-              transform: `translateX(-${idx * (SLIDE_W + GAP)}px)`,
+              width: items.length * (SLIDE_W + GAP) - GAP,
+              transform: `translateX(calc(50% - ${329/2}px - ${idx * (SLIDE_W + GAP)}px))`,
             }}
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
@@ -160,24 +173,45 @@ export default function AcceleratorMobile({ data }) {
               const bodies = toList(item.bullets);
               const maxPairs = Math.max(subs.length, bodies.length);
 
+              const isActive = i === idx;
+              const isAdjacent = Math.abs(i - idx) === 1;
+              
               return (
-                <div key={i} className="shrink-0 w-[274px] flex flex-col items-center gap-4">
+                <div key={i} className={`shrink-0 flex flex-col items-center gap-4 transition-opacity duration-300 ${isActive ? 'opacity-100 w-[329px]' : 'opacity-60 w-[274px]'} ${!isActive && !isAdjacent ? 'opacity-30 w-[274px]' : ''}`}>
                   {/* Pill */}
                   <button
                     onClick={() => goTo(i)}
-                    className="
-                      w-[274px] h-[54px] px-[26px] py-[6px]
-                      rounded-[20px]
-                      border border-white/12
-                      bg-black/50
-                      shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset]
-                      backdrop-blur-[2px]
-                      flex items-center justify-center
-                      transition-colors hover:bg-white/10
-                    "
+                    onMouseEnter={() => setHoveredPill(i)}
+                    onMouseLeave={() => setHoveredPill(null)}
+                    className={`pill-hover h-[54px] px-[26px] py-[6px] rounded-[20px] shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset] backdrop-blur-[2px] flex items-center justify-center transition-colors hover:bg-white/10 relative ${isActive ? 'bg-white/20 border border-white/30 w-[329px]' : 'bg-black/50 w-[274px]'}`}
+                    style={{ position: 'relative' }}
                   >
+                    {/* Hover gradient overlay */}
+                    <div
+                      className="absolute inset-0 rounded-[20px] pointer-events-none hover-gradient"
+                      style={{
+                        background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                        zIndex: 1,
+                        opacity: 0,
+                      }}
+                    />
+                    
+                    {/* Gradient border overlay */}
+                    <div
+                      className="absolute inset-0 rounded-[20px] pointer-events-none"
+                      style={{
+                        background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                        padding: '1px',
+                        mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                        maskComposite: 'xor',
+                        WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                        WebkitMaskComposite: 'xor',
+                        zIndex: 2
+                      }}
+                    />
+                    
                     <span
-                      className="text-center text-[20px] leading-[28px] font-normal"
+                      className="relative z-10 text-center text-[20px] leading-[28px] font-normal"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {item.menuLabel}
@@ -187,27 +221,32 @@ export default function AcceleratorMobile({ data }) {
                   {/* Card */}
                   <article
                     ref={(el) => (refs.current[i] = el)}
-                    className="
-                      w-[274px]
-                      rounded-[24px]
-                      border border-white/12
-                      bg-black/50
-                      shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset]
-                      backdrop-blur-[2px]
-                      px-[24px] py-[32px]
-                      flex flex-col items-start gap-[20px]
-                    "
-                    style={{ height: `${cardH}px` }}
+                    className={`rounded-[24px] bg-black/50 shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset] backdrop-blur-[2px] px-[24px] py-[32px] flex flex-col items-start gap-[20px] relative ${isActive ? 'w-[329px]' : 'w-[274px]'}`}
+                    style={{ height: `${cardH}px`, position: 'relative' }}
                   >
+                    {/* Gradient border overlay */}
+                    <div
+                      className="absolute inset-0 rounded-[24px] pointer-events-none"
+                      style={{
+                        background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                        padding: '1px',
+                        mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                        maskComposite: 'xor',
+                        WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                        WebkitMaskComposite: 'xor',
+                        zIndex: 2
+                      }}
+                    />
                     <h4
-                      className="text-[20px] leading-[28px] font-normal"
+                      className="text-[20px] leading-[28px] font-normal relative z-10 cursor-pointer hover:text-white/80 transition-colors"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
+                      onClick={() => goTo(i)}
                     >
                       {item.featureTitle}
                     </h4>
 
                     <div
-                      className="text-[14px] font-[500] leading-[22px] text-white/90"
+                      className="text-[14px] font-[500] leading-[22px] text-white/90 relative z-10"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {rich(item.description)}
@@ -215,8 +254,8 @@ export default function AcceleratorMobile({ data }) {
 
                     {item.bulletLabel && (
                       <h5
-                        className="text-[14px] leading-[22px] font-[500] text-white/90"
-                        style={{ fontFamily: "TestSohne, sans-serif" }}
+                        className="text-[14px] leading-[22px] font-[400] text-white/90 relative z-10"
+                        // style={{ fontFamily: "TestSöhne, sans-serif" }}
                       >
                         {item.bulletLabel}
                       </h5>
@@ -224,15 +263,18 @@ export default function AcceleratorMobile({ data }) {
 
                     {maxPairs > 0 && (
                       <ul
-                        className="list-disc list-outside pl-5 pb-4 space-y-2 text-[14px] leading-[16px] font-[500] text-white/90"
+                        className="list-disc list-outside pl-5 pb-4 space-y-2 text-[14px] leading-[16px] font-[500] text-white/90 relative z-10"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
                         {Array.from({ length: maxPairs }).map((_, bi) => {
                           const sub = (subs[bi] || "").replace(/:+$/, "");
                           const body = bodies[bi] || "";
                           return (
-                            <li key={bi}>
-                              {sub && <strong className="font-normal">{sub}:</strong>} {body}
+                            <li key={bi}
+                            style={{ fontFamily: "TestSöhne, sans-serif" }}
+                            className="font-[300]"
+                            >
+                              {sub && <span className="">{sub}:</span>} {body}
                             </li>
                           );
                         })}

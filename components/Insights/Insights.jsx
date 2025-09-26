@@ -16,8 +16,8 @@ const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      duration: 0.5,
-      staggerChildren: 0.1
+      duration: 0.3,
+      staggerChildren: 0.05
     }
   }
 };
@@ -414,7 +414,7 @@ export default function Insights({ page }) {
             {/* Heading / Subheading */}
             <div className="w-full md:max-w-[786px] flex flex-col gap-[35px]">
               <h1
-                className="text-[60px] leading-[68px] font-light tracking-[-0.01em]"
+                className="text-[60px] leading-[135%] font-light tracking-[-0.01em]"
                 style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
               >
                 {heading}
@@ -486,7 +486,7 @@ export default function Insights({ page }) {
                           "
                         >
                           <span
-                            className="text-[22px] leading-[30px] font-normal transition-colors duration-500 ease-out"
+                            className="text-[18px] leading-[30px] font-normal transition-colors duration-500 ease-out"
                             style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
                           >
                             {c.title}
@@ -538,15 +538,29 @@ export default function Insights({ page }) {
                             onChange={() => {}} // Disabled - handled by label click
                           className="peer sr-only"
                         />
-                        <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold">
+                        <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold group/tag">
                           <span
-                            className="text-[20px] leading-[26px]"
+                            className="relative text-[18px] leading-[26px]"
                             style={{
                               fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
                               color: "#141414",
                             }}
                           >
                             {t.title}
+                            
+                            {/* blue gradient underline (hover) */}
+                            <span
+                              className="
+                                pointer-events-none absolute left-0 bottom-[-2px]
+                                h-[1px] w-full rounded-full origin-left
+                                transition-transform duration-500 ease-out
+                                scale-x-0 group-hover/tag:scale-x-100
+                              "
+                              style={{
+                                background:
+                                  "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
+                              }}
+                            />
                           </span>
                         </span>
                       </motion.label>
@@ -569,8 +583,8 @@ export default function Insights({ page }) {
                     value={searchQuery}
                     onChange={handleSearchChange}
                     onFocus={handleSearchFocus}
-                    className="flex-1 bg-transparent outline-none text-[24px] leading-[30px]"
-                    style={{ fontFamily: "Test Sohne, sans-serif", color: "#000" }}
+                    className="flex-1 bg-transparent font-[400] outline-none text-[18px] leading-[150%] text-black placeholder:text-black"
+                    style={{ fontFamily: "TestSohne, sans-serif", color: "#000" }}
                   />
                   {searchQuery ? (
                     <button
@@ -675,7 +689,7 @@ export default function Insights({ page }) {
                       No results found
                     </h3>
                     <p 
-                      className="text-[18px] leading-[26px] text-[#7a7a7a] mb-8"
+                      className="text-[16px] leading-[26px] text-[#7a7a7a] mb-8"
                       style={{ fontFamily: 'Test Sohne, sans-serif' }}
                     >
                       Try adjusting your filters or search terms
@@ -741,7 +755,7 @@ export default function Insights({ page }) {
             </button>
 
             {/* Page numbers */}
-            <div className="flex items-center gap-6 text-[18px] font-normal">
+            <div className="flex items-center gap-6 text-[16px] font-normal">
               {Array.from({ length: filteredPageCount }, (_, i) => i + 1).map((num, idx) => (
                 <button
                   key={num}

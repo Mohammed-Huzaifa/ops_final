@@ -39,11 +39,11 @@ export default function Hero({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="
-              text-white font-soehne
-              text-[72px] lg:text-[90px]              /* smaller on md, unchanged on lg+ */
-              leading-[1.08] lg:leading-[110%]
-              font-light tracking-[1px] mb-2
-              max-w-full break-words                  /* prevent overflow on narrower desktops */
+              text-white
+              text-[72px]
+              leading-[135%]
+              font-[200] tracking-[1px] mb-2
+              max-w-full break-words                
             "
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingLine1) }}
           />
@@ -56,10 +56,10 @@ export default function Hero({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.0, ease: "easeOut", delay: 0.2 }}
             className="
-              mt-8 max-w-[530px] text-white font-soehne
-              text-[15px] lg:text-[16px]             /* slight step-down for md screens */
-              font-medium leading-[160%]
+              mt-8 max-w-[530px] text-white
+              text-[16px] font-[200] leading-[130%]
             "
+            style={{ fontFamily: "TestSöhne, sans-serif" }}
           >
             {typeof subheading === "string"
               ? subheading

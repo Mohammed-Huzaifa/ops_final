@@ -2,6 +2,12 @@
 import HomePage02 from "../components/Home02/page";
 import { getContentfulClient } from "../lib/contentful";
 
+export const generateMetadata = async () => {
+  return {
+    title: "OpsGuru: Cloud Consulting Experts",
+  };
+};
+
 // HOME fetcher
 export async function fetchHomePage02(client) {
   const res = await client.getEntries({

@@ -37,12 +37,12 @@ export default function GenAIPage({
                         />
 
                         {/* Heading → font-light */}
-                        <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[200] text-balance">
+                        <h1 className="text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[200] text-balance">
                             {currentData.heroSection.fields.heading}
                         </h1>
 
                         {/* Subheading/description → font-medium */}
-                        <p className="max-w-[886px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-16 max-md:mb-[38px] font-[300] [font-family:'Test_Söhne',sans-serif]">
+                        <p className="max-w-[886px] text-[16px] max-md:text-[16px] leading-[150%] max-md:leading-[22px] mb-16 max-md:mb-[38px] font-[300] [font-family:'Test_Söhne',sans-serif]">
                             {currentData.heroSection.fields.description}
                             <br /><br />
                             {currentData.heroSection.fields.subdescription}
@@ -105,13 +105,13 @@ export default function GenAIPage({
                 <div className="h-full items-center justify-center max-lg:items-start mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col">
                     {/* Heading → font-light */}
                     <h2
-                        className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px] max-lg:max-w-[280px] font-light"
+                        className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] max-lg:max-w-[280px] font-light"
                     >
                         {currentData.servicesSection.fields.heading}
                     </h2>
 
                     {/* Subheading → font-medium */}
-                    <p className="font-medium mb-[54px] max-lg:mb-0 text-[20px] max-lg:text-[16px] leading-[140%] text-center max-lg:text-start max-lg:text-[#120F3F]">
+                    <p className="font-medium mb-[54px] max-lg:mb-0 text-[20px] leading-[140%] text-center max-lg:text-start max-lg:text-[#120F3F]">
                         {currentData.servicesSection.fields.description}
                     </p>
 
@@ -130,12 +130,12 @@ export default function GenAIPage({
                                 />
 
                                 {/* Heading → font-light */}
-                                <p className="text-[32px] max-lg:text-[18px] leading-[46px] max-lg:text-[28px] font-light mb-[30px] max-lg:mb-2">
+                                <p className="text-[32px] leading-[46px] max-lg:text-[28px] font-light mb-[30px] max-lg:mb-2">
                                     {item.fields.heading}
                                 </p>
 
                                 {/* Subheading → font-medium */}
-                                <p className="font-medium text-[20px] max-lg:text-[16px] leading-[34px] max-lg:leading-[22px]">
+                                <p className="font-medium text-[16px] leading-[34px] max-lg:leading-[22px]">
                                     {item.fields.description}
                                 </p>
                             </div>
@@ -150,14 +150,14 @@ export default function GenAIPage({
                         <div className="space-y-6 lg:space-y-8 max-w-[620px]">
                             {/* Heading → font-light */}
                             <h2
-                                className="text-[28px] lg:text-[40px] leading-[1.2] font-light break-words"
+                                className="text-[28px] lg:text-[36px] leading-[135%] font-light break-words"
                             >
                                 {currentData.deploymentAcceleratorsSection.fields.heading}
                                 <br />
                                 {currentData.deploymentAcceleratorsSection.fields.subheading}
                             </h2>
                             {/* Subheading → font-medium */}
-                            <p className="font-medium text-[16px] lg:text-[20px] leading-[1.4] break-words">
+                            <p className="font-medium text-[16px]  leading-[1.4] break-words">
                                 {currentData.deploymentAcceleratorsSection.fields.description}
                             </p>
                         </div>
@@ -177,7 +177,7 @@ export default function GenAIPage({
                 <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 pt-[100px] max-md:pt-0 flex flex-col items-center max-md:items-start justify-start">
                     {/* Heading → font-light */}
                     <h3
-                        className="text-[#120F3F] max-md:w-[254px] text-[60px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] mb-12 max-md:mb-5 font-light"
+                        className="text-[#120F3F] max-md:w-[254px] text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] mb-12 max-md:mb-5 font-light"
                     >
                         {currentData.awsServicesSection.fields.heading}
                     </h3>

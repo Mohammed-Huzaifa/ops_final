@@ -74,7 +74,7 @@ export default function Industries({ currentData }) {
           />
         </video>
         <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-center md:justify-start md:pt-[46px] md:pb-[130px] gap-y-[35px] text-center text-black">
-          <h1 className="text-[60px] max-md:text-[28px] font-[300] max-md:font-[400] leading-[68px] max-md:leading-[34px] max-md:w-[323px] text-black">
+          <h1 className="text-[60px] max-md:text-[28px] font-[300] max-md:font-[400] leading-[135%] max-md:leading-[34px] max-md:w-[323px] text-black">
             {heroFields.heading || ""}
           </h1>
 
@@ -131,7 +131,7 @@ export default function Industries({ currentData }) {
           <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex">
             <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
               <div className="space-y-6 lg:space-y-8 max-w-[620px]">
-                <h2 className="lg:text-[#120F3F] text-[28px] lg:text-[40px] leading-[1.2] font-[300] break-words">
+                <h2 className="lg:text-[#120F3F] text-[28px] lg:text-[36px] leading-[135%] font-[300] break-words">
                   {cardsSection.heading || ""}
                   {cardsSection.subheading && (
                     <>
@@ -168,7 +168,7 @@ export default function Industries({ currentData }) {
         <section className="w-screen md:h-[790px] max-md:h-content max-md:py-16 bg-white overflow-x-clip">
           <div className="h-full items-center mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center gap-y-[54px] max-md:gap-y-[36px]">
             <div className="w-full flex max-md:flex-col gap-[90px] max-md:gap-[20px] items-start justify-between">
-              <h3 className="text-[#120F3F] text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300] w-[42%] max-md:w-full">
+              <h3 className="text-[#120F3F] text-[36px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[300] w-[42%] max-md:w-full">
                 {sections[0].fields.heading || ""}
               </h3>
 
@@ -228,7 +228,7 @@ export default function Industries({ currentData }) {
             )}
 
             <div className="flex flex-col items-start gap-y-[96px] max-md:gap-y-[20px] max-lg:gap-y-[36px]">
-              <h3 className="text-[#120F3F] text-[40px] max-lg:text-[28px] leading-[56px] max-lg:leading-[34px] font-[300]">
+              <h3 className="text-[#120F3F] text-[36px] max-lg:text-[28px] leading-[135%] max-lg:leading-[34px] font-[300]">
                 {sections[1].fields.heading || ""}
               </h3>
               
@@ -248,7 +248,7 @@ export default function Industries({ currentData }) {
       {caseStudies && caseStudies.childItems && caseStudies.childItems.length > 0 && (
         <section className="w-screen md:h-[808px] max-md:h-content max-lg:py-16 bg-white">
           <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col gap-y-[38px] max-md:gap-[20px]">
-            <h3 className="text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300]">
+            <h3 className="text-[36px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[300]">
               {caseStudies.heading || "Case Studies"}
             </h3>
             

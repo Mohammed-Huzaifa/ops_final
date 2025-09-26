@@ -50,7 +50,7 @@ export default function BenefitsSection({ benefitsData }) {
                     }}
                 >
                     <div className="w-1/2 flex flex-col gap-y-8 pl-[50px]">
-                        <div className="text-[36px] leading-[100%] text-[#217598]">
+                        <div className="text-[36px] leading-[135%] text-[#217598]">
                             {benefitsData.fields.heading}
                         </div>
                         <p className="text-[18px]">{benefitsData.fields.description}</p>

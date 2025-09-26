@@ -155,7 +155,7 @@ export default function HorizontalCardRailDark({ cards }) {
               <h3 className="text-[24px] leading-[30px] font-[300] relative z-10">
                 {item.fields.heading}
               </h3>
-              <p className="mt-[22px] text-[18px] leading-[26px] font-[300] [font-family:'Test_Söhne',sans-serif] relative z-10">
+              <p className="mt-[22px] text-[16px] leading-[150%] font-[300] [font-family:'Test_Söhne',sans-serif] relative z-10">
                 {item.fields.description}
               </p>
               

@@ -60,8 +60,9 @@ export default function CtaSectionMobile({ data }) {
             />
 
             <span
-                className="relative z-[1] tracking-[1px] text-[15px] leading-[16px] font-[500] text-white"
-                style={{ fontFamily: "Test Söhne, sans-serif" }}
+                
+                className="relative z-[1] tracking-[1px] text-[16px] leading-[150%] font-[400] text-white"
+                // style={{ fontFamily: "Test Söhne, sans-serif !important" }}
             >
                 {label}
             </span>

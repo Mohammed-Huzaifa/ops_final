@@ -85,7 +85,7 @@ export default function Post(currentData) {
                     )}
 
                     {data?.postTitle && (
-                        <h1 className="max-w-[900px] text-start text-[60px] max-xl:text-[48px] max-lg:text-[32px] max-md:text-[28px] leading-[110%] max-xl:leading-[52px] max-lg:leading-[40px] max-md:leading-[36px] !font-[300] text-white">
+                        <h1 className="max-w-[900px] text-start text-[60px] max-xl:text-[48px] max-lg:text-[32px] max-md:text-[28px] leading-[135%] max-xl:leading-[52px] max-lg:leading-[40px] max-md:leading-[36px] !font-[300] text-white">
                             {data.postTitle}
                         </h1>
                     )}

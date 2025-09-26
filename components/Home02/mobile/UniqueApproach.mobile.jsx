@@ -104,6 +104,15 @@ export default function UniqueApproachMobile({ data }) {
       className="relative w-full text-white pt-4 pb-10"
       aria-label="Unique Approach (Mobile)"
     >
+      <style jsx>{`
+        .card-hover:hover .hover-gradient {
+          opacity: 0.3 !important;
+        }
+        .hover-gradient {
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+      `}</style>
       <div className="mx-auto w-full max-w-[390px] px-4">
         {/* ONE sticky wrapper */}
         <div className="sticky z-10" style={{ top: mounted ? wrapperTop : 0 }}>
@@ -122,8 +131,8 @@ export default function UniqueApproachMobile({ data }) {
 
             {subheading && (
               <div
-                className="mt-3 text-[22px] leading-[32px] font-normal max-w-[336px]"
-                style={{ fontFamily: "TestSohne, sans-serif" }}
+                className="mt-3 text-[20px] leading-[150%] font-[300] max-w-[336px]"
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
               >
                 {typeof subheading === "string"
                   ? subheading
@@ -183,15 +192,39 @@ function CardMobile({ item = {}, fixedH }) {
 
   return (
     <div
-      className="rounded-[14px] border-[0.5px] border-white/20 bg-black/50 shadow-[2.85px_2.85px_4.56px_rgba(0,0,0,0.05)_inset]"
-      style={{ height: fixedH || undefined }}
+      className="card card-hover rounded-[14px] bg-black/50 shadow-[2.85px_2.85px_4.56px_rgba(0,0,0,0.05)_inset] relative"
+      style={{ height: fixedH || undefined, position: 'relative' }}
     >
-      <div className="p-[22px] opacity-0 animate-[uaFadeIn_800ms_ease_forwards] h-full">
+      {/* Hover gradient overlay */}
+      <div
+        className="absolute inset-0 rounded-[14px] pointer-events-none hover-gradient"
+        style={{
+          background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+          zIndex: 1,
+          opacity: 0,
+        }}
+      />
+      
+      {/* Gradient border overlay */}
+      <div
+        className="absolute inset-0 rounded-[14px] pointer-events-none"
+        style={{
+          background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+          padding: '1px',
+          mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+          maskComposite: 'xor',
+          WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+          WebkitMaskComposite: 'xor',
+          zIndex: 2
+        }}
+      />
+      
+      <div className="p-[22px] opacity-0 animate-[uaFadeIn_800ms_ease_forwards] h-full relative z-10">
         <HeaderRow item={item} />
         {item?.subtitle && (
           <div
-            className="mt-3 text-[16px] leading-[22px] font-light"
-            style={{ fontFamily: "TestSohne, sans-serif" }}
+            className="mt-3 text-[16px] leading-[150%] font-[300]"
+            style={{ fontFamily: "TestSöhne, sans-serif" }}
           >
             {typeof item.subtitle === "string"
               ? item.subtitle

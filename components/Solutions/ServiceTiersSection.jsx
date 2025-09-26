@@ -87,7 +87,7 @@ export default function ServiceTiersSection({ currentData }) {
     <section className="py-[38px] bg-white w-screen h-full">
       <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
         <div className="flex flex-col items-center w-full">
-          <h2 className="text-[40px] leading-[56px] mb-[50px] font-[300]">
+          <h2 className="text-[36px] leading-[135%] mb-[50px] font-[300]">
             {currentData?.fields?.heading}
           </h2>
 
@@ -131,7 +131,7 @@ export default function ServiceTiersSection({ currentData }) {
                       aria-selected={isActive}
                     >
                       <span
-                        className={`inline-block transition-colors duration-200 text-white`}
+                        className={`inline-block transition-colors font-[400] duration-200 text-white`}
                       >
                         {title}
                       </span>

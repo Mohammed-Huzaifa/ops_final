@@ -56,7 +56,7 @@ export default function AWS({ awsData }) {
       {/* Heading + Subheading */}
       <div className="flex flex-col items-start gap-[20px] xl:gap-[28px] font-[400] w-full xl:w-[969px]">
         <h2
-          className="font-light text-white text-[36px] leading-[44px] sm:text-[44px] sm:leading-[52px] md:text-[52px] md:leading-[62px] xl:text-[60px] xl:leading-[72px]"
+          className="font-light text-white text-[36px] leading-[135%] sm:text-[44px] sm:leading-[52px] md:text-[52px] md:leading-[62px] xl:text-[60px] xl:leading-[135%]"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           {typeof heading === "string" &&
