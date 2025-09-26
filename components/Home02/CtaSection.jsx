@@ -23,9 +23,7 @@ export default function CtaSection({ data }) {
           className="
             text-white font-[200]
             text-[36px] leading-[135%]
-            sm:text-[44px] sm:leading-[52px]
-            md:text-[52px] md:leading-[60px]
-            lg:text-[40px] lg:leading-[135%]
+            lg:text-[36px] lg:leading-[135%]
           "
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingWithBreak) }}
           style={{ fontFamily: "TestSohne, sans-serif" }}

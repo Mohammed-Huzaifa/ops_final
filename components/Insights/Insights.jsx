@@ -397,7 +397,7 @@ export default function Insights({ page }) {
   return (
     <>
       <HeaderLight /> {/* <-- added */}
-      <main className="relative w-full bg-white text-[#141414]">
+      <main className="relative w-full bg-white text-[#141414] max-w-[1920px] mx-auto">
         {/* ===== HERO: video bg + heading/subheading + categories + tags/search ===== */}
         <section className="relative isolate w-full overflow-hidden">
           <video
@@ -538,7 +538,7 @@ export default function Insights({ page }) {
                             onChange={() => {}} // Disabled - handled by label click
                           className="peer sr-only"
                         />
-                        <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold group/tag">
+                        <span className="inline-flex items-center h-[40px] group/tag peer peer-checked:font-semibold">
                           <span
                             className="relative text-[18px] leading-[26px]"
                             style={{
@@ -548,14 +548,14 @@ export default function Insights({ page }) {
                           >
                             {t.title}
                             
-                            {/* blue gradient underline (hover) */}
+                            {/* blue gradient underline (hover and active) */}
                             <span
-                              className="
+                              className={`
                                 pointer-events-none absolute left-0 bottom-[-2px]
                                 h-[1px] w-full rounded-full origin-left
                                 transition-transform duration-500 ease-out
-                                scale-x-0 group-hover/tag:scale-x-100
-                              "
+                                ${selectedTag === (t.slug || t.title) ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
+                              `}
                               style={{
                                 background:
                                   "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
@@ -671,7 +671,7 @@ export default function Insights({ page }) {
 
         {/* ===== Blog Posts Section (12 posts / page: 3 × 4) ===== */}
         <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
-          <div className="px-4 md:px-8 xl:px-[184px] py-[80px] space-y-[120px]">
+          <div className="px-4 md:px-8 xl:px-[184px] py-[80px] max-w-[1920px] mx-auto">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${selectedCategory || 'all'}-${selectedTag || 'all'}-${pageIndex}`}
@@ -679,6 +679,7 @@ export default function Insights({ page }) {
                 animate="visible"
                 exit="hidden"
                 variants={containerVariants}
+                className="flex flex-col space-y-[120px]"
               >
                 {filteredPosts.length === 0 ? (
                   <motion.div className="text-center py-20" variants={itemVariants}>

@@ -140,7 +140,7 @@ export default function SolutionTrusted({
       {/* ===== Solutions ===== */}
       <div className="w-full min-h-[1000px] pr-0 py-14 relative  max-w-[1920px] pl-[72px] mx-auto">
         <h2
-          className="text-[40px] leading-[135%] font-light tracking-[-0.01em] max-w-[980px] mb-10 text-[#120F3F]"
+          className="text-[36px] leading-[135%] font-light tracking-[-0.01em] max-w-[980px] mb-10 text-[#120F3F]"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingHtml) }}
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
@@ -269,7 +269,7 @@ export default function SolutionTrusted({
       <div className="w-full py-12 px-6 mt-8 min-h-[400px] md:px-12">
         {trustedHeading ? (
           <h2
-            className="text-[40px] leading-[135%] pb-20 font-light tracking-[-0.01em] text-center text-[#120F3F]"
+            className="text-[36px] leading-[135%] pb-20 font-light tracking-[-0.01em] text-center text-[#120F3F]"
             style={{ fontFamily: "TestSohne, sans-serif" }}
           >
             {trustedHeading}
