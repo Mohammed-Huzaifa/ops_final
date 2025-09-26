@@ -51,14 +51,37 @@ export default function UniqueApproach({ data }) {
   const Card = ({ it }) => {
     const iconUrl = it?.icon?.fields?.file?.url ? `https:${it.icon.fields.file.url}` : null;
     return (
-      <div className="group relative rounded-2xl border border-white ml-0 xl:ml-20 w-full max-w-[625px]">
-        <div className={`pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]`} />
+      <div className="group card relative card-hover rounded-2xl ml-0 xl:ml-20 w-full max-w-[625px]" style={{ position: 'relative' }}>
+        {/* Hover gradient overlay */}
+        <div
+          className="absolute inset-0 rounded-2xl pointer-events-none hover-gradient"
+          style={{
+            background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+            zIndex: 1,
+            opacity: 0,
+          }}
+        />
+        
+        {/* Gradient border overlay */}
+        <div
+          className="absolute inset-0 rounded-2xl pointer-events-none"
+          style={{
+            background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+            padding: '1px',
+            mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+            maskComposite: 'xor',
+            WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+            WebkitMaskComposite: 'xor',
+            zIndex: 2
+          }}
+        />
+        
         <article className={`relative rounded-2xl bg-black/50 shadow p-6 xl:p-8 flex items-start gap-6 xl:gap-10 w-full max-w-[625px] h-auto xl:h-[330px]`}>
-          <div key={fadeKey} className="opacity-0 animate-fadeIn flex items-start gap-6 xl:gap-10 w-full">
+          <div key={fadeKey} className="opacity-0 animate-fadeIn flex items-start gap-6 xl:gap-10 w-full relative z-10">
             {iconUrl && <Image src={iconUrl} alt={it?.title || "icon"} width={45} height={45} className="w-[36px] h-[36px] xl:w-[45px] xl:h-[45px] object-contain shrink-0" />}
             <div className="w-full xl:w-[440px] max-w-full flex flex-col items-start gap-4 xl:gap-6">
               <h3 className="text-[24px] leading-[34px] xl:text-[32px] xl:leading-[46px] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>{it?.title}</h3>
-              <div className="text-[16px] leading-[24px] xl:text-[18px] xl:leading-[26px] text-white/90 [&_p]:m-0 font-medium" style={{ fontFamily: "TestSohne, sans-serif" }}>
+              <div className="text-[16px] leading-[24px] xl:text-[16px] xl:leading-[150%] text-white [&_p]:m-0 font-[300]" style={{ fontFamily: "TestSöhne, sans-serif" }}>
                 {it?.subtitle && documentToReactComponents(it.subtitle)}
               </div>
             </div>
@@ -70,17 +93,28 @@ export default function UniqueApproach({ data }) {
 
   return (
     <section ref={containerRef} className="relative w-full min-h-screen py-20 text-white">
+      <style jsx>{`
+        .card-hover:hover .hover-gradient {
+          opacity: 0.3 !important;
+        }
+        .hover-gradient {
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+      `}</style>
       <div className={`mx-auto w-full max-w-[1428px] px-6 lg:px-12 grid grid-cols-1 xl:grid-cols-[625px_minmax(0,1fr)] gap-8 xl:gap-10`}>
         <aside className="relative">
           <div className="xl:sticky xl:top-0">
             <div className="xl:h-screen xl:flex xl:flex-col xl:justify-center">
               {heading && (
-                <h2 className={`w-full xl:w-[625px] text-[36px] leading-[44px] sm:text-[44px] sm:leading-[52px] xl:text-[60px] xl:leading-[68px] font-light tracking-[-0.01em]`} style={{ fontFamily: "TestSohne, sans-serif" }}>
+                <h2 className={`w-full xl:w-[625px] text-[36px] leading-[135%] sm:text-[44px] sm:leading-[52px] xl:text-[60px] xl:leading-[135%] font-light tracking-[-0.01em]`} style={{ fontFamily: "TestSohne, sans-serif" }}>
                   {heading}
                 </h2>
               )}
               {subheading && (
-                <div className={`mt-4 xl:mt-6 w/full xl:w-[525px] text-[18px] leading-[26px] xl:text-[24px] xl:leading-[34px] text-white/90 [&_p]:m-0 [&_strong]:font-semibold`} style={{ fontFamily: "TestSohne, sans-serif" }}>
+                <div className={`mt-4 xl:mt-6 w/full xl:w-[525px] text-[16px] leading-[26px] xl:text-[16px] xl:leading-[150%] text-white [&_p]:m-0 font-[300]`} 
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                >
                   {documentToReactComponents(subheading)}
                 </div>
               )}

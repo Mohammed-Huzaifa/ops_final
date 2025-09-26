@@ -22,10 +22,10 @@ export default function CtaSection({ data }) {
         <h2
           className="
             text-white font-[200]
-            text-[36px] leading-[44px]
+            text-[36px] leading-[135%]
             sm:text-[44px] sm:leading-[52px]
             md:text-[52px] md:leading-[60px]
-            lg:text-[60px] lg:leading-[68px]
+            lg:text-[40px] lg:leading-[135%]
           "
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingWithBreak) }}
           style={{ fontFamily: "TestSohne, sans-serif" }}
@@ -57,8 +57,8 @@ export default function CtaSection({ data }) {
 
           {/* Label */}
           <span
-            className="relative z-[1] text-white font-[500] tracking-[1px] text-[15px] leading-[16px] lg:text-[16px]"
-            style={{ fontFamily: "TestSohne, sans-serif" }}
+            className="relative z-[1] text-white font-[200] tracking-[1px] text-[15px] leading-[16px] lg:text-[16px]"
+            // style={{ fontFamily: "TestSohne, sans-serif" }}
           >
             {ctaButton || "CONTACT"}
           </span>

@@ -172,7 +172,7 @@ export default function HorizontalCardRail({ cards }) {
                                 }}
                             />
                             <h3 className="text-[24px] leading-[30px] relative z-10">{item.fields.heading}</h3>
-                            <p className="mt-[22px] text-[18px] leading-[26px] font-[500] relative z-10">{item.fields.description}</p>
+                            <p className="mt-[22px] text-[16px] leading-[26px] font-[500] relative z-10">{item.fields.description}</p>
                         </li>
                     ))}
 

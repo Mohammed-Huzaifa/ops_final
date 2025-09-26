@@ -41,7 +41,7 @@ export default function AgenticAIPage({
                         {/* Heading → font-light */}
                         <h1 
                         style={{ fontFamily: "TestSohne, sans-serif" }}
-                        className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[200] text-balance">
+                        className="text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[200] text-balance">
                             {currentData.heroSection.fields.heading}
                         </h1>
 
@@ -59,7 +59,8 @@ export default function AgenticAIPage({
                                 const y = el.getBoundingClientRect().top + window.pageYOffset - HEADER_OFFSET;
                                 window.scrollTo({ top: y, behavior: "smooth" });
                             }}
-                            className="group flex items-center gap-x-[12px] text-[16px] font-[300] leading-[120%]"
+                            className="group flex items-center gap-x-[12px] text-[16px] font-[200] leading-[120%]"
+                            style={{ fontFamily: "TestSohne, sans-serif" }}
                         >
                             {currentData.heroSection.fields.button}
 
@@ -111,7 +112,7 @@ export default function AgenticAIPage({
                         {/* Heading → font-light */}
                         <h2
                         style={{ fontFamily: "TestSohne, sans-serif" }}
-                            className="text-[#120F3F] text-[40px] max-md:text-[28px] leading-[110%] font-[200] max-w-[880px] mb-[30px] max-md:mb-[20px] color-[#120F3F]"
+                            className="text-[#120F3F] text-[36px] max-md:text-[28px] leading-[135%] font-[200] max-w-[880px] mb-[30px] max-md:mb-[20px] color-[#120F3F]"
                         >
                             {currentData.whyChooseSection.fields.heading}
                         </h2>
@@ -160,7 +161,7 @@ export default function AgenticAIPage({
                     {/* Heading → font-light */}
                     <h2
                     style={{ fontFamily: "TestSohne, sans-serif" }}
-                        className="text-[#120F3F] text-[40px] max-lg:text-[28px] leading-[110%] max-lg:leading-[34px] font-light max-w-[880px] mb-[30px] max-lg:mb-5 color-[#120F3F]"
+                        className="text-[#120F3F] text-[36px] max-lg:text-[28px] leading-[135%] max-lg:leading-[34px] font-light max-w-[880px] mb-[30px] max-lg:mb-5 color-[#120F3F]"
                     >
                         {currentData.successSection.fields.heading}
                     </h2>
@@ -193,7 +194,7 @@ export default function AgenticAIPage({
                                 {/* Heading → font-light */}
                                 <div
                                 style={{ fontFamily: "TestSohne, sans-serif" }}
-                                    className="text-[40px] font-[200] max-lg:text-[20px] leading-[42px] text-left text-[#141414] mb-[36px] max-lg:mb-[10px] min-h-[72px] max-lg:min-h-[40px]"
+                                    className="text-[36px] font-[200] max-lg:text-[20px] leading-[135%] text-left text-[#141414] mb-[36px] max-lg:mb-[10px] min-h-[72px] max-lg:min-h-[40px]"
                                 >
                                     {item.fields.heading}
                                 </div>

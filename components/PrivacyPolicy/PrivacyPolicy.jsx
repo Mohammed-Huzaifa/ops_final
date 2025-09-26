@@ -13,7 +13,7 @@ export default function PrivacyPolicy(currentData) {
                     }}
                 >
 
-                    <h1 className="max-w-[900px] text-start text-[60px] max-xl:text-[18px] leading-[110%] max-xl:leading-[28px] !font-[300] text-white">
+                    <h1 className="max-w-[900px] text-start text-[60px] max-xl:text-[18px] leading-[135%] !font-[300] text-white">
                         {currentData.currentData.postTitle}
                     </h1>
                 </div>

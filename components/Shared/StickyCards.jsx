@@ -107,8 +107,8 @@ export default function StickyCards({ heading, description = "", cards, classNam
           )}
           {subtitle && (
             <div
-              className="text-[16px] leading-[24px] lg:text-[18px] lg:leading-[26px] text-white/90 [&_p]:m-0 relative z-10"
-              style={{ fontFamily: "TestSohne, sans-serif" }}
+              className="text-[16px] font-[300] leading-[150%] lg:text-[16px] lg:leading-[150%] text-white/90 [&_p]:m-0 relative z-10"
+              style={{ fontFamily: "TestSöhne, sans-serif" }}
             >
               <RenderSubtitle sub={subtitle} />
             </div>
@@ -168,7 +168,7 @@ export default function StickyCards({ heading, description = "", cards, classNam
             <div className="lg:h-screen lg:flex lg:flex-col lg:justify-center">
               {heading && (
                 <h2
-                  className={`w-full ${isWide ? 'max-w-[625px]' : 'max-w-[593px]'} text-[36px] leading-[44px] sm:text-[44px] sm:leading-[52px] ${isWide ? 'lg:text-[40px] lg:leading-[56px]' : 'lg:text-[60px] lg:leading-[68px]'} font-light tracking-[-0.01em]`}
+                  className={`w-full ${isWide ? 'max-w-[625px]' : 'max-w-[593px]'} text-[36px] leading-[135%] sm:text-[44px] sm:leading-[52px] ${isWide ? 'lg:text-[36px] lg:leading-[135%]' : 'lg:text-[60px] lg:leading-[135%]'} font-light tracking-[-0.01em]`}
                   style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
                   {heading}

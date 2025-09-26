@@ -1261,7 +1261,7 @@ export default function Home({
               ref={mottoRefDesktop}
               className="absolute top-1/2 -translate-y-1/2 left-[40%] -translate-x-1/2 h-auto px-8 py-4 border"
             >
-              <p className="text-[2.5vw] xl:text-[40px] font-light leading-tight max-w-[500px] xl:max-w-[790px]">
+              <p className="text-[2.5vw] xl:text-[36px] font-light leading-[135%] max-w-[500px] xl:max-w-[790px]">
                 {currentData.hero2ndSection.fields.heading}
               </p>
             </div>
@@ -1331,7 +1331,7 @@ export default function Home({
 
       {/* TRUSTED BRANDS DESKTOP */}
       <section className="text-black flex flex-col items-center pt-[90px] justify-center h-[402px] bg-white">
-        <div className="text-[20px] px-8 lg:text-[40px] font-[300] mb-4">
+        <div className="text-[20px] px-8 lg:text-[36px] leading-[135%] font-[300] mb-4">
           {currentData.trustedBrandsSection.fields.heading}
         </div>
 
@@ -1408,7 +1408,7 @@ export default function Home({
           }}
         >
           <div className="flex flex-col items-start gap-y-[38px] max-w-[624px]">
-            <div className="lg:text-[48px] xl:text-[60px] leading-[100%] font-[300]">
+            <div className="lg:text-[48px] xl:text-[60px] leading-[135%] font-[300]">
               {currentData.awsAwardSection.fields.heading}
               <br className="max-xl:hidden" />{' '}
               <span className="text-[#217598] font-extrabold">
@@ -1572,7 +1572,7 @@ export default function Home({
       {/* AWS PARTNER DESKTOP */}
       <section className=" mx-auto text-center max-lg:hidden bg-[#f8fbfb] h-full lg:h-[800px] flex flex-col items-center justify-center">
         <div className="max-w-[1484px] px-8 flex flex-col items-center justify-center">
-          <div className="text-[60px] leading-[100%] text-[#217598] max-w-[520px] mb-8">
+          <div className="text-[60px] leading-[135%] text-[#217598] max-w-[520px] mb-8">
             {currentData.awsPartnerSection.fields.heading}
           </div>
 
@@ -1642,7 +1642,7 @@ export default function Home({
               className="w-[40px] h-[55px]"
             />
 
-            <div className="text-[40px] leading-[40px] text-[#219880] font-[300] max-w-[405px]">
+            <div className="text-[36px] leading-[135%] text-[#219880] font-[300] max-w-[405px]">
               {currentData.applicationAcceleratorSection.fields.heading}
             </div>
 
@@ -1722,7 +1722,7 @@ export default function Home({
               className="w-[45px] h-[45px]"
             />
 
-            <div className="text-[40px] leading-[40px] text-[#217598] font-[300] max-w-[405px]">
+            <div className="text-[36px] leading-[135%] text-[#217598] font-[300] max-w-[405px]">
               {currentData.genAiChatbotSection.fields.heading}
             </div>
 
@@ -1780,7 +1780,7 @@ export default function Home({
               className="w-[65px] h-[65px]"
             />
 
-            <div className="text-[36px] leading-[36px] text-[#217598] font-[300] max-w-[300px]">
+            <div className="text-[36px] leading-[135%] text-[#217598] font-[300] max-w-[300px]">
               {currentData.customerRatingSection.fields.heading}
             </div>
 

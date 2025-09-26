@@ -174,7 +174,7 @@ export default function BlogPosts({ posts = [] }) {
             <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8 text-center">
               <h3
-                className="whitespace-pre-line text-[40px] leading-[1.4] font-normal text-white md:max-w-[520px]"
+                className="whitespace-pre-line text-[36px] leading-[135%] font-normal text-white md:max-w-[520px]"
                 style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
               >
                 {heroTitle}
