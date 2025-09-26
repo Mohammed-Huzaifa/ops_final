@@ -51,7 +51,7 @@ export default function UniqueApproach({ data }) {
   const Card = ({ it }) => {
     const iconUrl = it?.icon?.fields?.file?.url ? `https:${it.icon.fields.file.url}` : null;
     return (
-      <div className="group card relative card-hover rounded-2xl ml-0 xl:ml-20 w-full max-w-[625px]" style={{ position: 'relative' }}>
+      <div className="group card relative card-hover rounded-2xl ml-0 w-full max-w-[625px]" style={{ position: 'relative' }}>
         {/* Hover gradient overlay */}
         <div
           className="absolute inset-0 rounded-2xl pointer-events-none hover-gradient"
@@ -76,11 +76,11 @@ export default function UniqueApproach({ data }) {
           }}
         />
         
-        <article className={`relative rounded-2xl bg-black/50 shadow p-6 xl:p-8 flex items-start gap-6 xl:gap-10 w-full max-w-[625px] h-auto xl:h-[330px]`}>
+        <article className={`relative rounded-2xl bg-black/50 shadow p-6 xl:p-8 flex items-start gap-6 xl:gap-10 w-full max-w-[625px] h-full lg:h-[250px]`}>
           <div key={fadeKey} className="opacity-0 animate-fadeIn flex items-start gap-6 xl:gap-10 w-full relative z-10">
             {iconUrl && <Image src={iconUrl} alt={it?.title || "icon"} width={45} height={45} className="w-[36px] h-[36px] xl:w-[45px] xl:h-[45px] object-contain shrink-0" />}
             <div className="w-full xl:w-[440px] max-w-full flex flex-col items-start gap-4 xl:gap-6">
-              <h3 className="text-[24px] leading-[34px] xl:text-[32px] xl:leading-[46px] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>{it?.title}</h3>
+              <h3 className="text-[24px] leading-[135%] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>{it?.title}</h3>
               <div className="text-[16px] leading-[24px] xl:text-[16px] xl:leading-[150%] text-white [&_p]:m-0 font-[300]" style={{ fontFamily: "TestSöhne, sans-serif" }}>
                 {it?.subtitle && documentToReactComponents(it.subtitle)}
               </div>
@@ -107,7 +107,7 @@ export default function UniqueApproach({ data }) {
           <div className="xl:sticky xl:top-0">
             <div className="xl:h-screen xl:flex xl:flex-col xl:justify-center">
               {heading && (
-                <h2 className={`w-full xl:w-[625px] text-[36px] leading-[135%] sm:text-[44px] sm:leading-[52px] xl:text-[60px] xl:leading-[135%] font-light tracking-[-0.01em]`} style={{ fontFamily: "TestSohne, sans-serif" }}>
+                <h2 className={`w-full xl:w-[625px] text-[36px] leading-[135%] font-light tracking-[-0.01em]`} style={{ fontFamily: "TestSohne, sans-serif" }}>
                   {heading}
                 </h2>
               )}

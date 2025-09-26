@@ -6,37 +6,37 @@ import Link from 'next/link'
 const options = {
   renderNode: {
     [BLOCKS.PARAGRAPH]: (node, children) => (
-      <p className="mb-6 text-[16px] max-lg:text-[14px] leading-[28px] max-lg:leading-[24px] text-[#141414] last:mb-0" style={{ fontFamily: "TestSohne, sans-serif" }}>
+      <p className="mb-6 text-[16px] leading-[150%] text-[#141414] last:mb-0" style={{ fontFamily: "TestSohne, sans-serif" }}>
         {children}
       </p>
     ),
     [BLOCKS.HEADING_1]: (node, children) => (
-      <h1 className="mb-8 text-[32px] max-lg:text-[28px] max-md:text-[24px] leading-[40px] max-lg:leading-[36px] max-md:leading-[32px] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
+      <h1 className="mb-8 text-[32px] leading-[135%] max-md:leading-[150%] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
         {children}
       </h1>
     ),
     [BLOCKS.HEADING_2]: (node, children) => (
-      <h2 className="mb-6 text-[24px] max-lg:text-[20px] max-md:text-[18px] leading-[32px] max-lg:leading-[28px] max-md:leading-[26px] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
+      <h2 className="mb-6 text-[24px] leading-[135%] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
         {children}
       </h2>
     ),
     [BLOCKS.HEADING_3]: (node, children) => (
-      <h3 className="mb-5 text-[24px] max-lg:text-[20px] max-md:text-[18px] leading-[32px] max-lg:leading-[28px] max-md:leading-[26px] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
+      <h3 className="mb-5 text-[24px] leading-[135%] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
         {children}
       </h3>
     ),
     [BLOCKS.HEADING_4]: (node, children) => (
-      <h4 className="mb-4 text-[24px] max-lg:text-[20px] max-md:text-[18px] leading-[32px] max-lg:leading-[28px] max-md:leading-[26px] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
+      <h4 className="mb-4 text-[24px] leading-[135%] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
         {children}
       </h4>
     ),
     [BLOCKS.HEADING_5]: (node, children) => (
-      <h5 className="mb-3 text-[24px] max-lg:text-[20px] max-md:text-[18px] leading-[32px] max-lg:leading-[28px] max-md:leading-[26px] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
+      <h5 className="mb-3 text-[24px] leading-[135%] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
         {children}
       </h5>
     ),
     [BLOCKS.HEADING_6]: (node, children) => (
-      <h6 className="mb-3 text-[24px] max-lg:text-[20px] max-md:text-[18px] leading-[32px] max-lg:leading-[28px] max-md:leading-[26px] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
+      <h6 className="mb-3 text-[24px] leading-[135%] font-[300] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
         {children}
       </h6>
     ),
@@ -47,12 +47,12 @@ const options = {
       <ol className="mb-6 ml-12 max-lg:ml-8 max-md:ml-6 space-y-3 list-decimal">{children}</ol>
     ),
     [BLOCKS.LIST_ITEM]: (node, children) => (
-      <li className="text-[16px] max-lg:text-[14px] leading-[28px] max-lg:leading-[24px] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
+      <li className="text-[16px] leading-[150%] max-lg:leading-[24px] text-[#141414]" style={{ fontFamily: "TestSohne, sans-serif" }}>
         {children}
       </li>
     ),
     [BLOCKS.QUOTE]: (node, children) => (
-      <blockquote className="mb-6 pl-6 border-l-4 border-[#217598] italic text-[#666] text-[16px] leading-[28px]" style={{ fontFamily: "TestSohne, sans-serif" }}>
+      <blockquote className="mb-6 pl-6 border-l-4 border-[#217598] italic text-[#666] text-[16px] leading-[150%]" style={{ fontFamily: "TestSohne, sans-serif" }}>
         {children}
       </blockquote>
     ),

@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, useLayoutEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
+import ContactModal from "../ContactModal";
 
 export default function ServiceTiersSection({ currentData }) {
   const items = useMemo(
@@ -16,6 +17,7 @@ export default function ServiceTiersSection({ currentData }) {
   const [selectedTier, setSelectedTier] = useState(
     items[0]?.fields?.heading ?? "Essentials"
   );
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   const titles = items.map((it) => it?.fields?.heading).filter(Boolean);
   const activeIndex = Math.max(
@@ -190,6 +192,7 @@ export default function ServiceTiersSection({ currentData }) {
         </div>
 
         <button
+          onClick={() => setIsContactModalOpen(true)}
           className="rounded-[32px] w-[250px] min-h-[50px] mt-8 text-[20px] text-white "
           style={{
             background: "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)",
@@ -200,6 +203,14 @@ export default function ServiceTiersSection({ currentData }) {
           {currentData?.fields.description}
         </button>
       </div>
+
+      <ContactModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        contactData={{
+          fields: currentData?.fields?.contactForm?.fields || {}
+        }}
+      />
     </section>
   );
 }

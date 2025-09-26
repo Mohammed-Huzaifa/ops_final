@@ -404,7 +404,7 @@ export default function Header({ data }) {
                       className={`
                         relative inline-flex items-center justify-center
                         h-[53px] min-w-[100px] gap-2 rounded-[12px]
-                        lg:text-[16px] leading-[20px] tracking-[0.16px] font-light
+                        lg:text-[16px] leading-[150%] tracking-[0.16px] font-light
                         ${themeClasses.textSecondary} ${themeClasses.textHover} transition bg-transparent 
                       `}
                     >
@@ -441,7 +441,7 @@ export default function Header({ data }) {
                     className={`
                       relative inline-flex items-center justify-center
                       h-[53px] min-w-[100px] gap-2 rounded-[12px]
-                      text-[16px] leading-[20px] tracking-[0.16px] font-light 
+                      text-[16px] leading-[150%] tracking-[0.16px] font-light 
                       ${active
                         ? `${themeClasses.text} bg-white/0`
                         : `${themeClasses.textSecondary} ${themeClasses.textHover} hover:bg-white/5`
@@ -725,7 +725,7 @@ export default function Header({ data }) {
               >
                 {(subheading || label) && (
                   <motion.div 
-                    className={`${themeClasses.panelTextSecondary} text-[24px] leading-[18px] mt-4 font-[400]`}
+                    className={`${themeClasses.panelTextSecondary} text-[16px] leading-[150%] mt-4 font-[400]`}
                     variants={itemVariants}
                   >
                     {subheading || label}
@@ -752,11 +752,11 @@ export default function Header({ data }) {
                             <span className="w-[42px] h-[42px] flex-shrink-0" />
                           )}
                           <div className="flex flex-col gap-2 flex-1 min-w-0">
-                            <div className={`${themeClasses.panelText} text-[20px] leading-[30px] font-[400]`}>
+                            <div className={`${themeClasses.panelText} text-[18px] leading-[150%] font-[400]`}>
                               {links[0]?.fields?.heading || ""}
                             </div>
                             {typeof links[0]?.fields?.description === "string" && (
-                              <p className={`${themeClasses.panelTextSecondary} text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
+                              <p className={`${themeClasses.panelTextSecondary} text-[14px] leading-[150%] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
                                 {links[0].fields.description}
                               </p>
                             )}
@@ -792,11 +792,11 @@ export default function Header({ data }) {
                             <span className="w-[42px] h-[42px] flex-shrink-0" />
                           )}
                           <div className="flex flex-col gap-2 flex-1 min-w-0">
-                            <div className={`${themeClasses.panelText} text-[20px] leading-[30px] font-[400]`}>
+                            <div className={`${themeClasses.panelText} text-[18px] leading-[150%] font-[400]`}>
                               {links[1]?.fields?.heading || ""}
                             </div>
                             {typeof links[1]?.fields?.description === "string" && (
-                              <p className={`${themeClasses.panelTextSecondary} text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
+                              <p className={`${themeClasses.panelTextSecondary} text-[14px] leading-[150%] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
                                 {links[1].fields.description}
                               </p>
                             )}
@@ -816,7 +816,7 @@ export default function Header({ data }) {
                 variants={containerVariants}
               >
                 <motion.div 
-                  className={`${themeClasses.panelTextSecondary} text-[24px] leading-[18px] mt-4 font-[400]`}
+                  className={`${themeClasses.panelTextSecondary} text-[16px] leading-[150%] mt-4 font-[400]`}
                   variants={itemVariants}
                 >
                   {label}
@@ -934,7 +934,7 @@ export default function Header({ data }) {
                                "base"
                              ).slice(0, 64);
                            })()}
-                           className={`w-full lg:w-[300px] xl:w-[384px] ${themeClasses.panelText} text-[14px] lg:text-[16px] leading-[20px] lg:leading-[24px] lg:mr-10 font-light [font-family:'Test_Söhne',sans-serif] flex-shrink-0`}
+                           className={`w-full lg:w-[300px] xl:w-[384px] ${themeClasses.panelTextSecondary} text-[14px] leading-[150%] lg:mr-10 font-[300] [font-family:'Test_Söhne',sans-serif] flex-shrink-0`}
                            initial={{ opacity: 0, y: 6 }}
                            animate={{ opacity: 1, y: 0 }}
                            exit={{ opacity: 0, y: -6 }}
@@ -980,13 +980,13 @@ export default function Header({ data }) {
                 variants={containerVariants}
               >
                 <motion.div 
-                  className={`${themeClasses.panelTextSecondary} text-[24px] leading-[18px] mt-4 font-[300] flex gap-x-8`}
+                  className={`${themeClasses.panelTextSecondary} text-[16px] leading-[150%] mt-4 font-[400] flex gap-x-8`}
                   variants={itemVariants}
                 >
                   <h2 className="font-[400]">{label}</h2>
                   <div className="flex items-start gap-8">
                     {subheading ? (
-                      <p className={`w-[412px] ${themeClasses.panelTextSecondary} text-[16px] leading-[24px] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
+                      <p className={`w-[412px] ${themeClasses.panelTextSecondary} text-[14px] leading-[150%] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
                         {subheading}
                       </p>
                     ) : null}
@@ -1014,7 +1014,7 @@ export default function Header({ data }) {
                                       lf
                                     )}
                                     onClick={closeAllMenus}
-                                    className={`relative inline-block ${themeClasses.panelTextSecondary} hover:${themeClasses.panelText} text-[20px] leading-[30px] font-[300] [font-family:'Test_Söhne',sans-serif]`}
+                                    className={`relative inline-block ${themeClasses.panelTextSecondary} hover:${themeClasses.panelText} text-[18px] leading-[150%] font-[300] [font-family:'Test_Söhne',sans-serif]`}
                                   >
                                     {lf.heading || "—"}
 
@@ -1064,7 +1064,7 @@ export default function Header({ data }) {
                 variants={containerVariants}
               >
                 <motion.div 
-                  className={`${themeClasses.panelTextSecondary} text-[24px] leading-[18px] mt-4 font-[400]`}
+                  className={`${themeClasses.panelTextSecondary} text-[16px] leading-[150%] mt-4 font-[400]`}
                   variants={itemVariants}
                 >
                   {label}
@@ -1130,12 +1130,12 @@ export default function Header({ data }) {
                             )}
 
                             <div className="flex flex-col gap-3 flex-1 min-w-0">
-                              <div className={`${themeClasses.panelText} text-[20px] xl:text-[24px] leading-[28px] xl:leading-[32px] font-[400]`}>
+                              <div className={`${themeClasses.panelText} text-[18px] leading-[150%] font-[400]`}>
                                 {lf.heading || "Untitled"}
                               </div>
 
                               {subText && (
-                                <p className={`${themeClasses.panelTextSecondary} text-[14px] xl:text-[16px] leading-[23px] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
+                                <p className={`${themeClasses.panelTextSecondary} text-[14px] leading-[150%] font-[300] [font-family:'Test_Söhne',sans-serif]`}>
                                   {subText}
                                 </p>
                               )}
@@ -1229,7 +1229,7 @@ export default function Header({ data }) {
                               className={`block ${themeClasses.textSecondary} pl-2 pr-1 py-2`}
                               style={{ fontFamily: "TestSohne, sans-serif" }}
                             >
-                              <span className="text-[16px] leading-[22px] font-[400">{sectionLabel}</span>
+                              <span className="text-[16px] leading-[150%] font-[400">{sectionLabel}</span>
                             </Link>
                           ) : (
                             <>
@@ -1240,7 +1240,7 @@ export default function Header({ data }) {
                                 className={`group w-full flex items-center justify-between ${themeClasses.text} pl-2 pr-2`}
                                 style={{ fontFamily: "TestSohne, sans-serif" }}
                               >
-                                <span className="text-[17px] leading-[22px] font-[400] tracking-[0.01em]">{sectionLabel}</span>
+                                <span className="text-[16px] leading-[150%] font-[400] tracking-[0.01em]">{sectionLabel}</span>
                                 <img
                                   src={getImageSrc('chevron')}
                                   alt=""
@@ -1286,7 +1286,7 @@ export default function Header({ data }) {
                                             ) : (
                                               <span className="w-[22px] h-[22px]" />
                                             )}
-                                            <span className={`text-[16px] leading-[22px] ${themeClasses.textSecondary} font-[300] [font-family:'Test_Söhne',sans-serif]`}>
+                                            <span className={`text-[16px] leading-[150%] ${themeClasses.textSecondary} font-[300] [font-family:'Test_Söhne',sans-serif]`}>
                                               {lf.heading || "—"}
                                             </span>
                                             </Link>

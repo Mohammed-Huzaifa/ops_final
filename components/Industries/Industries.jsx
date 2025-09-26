@@ -142,7 +142,7 @@ export default function Industries({ currentData }) {
                 </h2>
 
                 {cardsSection.description && (
-                  <p className="font-[500] text-[16px] lg:text-[20px] leading-[1.4] break-words">
+                  <p className="font-[500] text-[18px] leading-[1.4] break-words">
                     {cardsSection.description}
                   </p>
                 )}
@@ -173,7 +173,7 @@ export default function Industries({ currentData }) {
               </h3>
 
               {sections[0].fields.description && (
-                <p className="max-md:font-[500] w-[58%] max-md:w-full text-[20px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-[500]">
+                <p className="max-md:font-[500] w-[58%] max-md:w-full text-[18px] leading-[150%] font-[500]">
                   {sections[0].fields.description}
                 </p>
               )}
@@ -196,12 +196,12 @@ export default function Industries({ currentData }) {
                       />
                     )}
 
-                    <div className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[600]">
+                    <div className="text-[24px] leading-[100%] max-md:leading-[28px] font-[400]">
                       {item.fields?.heading || ""}
                     </div>
                     
                     {item.fields?.description && (
-                      <p className="max-md:font-[500] font-[500] text-[20px] max-md:text-[16px] leading-[140%]">
+                      <p className="max-md:font-[500] font-[500] text-[18px] leading-[150%] ">
                         {item.fields.description}
                       </p>
                     )}
@@ -215,7 +215,7 @@ export default function Industries({ currentData }) {
 
       {/* Second Section - Empowering Business */}
       {sections[1]?.fields && (
-        <section className="w-screen lg:h-[808px] max-lg:h-content max-lg:py-16 bg-white">
+        <section className="w-screen lg:h-[808px] max-lg:h-content max-lg:py-16 bg-white ">
           <div className="h-full items-center mx-auto max-w-[1542px] px-8 md:px-8 flex max-md:flex-col justify-between gap-x-[130px] max-md:gap-[36px] max-lg:gap-[48px]">
             {sections[1].fields.media?.fields?.file?.url && (
               <Image
@@ -227,14 +227,14 @@ export default function Industries({ currentData }) {
               />
             )}
 
-            <div className="flex flex-col items-start gap-y-[96px] max-md:gap-y-[20px] max-lg:gap-y-[36px]">
+            <div className="flex flex-col items-start gap-y-[96px] w-1/2  max-md:gap-y-[20px] max-lg:gap-y-[36px]">
               <h3 className="text-[#120F3F] text-[36px] max-lg:text-[28px] leading-[135%] max-lg:leading-[34px] font-[300]">
                 {sections[1].fields.heading || ""}
               </h3>
               
               {sections[1].fields.description && (
                 <div
-                  className="max-md:font-[500] text-[20px] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-[500]"
+                  className="max-md:font-[500] text-[18px]  max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-[500]"
                   dangerouslySetInnerHTML={{
                     __html: sections[1].fields.description,
                   }}
