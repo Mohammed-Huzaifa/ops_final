@@ -55,6 +55,7 @@ export default function CtaSection({ data }) {
 
           {/* Label */}
           <span
+            style={{ fontFamily: "TestSohne, sans-serif" }}
             className="relative z-[1] text-white font-[200] tracking-[1px] text-[15px] leading-[16px] lg:text-[16px]"
             // style={{ fontFamily: "TestSohne, sans-serif" }}
           >
