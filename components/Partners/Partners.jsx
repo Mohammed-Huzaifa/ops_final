@@ -157,13 +157,13 @@ export default function Partners({ currentData }) {
         <div className="h-full mx-auto max-w-[1368px] px-6 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center">
           <h2
             style={{ fontFamily: "TestSohne, sans-serif" }}
-            className="text-[36px] max-md:text-[28px] max-md:text-start leading-[135%] font-[400] max-w-[880px]"
+            className="text-[36px] max-md:text-start leading-[135%] font-[400] max-w-[880px]"
           >
             {serviceFields?.heading || "Services"}
           </h2>
 
           {serviceFields?.description && (
-            <p className="max-lg:font-[300] text-[16px] leading-[22px] md:hidden text-start">
+            <p className="max-lg:font-[300] border text-[16px] leading-[150%] md:hidden text-start">
               {serviceFields.description}
             </p>
           )}
@@ -187,7 +187,9 @@ export default function Partners({ currentData }) {
                   )}
 
                   <div className="items-start text-start w-full flex flex-col gap-y-[35px] max-md:gap-y-[10px]">
-                    <p className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[600]">
+                    <p 
+                    style={{ fontFamily: "TestSohne, sans-serif" }}
+                    className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[400]">
                       {itemFields?.heading || "Service"}
                     </p>
 
