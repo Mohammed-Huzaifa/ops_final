@@ -22,6 +22,7 @@ export default function SolutionCards({ cards = [] }) {
         className={`
           flex flex-wrap xl:flex-nowrap justify-center items-stretch gap-[13px]
           w-full
+          px-4
           max-w-[1255px]
           xl:max-w-[1255px]
           2xl:max-w-[1500px]

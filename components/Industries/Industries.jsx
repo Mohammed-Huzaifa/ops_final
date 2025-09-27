@@ -78,7 +78,9 @@ export default function Industries({ currentData }) {
             {heroFields.heading || ""}
           </h1>
 
-          <p className="text-[18px] leading-[26px] font-[500]">
+          <p 
+          style={{ fontFamily: "TestSöhne, sans-serif" }}
+          className="text-[16px] leading-[150%] font-[300]">
             {heroFields.subheading?.content?.[0]?.content?.[0]?.value || ""}
           </p>
 
@@ -173,7 +175,9 @@ export default function Industries({ currentData }) {
               </h3>
 
               {sections[0].fields.description && (
-                <p className="max-md:font-[500] w-[58%] max-md:w-full text-[18px] leading-[150%] font-[500]">
+                <p 
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                className="font-[300] w-[58%] max-md:w-full text-[18px] leading-[150%]">
                   {sections[0].fields.description}
                 </p>
               )}
@@ -183,7 +187,7 @@ export default function Industries({ currentData }) {
               <div className="w-full flex items-start justify-between space-x-[44px] max-md:flex-col max-md:space-x-0 max-md:gap-y-[36px]">
                 {sections[0].fields.childitem.map((item, index) => (
                   <div
-                    className="flex flex-col items-start gap-y-[48px] max-md:gap-y-[10px] w-1/3 max-md:w-full"
+                    className="flex flex-col items-start gap-y-[32px] max-md:gap-y-[10px] w-1/3 max-md:w-full"
                     key={index}
                   >
                     {item.fields?.media?.fields?.file?.url && (
@@ -196,12 +200,14 @@ export default function Industries({ currentData }) {
                       />
                     )}
 
-                    <div className="text-[24px] leading-[100%] max-md:leading-[28px] font-[400]">
+                    <div className="text-[24px] leading-[135%] font-[400] ">
                       {item.fields?.heading || ""}
                     </div>
                     
                     {item.fields?.description && (
-                      <p className="max-md:font-[500] font-[500] text-[18px] leading-[150%] ">
+                      <p 
+                      style={{ fontFamily: "TestSöhne, sans-serif" }}
+                      className="max-md:font-[500] font-[300] text-[16px] leading-[150%]">
                         {item.fields.description}
                       </p>
                     )}
@@ -234,7 +240,8 @@ export default function Industries({ currentData }) {
               
               {sections[1].fields.description && (
                 <div
-                  className="max-md:font-[500] text-[18px]  max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-[500]"
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                  className="text-[18px]  max-lg:text-[16px] leading-[150%] max-lg:leading-[22px] font-[300]"
                   dangerouslySetInnerHTML={{
                     __html: sections[1].fields.description,
                   }}
@@ -253,7 +260,7 @@ export default function Industries({ currentData }) {
             </h3>
             
             {caseStudies.description && (
-              <p className="font-[300] md:hidden max-md:text-[16px] leading-[140%] mb-4">
+              <p className="font-[300] md:hidden max-md:text-[16px] leading-[150%] mb-4">
                 {caseStudies.description}
               </p>
             )}

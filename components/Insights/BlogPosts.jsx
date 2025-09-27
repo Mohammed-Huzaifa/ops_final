@@ -18,7 +18,7 @@ function titleOf(it) {
 }
 function hrefOf(it) {
   const slug = it?.fields?.slug;
-  return slug ? `/insights/${slug}` : "#";
+  return slug ? `/post/${slug}` : "#";
 }
 function imageUrlOf(it) {
   const url = it?.fields?.image?.fields?.file?.url;
@@ -86,7 +86,7 @@ function TagPill({ children }) {
       }}
     >
       <span
-        className="text-[#141414] text-[14px] leading-[33.75px] font-light"
+        className="text-[#141414] text-[12px] leading-[33.75px] font-light"
         style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
       >
         {children}
@@ -100,7 +100,7 @@ function LearnMore({ href, as = "a" }) {
   return (
     <Component
       href={as === "a" ? href : undefined}
-      className={`group inline-flex items-center gap-2 text-[12px] [font-family:TestSohne,sans-serif] font-[200] text-[#141414] ${
+      className={`group inline-flex items-center gap-2 text-[12px] leading-[150%] min-w-[92px] [font-family:TestSohne,sans-serif] font-[200] text-[#141414] ${
         as === "span" ? "cursor-pointer" : ""
       }`}
     >
@@ -183,7 +183,7 @@ export default function BlogPosts({ posts = [] }) {
             <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8 text-left ">
               <h3
-                className="whitespace-pre-line text-[2.75vw] 2xl:text-[36px] leading-[135%] font-normal text-white md:max-w-[520px]"
+                className="whitespace-pre-line text-[1.8vw] 2xl:text-[28px] leading-[135%] font-[200] text-white md:max-w-[520px]"
                 style={{
                   fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
                 }}
@@ -217,7 +217,7 @@ export default function BlogPosts({ posts = [] }) {
 
           {heroExcerpt && (
             <p
-              className="text-[2vw] xl:text-[18px] leading-[2.7vw] xl:leading-[150%] text-[#141414] mt-0 font-normal line-clamp-4"
+              className="text-[2vw] xl:text-[18px] leading-[2.7vw] xl:leading-[150%] text-[#141414] mt-0 font-[200] line-clamp-4"
               style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
             >
               {heroExcerpt}
@@ -271,7 +271,7 @@ export default function BlogPosts({ posts = [] }) {
                   <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-12 text-center">
                     <h4
-                      className="whitespace-pre-line text-left text-[1.5vw] 2xl:text-[24px] leading-[1.35] font-normal text-white md:max-w-[520px]"
+                      className="whitespace-pre-line text-left text-[1.5vw] 2xl:text-[24px] leading-[1.35] font-[200] text-white md:max-w-[520px]"
                       style={{
                         fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
                       }}

@@ -108,7 +108,7 @@ export default function Accelerator({ data }) {
 
         {/* RIGHT: Card with gradient border wrapper */}
         <div className="min-w-0">
-          <div className="relative rounded-[24px] bg-black/50 overflow-hidden min-h-[560px] md:min-h-[640px] lg:min-h-[720px]" style={{ position: 'relative' }}>
+          <div className="relative rounded-[24px] bg-black/50 overflow-hidden min-h-[560px] md:min-h-[640px] lg:min-h-[640px]" style={{ position: 'relative' }}>
             {/* Gradient border overlay */}
             <div
               className="absolute inset-0 rounded-[24px] pointer-events-none"

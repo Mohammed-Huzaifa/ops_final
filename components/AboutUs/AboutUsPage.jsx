@@ -29,10 +29,7 @@ export default function AboutUsPage({ currentData }) {
         playsInline
         className="w-full h-full object-cover fixed z-[-1]"
       >
-        <source
-          src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4"
-          type="video/mp4"
-        />
+        <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
       <section className="pt-[135px] h-screen max-md:max-h-[680px] w-screen max-md:mb-[76px]">
         <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-start md:pt-[66px] max-md:justify-start max-md:py-[90px] gap-y-[40px] text-center text-white">
@@ -44,7 +41,7 @@ export default function AboutUsPage({ currentData }) {
             className="max-md:w-[28px] max-md:h-[48px]"
           />
 
-          <h1 className="text-[36px] max-md:text-[28px] font-[300] leading-[135%] text-white">
+          <h1 className="text-[60px] max-md:text-[28px] font-[300] leading-[135%] text-white">
             {currentData.heroSection.fields.heading}
             <br />
             {currentData.heroSection.fields.ctaText}
@@ -52,9 +49,10 @@ export default function AboutUsPage({ currentData }) {
             {currentData.heroSection.fields.url}
           </h1>
 
-          <p 
-          style={{ fontFamily: "TestSöhne, sans-serif" }}
-          className="text-[16px] font-[300] leading-[180%] max-md:leading-[22px]">
+          <p
+            style={{ fontFamily: "TestSöhne, sans-serif" }}
+            className="text-[16px] font-[300] leading-[150%] max-md:leading-[22px]"
+          >
             {currentData.heroSection.fields.description}
           </p>
 
@@ -102,13 +100,14 @@ export default function AboutUsPage({ currentData }) {
       <section id="aboutUsHero2" className="w-full">
         <div className="max-md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
           <div className="flex flex-col gap-y-8 max-w-[700px] items-start">
-            <h3 className="text-[42px] font-[300] leading-[110%]">
+            <h3 className="text-[36px] font-[300] leading-[135%]">
               {currentData.heroSection.fields.subheading}
             </h3>
 
-            <p 
-            style={{ fontFamily: "TestSöhne, sans-serif" }}
-            className="text-[20px] font-[300] leading-[140%] text-start">
+            <p
+              style={{ fontFamily: "TestSöhne, sans-serif" }}
+              className="text-[16px] font-[300] leading-[150%] text-start"
+            >
               {currentData.heroSection.fields.subdescription}
             </p>
           </div>
@@ -125,7 +124,7 @@ export default function AboutUsPage({ currentData }) {
         <div className="md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
           <div className="flex flex-col gap-y-6 max-w-[700px] items-start">
             <div className="w-full flex gap-6 justify-between">
-              <h3 className="text-[28px] font-[300] leading-[34px] mt-[110px]">
+              <h3 className="text-[24px] font-[300] leading-[150%] border mt-[110px]">
                 {currentData.heroSection.fields.subheading}
               </h3>
               <Image
@@ -141,14 +140,6 @@ export default function AboutUsPage({ currentData }) {
               {currentData.heroSection.fields.subdescription}
             </p>
           </div>
-
-          {/* <Image
-                        width={250}
-                        height={350}
-                        src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
-                        alt="OpsGuru Logo"
-                        className="w-[250px] h-auto"
-                    /> */}
         </div>
       </section>
       <section className="bg-white w-full">
@@ -164,10 +155,10 @@ export default function AboutUsPage({ currentData }) {
                   className="flex flex-col items-start gap-y-[35px] max-lg:gap-[10px] w-[450px] max-lg:w-full"
                   key={index}
                 >
-                  <div className="text-[#120F3F] max-lg:text-black text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-bold">
+                  <div className="text-[#120F3F] max-lg:text-black text-[24px] max-lg:text-[20px] leading-[150%] font-[400]">
                     {item.fields.heading}
                   </div>
-                  <div className="text-[20px] font-[500] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px]">
+                  <div className="text-[16px] font-[500] max-lg:text-[16px] leading-[150%] max-lg:leading-[22px]">
                     {item.fields.description}
                   </div>
                 </div>
@@ -207,12 +198,13 @@ export default function AboutUsPage({ currentData }) {
                   }`}
                   key={index}
                 >
-                  <div className="text-[24px] max-xl:text-[14px] leading-[30px] max-xl:leading-[28px] h-[36px] max-xl:h-[28px]">
+                  <div className="text-[24px] mb-8 max-xl:text-[14px] leading-[30px] max-xl:leading-[28px] h-[36px] max-xl:h-[28px]">
                     {item.fields.heading}
                   </div>
                   <div
-                  style={{ fontFamily: "TestSöhne, sans-serif" }}
-                  className="text-[16px] max-xl:text-[12px] leading-[26px] max-xl:leading-[22px] max-xl:font-[300]">
+                    style={{ fontFamily: "TestSöhne, sans-serif" }}
+                    className="text-[16px] max-xl:text-[12px] leading-[26px] max-xl:leading-[22px] max-xl:font-[300]"
+                  >
                     {item.fields.description}
                   </div>
                 </div>
@@ -272,9 +264,10 @@ export default function AboutUsPage({ currentData }) {
                 {currentData.ourTeamSection.fields.childItems[0].fields.heading}
               </div>
 
-              <p 
-              style={{ fontFamily: "TestSöhne, sans-serif" }}
-              className="text-[16px] max-md:text-[16px] leading-[150%] max-md:leading-[22px] font-normal max-md:font-[300]">
+              <p
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                className="text-[16px] max-md:text-[16px] leading-[150%] max-md:leading-[22px] font-normal max-md:font-[300]"
+              >
                 {
                   currentData.ourTeamSection.fields.childItems[0].fields
                     .description
@@ -304,9 +297,10 @@ export default function AboutUsPage({ currentData }) {
                 {currentData.ourTeamSection.fields.childItems[1].fields.heading}
               </div>
 
-              <p 
-              style={{ fontFamily: "TestSöhne, sans-serif" }}
-              className="text-[16px] max-md:text-[16px] leading-[150%] max-md:leading-[22px] font-normal max-md:font-[300]">
+              <p
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                className="text-[16px] max-md:text-[16px] leading-[150%] max-md:leading-[22px] font-normal max-md:font-[300]"
+              >
                 {
                   currentData.ourTeamSection.fields.childItems[1].fields
                     .subheading

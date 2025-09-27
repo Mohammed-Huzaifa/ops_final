@@ -32,7 +32,7 @@ export default function SolutionTrusted({
     "$1<wbr/> "
   );
 
-  const CARD_W = 424;
+  const CARD_W = 300;
   const GAP = 22;
   const VISIBLE = 3;
 
@@ -200,8 +200,8 @@ export default function SolutionTrusted({
                     )}
                   </div>
 
-                  <div className="absolute bottom-8 right-8  z-10">
-                    <span className="text-white text-[24px] leading-[30px] font-[200] drop-shadow-lg">
+                  <div className="absolute bottom-4 right-4 z-10">
+                    <span className="text-white text-[16px] leading-[30px] font-[200] drop-shadow-lg">
                       {card.label}
                     </span>
                   </div>

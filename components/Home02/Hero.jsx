@@ -56,8 +56,8 @@ export default function Hero({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.0, ease: "easeOut", delay: 0.2 }}
             className="
-              mt-8 max-w-[530px] text-white
-              text-[16px] font-[200] leading-[130%]
+              mt-8 max-w-[550px] text-white
+              text-[16px] font-[200] leading-[26px]
             "
             style={{ fontFamily: "TestSöhne, sans-serif" }}
           >
