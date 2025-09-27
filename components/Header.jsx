@@ -885,8 +885,8 @@ export default function Header({ data }) {
                                        <img
                                          src={`https:${iconUrl}`}
                                          alt={lf.heading || "Partner"}
-                                         className={`w-[100px] lg:w-[128px] h-[35px] lg:h-[35px] object-contain filter ${
-                                           isLightTheme ? '' : 'grayscale brightness-0 invert opacity-95'
+                                         className={`w-[100px] lg:w-[128px] h-[35px] lg:h-[35px] object-contain ${
+                                           isLightTheme ? '' : 'grayscale brightness-0 invert'
                                          }`}
                                          loading="lazy"
                                        />
@@ -1338,7 +1338,9 @@ export default function Header({ data }) {
                                                   <img
                                                     src={`https:${iconUrl}`}
                                                     alt={lf.heading || "Partner"}
-                                                    className="w-[120px] h-[45px] object-contain opacity-95"
+                                                    className={`w-[120px] h-[45px] object-contain ${
+                                                      isLightTheme ? 'opacity-95' : 'grayscale brightness-0 invert'
+                                                    }`}
                                                     loading="lazy"
                                                   />
                                                 ) : null}
@@ -1405,16 +1407,47 @@ export default function Header({ data }) {
 
               {/* Contact footer */}
               <div className={`flex-shrink-0 ${isLightTheme ? 'bg-white/95' : 'bg-[#0A0A0A]'} px-5 pt-5 pb-7`}>
-                <div className="mx-auto w-full max-w-[340px]">
+                <div className="mx-auto w-full max-w-[340px] flex justify-center">
                   <button
                     onClick={() => {
                       setIsContactModalOpen(true);
                       closeAllMenus();
                     }}
-                    className="block w-full"
+                    className={`
+                      group relative inline-flex h-[46px] w-[220px] items-center justify-center
+                      rounded-[32px] overflow-hidden
+                      transition-[transform,opacity,border-color]
+                      active:scale-95 focus-visible:outline-none focus-visible:ring-2
+                      ${isLightTheme 
+                        ? `border-[0.5px] ${themeClasses.buttonBorder} bg-transparent focus-visible:ring-black/50` 
+                        : 'border-[0.5px] border-white focus-visible:ring-white/60'
+                      }
+                    `}
+                    style={{ fontFamily: "TestSohne, sans-serif" }}
                   >
+                    {/* Base gradient — keep original subtle wash */}
                     <span
-                      className="mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center"
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 rounded-[32px]"
+                      style={{
+                        background: "linear-gradient(137deg, rgba(89,179,228,1) 0%, rgba(18,15,63,1) 100%)",
+                        opacity: 0.10,
+                      }}
+                    />
+                    {/* Hover: compressed smooth gradient — white/blue to 0% by 50% */}
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 rounded-[32px] opacity-0 group-hover:opacity-100 motion-safe:group-hover:animate-cornerFill"
+                      style={{
+                        background: "linear-gradient(to left, rgba(255,255,255,0.95) 0%, rgba(240,240,255,0.9) 2%, rgba(220,235,255,0.85) 4%, rgba(200,225,250,0.8) 6%, rgba(180,215,245,0.75) 8%, rgba(160,205,240,0.7) 10%, rgba(140,195,235,0.65) 12%, rgba(120,185,230,0.6) 15%, rgba(100,175,225,0.55) 18%, rgba(85,165,220,0.5) 22%, rgba(70,155,215,0.45) 26%, rgba(60,145,210,0.4) 30%, rgba(50,135,205,0.35) 34%, rgba(45,125,200,0.3) 38%, rgba(40,115,195,0.25) 42%, rgba(35,105,190,0.2) 46%, rgba(30,95,185,0.15) 50%, rgba(28,85,180,0.1) 54%, rgba(26,75,175,0.06) 58%, rgba(24,65,170,0.03) 62%, rgba(22,55,165,0.01) 66%, rgba(20,45,160,0) 70%)",
+                      }}
+                    />
+
+                    {/* Label */}
+                    <span
+                      className={`relative z-[1] tracking-[1px] text-[15px] leading-[16px] ${
+                        isLightTheme ? themeClasses.buttonText : 'text-white font-[200]'
+                      }`}
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {ctaText || "CONTACT"}

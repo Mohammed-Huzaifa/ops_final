@@ -69,7 +69,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* Accelerator Section */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+      <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">
         <div className="hidden md:block">
           <Accelerator data={fields.acceleratorSection?.fields} />
         </div>
