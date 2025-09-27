@@ -22,7 +22,7 @@ export default function GenAIPage({
                 playsInline
                 className="w-full h-screen object-cover fixed z-[-1]"
             >
-                <source src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mask.mp4" type="video/mp4" />
+                <source src="/assets/videos/mask.mp4" type="video/mp4" />
             </video>
             <div className="h-[135px]"></div>
             <section className="h-content w-screen mb-[220px] max-md:mb-[140px] max-md:py-[90px]">
