@@ -13,10 +13,3 @@ export default async function AgenticAi() {
         <AgenticAIPage currentData={agenticAiRes.items[0].fields} />
     )
 }
-
-// export async function generateStaticParams() {
-//   return [
-//     { locale: 'us' },
-//     { locale: 'ca' },
-//   ]
-// }

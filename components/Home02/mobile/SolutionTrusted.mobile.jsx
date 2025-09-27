@@ -36,11 +36,46 @@ export default function SolutionTrustedMobile({
 
   const viewportWidth = CARD_W + GAP + PEEK;
 
-  const [index, setIndex] = React.useState(0);
-  const maxIndex = Math.max(0, cards.length - VISIBLE);
-  const clamp = (v) => Math.min(Math.max(v, 0), maxIndex);
-  const goPrev = () => setIndex((i) => clamp(i - 1));
-  const goNext = () => setIndex((i) => clamp(i + 1));
+  // Create infinite loop by duplicating cards
+  const originalLength = cards.length;
+  const loopedCards = [...cards, ...cards, ...cards]; // Triple for smooth infinite loop
+  const startIndex = originalLength; // Start in the middle set
+
+  const [index, setIndex] = React.useState(startIndex);
+  const [isTransitioning, setIsTransitioning] = React.useState(false);
+
+  const goPrev = () => {
+    setIndex((i) => {
+      const newIndex = i - 1;
+      // If we're at the start of the first set, jump to the end of the last set
+      if (newIndex < originalLength) {
+        setIsTransitioning(true);
+        setTimeout(() => {
+          setIndex(originalLength * 2 - 1);
+          setIsTransitioning(false);
+        }, 350); // Match animation duration
+        return i; // Keep current position during transition
+      }
+      return newIndex;
+    });
+  };
+
+  const goNext = () => {
+    setIndex((i) => {
+      const newIndex = i + 1;
+      // If we're at the end of the last set, jump to the start of the first set
+      if (newIndex >= originalLength * 2) {
+        setIsTransitioning(true);
+        setTimeout(() => {
+          setIndex(originalLength);
+          setIsTransitioning(false);
+        }, 350); // Match animation duration
+        return i; // Keep current position during transition
+      }
+      return newIndex;
+    });
+  };
+
   const offset = -(index * (CARD_W + GAP));
 
   // drag / swipe / wheel
@@ -80,13 +115,15 @@ export default function SolutionTrustedMobile({
 
   const onWheel = (e) => {
     const now = Date.now();
-    if (now - lastWheelRef.current < 250) return;
-    lastWheelRef.current = now;
+    if (now - lastWheelRef.current < 180) return;
+    const ax = Math.abs(e.deltaX);
+    const ay = Math.abs(e.deltaY);
+    if (ax <= ay) return; // vertical dominates: do nothing
 
-    const magX = Math.abs(e.deltaX);
-    const magY = Math.abs(e.deltaY);
-    const forward = magX >= magY ? e.deltaX > 0 : e.deltaY > 0;
-    if (forward) goNext();
+    lastWheelRef.current = now;
+    e.preventDefault?.();
+
+    if (e.deltaX > 0) goNext();
     else goPrev();
   };
 
@@ -109,7 +146,7 @@ export default function SolutionTrustedMobile({
       <section className="w-full py-10 px-5">
         {/* H1 (28/34) with gradient fill, max width 336px */}
         <h2
-          className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] mb-6 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
+          className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] mb-6 text-[#120F3F]"
           style={{ fontFamily: "TestSohne, sans-serif" }}
           dangerouslySetInnerHTML={{ __html: headingHtml }}
         />
@@ -137,11 +174,20 @@ export default function SolutionTrustedMobile({
               className="flex"
               style={{ gap: GAP }}
               animate={{ x: offset }}
-              transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
-              draggable={false}
-              onDragStart={(e) => e.preventDefault()}
+              transition={{ 
+                type: "tween", 
+                duration: isTransitioning ? 0 : 0.35, 
+                ease: "easeOut" 
+              }}
+              drag="x"
+              dragElastic={0.06}
+              dragMomentum={false}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -40) goNext();
+                else if (info.offset.x > 40) goPrev();
+              }}
             >
-              {cards.map((card, i) => (
+              {loopedCards.map((card, i) => (
                 <li
                   key={`${card.label}-${i}`}
                   className="relative shrink-0 rounded-[24px] overflow-hidden bg-black/5"
@@ -193,8 +239,7 @@ export default function SolutionTrustedMobile({
               type="button"
               onClick={goPrev}
               aria-label="Previous"
-              disabled={index === 0}
-              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
+              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" className="rotate-90">
                 <g clipPath="url(#clipL)">
@@ -215,8 +260,7 @@ export default function SolutionTrustedMobile({
               type="button"
               onClick={goNext}
               aria-label="Next"
-              disabled={index === maxIndex}
-              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
+              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" className="-rotate-90">
                 <g clipPath="url(#clipR)">
@@ -241,7 +285,7 @@ export default function SolutionTrustedMobile({
         {/* H1 (28/34) with gradient, max 336px */}
         {trustedHeading ? (
           <h2
-            className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] mb-6 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
+            className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] mb-12 text-[#120F3F]"
             style={{ fontFamily: "TestSohne, sans-serif" }}
           >
             {trustedHeading}
@@ -250,7 +294,7 @@ export default function SolutionTrustedMobile({
 
         {logos.length > 0 && (
           // Extra gap from heading to carousel
-          <div className="relative mt-10 overflow-x-hidden">
+          <div className="relative mt-12 overflow-x-hidden">
             {/* gradient edges */}
             <div
               className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 z-10"

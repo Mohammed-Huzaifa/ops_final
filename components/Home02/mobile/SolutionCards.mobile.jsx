@@ -86,7 +86,7 @@ export default function SolutionCardsMobile({ cards = [] }) {
                 {card.subtitle}
               </p>
             ) : card?.subtitle?.nodeType ? (
-              <div className="text-[14px] leading-[20px] text-white/80 font-soehne relative z-10">
+              <div className="text-[16px] leading-[22px] font-[300] text-white/80 [font-family:'Test_Söhne',sans-serif] relative z-10">
                 {documentToReactComponents(card.subtitle)}
               </div>
             ) : null}

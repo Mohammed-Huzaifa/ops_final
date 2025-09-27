@@ -87,14 +87,14 @@ export default function ServiceTiersSection({ currentData }) {
 
   return (
     <section className="py-[38px] bg-white w-screen h-full">
-      <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
+      <div className="h-full mx-auto max-w-[1367px] px-4 md:px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
         <div className="flex flex-col items-center w-full">
-          <h2 className="text-[36px] leading-[135%] mb-[50px] font-[300]">
+          <h2 className="text-[20px] md:text-[36px] leading-[135%] mb-[50px] font-[300]">
             {currentData?.fields?.heading}
           </h2>
 
           {/* Selector rail */}
-          <div className="relative w-full px-[18px]">
+          <div className="relative w-full md:px-[18px]">
             <div
               ref={railRef}
               className="relative mb-[78px] w-full h-[62px] rounded-[50px] overflow-visible flex items-center"
@@ -129,7 +129,7 @@ export default function ServiceTiersSection({ currentData }) {
                       ref={(el) => (btnRefs.current[i] = el)}
                       type="button"
                       onClick={() => setSelectedTier(title)}
-                      className="flex-1 h-[62px] text-center text-[20px] leading-[30px] font-[400]"
+                      className="flex-1 h-[62px] text-center text-[16px] md:text-[20px] leading-[30px] font-[400]"
                       aria-selected={isActive}
                     >
                       <span
@@ -160,7 +160,7 @@ export default function ServiceTiersSection({ currentData }) {
                 >
                   <motion.p
                     variants={itemVariants}
-                    className="text-[18px] leading-[26px] lg:max-w-[460px] font-[500] [font-family:'Test_Söhne',sans-serif]"
+                    className="text-[18px] leading-[26px] lg:max-w-[460px] font-[300] md:font-[500] [font-family:'Test_Söhne',sans-serif]"
                   >
                     {activeItem?.fields?.description ?? ""}
                   </motion.p>

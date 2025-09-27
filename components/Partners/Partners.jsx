@@ -49,10 +49,7 @@ export default function Partners({ currentData }) {
         playsInline
         className="w-full h-screen object-cover fixed z-[-1]"
       >
-        <source
-          src="/assets/videos/mask.mp4"
-          type="video/mp4"
-        />
+        <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
       <div className="h-[135px] bg-white"></div>
       <section className="relative h-content w-screen">
@@ -68,7 +65,7 @@ export default function Partners({ currentData }) {
             type="video/mp4"
           />
         </video>
-        <div className="relative h-full px-8 max-w-[1120px] mx-auto pt-[66px] pb-[156px] max-md:py-[90px] flex flex-col items-center justify-center md:justify-start md:pt-[66px] gap-y-[35px] max-md:gap-y-[38px] text-center text-black">
+        <div className="relative h-full px-8 max-w-[1120px] mx-auto max-md:min-h-screen pb-[156px] flex flex-col items-center justify-center md:justify-start md:pt-[66px] gap-y-[35px] max-md:gap-y-[38px] text-center text-black">
           {heroFields?.icon?.fields?.file?.url && (
             <Image
               width={228}
@@ -79,30 +76,30 @@ export default function Partners({ currentData }) {
             />
           )}
 
-          <h1 
-          style={{ fontFamily: "TestSohne, sans-serif" }}
-          className="text-[60px] leading-[135%] font-[200] max-md:max-w-[337px]">
+          <h1
+            style={{ fontFamily: "TestSohne, sans-serif" }}
+            className="text-[28px] md:text-[60px] leading-[135%] font-[200] max-md:max-w-[337px]"
+          >
             {heroFields?.heading || "Partner"}
-            <br className="md:hidden" />
-            <span className="max-md:hidden"> </span>
-            <br className="md:hidden" />
+            <span className="max-md:hidden"> </span>            
             <span className="max-md:hidden"> </span>
             {heroFields?.ctaText || ""}
-            <br />
+            
             {heroFields?.url || ""}
           </h1>
 
           {heroFields?.subheading?.content?.[0]?.content?.[0]?.value && (
-            <p 
-            style={{ fontFamily: "TestSöhne, sans-serif" }}
-            className="text-[16px] font-[300] leading-[26px] max-w-[534px] max-md:mt-[-16px]">
+            <p
+              style={{ fontFamily: "TestSöhne, sans-serif" }}
+              className="text-[16px] font-[300] leading-[26px] max-w-[534px] max-md:mt-[-16px]"
+            >
               {heroFields.subheading.content[0].content[0].value}
             </p>
           )}
 
           {heroFields?.ctaLabel && (
             <button
-            style={{ fontFamily: "TestSohne, sans-serif" }}
+              style={{ fontFamily: "TestSohne, sans-serif" }}
               className="group flex items-center gap-x-[10px] text-[16px] font-[200] leading-[120%]"
               onClick={() => {
                 const el = document.getElementById("partnersStickyCards");
@@ -159,7 +156,7 @@ export default function Partners({ currentData }) {
         <div className="h-full mx-auto max-w-[1368px] px-6 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center">
           <h2
             style={{ fontFamily: "TestSohne, sans-serif" }}
-            className="text-[36px] max-md:text-start leading-[135%] font-[200] max-w-[880px]"
+            className="text-[28px] md:text-[36px] max-md:text-start leading-[135%] font-[200] max-w-[880px]"
           >
             {serviceFields?.heading || "Services"}
           </h2>
@@ -189,15 +186,17 @@ export default function Partners({ currentData }) {
                   )}
 
                   <div className="items-start text-start w-full flex flex-col gap-y-[35px] max-md:gap-y-[10px]">
-                    <p 
-                    style={{ fontFamily: "TestSohne, sans-serif" }}
-                    className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[400]">
+                    <p
+                      style={{ fontFamily: "TestSohne, sans-serif" }}
+                      className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[400]"
+                    >
                       {itemFields?.heading || "Service"}
                     </p>
 
-                    <p 
-                    style={{ fontFamily: "TestSöhne, sans-serif" }}
-                    className="max-lg:font-[300] text-[16px] max-md:text-[16px] leading-[150%]">
+                    <p
+                      style={{ fontFamily: "TestSöhne, sans-serif" }}
+                      className="max-lg:font-[300] text-[16px] max-md:text-[16px] leading-[150%]"
+                    >
                       {itemFields?.description || ""}
                     </p>
                   </div>
@@ -213,9 +212,10 @@ export default function Partners({ currentData }) {
             <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
               <div className="space-y-5 lg:space-y-8 max-w-[620px]">
                 {/* Heading → font-light */}
-                <h2 
-                style={{ fontFamily: "TestSohne, sans-serif" }}
-                className="font-[200] leading-[135%] text-[28px] lg:text-[42px] break-words">
+                <h2
+                  style={{ fontFamily: "TestSohne, sans-serif" }}
+                  className="font-[200] leading-[135%] text-[28px] lg:text-[42px] break-words"
+                >
                   {horizontalFields?.heading || "Our Services"}
                   <br />
                   {horizontalFields?.subheading || ""}
@@ -238,7 +238,7 @@ export default function Partners({ currentData }) {
           </div>
         </section>
       )}
-      <div className="relative z-10 w-full">
+      <div className="relative z-10 w-full min-h-[400px] flex items-center justify-center">
         <div className="hidden md:block">
           <CtaSection data={ctaFields} />
         </div>

@@ -31,8 +31,8 @@ export default function AboutUsPage({ currentData }) {
       >
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
-      <section className="pt-[135px] h-screen max-md:max-h-[680px] w-screen max-md:mb-[76px]">
-        <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-start md:pt-[66px] max-md:justify-start max-md:py-[90px] gap-y-[40px] text-center text-white">
+      <section className="pt-[100px] h-screen max-md:max-h-[680px] w-screen max-md:mb-[76px]">
+        <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-start md:pt-[66px] max-md:justify-start gap-y-[40px] text-center text-white">
           <Image
             width={64}
             height={64}
@@ -124,7 +124,7 @@ export default function AboutUsPage({ currentData }) {
         <div className="md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
           <div className="flex flex-col gap-y-6 max-w-[700px] items-start">
             <div className="w-full flex gap-6 justify-between">
-              <h3 className="text-[24px] font-[300] leading-[150%] border mt-[110px]">
+              <h3 className="text-[24px] font-[300] leading-[150%] mt-[110px]">
                 {currentData.heroSection.fields.subheading}
               </h3>
               <Image
@@ -136,7 +136,7 @@ export default function AboutUsPage({ currentData }) {
               />
             </div>
 
-            <p className="text-[16px] font-[500] leading-[140%] text-start">
+            <p className="text-[16px] font-[300] leading-[150%] [font-family:'Test_Söhne',sans-serif] text-start">
               {currentData.heroSection.fields.subdescription}
             </p>
           </div>
