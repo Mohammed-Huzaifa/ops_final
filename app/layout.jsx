@@ -9,6 +9,7 @@ import Header from "../components/Header";
 import "../styles/globals.css";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { Providers } from "./providers";
+import { headers } from "next/headers";
 
 export async function generateMetadata() {
   const title = "OpsGuru";
@@ -76,6 +77,10 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }) {
+  // Get country from middleware headers
+  const headersList = await headers();
+  const country = headersList.get('x-country') || 'us';
+
   const client = getContentfulClient();
   const [footerData, headerData, legalData, contactData] = await Promise.all([
     client.getEntries({ content_type: "footer", include: 3 }),
@@ -93,7 +98,7 @@ export default async function RootLayout({ children }) {
       <body>
         <SmoothScroll>
           <ContentfulProvider>
-            <Providers>
+            <Providers country={country}>
               <Header data={headerEntry} contactData={contactData} />
               {children}
               <Footer data={footerData.items[0].fields} />
