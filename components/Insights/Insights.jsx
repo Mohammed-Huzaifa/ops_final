@@ -422,7 +422,7 @@ export default function Insights({ page }) {
 
               {subheading && (
                 <div
-                  className="max-w-[534px] text-[18px] leading-[26px] font-medium"
+                  className="max-w-[534px] text-[18px] leading-[26px] font-[300]"
                   style={{ fontFamily: "Test Sohne, sans-serif" }}
                 >
                   {documentToReactComponents(subheading)}
@@ -504,7 +504,7 @@ export default function Insights({ page }) {
               <AnimatePresence mode="wait">
                 <motion.div 
                   key={selectedCategory || 'all-categories'}
-                  className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[16px] min-h-[40px]"
+                  className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[8px] min-h-[40px]"
                   initial="hidden"
                   animate="visible"
                   exit="hidden"
@@ -538,7 +538,7 @@ export default function Insights({ page }) {
                             onChange={() => {}} // Disabled - handled by label click
                           className="peer sr-only"
                         />
-                        <span className="inline-flex items-center h-[40px] group/tag peer peer-checked:font-semibold">
+                        <span className="inline-flex items-center h-[40px] group/tag peer font-[200] peer-checked:font-[400]">
                           <span
                             className="relative text-[18px] leading-[26px]"
                             style={{

@@ -22,7 +22,7 @@ export default function GenAIPage({
                 playsInline
                 className="w-full h-screen object-cover fixed z-[-1]"
             >
-                <source src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4" type="video/mp4" />
+                <source src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mask.mp4" type="video/mp4" />
             </video>
             <div className="h-[135px]"></div>
             <section className="h-content w-screen mb-[220px] max-md:mb-[140px] max-md:py-[90px]">
@@ -130,12 +130,12 @@ export default function GenAIPage({
                                 />
 
                                 {/* Heading → font-light */}
-                                <p className="text-[32px] leading-[46px] max-lg:text-[28px] font-light mb-[30px] max-lg:mb-2">
+                                <p className="text-[24px] leading-[135%] font-light mb-[30px] max-lg:mb-2">
                                     {item.fields.heading}
                                 </p>
 
                                 {/* Subheading → font-medium */}
-                                <p className="font-medium text-[16px] leading-[34px] max-lg:leading-[22px]">
+                                <p className="font-medium text-[16px] leading-[150%">
                                     {item.fields.description}
                                 </p>
                             </div>
@@ -157,7 +157,7 @@ export default function GenAIPage({
                                 {currentData.deploymentAcceleratorsSection.fields.subheading}
                             </h2>
                             {/* Subheading → font-medium */}
-                            <p className="font-medium text-[16px]  leading-[1.4] break-words">
+                            <p className="font-medium text-[18px]  leading-[150%] break-words">
                                 {currentData.deploymentAcceleratorsSection.fields.description}
                             </p>
                         </div>
@@ -177,13 +177,13 @@ export default function GenAIPage({
                 <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 pt-[100px] max-md:pt-0 flex flex-col items-center max-md:items-start justify-start">
                     {/* Heading → font-light */}
                     <h3
-                        className="text-[#120F3F] max-md:w-[254px] text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] mb-12 max-md:mb-5 font-light"
+                        className="text-[#120F3F] max-md:w-[254px] text-[36px] leading-[135%] mb-12 max-md:mb-5 font-light"
                     >
                         {currentData.awsServicesSection.fields.heading}
                     </h3>
 
                     {/* Subheading → font-medium */}
-                    <p className="font-medium text-[20px] max-md:text-[16px] leading-[140%] mb-[124px] max-md:mb-[45px]">
+                    <p className="font-medium text-[18px] leading-[150%] mb-[124px] max-md:mb-[45px]">
                         {currentData.awsServicesSection.fields.description}
                     </p>
 

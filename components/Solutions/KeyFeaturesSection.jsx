@@ -48,7 +48,7 @@ export default function KeyFeaturesSection({ currentData }) {
                 >
                     {/* LEFT */}
                     <div className="w-[40%] max-lg:w-full flex h-full flex-col max-w-[625px] justify-center">
-                        <div className="text-[24px] max-lg:text-[18px] leading-[30px] max-lg:leading-[28px] max-lg:mb-[12px] font-[600]">
+                        <div className="text-[18px] leading-[150%] max-lg:leading-[28px] max-lg:mb-[12px] mb-8 font-[400]">
                             {currentData?.fields?.heading || ''}
                         </div>
                         <p
