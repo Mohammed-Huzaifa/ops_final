@@ -1,0 +1,27 @@
+{
+  "name": "OpsGuru - Powering the Future of AI through Cloud Innovation",
+  "short_name": "OpsGuru",
+  "description": "Powering the Future of AI through Cloud Innovation",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#59B3E4",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/images/home-section-1-image.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/images/home-section-1-image.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "technology", "ai", "cloud"],
+  "lang": "en",
+  "dir": "ltr"
+}

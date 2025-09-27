@@ -16,10 +16,3 @@ export default async function GenAI() {
         <GenAIPage currentData={genAIRes.items[0].fields} />
     )
 }
-
-// export async function generateStaticParams() {
-//   return [
-//     { locale: 'us' },
-//     { locale: 'ca' },
-//   ]
-// }
