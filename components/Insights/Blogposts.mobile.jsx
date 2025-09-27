@@ -10,7 +10,7 @@ function titleOf(it) {
 }
 function hrefOf(it) {
   const slug = it?.fields?.slug;
-  return slug ? `/insights/${slug}` : "#";
+  return slug ? `/posts/${slug}` : "#";
 }
 function imageUrlOf(it) {
   const url = it?.fields?.image?.fields?.file?.url;
@@ -163,7 +163,9 @@ export default function BlogPostsMobile({ posts = [] }) {
         {/* Hero content below image on mobile */}
         <div className="flex flex-col gap-4">
           {(heroDate || heroTime) && (
-            <div className="flex items-center justify-between text-[12px] text-[#7a7a7a]">
+            <div 
+            style={{ fontFamily: "TestSohne, sans-serif" }}
+            className="flex items-center justify-between text-[200] text-[12px] text-[#7a7a7a]">
               <span>{heroDate}</span>
               <span className="text-[#217598]">{heroTime}</span>
             </div>

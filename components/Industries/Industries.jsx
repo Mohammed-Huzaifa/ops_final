@@ -200,14 +200,14 @@ export default function Industries({ currentData }) {
                       />
                     )}
 
-                    <div className="text-[24px] leading-[135%] font-[400] ">
+                    <div className="text-[18px] md:text-[24px] leading-[135%] font-[400]">
                       {item.fields?.heading || ""}
                     </div>
                     
                     {item.fields?.description && (
                       <p 
                       style={{ fontFamily: "TestSöhne, sans-serif" }}
-                      className="max-md:font-[500] font-[300] text-[16px] leading-[150%]">
+                      className="font-[300] text-[16px] leading-[150%]">
                         {item.fields.description}
                       </p>
                     )}
@@ -233,7 +233,7 @@ export default function Industries({ currentData }) {
               />
             )}
 
-            <div className="flex flex-col items-start gap-y-[96px] w-1/2  max-md:gap-y-[20px] max-lg:gap-y-[36px]">
+            <div className="flex flex-col items-start gap-y-[96px] w-full md:w-1/2  max-md:gap-y-[20px] max-lg:gap-y-[36px]">
               <h3 className="text-[#120F3F] text-[36px] max-lg:text-[28px] leading-[135%] max-lg:leading-[34px] font-[300]">
                 {sections[1].fields.heading || ""}
               </h3>

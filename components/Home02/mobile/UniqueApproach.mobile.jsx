@@ -250,7 +250,7 @@ function HeaderRow({ item = {} }) {
         />
       )}
       <h3
-        className="text-[20px] leading-[28px] font-normal max-w-[266px]"
+        className="text-[20px] leading-[28px] font-[200] max-w-[266px]"
         style={{ fontFamily: "TestSohne, sans-serif" }}
       >
         {typeof item.title === "string" ? item.title : item.title}

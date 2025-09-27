@@ -1,36 +1,72 @@
-// components/UniqueApproachMobile.jsx
+// components/StickyCardsMobile.jsx
 "use client";
 
 import { useMemo, useRef, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 
-export default function StickyCardsMobile({ data, className = "" }) {
-  console.log("DATA", data);
+/** Coerce whatever comes in into a real array */
+const toArray = (v) => {
+  if (!v) return [];
+  if (Array.isArray(v)) return v;
+  if (v.items && Array.isArray(v.items)) return v.items; // Contentful collection shape
+  if (typeof v.length === "number" && typeof v !== "string") {
+    try {
+      return Array.from(v);
+    } catch {}
+  }
+  if (v instanceof Map || v instanceof Set) return Array.from(v.values());
+  return [];
+};
 
-  if (!data) return null;
+/** Normalize a Contentful entry (item or item.fields) to { title, subtitle, iconUrl } */
+function normalizeCard(raw) {
+  const f = raw?.fields ?? raw ?? {};
 
-  const { heading, subheading, description } = data;
+  // Title from your schema
+  const title = f.heading ?? f.title ?? f.name ?? null;
 
-  // ---- Get list from cards OR childItems ----
-  const rawList = data?.cards ?? data?.childItems ?? data?.items ?? [];
+  // Subtitle supports multiple common keys & rich-text
+  const subtitle = f.subtitle ?? f.description ?? f.body ?? f.copy ?? null;
 
-  const toArray = (v) => (Array.isArray(v) ? v : v?.items ?? []);
-  const get = (it, key) => (it?.fields ? it.fields[key] : it?.[key]);
+  // Icon from common asset locations
+  const asset =
+    f.icon?.fields?.file ??
+    f.image?.fields?.file ??
+    f.logo?.fields?.file ??
+    null;
+  const iconUrl = asset?.url ? `https:${asset.url}` : null;
 
-  const pickHeading = (raw) => get(raw, "heading") ?? "";
-  const pickDesc = (raw) => get(raw, "description") ?? "";
+  return { title, subtitle, iconUrl };
+}
 
-  const items = useMemo(
-    () =>
-      toArray(rawList)
-        .map((c) => ({
-          heading: pickHeading(c),
-          description: pickDesc(c),
-        }))
-        // keep cards that have heading OR description
-        .filter((x) => !!x.heading || !!x.description),
-    [rawList]
-  );
+/** Render string / rich-text / ReactNode for subtitle */
+function RenderSubtitle({ sub }) {
+  if (!sub) return null;
+  if (typeof sub === "object" && sub?.nodeType === "document") {
+    return <>{documentToReactComponents(sub)}</>;
+  }
+  if (typeof sub === "string") return <p>{sub}</p>;
+  return sub; // assume ReactNode
+}
+
+export default function StickyCardsMobile({ 
+  heading, 
+  description = "", 
+  cards, 
+  data,
+  className = "" 
+}) {
+  const pathname = usePathname();
+  
+  // Handle both new props format and legacy data format
+  const actualCards = cards || data?.childitem || data?.cards || data?.items || [];
+  const actualHeading = heading || data?.heading;
+  const actualDescription = description || data?.description;
+  
+  // Ensure a real array, then normalize entries
+  const rawList = useMemo(() => toArray(actualCards), [actualCards]);
+  const items = useMemo(() => rawList.map(normalizeCard), [rawList]);
 
   // -------- Scroll index --------
   const sectionRef = useRef(null);
@@ -125,29 +161,21 @@ export default function StickyCardsMobile({ data, className = "" }) {
         {/* Sticky wrapper */}
         <div className="sticky z-10" style={{ top: mounted ? wrapperTop - 10 : 0 }}>
           {/* Header */}
-          <div ref={headerRef} className={`${window.location.pathname.includes('agentic') ? 'pb-[35px]' : 'pb-[82px]'}`}>
-            {heading && (
+          <div ref={headerRef} className={`${pathname.includes('agentic') ? 'pb-[35px]' : 'pb-[82px]'}`}>
+            {actualHeading && (
               <h2
                 className="text-[28px] leading-[34px] font-light pb-2"
                 style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
               >
-                {typeof heading === "string" ? heading : documentToReactComponents(heading)}
+                {actualHeading}
               </h2>
             )}
-            {subheading && (
-              <div
-                className="mt-3 text-[22px] leading-[32px] font-normal max-w-full"
-                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
-              >
-                {typeof subheading === "string" ? subheading : documentToReactComponents(subheading)}
-              </div>
-            )}
-            {description && (
+            {actualDescription && (
               <div
                 className="mt-3 text-[16px] leading-[22px] font-normal max-w-full"
-                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
+                style={{ fontFamily: "TestSöhne, sans-serif", fontWeight: 300 }}
               >
-                {typeof description === "string" ? description : documentToReactComponents(description)}
+                {actualDescription}
               </div>
             )}
           </div>
@@ -156,8 +184,7 @@ export default function StickyCardsMobile({ data, className = "" }) {
           <div ref={cardBoxRef} style={{ marginTop: GAP }}>
             <CardMobile
               key={fadeKey}
-              heading={current.heading}
-              description={current.description}
+              it={current}
               fixedH={fixedCardH}
             />
           </div>
@@ -176,7 +203,7 @@ export default function StickyCardsMobile({ data, className = "" }) {
             className="rounded-[14px] border-[0.5px] border-transparent"
           >
             <div className="p-[22px]">
-              <CardText heading={it.heading} description={it.description} />
+              <CardText it={it} />
             </div>
           </div>
         ))}
@@ -186,7 +213,9 @@ export default function StickyCardsMobile({ data, className = "" }) {
 }
 
 /* ------------------------- Mobile Card ------------------------- */
-function CardMobile({ heading, fixedH, description }) {
+function CardMobile({ it, fixedH }) {
+  const { iconUrl, title, subtitle } = it || {};
+
   return (
     <div
       className="group relative rounded-[14px] border-[0.5px] border-white/20 bg-black/50 shadow-[2.85px_2.85px_4.56px_rgba(0,0,0,0.05)_inset] card-hover"
@@ -216,38 +245,37 @@ function CardMobile({ heading, fixedH, description }) {
       />
       
       <div className="p-[24px] h-full relative z-10">
-        <CardText heading={heading} description={description} />
+        <CardText it={it} />
       </div>
     </div>
   );
 }
 
-function CardText({ heading, description }) {
-  // support any combination: only heading, only description, or both
-  const hasHeading = !!heading;
-  const hasDesc = !!description;
-  if (!hasHeading && !hasDesc) return null;
-
-  const isHeadingString = typeof heading === "string";
-  const isDescString = typeof description === "string";
+function CardText({ it }) {
+  const { iconUrl, title, subtitle } = it || {};
+  
+  // support any combination: only title, only subtitle, or both
+  const hasTitle = !!title;
+  const hasSubtitle = !!subtitle;
+  if (!hasTitle && !hasSubtitle) return null;
 
   return (
     <>
-      {hasHeading && (
+      {hasTitle && (
         <div
           className="text-[18px] leading-[28px] relative z-10"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
-          {isHeadingString ? heading : documentToReactComponents(heading)}
+          {title}
         </div>
       )}
 
-      {hasDesc && (
+      {hasSubtitle && (
         <div
           className="mt-[12px] font-[300] text-[16px] leading-[22px] relative z-10"
           style={{ fontFamily: "TestSöhne, sans-serif", fontWeight: 300 }}
         >
-          {isDescString ? description : documentToReactComponents(description)}
+          <RenderSubtitle sub={subtitle} />
         </div>
       )}
     </>

@@ -5,7 +5,7 @@ export default function PrivacyPolicy(currentData) {
         <div className="mt-[135px] overflow-hidden">
             <section className="h-content w-screen px-8 mb-[87px]">
                 <div
-                    className="mx-auto px-[124px] max-xl:px-6 flex flex-col justify-start pt-[64px] max-xl:pt-[28px] pb-[36px] max-xl:pb-[30px] relative w-full rounded-[32px] xl:h-[390px] max-xl:h-[190px] max-w-[1900px]"
+                    className="mx-auto px-[124px] max-xl:px-6 flex flex-col justify-center items-center pt-[64px] max-xl:pt-[28px] pb-[36px] max-xl:pb-[30px] relative w-full rounded-[32px] xl:h-[390px] max-xl:h-[190px] max-w-[1900px]"
                     style={{
                         backgroundImage: 'url("/assets/images/postBackground.png")',
                         backgroundPosition: 'center',
@@ -13,7 +13,9 @@ export default function PrivacyPolicy(currentData) {
                     }}
                 >
 
-                    <h1 className="max-w-[900px] text-start text-[60px] max-xl:text-[18px] leading-[135%] !font-[300] text-white">
+                    <h1 
+                    style={{ fontFamily: "TestSohne, sans-serif" }}
+                    className="max-w-[900px] text-start text-[60px] max-xl:text-[24px] leading-[135%] font-[200] text-white">
                         {currentData.currentData.postTitle}
                     </h1>
                 </div>

@@ -26,7 +26,7 @@ export default function AWSMobile({ awsData }) {
       {/* copy blocks */}
       <div className="mx-auto max-w-[340px] flex flex-col items-start gap-[20px]">
         <h2
-          className="text-[32px] leading-[42px] font-light  w-full"
+          className="text-[28px] leading-[34px] font-light  w-full"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           {renderField(heading)}

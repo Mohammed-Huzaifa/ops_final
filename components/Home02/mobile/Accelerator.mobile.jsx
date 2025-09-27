@@ -82,37 +82,8 @@ export default function AcceleratorMobile({ data }) {
   const rich = (val) =>
     typeof val === "string" ? val : val?.nodeType ? documentToReactComponents(val) : null;
 
-  // equal heights across all cards
-  const [cardH, setCardH] = useState(360);
-  const refs = useRef([]);
-
-  useEffect(() => {
-    if (!items.length) return;
-
-    const measure = () => {
-      let max = 0;
-      refs.current.forEach((el) => {
-        if (!el) return;
-        const h = Math.ceil(el.scrollHeight);
-        if (h > max) max = h;
-      });
-      setCardH(Math.max(max, 360));
-    };
-
-    measure();
-    const obs = refs.current.map((el) => {
-      if (!el) return null;
-      const ro = new ResizeObserver(measure);
-      ro.observe(el);
-      return ro;
-    });
-
-    window.addEventListener("resize", measure);
-    return () => {
-      obs.forEach((ro) => ro && ro.disconnect());
-      window.removeEventListener("resize", measure);
-    };
-  }, [items]);
+  // Fixed height for all cards
+  const cardH = 650;
 
   const toList = (v) =>
     Array.isArray(v)
@@ -211,7 +182,7 @@ export default function AcceleratorMobile({ data }) {
                     />
                     
                     <span
-                      className="relative z-10 text-center text-[20px] leading-[28px] font-normal"
+                      className="relative z-10 text-center text-[18px] leading-[28px] font-normal"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {item.menuLabel}
@@ -220,7 +191,6 @@ export default function AcceleratorMobile({ data }) {
 
                   {/* Card */}
                   <article
-                    ref={(el) => (refs.current[i] = el)}
                     className={`rounded-[24px] bg-black/50 shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset] backdrop-blur-[2px] px-[24px] py-[32px] flex flex-col items-start gap-[20px] relative ${isActive ? 'w-[329px]' : 'w-[274px]'}`}
                     style={{ height: `${cardH}px`, position: 'relative' }}
                   >
@@ -238,7 +208,7 @@ export default function AcceleratorMobile({ data }) {
                       }}
                     />
                     <h4
-                      className="text-[20px] leading-[28px] font-normal relative z-10 cursor-pointer hover:text-white/80 transition-colors"
+                      className="text-[24px] leading-[28px] font-normal relative z-10 cursor-pointer hover:text-white/80 transition-colors"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                       onClick={() => goTo(i)}
                     >
@@ -254,7 +224,7 @@ export default function AcceleratorMobile({ data }) {
 
                     {item.bulletLabel && (
                       <h5
-                        className="text-[14px] leading-[22px] font-[400] text-white/90 relative z-10"
+                        className="text-[16px] leading-[22px] font-[200] text-white/90 relative z-10"
                         // style={{ fontFamily: "TestSöhne, sans-serif" }}
                       >
                         {item.bulletLabel}
