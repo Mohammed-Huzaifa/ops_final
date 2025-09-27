@@ -1280,7 +1280,9 @@ export default function Header({ data }) {
                                               <img
                                                 src={`https:${iconUrl}`}
                                                 alt=""
-                                                className="w-[22px] h-[22px] object-contain"
+                                                className={`w-[22px] h-[22px] object-contain ${
+                                                  sectionIsPartners ? '' : 'grayscale brightness-0 invert'
+                                                }`}
                                                 loading="lazy"
                                               />
                                             ) : (
@@ -1336,9 +1338,7 @@ export default function Header({ data }) {
                                                   <img
                                                     src={`https:${iconUrl}`}
                                                     alt={lf.heading || "Partner"}
-                                                    className={`w-[120px] h-[45px] object-contain filter ${
-                                                      isLightTheme ? '' : 'grayscale brightness-0 invert opacity-95'
-                                                    }`}
+                                                    className="w-[120px] h-[45px] object-contain opacity-95"
                                                     loading="lazy"
                                                   />
                                                 ) : null}

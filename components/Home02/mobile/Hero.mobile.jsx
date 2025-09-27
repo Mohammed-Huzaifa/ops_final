@@ -6,6 +6,7 @@ import { documentToReactComponents } from '@contentful/rich-text-react-renderer'
 
 export default function HeroMobile({
   headingLine1,
+  heading,
   subheading,
   ctaLabel = 'Discover how',
   ctaHref,                // kept for parity; CTA scrolls by default
@@ -30,14 +31,14 @@ export default function HeroMobile({
       {/* Content wrapper */}
       <div className={`relative z-10 ${textColor} pt-36 pb-24 flex flex-col`}>
         {/* Heading */}
-        {headingLine1 && (
+        {heading && (
           <motion.h1
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="font-light tracking-[0.2px] text-[34px] leading-[48px] sm:text-[42px] sm:leading-[50px] mb-8"
+            className="font-light tracking-[0.2px] text-[42px] leading-[50px] mb-8"
             // allow <wbr/> or <br/> that may come from CMS for manual breaks
-            dangerouslySetInnerHTML={{ __html: headingLine1 }}
+            dangerouslySetInnerHTML={{ __html: heading }}
             style={{ fontFamily: 'TestSohne, sans-serif' }}
           />
         )}

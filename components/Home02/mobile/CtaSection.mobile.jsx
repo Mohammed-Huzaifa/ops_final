@@ -21,7 +21,7 @@ export default function CtaSectionMobile({ data }) {
         <h2
           className="w-full text-[28px] leading-[34px] font-light text-center"
           style={{
-            fontFamily: "Test Söhne Breit, sans-serif",
+            fontFamily: "TestSohne, sans-serif",
           }}
         >
           {heading || heading2}
@@ -62,7 +62,7 @@ export default function CtaSectionMobile({ data }) {
             <span
                 
                 className="relative z-[1] tracking-[1px] text-[16px] leading-[150%] font-[400] text-white"
-                // style={{ fontFamily: "Test Söhne, sans-serif !important" }}
+                style={{ fontFamily: "TestSohne, sans-serif" }}
             >
                 {label}
             </span>

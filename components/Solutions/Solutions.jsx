@@ -94,7 +94,7 @@ export default function Solutions({ currentData }) {
       </video>
       <div className="h-[135px]"></div>
 
-      <section className="h-content w-screen max-md:py-[90px]">
+      <section className="h-content w-screen max-md:pb-[90px]">
         <div className="md:pt-[98px] md:pb-[250px] mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px] text-start text-white">
           <div className="max-w-[870px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px]">
             {heroSection?.media?.fields?.file?.url && (
@@ -108,7 +108,7 @@ export default function Solutions({ currentData }) {
             )}
 
             {heroSection?.heading && (
-              <h1 className="text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[300]  text-balance">
+              <h1 className="text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[200] text-balance">
                 {heroSection.heading}
               </h1>
             )}

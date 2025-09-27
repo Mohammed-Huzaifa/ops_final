@@ -1,9 +1,9 @@
 "use client";
 
 import { CountryProvider } from "../contexts/CountryContext";
-import { Suspense, useState, useEffect } from "react";
+import { Suspense } from "react";
 
-export function Providers({ children }) {
+export function Providers({ children, country = 'us' }) {
   return (
     <Suspense
       fallback={
@@ -11,7 +11,7 @@ export function Providers({ children }) {
         </div>
       }
     >
-      <CountryProvider>
+      <CountryProvider initialCountry={country}>
           {children}
       </CountryProvider>
     </Suspense>

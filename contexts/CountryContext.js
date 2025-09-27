@@ -6,52 +6,26 @@ import { useSearchParams } from 'next/navigation'
 
 const CountryContext = createContext()
 
-export function CountryProvider({ children }) {
+export function CountryProvider({ children, initialCountry = 'us' }) {
   const searchParams = useSearchParams()
-  const [country, setCountry] = useState('ca')
-  const [isInitialized, setIsInitialized] = useState(false)
+  const [country, setCountry] = useState(initialCountry.toLowerCase())
+  const [isInitialized, setIsInitialized] = useState(true) // Always initialized now
 
   useEffect(() => {
-    const getInitialCountry = async () => {
-      try {
-        // Check URL parameter first
-        const urlCountry = searchParams.get('country')?.toUpperCase()
-        
-        if (urlCountry && ['us', 'ca'].includes(urlCountry)) {
-          setCountry(urlCountry)
-          setIsInitialized(true)
-          return
-        }
-
-        // Fallback to geo detection from API
-        const response = await fetch('/api/country')
-        const data = await response.json()
-        setCountry(['us', 'ca'].includes(data.country) ? data.country : 'us')
-        setIsInitialized(true)
-
-        console.log('country', data.country)
-      } catch (error) {
-        console.error('Error fetching country:', error)
-        setCountry('us')
-        setIsInitialized(true)
-      }
+    // Check URL parameter for country override
+    const urlCountry = searchParams.get('country')?.toLowerCase()
+    
+    if (urlCountry && ['us', 'ca'].includes(urlCountry)) {
+      setCountry(urlCountry)
     }
-
-    if (!isInitialized) {
-      getInitialCountry()
-    }
-  }, [searchParams, isInitialized])
+  }, [searchParams])
 
   // Simple state update without URL manipulation
   const updateCountry = (newCountry) => {
-    setCountry(newCountry)
+    setCountry(newCountry.toLowerCase())
   }
 
-  // Don't render children until we have determined the initial country
-  if (!isInitialized) {
-    return null // Or a loading spinner if preferred
-  }
-
+  // Always render children immediately - no blocking
   return (
     <CountryContext.Provider value={{ country, setCountry: updateCountry }}>
       {children}
