@@ -10,14 +10,16 @@ import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 
 export default function Partners({ currentData }) {
   console.log("currentData", currentData);
-  
+
   // Safety checks to prevent undefined errors
   if (!currentData) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-white mb-4">Loading...</h1>
-          <p className="text-white/70">Please wait while we load the partner information.</p>
+          <p className="text-white/70">
+            Please wait while we load the partner information.
+          </p>
         </div>
       </div>
     );
@@ -28,7 +30,7 @@ export default function Partners({ currentData }) {
     verticalCardsSection = {},
     serviceSection = {},
     horizontalCardsSection = {},
-    ctaSection = {}
+    ctaSection = {},
   } = currentData;
 
   const heroFields = heroSection?.fields || {};
@@ -37,6 +39,7 @@ export default function Partners({ currentData }) {
   const horizontalFields = horizontalCardsSection?.fields || {};
   const ctaFields = ctaSection?.fields || {};
 
+  console.log("horizontalFields", horizontalFields);
   return (
     <div>
       <video
@@ -47,7 +50,7 @@ export default function Partners({ currentData }) {
         className="w-full h-screen object-cover fixed z-[-1]"
       >
         <source
-          src="/assets/videos/OpsGuru-BigBrain_full-loop_v1.mp4"
+          src="/assets/videos/mask.mp4"
           type="video/mp4"
         />
       </video>
@@ -76,13 +79,12 @@ export default function Partners({ currentData }) {
             />
           )}
 
-          <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[300] max-md:max-w-[337px]">
+          <h1 
+          style={{ fontFamily: "TestSohne, sans-serif" }}
+          className="text-[60px] leading-[135%] font-[200] max-md:max-w-[337px]">
             {heroFields?.heading || "Partner"}
             <br className="md:hidden" />
             <span className="max-md:hidden"> </span>
-
-            {/* <br /> */}
-            {/* {heroFields?.subheading} */}
             <br className="md:hidden" />
             <span className="max-md:hidden"> </span>
             {heroFields?.ctaText || ""}
@@ -91,14 +93,17 @@ export default function Partners({ currentData }) {
           </h1>
 
           {heroFields?.subheading?.content?.[0]?.content?.[0]?.value && (
-            <p className="text-[18px] leading-[26px] max-w-[534px] max-md:mt-[-16px]">
+            <p 
+            style={{ fontFamily: "TestSöhne, sans-serif" }}
+            className="text-[16px] font-[300] leading-[26px] max-w-[534px] max-md:mt-[-16px]">
               {heroFields.subheading.content[0].content[0].value}
             </p>
           )}
 
           {heroFields?.ctaLabel && (
             <button
-              className="group flex items-center gap-x-[10px] text-[16px] font-[300] leading-[120%]"
+            style={{ fontFamily: "TestSohne, sans-serif" }}
+              className="group flex items-center gap-x-[10px] text-[16px] font-[200] leading-[120%]"
               onClick={() => {
                 const el = document.getElementById("partnersStickyCards");
                 if (!el) return;
@@ -147,20 +152,20 @@ export default function Partners({ currentData }) {
           heading={verticalFields?.heading}
           cards={verticalFields?.childitem || []}
         />
-        <StickyCardsMobile
-          className="lg:hidden"
-          data={verticalFields}
-        />
+        <StickyCardsMobile className="lg:hidden" data={verticalFields} />
       </section>
 
       <section className="w-full lg:h-[800px] max-lg:py-16 max-md:h-content bg-white">
         <div className="h-full mx-auto max-w-[1368px] px-6 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center">
-          <h2 className="text-[40px] max-md:text-[28px] max-md:text-start leading-[110%] font-[300] max-w-[880px]">
+          <h2
+            style={{ fontFamily: "TestSohne, sans-serif" }}
+            className="text-[36px] max-md:text-start leading-[135%] font-[200] max-w-[880px]"
+          >
             {serviceFields?.heading || "Services"}
           </h2>
 
           {serviceFields?.description && (
-            <p className="max-lg:font-[300] text-[16px] leading-[22px] md:hidden text-start">
+            <p className="max-lg:font-[300] border text-[16px] leading-[150%] md:hidden text-start">
               {serviceFields.description}
             </p>
           )}
@@ -184,11 +189,15 @@ export default function Partners({ currentData }) {
                   )}
 
                   <div className="items-start text-start w-full flex flex-col gap-y-[35px] max-md:gap-y-[10px]">
-                    <p className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[600]">
+                    <p 
+                    style={{ fontFamily: "TestSohne, sans-serif" }}
+                    className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[400]">
                       {itemFields?.heading || "Service"}
                     </p>
 
-                    <p className="max-lg:font-[300] text-[20px] max-md:text-[16px] leading-[140%]">
+                    <p 
+                    style={{ fontFamily: "TestSöhne, sans-serif" }}
+                    className="max-lg:font-[300] text-[16px] max-md:text-[16px] leading-[150%]">
                       {itemFields?.description || ""}
                     </p>
                   </div>
@@ -198,36 +207,37 @@ export default function Partners({ currentData }) {
           </div>
         </div>
       </section>
+      {horizontalFields?.heading && (
+        <section className="w-full bg-white overflow-x-clip max-lg:overflow-hidden max-lg:py-10 lg:h-[750px]">
+          <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex">
+            <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
+              <div className="space-y-5 lg:space-y-8 max-w-[620px]">
+                {/* Heading → font-light */}
+                <h2 
+                style={{ fontFamily: "TestSohne, sans-serif" }}
+                className="font-[200] leading-[135%] text-[28px] lg:text-[42px] break-words">
+                  {horizontalFields?.heading || "Our Services"}
+                  <br />
+                  {horizontalFields?.subheading || ""}
+                </h2>
+                <p className="max-lg:font-[300] text-[16px] lg:text-[20px] leading-[1.4] break-words">
+                  {horizontalFields?.description || ""}
+                </p>
+              </div>
 
-      <section className="w-full bg-white overflow-x-clip max-lg:overflow-hidden max-lg:py-10 lg:h-[750px]">
-        <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex">
-          <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
-            <div className="space-y-5 lg:space-y-8 max-w-[620px]">
-              {/* Heading → font-light */}
-              <h2 className="font-light leading-[1.1] text-[28px] lg:text-[42px] break-words">
-                {horizontalFields?.heading || "Our Services"}
-                <br />
-                {horizontalFields?.subheading || ""}
-              </h2>
-              <p className="max-lg:font-[300] text-[16px] lg:text-[20px] leading-[1.4] break-words">
-                {horizontalFields?.description || ""}
-              </p>
-            </div>
+              <div className="max-lg:hidden lg:mr-[calc(50%-50vw)] min-w-0">
+                <HorizontalCardRail cards={horizontalFields?.childitem || []} />
+              </div>
 
-            <div className="max-lg:hidden lg:mr-[calc(50%-50vw)] min-w-0">
-              <HorizontalCardRail
-                cards={horizontalFields?.childitem || []}
-              />
-            </div>
-
-            <div className="lg:hidden min-w-0">
-              <HorizontalCardRailMobile
-                cards={horizontalFields?.childitem || []}
-              />
+              <div className="lg:hidden min-w-0">
+                <HorizontalCardRailMobile
+                  cards={horizontalFields?.childitem || []}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
       <div className="relative z-10 w-full">
         <div className="hidden md:block">
           <CtaSection data={ctaFields} />

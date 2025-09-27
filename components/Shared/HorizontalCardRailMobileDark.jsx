@@ -53,7 +53,7 @@ export default function HorizontalCardRailMobileDark({ cards }) {
             <div className="text-[18px] leading-[28px] relative z-10">
               {item.fields.heading}
             </div>
-            <div className="font-[300] text-[16px] leading-[22px] relative z-10">
+            <div className="font-[300] text-[16px] leading-[22px] relative z-10 [font-family:'Test_Söhne',sans-serif]">
               {item.fields.description}
             </div>
             

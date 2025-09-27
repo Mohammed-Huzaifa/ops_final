@@ -61,17 +61,21 @@ export default function AISolutionsSection({ currentData, locale }) {
   }, [itemsByLocale]);
 
   // ------- Controlled dropdown -------
-  function ControlledDropdown({ options, valueUrl, onChange, defaultLabel = "All", width = 378 }) {
+  function ControlledDropdown({
+    options,
+    valueUrl,
+    onChange,
+    defaultLabel = "All",
+    width = 378,
+  }) {
     const ddRef = useRef(null);
     const [open, setOpen] = useState(false);
 
     const normalized = useMemo(() => {
-      const list = (options ?? [])
-        .filter(Boolean)
-        .map((o, i) => ({
-          url: o?.url ?? `opt-${i}`,
-          heading: o?.heading ?? o?.label ?? "Unnamed",
-        }));
+      const list = (options ?? []).filter(Boolean).map((o, i) => ({
+        url: o?.url ?? `opt-${i}`,
+        heading: o?.heading ?? o?.label ?? "Unnamed",
+      }));
       return list.length ? list : [{ url: "all", heading: defaultLabel }];
     }, [options, defaultLabel]);
 
@@ -90,14 +94,21 @@ export default function AISolutionsSection({ currentData, locale }) {
     }, []);
 
     return (
-      <div style={{ maxWidth: mobile ? '100%' : width }} className="w-full relative" ref={ddRef}>
+      <div
+        style={{ maxWidth: mobile ? "100%" : width }}
+        className="w-full relative"
+        ref={ddRef}
+      >
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           className={`font-[200] h-[64px] max-md:h-[42px] text-left px-[15px] max-md:px-[10px] text-[24px] max-md:text-[16px] leading-[30px] max-md:leading-[20px] bg-white
                      border-b-2 border-[#ABABAB] focus:outline-none focus:border-black
                      flex items-center justify-between w-full`}
-          style={{ maxWidth: mobile ? '100%' : width, fontFamily: "TestSohne, sans-serif" }}
+          style={{
+            maxWidth: mobile ? "100%" : width,
+            fontFamily: "TestSohne, sans-serif",
+          }}
           aria-haspopup="listbox"
           aria-expanded={open}
         >
@@ -105,7 +116,9 @@ export default function AISolutionsSection({ currentData, locale }) {
           <Image
             width={21}
             height={12}
-            className={`max-md:w-[14px] max-md:h-[8px] object-contain transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+            className={`max-md:w-[14px] max-md:h-[8px] object-contain transition-transform duration-150 ${
+              open ? "rotate-180" : ""
+            }`}
             src="/assets/images/dropdown.png"
             alt="Arrow Down"
           />
@@ -126,7 +139,10 @@ export default function AISolutionsSection({ currentData, locale }) {
                 key={opt.url}
                 role="option"
                 aria-selected={current?.url === opt.url}
-                onClick={() => { setOpen(false); onChange?.(opt); }}
+                onClick={() => {
+                  setOpen(false);
+                  onChange?.(opt);
+                }}
                 className="px-4 py-3 text-[18px] hover:bg-gray-100 cursor-pointer"
               >
                 {opt.heading}
@@ -167,7 +183,9 @@ export default function AISolutionsSection({ currentData, locale }) {
   }, [industries, industryUrl]);
 
   // Reset "show all" when filters/locale change
-  useEffect(() => { setShowAll(false); }, [industryUrl, countryFilter]);
+  useEffect(() => {
+    setShowAll(false);
+  }, [industryUrl, countryFilter]);
 
   // ------- Filtering (start from itemsByLocale, then industry) -------
   const filtered = useMemo(() => {
@@ -204,10 +222,15 @@ export default function AISolutionsSection({ currentData, locale }) {
         }}
       >
         <div>
-          <h3 
-          style={{ fontFamily: "TestSohne, sans-serif" }}
-          className="text-[24px] max-md:text-[15px] leading-[30px] max-md:leading-[28px] mb-[22px] max-md:mb-[12px] font-light">{f.heading}</h3>
-          <p className="font-[300] text-[#141414] text-[18px] max-md:text-[14px] leading-[26px] max-md:leading-[22px]">{f.description}</p>
+          <h3
+            style={{ fontFamily: "TestSohne, sans-serif" }}
+            className="text-[24px] max-md:text-[15px] leading-[30px] max-md:leading-[28px] mb-[22px] max-md:mb-[12px] font-light"
+          >
+            {f.heading}
+          </h3>
+          <p className="font-[300] text-[#141414] text-[18px] max-md:text-[14px] leading-[26px] max-md:leading-[22px]">
+            {f.description}
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2 mb-2">
@@ -219,7 +242,7 @@ export default function AISolutionsSection({ currentData, locale }) {
                 borderRadius: "26px",
                 border: "1.273px solid #F2F2F2",
                 whiteSpace: "nowrap",
-                background: 'rgba(0, 0, 0, 0.00)',
+                background: "rgba(0, 0, 0, 0.00)",
                 boxShadow:
                   "0 5.091px 10.183px 0 rgba(0,0,0,0.03), 6.364px 6.364px 10.183px 0 rgba(0,0,0,0.05) inset",
               }}
@@ -233,15 +256,26 @@ export default function AISolutionsSection({ currentData, locale }) {
   }
 
   return (
-    <section ref={sectionRef} className="w-full h-content py-[140px] max-md:py-[70px] bg-white">
+    <section
+      ref={sectionRef}
+      className="w-full h-content py-[140px] max-md:py-[70px] bg-white"
+    >
       <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center items-center max-md:items-start text-center max-md:text-start">
         {!!heading && (
-          <h2 className="mb-[30px] max-md:mb-[20px] font-light text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] max-md:text-start max-md:w-[304px] md:text-[#120F3F]">
+          <h2 
+          
+          className="mb-[30px] max-md:mb-[20px] font-light text-[36px] max-md:text-[28px] leading-[135%] max-md:w-[304px] md:text-[#120F3F]"
+          style={{ fontFamily: "TestSohne, sans-serif" }}
+          >
             {heading}
           </h2>
         )}
         {!!subheading && (
-          <p className="font-medium mb-[42px] max-md:mb-[22px] text-[20px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]">{subheading}</p>
+          <p className="font-[500] mb-[42px] max-md:mb-[22px] text-[18px] max-md:text-[16px] leading-[34px] max-md:leading-[22px]"
+          style={{ fontFamily: "TestSöhne, sans-serif" }}
+          >
+            {subheading}
+          </p>
         )}
 
         {/* Controls */}
@@ -265,7 +299,10 @@ export default function AISolutionsSection({ currentData, locale }) {
         {/* First row */}
         <div className="grid w-full gap-[42px] max-md:gap-[14px] sm:grid-cols-2 xl:grid-cols-3">
           {firstCards.map((item) => (
-            <StudyCaseCard key={item?.sys?.id ?? item?.fields?.heading} item={item} />
+            <StudyCaseCard
+              key={item?.sys?.id ?? item?.fields?.heading}
+              item={item}
+            />
           ))}
         </div>
 
@@ -297,7 +334,9 @@ export default function AISolutionsSection({ currentData, locale }) {
             {showAll ? "Hide All" : "Show All"}
             <div
               className="w-[130%] h-[2px] mt-[4px]"
-              style={{ background: "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)" }}
+              style={{
+                background: "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)",
+              }}
             />
           </button>
         )}

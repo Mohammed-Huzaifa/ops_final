@@ -48,18 +48,12 @@ export default function KeyFeaturesSection({ currentData }) {
                 >
                     {/* LEFT */}
                     <div className="w-[40%] max-lg:w-full flex h-full flex-col max-w-[625px] justify-center">
-                        <div className="text-[24px] max-lg:text-[20px] leading-[30px] max-lg:leading-[28px] font-[600] max-lg:mb-[12px] font-[600]">
+                        <div className="text-[18px] leading-[150%] max-lg:leading-[28px] max-lg:mb-[12px] mb-8 font-[400]">
                             {currentData?.fields?.heading || ''}
                         </div>
                         <p
-                            className="text-[40px] max-lg:text-[24px] leading-[56px] max-lg:leading-[30px]  font-[300]"
-                            style={{
-                                background: 'linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)',
-                                backgroundClip: 'text',
-                                WebkitBackgroundClip: 'text',
-                                WebkitTextFillColor: 'transparent',
-                                backdropFilter: 'blur(10px)'
-                            }}
+                            className="text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] text-[#120F3F] font-[300]"
+                            
                         >
                             {currentData?.fields?.description || ''}
                         </p>
@@ -89,11 +83,11 @@ export default function KeyFeaturesSection({ currentData }) {
                                             }}
                                             transition={{ duration: 0.3 }}
                                         />
-                                        <p className="font-[300] max-lg:font-[400] text-[32px] max-lg:text-[18px] leading-[36px] max-lg:leading-[28px]">{item.fields.heading}</p>
+                                        <p className="font-[300] max-lg:font-[400] text-[24px] max-lg:text-[18px] leading-[135%] max-lg:leading-[28px]">{item.fields.heading}</p>
                                         <AnimatePresence>
                                             {isActive && (
                                                 <motion.p
-                                                    className="mt-5 max-lg:font-[500] text-[18px] max-lg:text-[16px] leading-[26px] max-lg:leading-[22px] font-[500]"
+                                                    className="mt-5 max-lg:font-[500] text-[16px] max-lg:text-[16px] leading-[26px] max-lg:leading-[22px] font-[500]"
                                                     initial={{ opacity: 0, y: 10 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: 10 }}

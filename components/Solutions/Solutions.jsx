@@ -108,13 +108,15 @@ export default function Solutions({ currentData }) {
             )}
 
             {heroSection?.heading && (
-              <h1 className="text-[60px] max-md:text-[28px] leading-[68px] max-md:leading-[34px] font-[300]  text-balance">
+              <h1 className="text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[300]  text-balance">
                 {heroSection.heading}
               </h1>
             )}
 
             {heroSection?.description && (
-              <div className="max-w-[457px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-16 max-md:mb-[0] font-[500]">
+              <div 
+              style={{ fontFamily: "TestSöhne, sans-serif" }}
+              className="max-w-[457px] text-[18px] max-md:text-[16px] leading-[26px] max-md:leading-[22px] mb-16 max-md:mb-[0] font-[300]">
                 {formatTextWithBullets(heroSection.description)}
               </div>
             )}
@@ -130,12 +132,12 @@ export default function Solutions({ currentData }) {
             {/* LEFT (38% of container) */}
             <div className="space-y-[20px] lg:space-y-8 text-white">
               {whyChooseSection?.heading && (
-                <h2 className="text-[28px] lg:text-[40px] leading-[1.4] font-[300] break-words">
+                <h2 className="text-[28px] lg:text-[36px] leading-[135%] font-[300] break-words">
                   {whyChooseSection.heading}
                 </h2>
               )}
               {(whyChooseSection?.description || whyChooseSection?.subdescription) && (
-                <div className="max-xl:font-[500] text-[16px] lg:text-[20px] leading-[1.7] break-words font-[300] [font-family:'Test_Söhne',sans-serif]">
+                <div className="font-[300] text-[16px] lg:text-[18px] leading-[150%] break-words [font-family:'Test_Söhne',sans-serif]">
                   {whyChooseSection?.description && formatTextWithBullets(whyChooseSection.description)}
                   {whyChooseSection?.subdescription && formatTextWithBullets(whyChooseSection.subdescription)}
                 </div>
@@ -204,13 +206,13 @@ export default function Solutions({ currentData }) {
               )}
 
               {whyOpsguruSection?.heading && (
-                <h2 className="text-[60px] max-lg:text-[42px] leading-[110%] font-[300]">
+                <h2 className="text-[60px] max-lg:text-[42px] leading-[135%] font-[300]">
                   {whyOpsguruSection.heading}
                 </h2>
               )}
               
               {(whyOpsguruSection?.description || whyOpsguruSection?.subdescription) && (
-                <div className="text-[16px] md:text-[18px] leading-tight md:leading-[125%]  max-w-[390px] font-[300] [font-family:'Test_Söhne',sans-serif]">
+                <div className="text-[16px] md:text-[16px] leading-tight md:leading-[125%]  max-w-[390px] font-[300] [font-family:'Test_Söhne',sans-serif]">
                   {whyOpsguruSection?.description && formatTextWithBullets(whyOpsguruSection.description)}
                   {whyOpsguruSection?.description && whyOpsguruSection?.subdescription && (
                     <>

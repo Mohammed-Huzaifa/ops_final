@@ -74,11 +74,13 @@ export default function Industries({ currentData }) {
           />
         </video>
         <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-center md:justify-start md:pt-[46px] md:pb-[130px] gap-y-[35px] text-center text-black">
-          <h1 className="text-[60px] max-md:text-[28px] font-[300] max-md:font-[400] leading-[68px] max-md:leading-[34px] max-md:w-[323px] text-black">
+          <h1 className="text-[60px] max-md:text-[28px] font-[300] max-md:font-[400] leading-[135%] max-md:leading-[34px] max-md:w-[323px] text-black">
             {heroFields.heading || ""}
           </h1>
 
-          <p className="text-[18px] leading-[26px] font-[500]">
+          <p 
+          style={{ fontFamily: "TestSöhne, sans-serif" }}
+          className="text-[16px] leading-[150%] font-[300]">
             {heroFields.subheading?.content?.[0]?.content?.[0]?.value || ""}
           </p>
 
@@ -131,7 +133,7 @@ export default function Industries({ currentData }) {
           <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex">
             <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
               <div className="space-y-6 lg:space-y-8 max-w-[620px]">
-                <h2 className="lg:text-[#120F3F] text-[28px] lg:text-[40px] leading-[1.2] font-[300] break-words">
+                <h2 className="lg:text-[#120F3F] text-[28px] lg:text-[36px] leading-[135%] font-[300] break-words">
                   {cardsSection.heading || ""}
                   {cardsSection.subheading && (
                     <>
@@ -142,7 +144,7 @@ export default function Industries({ currentData }) {
                 </h2>
 
                 {cardsSection.description && (
-                  <p className="font-[500] text-[16px] lg:text-[20px] leading-[1.4] break-words">
+                  <p className="font-[500] text-[18px] leading-[1.4] break-words">
                     {cardsSection.description}
                   </p>
                 )}
@@ -168,12 +170,14 @@ export default function Industries({ currentData }) {
         <section className="w-screen md:h-[790px] max-md:h-content max-md:py-16 bg-white overflow-x-clip">
           <div className="h-full items-center mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center gap-y-[54px] max-md:gap-y-[36px]">
             <div className="w-full flex max-md:flex-col gap-[90px] max-md:gap-[20px] items-start justify-between">
-              <h3 className="text-[#120F3F] text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300] w-[42%] max-md:w-full">
+              <h3 className="text-[#120F3F] text-[36px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[300] w-[42%] max-md:w-full">
                 {sections[0].fields.heading || ""}
               </h3>
 
               {sections[0].fields.description && (
-                <p className="max-md:font-[500] w-[58%] max-md:w-full text-[20px] max-md:text-[16px] leading-[36px] max-md:leading-[22px] font-[500]">
+                <p 
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                className="font-[300] w-[58%] max-md:w-full text-[18px] leading-[150%]">
                   {sections[0].fields.description}
                 </p>
               )}
@@ -183,7 +187,7 @@ export default function Industries({ currentData }) {
               <div className="w-full flex items-start justify-between space-x-[44px] max-md:flex-col max-md:space-x-0 max-md:gap-y-[36px]">
                 {sections[0].fields.childitem.map((item, index) => (
                   <div
-                    className="flex flex-col items-start gap-y-[48px] max-md:gap-y-[10px] w-1/3 max-md:w-full"
+                    className="flex flex-col items-start gap-y-[32px] max-md:gap-y-[10px] w-1/3 max-md:w-full"
                     key={index}
                   >
                     {item.fields?.media?.fields?.file?.url && (
@@ -196,12 +200,14 @@ export default function Industries({ currentData }) {
                       />
                     )}
 
-                    <div className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[600]">
+                    <div className="text-[24px] leading-[135%] font-[400] ">
                       {item.fields?.heading || ""}
                     </div>
                     
                     {item.fields?.description && (
-                      <p className="max-md:font-[500] font-[500] text-[20px] max-md:text-[16px] leading-[140%]">
+                      <p 
+                      style={{ fontFamily: "TestSöhne, sans-serif" }}
+                      className="max-md:font-[500] font-[300] text-[16px] leading-[150%]">
                         {item.fields.description}
                       </p>
                     )}
@@ -215,7 +221,7 @@ export default function Industries({ currentData }) {
 
       {/* Second Section - Empowering Business */}
       {sections[1]?.fields && (
-        <section className="w-screen lg:h-[808px] max-lg:h-content max-lg:py-16 bg-white">
+        <section className="w-screen lg:h-[808px] max-lg:h-content max-lg:py-16 bg-white ">
           <div className="h-full items-center mx-auto max-w-[1542px] px-8 md:px-8 flex max-md:flex-col justify-between gap-x-[130px] max-md:gap-[36px] max-lg:gap-[48px]">
             {sections[1].fields.media?.fields?.file?.url && (
               <Image
@@ -227,14 +233,15 @@ export default function Industries({ currentData }) {
               />
             )}
 
-            <div className="flex flex-col items-start gap-y-[96px] max-md:gap-y-[20px] max-lg:gap-y-[36px]">
-              <h3 className="text-[#120F3F] text-[40px] max-lg:text-[28px] leading-[56px] max-lg:leading-[34px] font-[300]">
+            <div className="flex flex-col items-start gap-y-[96px] w-1/2  max-md:gap-y-[20px] max-lg:gap-y-[36px]">
+              <h3 className="text-[#120F3F] text-[36px] max-lg:text-[28px] leading-[135%] max-lg:leading-[34px] font-[300]">
                 {sections[1].fields.heading || ""}
               </h3>
               
               {sections[1].fields.description && (
                 <div
-                  className="max-md:font-[500] text-[20px] max-lg:text-[16px] leading-[36px] max-lg:leading-[22px] font-[500]"
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                  className="text-[18px]  max-lg:text-[16px] leading-[150%] max-lg:leading-[22px] font-[300]"
                   dangerouslySetInnerHTML={{
                     __html: sections[1].fields.description,
                   }}
@@ -248,12 +255,12 @@ export default function Industries({ currentData }) {
       {caseStudies && caseStudies.childItems && caseStudies.childItems.length > 0 && (
         <section className="w-screen md:h-[808px] max-md:h-content max-lg:py-16 bg-white">
           <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col gap-y-[38px] max-md:gap-[20px]">
-            <h3 className="text-[40px] max-md:text-[28px] leading-[56px] max-md:leading-[34px] font-[300]">
+            <h3 className="text-[36px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[300]">
               {caseStudies.heading || "Case Studies"}
             </h3>
             
             {caseStudies.description && (
-              <p className="font-[300] md:hidden max-md:text-[16px] leading-[140%] mb-4">
+              <p className="font-[300] md:hidden max-md:text-[16px] leading-[150%] mb-4">
                 {caseStudies.description}
               </p>
             )}

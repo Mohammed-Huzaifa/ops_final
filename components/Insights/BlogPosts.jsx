@@ -18,7 +18,7 @@ function titleOf(it) {
 }
 function hrefOf(it) {
   const slug = it?.fields?.slug;
-  return slug ? `/insights/${slug}` : "#";
+  return slug ? `/post/${slug}` : "#";
 }
 function imageUrlOf(it) {
   const url = it?.fields?.image?.fields?.file?.url;
@@ -52,7 +52,7 @@ function tagsOf(it) {
   if (Array.isArray(tagsList) && tagsList.length) {
     return tagsList.filter(Boolean);
   }
-  
+
   // Fallback to metadata.tags
   const metaTags = Array.isArray(it?.metadata?.tags)
     ? it.metadata.tags.map((t) => t?.sys?.id).filter(Boolean)
@@ -79,12 +79,15 @@ function TagPill({ children }) {
         rounded-[22.5px]
         border border-[#F2F2F2]          /* 1.125px ~ 1px in Tailwind */
         bg-transparent
-        shadow-[0_4.5px_9px_rgba(0,0,0,0.03)]
       "
+      style={{
+        boxShadow:
+          "0 5.091px 10.183px 0 rgba(0,0,0,0.03), 6.364px 6.364px 10.183px 0 rgba(0,0,0,0.05) inset",
+      }}
     >
       <span
-        className="text-[#141414] text-[13.5px] leading-[33.75px] font-light"
-        style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
+        className="text-[#141414] text-[12px] leading-[33.75px] font-light"
+        style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
       >
         {children}
       </span>
@@ -97,12 +100,18 @@ function LearnMore({ href, as = "a" }) {
   return (
     <Component
       href={as === "a" ? href : undefined}
-      className={`group inline-flex items-center gap-2 text-[13px] font-medium text-[#141414] ${as === "span" ? "cursor-pointer" : ""}`}
+      className={`group inline-flex items-center gap-2 text-[12px] leading-[150%] min-w-[92px] [font-family:TestSohne,sans-serif] font-[200] text-[#141414] ${
+        as === "span" ? "cursor-pointer" : ""
+      }`}
     >
       Learn more
-      <span className="block translate-x-0 transition-transform duration-200 group-hover:translate-x-0.5">
-        →
-      </span>
+      <Image
+        src="/assets/images/arrow-right-blue.png"
+        alt="Arrow right"
+        width={12}
+        height={12}
+        className="block translate-x-0 transition-transform duration-200 group-hover:translate-x-0.5"
+      />
     </Component>
   );
 }
@@ -172,10 +181,12 @@ export default function BlogPosts({ posts = [] }) {
               <div className="aspect-[16/9] w-full rounded-[24px] bg-[#f2f2f2]" />
             )}
             <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8 text-center">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8 text-left ">
               <h3
-                className="whitespace-pre-line text-[40px] leading-[1.4] font-normal text-white md:max-w-[520px]"
-                style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                className="whitespace-pre-line text-[1.8vw] 2xl:text-[28px] leading-[135%] font-[200] text-white md:max-w-[520px]"
+                style={{
+                  fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
+                }}
               >
                 {heroTitle}
               </h3>
@@ -184,26 +195,29 @@ export default function BlogPosts({ posts = [] }) {
         </a>
 
         {/* Right side content column */}
-        <div className="flex flex-col gap-6 py-20">
+        <div className="flex flex-col gap-4 py-8">
           {/* was: date left, plain time right */}
-{(heroDate || heroTime) && (
-  <div className="flex items-center justify-between text-[14px] text-[#7a7a7a]">
-    <span>{heroDate}</span>
+          {(heroDate || heroTime) && (
+            <div 
+            style={{
+              fontFamily: "TestSohne, sans-serif",
+            }}
+            className="flex items-center justify-between text-[14px] font-[200] text-[#7a7a7a]">
+              <span>{heroDate}</span>
 
-    {/* time with clock icon (blue), consistent with bottom cards */}
-    {heroTime ? (
-      <span className="flex items-center gap-2 text-[var(--NewPrimaryBlue,#217598)]">
-        <ClockIcon size={14} />
-        <span>{readTimeOf(first)}</span>
-      </span>
-    ) : null}
-  </div>
-)}
-
+              {/* time with clock icon (blue), consistent with bottom cards */}
+              {heroTime ? (
+                <span className="flex items-center gap-2 text-[var(--NewPrimaryBlue,#217598)]">
+                  <ClockIcon size={14} />
+                  <span>{readTimeOf(first)}</span>
+                </span>
+              ) : null}
+            </div>
+          )}
 
           {heroExcerpt && (
             <p
-              className="text-[28px] leading-[40px] text-[#141414] mt-4 font-normal line-clamp-4"
+              className="text-[2vw] xl:text-[18px] leading-[2.7vw] xl:leading-[150%] text-[#141414] mt-0 font-[200] line-clamp-4"
               style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
             >
               {heroExcerpt}
@@ -213,9 +227,11 @@ export default function BlogPosts({ posts = [] }) {
           <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
 
           <div className="flex items-center justify-between">
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 text-[14px] leading-[150%]">
               {heroTags.slice(0, 3).map((t, i) => (
-                <TagPill key={`hero-${String(t?.sys?.id ?? t ?? "")}-${i}`}>{fmtTag(t)}</TagPill>
+                <TagPill key={`hero-${String(t?.sys?.id ?? t ?? "")}-${i}`}>
+                  {fmtTag(t)}
+                </TagPill>
               ))}
             </div>
             <LearnMore href={heroHref} />
@@ -253,10 +269,12 @@ export default function BlogPosts({ posts = [] }) {
                     <div className="aspect-[16/9] w-full bg-[#f2f2f2]" />
                   )}
                   <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.35)_100%)]" />
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center">
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-12 text-center">
                     <h4
-                      className="whitespace-pre-line text-[22px] leading-[1.35] font-normal text-white md:max-w-[520px]"
-                      style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                      className="whitespace-pre-line text-left text-[1.5vw] 2xl:text-[24px] leading-[1.35] font-[200] text-white md:max-w-[520px]"
+                      style={{
+                        fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
+                      }}
                     >
                       {t}
                     </h4>
@@ -265,14 +283,19 @@ export default function BlogPosts({ posts = [] }) {
 
                 <div className="px-2 pt-3">
                   {tm && (
-                    <div className="mb-2 flex items-center gap-2 text-[12px] text-[var(--NewPrimaryBlue,#217598)]">
+                    <div className="mb-2 flex items-center gap-2 text-[12px]  text-[var(--NewPrimaryBlue,#217598)]">
                       <ClockIcon />
                       <span>{readTimeOf(it)}</span>
                     </div>
                   )}
 
                   {ex && (
-                    <p className="mb-3 text-[16px] leading-[30px] text-[#141414] line-clamp-4" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}>
+                    <p
+                      className="mb-3 text-[1.5vw] xl:text-[16px] leading-[2.25vw] xl:leading-[30px] text-[#141414] line-clamp-4 "
+                      style={{
+                        fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
+                      }}
+                    >
                       {ex}
                     </p>
                   )}
@@ -280,9 +303,18 @@ export default function BlogPosts({ posts = [] }) {
                   <div className="h-px w-full bg-gradient-to-r from-[#5B93E4] to-transparent" />
 
                   <div className="mt-3 flex items-center justify-between">
-                    <div className="flex flex-wrap gap-3" style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}>
+                    <div
+                      className="flex flex-wrap gap-3"
+                      style={{
+                        fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
+                      }}
+                    >
                       {tg.slice(0, 3).map((tag, i) => (
-                        <TagPill key={`${it?.sys?.id || Math.random()}-${String(tag?.sys?.id ?? tag ?? "")}-${i}`}>
+                        <TagPill
+                          key={`${it?.sys?.id || Math.random()}-${String(
+                            tag?.sys?.id ?? tag ?? ""
+                          )}-${i}`}
+                        >
                           {fmtTag(tag)}
                         </TagPill>
                       ))}
@@ -307,11 +339,7 @@ function fmtTag(s) {
     str = s;
   } else if (s && typeof s === "object") {
     str =
-      s?.fields?.tag ??
-      s?.fields?.name ??
-      s?.fields?.title ??
-      s?.sys?.id ??
-      "";
+      s?.fields?.tag ?? s?.fields?.name ?? s?.fields?.title ?? s?.sys?.id ?? "";
   } else if (s != null) {
     str = String(s);
   }

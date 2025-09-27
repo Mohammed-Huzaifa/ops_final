@@ -244,8 +244,8 @@ function CardText({ heading, description }) {
 
       {hasDesc && (
         <div
-          className="mt-[12px] text-[16px] leading-[22px] font-light relative z-10"
-          style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
+          className="mt-[12px] font-[300] text-[16px] leading-[22px] relative z-10"
+          style={{ fontFamily: "TestSöhne, sans-serif", fontWeight: 300 }}
         >
           {isDescString ? description : documentToReactComponents(description)}
         </div>
