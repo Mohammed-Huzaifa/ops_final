@@ -43,11 +43,11 @@ export default function SolutionTrusted({
   const goPrev = () => {
     setIndex((i) => {
       const newIndex = i - 1;
-      // If we're at the start of the first set, jump to the end of the second set
+      // If we're at the start of the first set, jump to the end of the last set
       if (newIndex < 0) {
         setIsTransitioning(true);
         setTimeout(() => {
-          setIndex(originalLength * 2 - 1);
+          setIndex(originalLength * 3 - 1);
           setIsTransitioning(false);
         }, 350); // Match animation duration
         return i; // Keep current position during transition
@@ -60,7 +60,7 @@ export default function SolutionTrusted({
     setIndex((i) => {
       const newIndex = i + 1;
       // If we're at the end of the last set, jump to the start of the first set
-      if (newIndex >= originalLength * 2) {
+      if (newIndex >= originalLength * 3) {
         setIsTransitioning(true);
         setTimeout(() => {
           setIndex(originalLength);
@@ -138,7 +138,7 @@ export default function SolutionTrusted({
   return (
     <>
       {/* ===== Solutions ===== */}
-      <div className="w-full min-h-[1000px] pr-0 py-14 relative  max-w-[1920px] pl-[72px] mx-auto">
+      <div className="w-full min-h-[1000px] relative">
         <h2
           className="text-[36px] leading-[135%] font-light tracking-[-0.01em] max-w-[980px] mb-10 text-[#120F3F]"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingHtml) }}
@@ -147,11 +147,12 @@ export default function SolutionTrusted({
 
         {/* Carousel (single visible row: hover + drag + click all work) */}
         <div
-          className="relative"
+          className="relative overflow-hidden"
           style={{ paddingTop: "60px", paddingBottom: "60px" }}
         >
           <div
             className="w-[100vw] relative select-none"
+            style={{ marginLeft: "calc(-50vw + 50%)" }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onClickCapture={onClickCapture}
@@ -266,7 +267,7 @@ export default function SolutionTrusted({
       </div>
 
       {/* ===== Trusted Brands ===== */}
-      <div className="w-full py-12 px-6 mt-8 min-h-[400px] md:px-12">
+      <div className="w-full mt-8 min-h-[400px]">
         {trustedHeading ? (
           <h2
             className="text-[36px] leading-[135%] pb-20 font-light tracking-[-0.01em] text-center text-[#120F3F]"
@@ -292,7 +293,7 @@ export default function SolutionTrusted({
                   "linear-gradient(to left, rgba(255,255,255,1), rgba(255,255,255,0))",
               }}
             />
-            <div className="overflow-hidden w-full max-w-screen">
+            <div className="overflow-hidden w-full">
               <div className="marquee flex items-center gap-20 hover:paused">
                 {loopLogos.map((logo, i) => (
                   <a

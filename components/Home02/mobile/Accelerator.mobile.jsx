@@ -82,8 +82,37 @@ export default function AcceleratorMobile({ data }) {
   const rich = (val) =>
     typeof val === "string" ? val : val?.nodeType ? documentToReactComponents(val) : null;
 
-  // Fixed height for all cards
-  const cardH = 650;
+  // equal heights across all cards
+  const [cardH, setCardH] = useState(650);
+  const refs = useRef([]);
+
+  useEffect(() => {
+    if (!items.length) return;
+
+    const measure = () => {
+      let max = 0;
+      refs.current.forEach((el) => {
+        if (!el) return;
+        const h = Math.ceil(el.scrollHeight);
+        if (h > max) max = h;
+      });
+      setCardH(Math.max(max, 300));
+    };
+
+    measure();
+    const obs = refs.current.map((el) => {
+      if (!el) return null;
+      const ro = new ResizeObserver(measure);
+      ro.observe(el);
+      return ro;
+    });
+
+    window.addEventListener("resize", measure);
+    return () => {
+      obs.forEach((ro) => ro && ro.disconnect());
+      window.removeEventListener("resize", measure);
+    };
+  }, [items]);
 
   const toList = (v) =>
     Array.isArray(v)
@@ -96,7 +125,7 @@ export default function AcceleratorMobile({ data }) {
       : [];
 
   return (
-    <section className="relative w-full text-white px-6 py-10" style={{
+    <section className="relative w-full text-white px-0 py-10" style={{
       fontFamily: "TestSohne, sans-serif",
     }}>
       <style jsx>{`
@@ -125,7 +154,7 @@ export default function AcceleratorMobile({ data }) {
       </div>
 
       {/* Carousel - Centered with side cards visible */}
-      <div className="relative mt-8 w-full overflow-x-hidden">
+      <div className="relative mt-8 w-full overflow-hidden">
         {/* fixed-height viewport */}
         <div className="relative w-full h-auto">
           <div
@@ -191,6 +220,7 @@ export default function AcceleratorMobile({ data }) {
 
                   {/* Card */}
                   <article
+                    ref={(el) => (refs.current[i] = el)}
                     className={`rounded-[24px] bg-black/50 shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset] backdrop-blur-[2px] px-[24px] py-[32px] flex flex-col items-start gap-[20px] relative ${isActive ? 'w-[329px]' : 'w-[274px]'}`}
                     style={{ height: `${cardH}px`, position: 'relative' }}
                   >
