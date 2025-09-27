@@ -8,6 +8,8 @@ export default function AwardSection({ awardData }) {
 
   const { heading, subheading, ctaLabel } = awardData;
 
+  console.log(subheading)
+
   // Split heading at the word "Regional" and force a line break after it
   const raw = heading || "";
   let before = raw;
@@ -26,14 +28,32 @@ export default function AwardSection({ awardData }) {
 
   return (
     <section className="w-full text-white">
+      <style jsx>{`
+        .card-hover:hover .hover-gradient {
+          opacity: 0.3 !important;
+        }
+        .hover-gradient {
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+        .card:hover .arrow,
+        .card:focus-within .arrow {
+          animation: arrowNudge 0.85s ease-in-out infinite;
+        }
+        @keyframes arrowNudge {
+          0% { transform: translateX(0); }
+          50% { transform: translateX(4px); }
+          100% { transform: translateX(0); }
+        }
+      `}</style>
       {/* Main frame: 1428 × 520 */}
       <div className="mx-auto max-w-[1428px] min-h-[520px] px-6 md:px-10 lg:px-12 flex items-center gap-10 lg:gap-16">
         {/* LEFT: Heading + Glass card */}
         <div className="flex-1">
           {/* Heading (60/68) */}
           <h2
-            className="text-[60px] leading-[68px] font-light"
-            style={{ fontFamily: "TestSohne, sans-serif" }}
+            className="text-[36px] leading-[135%] font-[200] mb-16"
+            // style={{ fontFamily: "TestSöhne, sans-serif" }}
           >
             <span>{before}</span>
             {after && (
@@ -48,29 +68,44 @@ export default function AwardSection({ awardData }) {
           <div
             className={`
               mt-6 w-full max-w-[728px]
-              group card relative
+              group card relative card-hover
               rounded-[24px]
-              border border-white
               bg-[rgba(0,0,0,0.50)]
               shadow-[5px_5px_8px_0_rgba(0,0,0,0.3),_0_0_0_1px_rgba(0,0,0,0.05)_inset]
               p-8
             `}
+            style={{ position: 'relative' }}
           >
-            {/* hover sheen overlay (corner highlight) */}
+            {/* Hover gradient overlay */}
             <div
-              className={`
-                pointer-events-none absolute inset-0 rounded-[24px]
-                opacity-0 transition-opacity duration-300 group-hover:opacity-100
-                bg-[linear-gradient(to_bottom_right,_rgba(56,189,248,0.50)_0%,_rgba(56,189,248,0.24)_40%,_transparent_85%)]
-              `}
+              className="absolute inset-0 rounded-[24px] pointer-events-none hover-gradient"
+              style={{
+                background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                zIndex: 1,
+                opacity: 0,
+              }}
+            />
+            
+            {/* Gradient border overlay */}
+            <div
+              className="absolute inset-0 rounded-[24px] pointer-events-none"
+              style={{
+                background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                padding: '1px',
+                mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                maskComposite: 'xor',
+                WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                WebkitMaskComposite: 'xor',
+                zIndex: 2
+              }}
             />
 
             {/* CONTENT */}
             <div className="relative z-10">
               {/* Subheading (20px / 34px) */}
               <div
-                className="text-[20px] leading-[34px] text-white/90"
-                style={{ fontFamily: "TestSohne, sans-serif" }}
+                className="text-[16px] leading-[150%] text-white/90 [&>p]:mb-4 [&>p:last-child]:mb-0"
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
               >
                 {subheading && documentToReactComponents(subheading)}
               </div>
@@ -82,23 +117,16 @@ export default function AwardSection({ awardData }) {
                   className="mt-6 inline-flex items-center gap-2 text-white"
                   style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
-                  <span className="text-[16px]">{ctaLabel}</span>
-                  <svg
-                    className="arrow"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M5 12h14m-7-7 7 7-7 7"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                  <span className="text-[16px] font-[200]">{ctaLabel}</span>
+                  <span className="arrow relative inline-flex items-center justify-center w-6 h-6 shrink-0">
+                    <Image
+                      src="/assets/images/mdi-light_arrow-right.svg"
+                      alt="Arrow"
+                      width={24}
+                      height={24}
+                      className="w-6 h-6"
                     />
-                  </svg>
+                  </span>
                 </a>
               )}
             </div>
@@ -120,18 +148,6 @@ export default function AwardSection({ awardData }) {
         </div>
       </div>
 
-      {/* Arrow wiggle on hover of the whole card */}
-      <style jsx>{`
-        .card:hover .arrow,
-        .card:focus-within .arrow {
-          animation: arrowNudge 0.85s ease-in-out infinite;
-        }
-        @keyframes arrowNudge {
-          0% { transform: translateX(0); }
-          50% { transform: translateX(4px); }
-          100% { transform: translateX(0); }
-        }
-      `}</style>
     </section>
   );
 }

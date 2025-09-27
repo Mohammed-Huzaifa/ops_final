@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, useLayoutEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
+import ContactModal from "../ContactModal";
 
 export default function ServiceTiersSection({ currentData }) {
   const items = useMemo(
@@ -16,6 +17,7 @@ export default function ServiceTiersSection({ currentData }) {
   const [selectedTier, setSelectedTier] = useState(
     items[0]?.fields?.heading ?? "Essentials"
   );
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   const titles = items.map((it) => it?.fields?.heading).filter(Boolean);
   const activeIndex = Math.max(
@@ -87,7 +89,7 @@ export default function ServiceTiersSection({ currentData }) {
     <section className="py-[38px] bg-white w-screen h-full">
       <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
         <div className="flex flex-col items-center w-full">
-          <h2 className="text-[40px] leading-[56px] mb-[50px] font-[300]">
+          <h2 className="text-[36px] leading-[135%] mb-[50px] font-[300]">
             {currentData?.fields?.heading}
           </h2>
 
@@ -131,7 +133,7 @@ export default function ServiceTiersSection({ currentData }) {
                       aria-selected={isActive}
                     >
                       <span
-                        className={`inline-block transition-colors duration-200 text-white`}
+                        className={`inline-block transition-colors font-[400] duration-200 text-white`}
                       >
                         {title}
                       </span>
@@ -190,6 +192,7 @@ export default function ServiceTiersSection({ currentData }) {
         </div>
 
         <button
+          onClick={() => setIsContactModalOpen(true)}
           className="rounded-[32px] w-[250px] min-h-[50px] mt-8 text-[20px] text-white "
           style={{
             background: "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)",
@@ -200,6 +203,14 @@ export default function ServiceTiersSection({ currentData }) {
           {currentData?.fields.description}
         </button>
       </div>
+
+      <ContactModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        contactData={{
+          fields: currentData?.fields?.contactForm?.fields || {}
+        }}
+      />
     </section>
   );
 }

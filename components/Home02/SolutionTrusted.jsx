@@ -14,7 +14,7 @@ export default function SolutionTrusted({
 
   /* ========= SOLUTIONS (CMS) ========= */
   const headingRaw = solutionsSectionData?.heading || "";
-  const cards =
+  const originalCards =
     (solutionsSectionData?.cards || []).map((c) => ({
       label: c?.fields?.label || "",
       image: c?.fields?.image?.fields?.file?.url
@@ -24,20 +24,54 @@ export default function SolutionTrusted({
       url: (c?.fields?.link || c?.fields?.url || "").trim(),
     })) ?? [];
 
+  // Create infinite loop by duplicating cards
+  const cards = [...originalCards, ...originalCards, ...originalCards];
+
   const headingHtml = headingRaw.replace(
     /(world[Ã¢â‚¬â„¢']s)\s+/i,
     "$1<wbr/> "
   );
 
-  const CARD_W = 424;
+  const CARD_W = 300;
   const GAP = 22;
   const VISIBLE = 3;
 
-  const [index, setIndex] = React.useState(0);
-  const maxIndex = Math.max(0, cards.length - VISIBLE);
-  const clamp = (v) => Math.min(Math.max(v, 0), maxIndex);
-  const goPrev = () => setIndex((i) => clamp(i - 1));
-  const goNext = () => setIndex((i) => clamp(i + 1));
+  const [index, setIndex] = React.useState(originalCards.length); // Start at the middle set
+  const [isTransitioning, setIsTransitioning] = React.useState(false);
+  const originalLength = originalCards.length;
+  
+  const goPrev = () => {
+    setIndex((i) => {
+      const newIndex = i - 1;
+      // If we're at the start of the first set, jump to the end of the second set
+      if (newIndex < 0) {
+        setIsTransitioning(true);
+        setTimeout(() => {
+          setIndex(originalLength * 2 - 1);
+          setIsTransitioning(false);
+        }, 350); // Match animation duration
+        return i; // Keep current position during transition
+      }
+      return newIndex;
+    });
+  };
+  
+  const goNext = () => {
+    setIndex((i) => {
+      const newIndex = i + 1;
+      // If we're at the end of the last set, jump to the start of the first set
+      if (newIndex >= originalLength * 2) {
+        setIsTransitioning(true);
+        setTimeout(() => {
+          setIndex(originalLength);
+          setIsTransitioning(false);
+        }, 350); // Match animation duration
+        return i; // Keep current position during transition
+      }
+      return newIndex;
+    });
+  };
+  
   const offset = -(index * (CARD_W + GAP));
 
   // gesture helpers (drag + click-cancel on swipe)
@@ -106,7 +140,7 @@ export default function SolutionTrusted({
       {/* ===== Solutions ===== */}
       <div className="w-full min-h-[1000px] pr-0 py-14 relative  max-w-[1920px] pl-[72px] mx-auto">
         <h2
-          className="text-[60px] leading-[68px] font-light tracking-[-0.01em] max-w-[980px] mb-10 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
+          className="text-[36px] leading-[135%] font-light tracking-[-0.01em] max-w-[980px] mb-10 text-[#120F3F]"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingHtml) }}
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
@@ -127,7 +161,11 @@ export default function SolutionTrusted({
               className="flex"
               style={{ gap: GAP }}
               animate={{ x: offset }}
-              transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
+              transition={{ 
+                type: "tween", 
+                duration: isTransitioning ? 0 : 0.35, 
+                ease: "easeOut" 
+              }}
               drag="x"
               dragElastic={0.06}
               dragMomentum={false}
@@ -162,8 +200,8 @@ export default function SolutionTrusted({
                     )}
                   </div>
 
-                  <div className="absolute bottom-4 right-5 z-10">
-                    <span className="text-white text-[24px] leading-[30px] font-normal drop-shadow-lg">
+                  <div className="absolute bottom-4 right-4 z-10">
+                    <span className="text-white text-[16px] leading-[30px] font-[200] drop-shadow-lg">
                       {card.label}
                     </span>
                   </div>
@@ -198,54 +236,30 @@ export default function SolutionTrusted({
               type="button"
               onClick={goPrev}
               aria-label="Previous"
-              disabled={index === 0}
-              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
+              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80"
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                className="rotate-90"
-              >
-                <g clipPath="url(#clipL)">
-                  <path
-                    d="M24.163 11.5108L12.1738 23.5L0.183594 11.5108L1.41414 10.2802L11.3732 20.2393V0H12.9744V20.2393L22.9335 10.2802L24.163 11.5108Z"
-                    fill="currentColor"
-                  />
-                </g>
-                <defs>
-                  <clipPath id="clipL">
-                    <rect width="24" height="24" fill="white" />
-                  </clipPath>
-                </defs>
-              </svg>
+              <Image
+                src="/assets/images/carousel-left.svg"
+                alt="Previous"
+                width={24}
+                height={24}
+                className="w-6 h-6"
+              />
             </button>
 
             <button
               type="button"
               onClick={goNext}
               aria-label="Next"
-              disabled={index === maxIndex}
-              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
+              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80"
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                className="-rotate-90"
-              >
-                <g clipPath="url(#clipR)">
-                  <path
-                    d="M24.163 11.5108L12.1738 23.5L0.183594 11.5108L1.41414 10.2802L11.3732 20.2393V0H12.9744V20.2393L22.9335 10.2802L24.163 11.5108Z"
-                    fill="currentColor"
-                  />
-                </g>
-                <defs>
-                  <clipPath id="clipR">
-                    <rect width="24" height="24" fill="white" />
-                  </clipPath>
-                </defs>
-              </svg>
+              <Image
+                src="/assets/images/carousel-right.svg"
+                alt="Next"
+                width={24}
+                height={24}
+                className="w-6 h-6"
+              />
             </button>
           </div>
         </div>
@@ -255,7 +269,7 @@ export default function SolutionTrusted({
       <div className="w-full py-12 px-6 mt-8 min-h-[400px] md:px-12">
         {trustedHeading ? (
           <h2
-            className="text-[60px] leading-[68px] pb-20 font-light tracking-[-0.01em] text-center bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
+            className="text-[36px] leading-[135%] pb-20 font-light tracking-[-0.01em] text-center text-[#120F3F]"
             style={{ fontFamily: "TestSohne, sans-serif" }}
           >
             {trustedHeading}

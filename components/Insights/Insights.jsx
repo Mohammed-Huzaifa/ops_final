@@ -16,8 +16,8 @@ const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      duration: 0.5,
-      staggerChildren: 0.1
+      duration: 0.3,
+      staggerChildren: 0.05
     }
   }
 };
@@ -397,7 +397,7 @@ export default function Insights({ page }) {
   return (
     <>
       <HeaderLight /> {/* <-- added */}
-      <main className="relative w-full bg-white text-[#141414]">
+      <main className="relative w-full bg-white text-[#141414] max-w-[1920px] mx-auto">
         {/* ===== HERO: video bg + heading/subheading + categories + tags/search ===== */}
         <section className="relative isolate w-full overflow-hidden">
           <video
@@ -414,7 +414,7 @@ export default function Insights({ page }) {
             {/* Heading / Subheading */}
             <div className="w-full md:max-w-[786px] flex flex-col gap-[35px]">
               <h1
-                className="text-[60px] leading-[68px] font-light tracking-[-0.01em]"
+                className="text-[60px] leading-[135%] font-light tracking-[-0.01em]"
                 style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
               >
                 {heading}
@@ -422,7 +422,7 @@ export default function Insights({ page }) {
 
               {subheading && (
                 <div
-                  className="max-w-[534px] text-[18px] leading-[26px] font-medium"
+                  className="max-w-[534px] text-[18px] leading-[26px] font-[300]"
                   style={{ fontFamily: "Test Sohne, sans-serif" }}
                 >
                   {documentToReactComponents(subheading)}
@@ -486,7 +486,7 @@ export default function Insights({ page }) {
                           "
                         >
                           <span
-                            className="text-[22px] leading-[30px] font-normal transition-colors duration-500 ease-out"
+                            className="text-[18px] leading-[30px] font-normal transition-colors duration-500 ease-out"
                             style={{ fontFamily: 'Test Sohne Breit, TestSohne, sans-serif' }}
                           >
                             {c.title}
@@ -504,7 +504,7 @@ export default function Insights({ page }) {
               <AnimatePresence mode="wait">
                 <motion.div 
                   key={selectedCategory || 'all-categories'}
-                  className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[16px] min-h-[40px]"
+                  className="w-[1075px] flex flex-wrap items-start content-start gap-x-[24px] gap-y-[8px] min-h-[40px]"
                   initial="hidden"
                   animate="visible"
                   exit="hidden"
@@ -538,15 +538,29 @@ export default function Insights({ page }) {
                             onChange={() => {}} // Disabled - handled by label click
                           className="peer sr-only"
                         />
-                        <span className="inline-flex items-center h-[40px] border-b-2 border-transparent peer-checked:border-black peer-checked:font-semibold">
+                        <span className="inline-flex items-center h-[40px] group/tag peer font-[200] peer-checked:font-[400]">
                           <span
-                            className="text-[20px] leading-[26px]"
+                            className="relative text-[18px] leading-[26px]"
                             style={{
                               fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
                               color: "#141414",
                             }}
                           >
                             {t.title}
+                            
+                            {/* blue gradient underline (hover and active) */}
+                            <span
+                              className={`
+                                pointer-events-none absolute left-0 bottom-[-2px]
+                                h-[1px] w-full rounded-full origin-left
+                                transition-transform duration-500 ease-out
+                                ${selectedTag === (t.slug || t.title) ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
+                              `}
+                              style={{
+                                background:
+                                  "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
+                              }}
+                            />
                           </span>
                         </span>
                       </motion.label>
@@ -569,8 +583,8 @@ export default function Insights({ page }) {
                     value={searchQuery}
                     onChange={handleSearchChange}
                     onFocus={handleSearchFocus}
-                    className="flex-1 bg-transparent outline-none text-[24px] leading-[30px]"
-                    style={{ fontFamily: "Test Sohne, sans-serif", color: "#000" }}
+                    className="flex-1 bg-transparent font-[400] outline-none text-[18px] leading-[150%] text-black placeholder:text-black"
+                    style={{ fontFamily: "TestSohne, sans-serif", color: "#000" }}
                   />
                   {searchQuery ? (
                     <button
@@ -657,7 +671,7 @@ export default function Insights({ page }) {
 
         {/* ===== Blog Posts Section (12 posts / page: 3 × 4) ===== */}
         <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
-          <div className="px-4 md:px-8 xl:px-[184px] py-[80px] space-y-[120px]">
+          <div className="px-4 md:px-8 xl:px-[184px] py-[80px] max-w-[1920px] mx-auto">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${selectedCategory || 'all'}-${selectedTag || 'all'}-${pageIndex}`}
@@ -665,6 +679,7 @@ export default function Insights({ page }) {
                 animate="visible"
                 exit="hidden"
                 variants={containerVariants}
+                className="flex flex-col space-y-[120px]"
               >
                 {filteredPosts.length === 0 ? (
                   <motion.div className="text-center py-20" variants={itemVariants}>
@@ -675,7 +690,7 @@ export default function Insights({ page }) {
                       No results found
                     </h3>
                     <p 
-                      className="text-[18px] leading-[26px] text-[#7a7a7a] mb-8"
+                      className="text-[16px] leading-[26px] text-[#7a7a7a] mb-8"
                       style={{ fontFamily: 'Test Sohne, sans-serif' }}
                     >
                       Try adjusting your filters or search terms
@@ -741,7 +756,7 @@ export default function Insights({ page }) {
             </button>
 
             {/* Page numbers */}
-            <div className="flex items-center gap-6 text-[18px] font-normal">
+            <div className="flex items-center gap-6 text-[16px] font-normal">
               {Array.from({ length: filteredPageCount }, (_, i) => i + 1).map((num, idx) => (
                 <button
                   key={num}
