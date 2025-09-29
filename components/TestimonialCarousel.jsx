@@ -99,7 +99,7 @@ const TestimonialCarousel = ({ data }) => {
       {/* ✅ Desktop Version */}
       <div className="hidden md:block mx-auto max-w-[1058px] w-full">
         <div className="relative px-6 pb-6">
-          <div className="relative w-full h-[350px]">
+          <div className="relative w-full min-h-[250px]">
             {data.fields.childItems.map((testimonial, index) => (
               <div
                 key={index}
@@ -116,7 +116,7 @@ const TestimonialCarousel = ({ data }) => {
                 />
 
                 {/* Right Card */}
-                <div className="flex-1 flex flex-col h-[350px] justify-between bg-white p-8 rounded-[1rem] shadow-lg">
+                <div className="flex-1 flex flex-col min-h-[250px] justify-between bg-white p-8 rounded-[1rem] shadow-lg">
                   <p className="text-gray-800 text-[18px] leading-relaxed mb-6">
                     {testimonial.fields.description}
                   </p>

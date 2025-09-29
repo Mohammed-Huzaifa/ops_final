@@ -167,7 +167,7 @@ export default function StickyCards({
         <article
           className={`relative rounded-2xl bg-black/50 shadow p-6 lg:p-8 flex items-start gap-6 lg:gap-10 w-full ${
             isWide ? "max-w-[767px]" : "max-w-full"
-          } h-auto ${title ? "lg:min-h-[302px]" : "lg:min-h-[252px]"}`}
+          } h-auto ${title ? "lg:min-h-[250px]" : "lg:min-h-[252px]"}`}
         >
           {content}
         </article>
