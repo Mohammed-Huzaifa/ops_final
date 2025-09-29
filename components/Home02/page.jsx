@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 // app/[locale]/homepage02/page.jsx
 import BackgroundVideo from "../HomeShared/BackgroundVideo";
@@ -30,9 +30,12 @@ export default function HomePage02({ page }) {
   const { country } = useCountry();
 
   return (
-    <main className="relative w-full" style={{
-      fontFamily: "TestSohne, sans-serif",
-    }}>
+    <main
+      className="relative w-full"
+      style={{
+        fontFamily: "TestSohne, sans-serif",
+      }}
+    >
       {/* Background video (sticky across sections) */}
       <BackgroundVideo />
 
@@ -51,10 +54,14 @@ export default function HomePage02({ page }) {
       {/* Solution Cards Section */}
       <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
         <div className="hidden md:block">
-          <SolutionCards cards={fields.solutionCardsSection?.fields?.cards || []} />
+          <SolutionCards
+            cards={fields.solutionCardsSection?.fields?.cards || []}
+          />
         </div>
         <div className="block md:hidden">
-          <SolutionCardsMobile cards={fields.solutionCardsSection?.fields?.cards || []} />
+          <SolutionCardsMobile
+            cards={fields.solutionCardsSection?.fields?.cards || []}
+          />
         </div>
       </section>
 
@@ -80,6 +87,8 @@ export default function HomePage02({ page }) {
 
       {/* Solutions + Trusted Brands (keeps white bg wrapper) */}
       <section className="relative z-20 w-full bg-white text-black overflow-hidden">
+        {/* SWITCH VIDEO BETWEEN SOLUTIONS TRUSTED AND AWARDS */}
+        <div id="video-switch" className="h-px w-px overflow-hidden" />
         <div className="max-w-[1920px] mx-auto px-6 sm:px-12 md:px-16 py-20">
           <div className="hidden md:block">
             <SolutionTrusted
@@ -96,9 +105,6 @@ export default function HomePage02({ page }) {
         </div>
       </section>
 
-      {/* SWITCH VIDEO FROM AWARDS DOWNWARD */}
-      <div id="video-switch" className="h-px w-px overflow-hidden" />
-
       {/* Award Section */}
       <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
         <div className="hidden md:block">
@@ -112,7 +118,9 @@ export default function HomePage02({ page }) {
       {/* Unique Approach Section */}
       <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
         <div className="hidden md:block">
-          {fields.uniqueApproach?.fields && <UniqueApproach data={fields.uniqueApproach.fields} />}
+          {fields.uniqueApproach?.fields && (
+            <UniqueApproach data={fields.uniqueApproach.fields} />
+          )}
         </div>
         <div className="block md:hidden">
           {fields.uniqueApproach?.fields && (

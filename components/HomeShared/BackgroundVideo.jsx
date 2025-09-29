@@ -17,16 +17,19 @@ export default function BackgroundVideo() {
   useEffect(() => {
     const sentinel = document.getElementById("video-switch");
     if (!sentinel) {
-      // If the marker is missing, don’t switch (stay on top video).
+      // If the marker is missing, don't switch (stay on top video).
       return;
     }
 
-    // Trigger when the marker crosses ~50% of viewport height
+    // Trigger when the marker crosses ~50% of viewport height + 200px higher
     const io = new IntersectionObserver(
       (entries) => {
         const e = entries[0];
         const top = e.boundingClientRect.top;
-        const thresholdY = window.innerHeight * 0.5;
+        const thresholdY = window.innerHeight * 0.5 + 200;
+        
+        // Switch to bottom video when scrolling down past threshold
+        // Switch back to top video when scrolling up past threshold
         setWantBottom(top <= thresholdY);
       },
       { root: null, threshold: [0, 0.01, 0.1] }

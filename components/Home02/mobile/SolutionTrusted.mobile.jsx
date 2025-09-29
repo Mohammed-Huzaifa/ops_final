@@ -182,9 +182,9 @@ export default function SolutionTrustedMobile({
         />
 
         {/* Carousel viewport */}
-        <div className="relative" style={{ paddingLeft: "calc(24px + 4rem)", paddingRight: "24px" }}>
+        <div className="relative" style={{ paddingLeft: "calc(0px)", paddingRight: "24px" }}>
           <div
-            className="overflow-hidden select-none cursor-grab active:cursor-grabbing"
+            className="overflow-visible select-none cursor-grab active:cursor-grabbing"
             style={{
               width: `${viewportWidth}px`,
               touchAction: "pan-y", // allow vertical page scroll; keep horizontal for swipe
