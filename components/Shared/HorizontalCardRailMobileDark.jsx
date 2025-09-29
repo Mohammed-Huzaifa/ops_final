@@ -105,7 +105,7 @@ export default function HorizontalCardRailMobileDark({ cards }) {
               /* LIGHT GLASS */
               boxShadow: "5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset",
             }}
-            className={`relative flex flex-col items-start gap-[22px] max-lg:gap-[22px] w-1/4 min-w-1/4 max-lg:min-w-[250px] aspect-square p-[29px] h-full max-lg:p-[30px] rounded-[24px] border border-[1px] border-[#000] ${
+            className={`relative flex flex-col items-start gap-[22px] max-lg:gap-[22px] w-1/4 min-w-1/4 max-lg:min-w-[250px] aspect-square p-[29px] h-full max-lg:p-[30px] rounded-[24px] border-[1px] border-[#000] ${
               index === 0 && "max-lg:ml-8"
             } ${index === cards.length - 1 && "max-lg:mr-8"}`}
             key={index}

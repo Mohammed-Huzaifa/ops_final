@@ -100,6 +100,8 @@ export default async function IndustryPage({ params }) {
     return <div>No industry page found for tag "{tagId}". Check console for debugging info.</div>;
   }
 
+  console.log(industriesRes.items[0].fields)
+
   return <Industries currentData={industriesRes.items[0].fields} />;
 }
 

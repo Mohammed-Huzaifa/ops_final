@@ -156,15 +156,6 @@ export default function HorizontalCardRail({ cards }) {
 
   return (
     <div className="w-full">
-      <style>{`
-                .card-hover:hover .hover-gradient {
-                    opacity: 0.3 !important;
-                }
-                .hover-gradient {
-                    opacity: 0;
-                    transition: opacity 0.3s ease;
-                }
-            `}</style>
       {/* SCROLL CONTAINER */}
       <div
         ref={trackRef}
@@ -196,7 +187,7 @@ export default function HorizontalCardRail({ cards }) {
                 snap-start shrink-0
                 w-[350px] h-[350px]
                 p-[29px] rounded-[24px]
-                relative card-hover
+                relative
               "
               style={{
                 background: "rgba(255, 255, 255, 0.30)",
@@ -212,12 +203,13 @@ export default function HorizontalCardRail({ cards }) {
             >
               {/* Hover gradient overlay */}
               <div
-                className="absolute inset-0 rounded-[24px] pointer-events-none hover-gradient"
+                className="absolute inset-0 rounded-[24px] pointer-events-none"
                 style={{
                   background:
                     "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
                   zIndex: 1,
                   opacity: hoveredCard === idx ? 0.3 : 0,
+                  transition: "opacity 0.3s ease",
                 }}
               />
 

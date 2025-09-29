@@ -41,34 +41,29 @@ export default function InsightsMobile({ page }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const mixed =
-    pf.categoryTagsSection ||
-    pf.categoryAndTagsSection ||
-    pf.filterSection ||
-    [];
+  // Use categoriesList and tagsList directly from pf object
+  const categories = useMemo(() => {
+    const categoriesList = pf.categoriesList || [];
+    return categoriesList
+      .filter((category) => category && typeof category === 'string')
+      .map((category, index) => ({
+        id: `category-${index}`,
+        title: category,
+        slug: category.toLowerCase().replace(/\s+/g, '-'),
+      }))
+      .slice(0, 4); // Limit to 4 categories as before
+  }, [pf.categoriesList]);
 
-  const categories = (mixed || [])
-    .filter((e) => e?.fields?.category || e?.fields?.categorySlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      title: e?.fields?.category || "",
-      slug: e?.fields?.categorySlug || "",
-    }))
-    .filter((category, index, self) => 
-      index === self.findIndex((c) => c.id === category.id)
-    )
-    .slice(0, 4);
-
-  const tags = (mixed || [])
-    .filter((e) => e?.fields?.tag || e?.fields?.tagSlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      title: e?.fields?.tag || "",
-      slug: e?.fields?.tagSlug || "",
-    }))
-    .filter((tag, index, self) => 
-      index === self.findIndex((t) => t.id === tag.id)
-    );
+  const tags = useMemo(() => {
+    const tagsList = pf.tagsList || [];
+    return tagsList
+      .filter((tag) => tag && typeof tag === 'string')
+      .map((tag, index) => ({
+        id: `tag-${index}`,
+        title: tag,
+        slug: tag.toLowerCase().replace(/\s+/g, '-'),
+      }));
+  }, [pf.tagsList]);
 
   // -------- Pagination state (12 posts per page) --------
   const allPosts = useMemo(() => {
@@ -234,10 +229,16 @@ export default function InsightsMobile({ page }) {
     }
 
     if (selectedTag) {
+      console.log('Mobile: Filtering by tag:', selectedTag);
       filtered = filtered.filter(post => {
         const postTags = getPostTags(post);
-        return postTags.some(tag => isSameString(tag, selectedTag));
+        const hasMatch = postTags.some(tag => isSameString(tag, selectedTag));
+        if (hasMatch) {
+          console.log('Mobile: Found matching post:', post?.fields?.postTitle || post?.fields?.title, 'with tags:', postTags);
+        }
+        return hasMatch;
       });
+      console.log('Mobile: Filtered posts count:', filtered.length);
     }
 
     if (debouncedSearch.trim()) {
@@ -564,9 +565,9 @@ export default function InsightsMobile({ page }) {
                           {availableTags.map((tag, i) => (
                             <motion.button
                               key={tag.id || tag.slug || i}
-                              onClick={() => handleTagSelect(tag.slug || tag.title)}
+                              onClick={() => handleTagSelect(tag.title)}
                               className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
-                                selectedTag === (tag.slug || tag.title) 
+                                selectedTag === tag.title 
                                   ? 'bg-white/80 text-[#217598] font-semibold' 
                                   : 'text-[#141414]'
                               }`}
@@ -782,7 +783,7 @@ export default function InsightsMobile({ page }) {
         )}
 
         {/* ===== CTA Section ===== */}
-        <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">
+        <section className="relative z-10 min-h-[82vh] flex items-center justify-center text-white overflow-hidden">
           <video
             className="absolute inset-0 h-full w-full object-cover"
             src="/assets/videos/mask.mp4"

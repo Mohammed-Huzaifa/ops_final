@@ -9,6 +9,7 @@ export default function HorizontalCardRailDark({ cards }) {
   // drag state
   const pos = useRef({ active: false, startX: 0, startScrollLeft: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [hoveredCard, setHoveredCard] = useState(null);
 
   // infinite carousel state
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -175,12 +176,7 @@ export default function HorizontalCardRailDark({ cards }) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        <style>{`
-          .group::-webkit-scrollbar{display:none}
-          .card-hover:hover .hover-gradient {
-            opacity: 0.3;
-          }
-        `}</style>
+        <style>{`.group::-webkit-scrollbar{display:none}`}</style>
 
         <ul ref={listRef} className="flex snap-x snap-mandatory gap-8 mr-16">
           {loopedCards.map((item, idx) => (
@@ -192,7 +188,6 @@ export default function HorizontalCardRailDark({ cards }) {
                 w-[350px] h-[350px]
                 p-[29px] rounded-[24px]
                 relative
-                card-hover
               "
               style={{
                 background: "rgba(0, 0, 0, 0.5)",
@@ -202,6 +197,8 @@ export default function HorizontalCardRailDark({ cards }) {
                 // border: "1px solid rgba(0, 0, 0, 0.5)",
                 position: "relative",
               }}
+              onMouseEnter={() => setHoveredCard(idx)}
+              onMouseLeave={() => setHoveredCard(null)}
             >
               {/* Gradient border overlay */}
               <div
@@ -227,10 +224,12 @@ export default function HorizontalCardRailDark({ cards }) {
               
               {/* Hover gradient overlay */}
               <div
-                className="hover-gradient absolute inset-0 rounded-[24px] pointer-events-none opacity-0 transition-opacity duration-300"
+                className="absolute inset-0 rounded-[24px] pointer-events-none"
                 style={{
                   background: "linear-gradient(-45deg, #120F3F 0%, #59B3E4 45%, #120F3F 100%)",
                   zIndex: 1,
+                  opacity: hoveredCard === idx ? 0.3 : 0,
+                  transition: "opacity 0.3s ease",
                 }}
               />
             </li>
