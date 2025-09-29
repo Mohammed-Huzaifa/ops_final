@@ -71,7 +71,38 @@ export default function InsightsMobile({ page }) {
     );
 
   // -------- Pagination state (12 posts per page) --------
-  const allPosts = Array.isArray(pf.posts) ? pf.posts : [];
+  const allPosts = useMemo(() => {
+    const posts = Array.isArray(pf.posts) ? pf.posts : [];
+    
+    // Sort posts by date (newest to oldest), posts without dates go to end
+    return posts.sort((a, b) => {
+      const getDate = (post) => {
+        const dateStr = post?.fields?.date;
+        if (dateStr) {
+          const date = new Date(dateStr);
+          if (!isNaN(date.getTime())) {
+            return date;
+          }
+        }
+        return null; // No valid date
+      };
+      
+      const dateA = getDate(a);
+      const dateB = getDate(b);
+      
+      // If both have dates, sort by date (newest first)
+      if (dateA && dateB) {
+        return dateB - dateA;
+      }
+      
+      // If only one has a date, the one with date comes first
+      if (dateA && !dateB) return -1;
+      if (!dateA && dateB) return 1;
+      
+      // If neither has a date, maintain original order
+      return 0;
+    });
+  }, [pf.posts]);
   const pageSize = 12;
   const [pageIndex, setPageIndex] = useState(0);
 
@@ -222,30 +253,38 @@ export default function InsightsMobile({ page }) {
 
   // Calculate available tags based on selected category
   const availableTags = useMemo(() => {
+    let tagsToReturn;
+    
     if (!selectedCategory) {
-      return tags;
-    }
-
-    const postsToCheck = allPosts.filter(post => {
-      const postCategories = getPostCategories(post);
-      return postCategories.some(category => isSameString(category, selectedCategory));
-    });
-
-    const tagSet = new Set();
-    postsToCheck.forEach(post => {
-      const postTags = getPostTags(post);
-      postTags.forEach(tag => {
-        if (tag && typeof tag === 'string') {
-          tagSet.add(tag);
-        }
+      tagsToReturn = tags;
+    } else {
+      const postsToCheck = allPosts.filter(post => {
+        const postCategories = getPostCategories(post);
+        return postCategories.some(category => isSameString(category, selectedCategory));
       });
-    });
 
-    return Array.from(tagSet).map(tagString => ({
-      id: tagString,
-      title: tagString,
-      slug: tagString
-    }));
+      const tagSet = new Set();
+      postsToCheck.forEach(post => {
+        const postTags = getPostTags(post);
+        postTags.forEach(tag => {
+          if (tag && typeof tag === 'string') {
+            tagSet.add(tag);
+          }
+        });
+      });
+
+      tagsToReturn = Array.from(tagSet).map(tagString => ({
+        id: tagString,
+        title: tagString,
+        slug: tagString
+      }));
+    }
+    
+    // Filter out any "All" tags to prevent duplication with our manual "All" option
+    return tagsToReturn.filter(tag => 
+      !isSameString(tag.title, 'All') && 
+      !isSameString(tag.slug, 'All')
+    );
   }, [allPosts, selectedCategory, tags]);
 
   // Pagination logic

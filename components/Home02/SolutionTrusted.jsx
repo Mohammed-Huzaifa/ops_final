@@ -41,15 +41,19 @@ export default function SolutionTrusted({
   const originalLength = originalCards.length;
   
   const goPrev = () => {
+    if (isTransitioning) return; // Prevent rapid clicks
+    
     setIndex((i) => {
       const newIndex = i - 1;
       // If we're at the start of the first set, jump to the end of the last set
       if (newIndex < 0) {
         setIsTransitioning(true);
+        // Instant jump to equivalent position in last set
         setTimeout(() => {
           setIndex(originalLength * 3 - 1);
-          setIsTransitioning(false);
-        }, 350); // Match animation duration
+          // Re-enable transitions after jump
+          setTimeout(() => setIsTransitioning(false), 100);
+        }, 0); // Instant jump
         return i; // Keep current position during transition
       }
       return newIndex;
@@ -57,21 +61,47 @@ export default function SolutionTrusted({
   };
   
   const goNext = () => {
+    if (isTransitioning) return; // Prevent rapid clicks
+    
     setIndex((i) => {
       const newIndex = i + 1;
       // If we're at the end of the last set, jump to the start of the first set
       if (newIndex >= originalLength * 3) {
         setIsTransitioning(true);
+        // Instant jump to equivalent position in first set
         setTimeout(() => {
           setIndex(originalLength);
-          setIsTransitioning(false);
-        }, 350); // Match animation duration
+          // Re-enable transitions after jump
+          setTimeout(() => setIsTransitioning(false), 100);
+        }, 0); // Instant jump
         return i; // Keep current position during transition
       }
       return newIndex;
     });
   };
   
+  // Infinite scroll effect - check if we need to jump
+  React.useEffect(() => {
+    if (isTransitioning) return;
+    
+    // If we're at the very beginning (first set), jump to middle set
+    if (index < originalLength) {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setIndex(originalLength + index);
+        setTimeout(() => setIsTransitioning(false), 100);
+      }, 0);
+    }
+    // If we're at the very end (last set), jump to middle set  
+    else if (index >= originalLength * 2) {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setIndex(index - originalLength);
+        setTimeout(() => setIsTransitioning(false), 100);
+      }, 0);
+    }
+  }, [index, originalLength, isTransitioning]);
+
   const offset = -(index * (CARD_W + GAP));
 
   // gesture helpers (drag + click-cancel on swipe)
@@ -147,11 +177,16 @@ export default function SolutionTrusted({
 
         {/* Carousel (single visible row: hover + drag + click all work) */}
         <div
-          className="relative overflow-hidden"
-          style={{ paddingTop: "60px", paddingBottom: "60px" }}
+          className="relative overflow-visible"
+          style={{ 
+            paddingTop: "60px", 
+            paddingBottom: "60px",
+            paddingLeft: "calc(50vw - 50% + 12rem)",
+            paddingRight: "calc(50vw - 50% + 40px)"
+          }}
         >
           <div
-            className="w-[100vw] relative select-none"
+            className="w-[100vw] relative select-none overflow-visible"
             style={{ marginLeft: "calc(-50vw + 50%)" }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -230,7 +265,7 @@ export default function SolutionTrusted({
 
           {/* arrows (unchanged) */}
           <div
-            className="mt-6 pl-4 flex items-center gap-3"
+            className="mt-6 pl-4 flex items-center gap-3 absolute bottom-[0.5rem] left-0"
             style={{ marginTop: "36px" }}
           >
             <button

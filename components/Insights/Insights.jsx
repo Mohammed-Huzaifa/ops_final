@@ -74,7 +74,38 @@ export default function Insights({ page }) {
     );
 
   // -------- Pagination state (12 posts per page) --------
-  const allPosts = Array.isArray(pf.posts) ? pf.posts : [];
+  const allPosts = useMemo(() => {
+    const posts = Array.isArray(pf.posts) ? pf.posts : [];
+    
+    // Sort posts by date (newest to oldest), posts without dates go to end
+    return posts.sort((a, b) => {
+      const getDate = (post) => {
+        const dateStr = post?.fields?.date;
+        if (dateStr) {
+          const date = new Date(dateStr);
+          if (!isNaN(date.getTime())) {
+            return date;
+          }
+        }
+        return null; // No valid date
+      };
+      
+      const dateA = getDate(a);
+      const dateB = getDate(b);
+      
+      // If both have dates, sort by date (newest first)
+      if (dateA && dateB) {
+        return dateB - dateA;
+      }
+      
+      // If only one has a date, the one with date comes first
+      if (dateA && !dateB) return -1;
+      if (!dateA && dateB) return 1;
+      
+      // If neither has a date, maintain original order
+      return 0;
+    });
+  }, [pf.posts]);
   const pageSize = 12;
   const [pageIndex, setPageIndex] = useState(0); // 0-based
   const pageCount = Math.max(1, Math.ceil(allPosts.length / pageSize));
@@ -267,33 +298,41 @@ export default function Insights({ page }) {
 
   // Calculate available tags based on selected category (show all tags if no category selected)
   const availableTags = useMemo(() => {
+    let tagsToReturn;
+    
     // If no category selected, use the original tags from the page data
     if (!selectedCategory) {
-      return tags; // Use the original tags array
-    }
-
-    // If category selected, filter tags based on posts in that category - case insensitive
-    const postsToCheck = allPosts.filter(post => {
-      const postCategories = getPostCategories(post);
-      return postCategories.some(category => isSameString(category, selectedCategory));
-    });
-
-    const tagSet = new Set();
-    postsToCheck.forEach(post => {
-      const postTags = getPostTags(post);
-      postTags.forEach(tag => {
-        if (tag && typeof tag === 'string') {
-          tagSet.add(tag);
-        }
+      tagsToReturn = tags; // Use the original tags array
+    } else {
+      // If category selected, filter tags based on posts in that category - case insensitive
+      const postsToCheck = allPosts.filter(post => {
+        const postCategories = getPostCategories(post);
+        return postCategories.some(category => isSameString(category, selectedCategory));
       });
-    });
 
-    // Convert to the same format as the original tags for consistency
-    return Array.from(tagSet).map(tagString => ({
-      id: tagString,
-      title: tagString,
-      slug: tagString
-    }));
+      const tagSet = new Set();
+      postsToCheck.forEach(post => {
+        const postTags = getPostTags(post);
+        postTags.forEach(tag => {
+          if (tag && typeof tag === 'string') {
+            tagSet.add(tag);
+          }
+        });
+      });
+
+      // Convert to the same format as the original tags for consistency
+      tagsToReturn = Array.from(tagSet).map(tagString => ({
+        id: tagString,
+        title: tagString,
+        slug: tagString
+      }));
+    }
+    
+    // Filter out any "All" tags to prevent duplication with our manual "All" option
+    return tagsToReturn.filter(tag => 
+      !isSameString(tag.title, 'All') && 
+      !isSameString(tag.slug, 'All')
+    );
   }, [allPosts, selectedCategory, tags]);
 
   // Update pagination based on filtered results
@@ -510,15 +549,50 @@ export default function Insights({ page }) {
                   exit="hidden"
                   variants={containerVariants}
                 >
-                  {/* Keep hidden "All" radio for accessibility and deselection */}
+                  {/* Visible "All" tag option */}
+                  <motion.label
+                    className="cursor-pointer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleTagSelect(null);
+                    }}
+                    variants={itemVariants}
+                  >
                     <input
                       type="radio"
                       name="insights-tag"
-                    checked={!selectedTag}
-                    onChange={() => handleTagSelect(null)}
-                      className="sr-only"
-                      aria-hidden="true"
+                      value=""
+                      checked={!selectedTag}
+                      onChange={() => {}} // Disabled - handled by label click
+                      className="peer sr-only"
                     />
+                    <span className="inline-flex items-center h-[40px] group/tag peer font-[200] peer-checked:font-[400]">
+                      <span
+                        className="relative text-[18px] leading-[26px]"
+                        style={{
+                          fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
+                          color: "#141414",
+                        }}
+                      >
+                        All
+                        
+                        {/* blue gradient underline (hover and active) */}
+                        <span
+                          className={`
+                            pointer-events-none absolute left-0 bottom-[-2px]
+                            h-[1px] w-full rounded-full origin-left
+                            transition-transform duration-500 ease-out
+                            ${!selectedTag ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
+                          `}
+                          style={{
+                            background:
+                              "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
+                          }}
+                        />
+                      </span>
+                    </span>
+                  </motion.label>
+                  
                   {availableTags.length > 0
                     ? availableTags.map((t, i) => (
                         <motion.label

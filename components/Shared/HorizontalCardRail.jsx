@@ -11,6 +11,11 @@ export default function HorizontalCardRail({ cards }) {
   const [isDragging, setIsDragging] = useState(false);
   const [hoveredCard, setHoveredCard] = useState(null);
 
+  // infinite carousel state
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const originalLength = cards.length;
+  const loopedCards = [...cards, ...cards, ...cards]; // Triple the cards for seamless loop
+
   // buttons state
   const [step, setStep] = useState(400); // px to nudge = cardWidth + gap (computed)
   const [canLeft, setCanLeft] = useState(false);
@@ -29,13 +34,45 @@ export default function HorizontalCardRail({ cards }) {
     updateArrows(); // sync after layout changes
   };
 
-  // Update arrows enabled/disabled
+  // Update arrows enabled/disabled (always enabled for infinite carousel)
   const updateArrows = () => {
+    setCanLeft(true);
+    setCanRight(true);
+  };
+
+  // Handle infinite scroll transitions
+  const handleInfiniteScroll = () => {
     const el = trackRef.current;
-    if (!el) return;
-    const maxScroll = el.scrollWidth - el.clientWidth - 1; // -1 guard
-    setCanLeft(el.scrollLeft > 0);
-    setCanRight(el.scrollLeft < maxScroll);
+    if (!el || isTransitioning) return;
+
+    const cardWidth = step;
+    const totalWidth = originalLength * cardWidth;
+    const scrollLeft = el.scrollLeft;
+
+    // If scrolled past the second set, jump to the first set
+    if (scrollLeft >= totalWidth * 2) {
+      setIsTransitioning(true);
+      // Disable smooth scrolling temporarily
+      el.style.scrollBehavior = 'auto';
+      el.scrollLeft = totalWidth + (scrollLeft - totalWidth * 2);
+      // Re-enable smooth scrolling after a brief delay
+      setTimeout(() => {
+        el.style.scrollBehavior = 'smooth';
+        setIsTransitioning(false);
+      }, 100);
+    }
+    // If scrolled before the first set, jump to the second set
+    else if (scrollLeft < totalWidth) {
+      setIsTransitioning(true);
+      // Disable smooth scrolling temporarily
+      el.style.scrollBehavior = 'auto';
+      el.scrollLeft = totalWidth + scrollLeft;
+      // Re-enable smooth scrolling after a brief delay
+      setTimeout(() => {
+        el.style.scrollBehavior = 'smooth';
+        setIsTransitioning(false);
+      }, 100);
+    }
   };
 
   useEffect(() => {
@@ -43,12 +80,33 @@ export default function HorizontalCardRail({ cards }) {
     const onResize = () => recomputeStep();
     window.addEventListener("resize", onResize);
     const el = trackRef.current;
-    el?.addEventListener("scroll", updateArrows, { passive: true });
+    
+    // Debounced scroll handler for smoother performance
+    let scrollTimeout;
+    const debouncedScrollHandler = () => {
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(handleInfiniteScroll, 10);
+    };
+    
+    el?.addEventListener("scroll", debouncedScrollHandler, { passive: true });
+    
+    // Initialize scroll position to the middle set with smooth behavior
+    if (el && originalLength > 0) {
+      const cardWidth = step || 400;
+      el.style.scrollBehavior = 'auto';
+      el.scrollLeft = originalLength * cardWidth;
+      // Re-enable smooth scrolling after initialization
+      setTimeout(() => {
+        el.style.scrollBehavior = 'smooth';
+      }, 50);
+    }
+    
     return () => {
       window.removeEventListener("resize", onResize);
-      el?.removeEventListener("scroll", updateArrows);
+      el?.removeEventListener("scroll", debouncedScrollHandler);
+      clearTimeout(scrollTimeout);
     };
-  }, []);
+  }, [originalLength, step]);
 
   // Drag handlers
   useEffect(() => {
@@ -82,11 +140,18 @@ export default function HorizontalCardRail({ cards }) {
     setIsDragging(false);
   };
 
-  // Button actions
+  // Button actions with debouncing
   const nudge = (dir) => {
     const el = trackRef.current;
-    if (!el) return;
+    if (!el || isTransitioning) return;
+    
+    setIsTransitioning(true);
     el.scrollBy({ left: dir * step, behavior: "smooth" });
+    
+    // Allow next click after scroll animation completes
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 500); // Match typical scroll animation duration
   };
 
   return (
@@ -104,7 +169,7 @@ export default function HorizontalCardRail({ cards }) {
       <div
         ref={trackRef}
         className={[
-          "group relative -mx-6 lg:mx-0 overflow-x-auto scroll-smooth",
+          "group relative -mx-6 lg:mx-0 overflow-x-auto",
           // hide scrollbars
           "[scrollbar-width:none] [-ms-overflow-style:none]",
           // let the last card fully enter viewport (bleed space + breathing room)
@@ -112,6 +177,7 @@ export default function HorizontalCardRail({ cards }) {
           // UX
           "touch-pan-x select-none",
           isDragging ? "cursor-grabbing" : "cursor-grab",
+          isTransitioning ? "" : "scroll-smooth",
         ].join(" ")}
         style={{ WebkitOverflowScrolling: "touch" }}
         onPointerDown={onPointerDown}
@@ -122,7 +188,7 @@ export default function HorizontalCardRail({ cards }) {
         <style>{`.group::-webkit-scrollbar{display:none}`}</style>
 
         <ul ref={listRef} className="flex snap-x snap-mandatory gap-8 mr-16">
-          {cards.map((item, idx) => (
+          {loopedCards.map((item, idx) => (
             <li
               key={idx}
               ref={idx === 0 ? cardRef : null}
@@ -193,8 +259,7 @@ export default function HorizontalCardRail({ cards }) {
         <button
           type="button"
           onClick={() => nudge(-1)}
-          disabled={!canLeft}
-          className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex h-10 w-10 items-center justify-center"
           aria-label="Scroll left one card"
           title="Previous"
         >
@@ -209,8 +274,7 @@ export default function HorizontalCardRail({ cards }) {
         <button
           type="button"
           onClick={() => nudge(1)}
-          disabled={!canRight}
-          className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex h-10 w-10 items-center justify-center"
           aria-label="Scroll right one card"
           title="Next"
         >
