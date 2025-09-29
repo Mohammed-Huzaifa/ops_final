@@ -164,7 +164,7 @@ export default function Solutions({ currentData }) {
         </div>
       </section>
       {serviceTiersSection && (
-        <ServiceTiersSection currentData={serviceTiersSection} />
+        <ServiceTiersSection currentData={serviceTiersSection} ctaSection={ctaSection} />
       )}
 
       {keyFeaturesSection && (

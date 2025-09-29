@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import ContactModal from "../ContactModal";
 
-export default function ServiceTiersSection({ currentData }) {
+export default function ServiceTiersSection({ currentData, ctaSection }) {
+  console.log("ctaSection", ctaSection);
   const items = useMemo(
     () =>
       Array.isArray(currentData?.fields?.childitem)
@@ -208,7 +209,7 @@ export default function ServiceTiersSection({ currentData }) {
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
         contactData={{
-          fields: currentData?.fields?.contactForm?.fields || {}
+          fields: ctaSection?.contactForm?.fields || {}
         }}
       />
     </section>

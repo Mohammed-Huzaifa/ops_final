@@ -594,7 +594,7 @@ export default function Header({ data }) {
               exit="hidden"
               variants={containerVariants}
               className={`
-                hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
+                fixed inset-x-0 z-[120] overflow-hidden
                 rounded-none border-0
                 ${themeClasses.submenuBackground} backdrop-blur-lg shadow-[0_24px_80px_rgba(0,0,0,0.55)]
               `}
@@ -609,7 +609,7 @@ export default function Header({ data }) {
                 if (e.key === "Escape") setIsSearchOpen(false);
               }}
             >
-            <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
+            <div className="h-full w-full px-4 lg:px-10 py-6 lg:py-8 flex flex-col gap-4">
               {/* search input */}
               <motion.form onSubmit={handleSubmit} variants={itemVariants}>
                 <div className="relative mx-auto w-full max-w-[880px]">
@@ -620,7 +620,7 @@ export default function Header({ data }) {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search content"
                     className={`
-                      w-full h-[74px] !pl-24 pr-4 rounded-full 
+                      w-full h-[60px] lg:h-[74px] !pl-16 lg:!pl-24 pr-4 rounded-full 
                       ${themeClasses.inputText} ${themeClasses.inputBg}
                       outline-none focus:ring-2 ${themeClasses.focusRing}
                       text-[14px] tracking-[0.15em]
@@ -631,8 +631,8 @@ export default function Header({ data }) {
                       fontWeight: 500
                     }}
                   />
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80 p-4">
-                    <svg width="24" height="24" viewBox="0 0 19 19" fill="none">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80 p-3 lg:p-4">
+                    <svg width="20" height="20" className="lg:w-6 lg:h-6" viewBox="0 0 19 19" fill="none">
                       <path
                         d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
                         stroke={themeClasses.searchStroke}
@@ -648,40 +648,42 @@ export default function Header({ data }) {
               {/* Popular search */}
               {popularSearchLinks.length > 0 && (
                 <motion.div 
-                  className="mx-auto w-full max-w-[880px] flex items-center justify-center gap-2 flex-wrap"
+                  className="mx-auto w-full max-w-[880px] flex flex-col lg:flex-row lg:items-center justify-center gap-2 lg:gap-2 flex-wrap"
                   variants={itemVariants}
                 >
-                  <span className={`${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[11px] tracking-[0.12em]`}>
+                  <span className={`${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[11px] tracking-[0.12em] text-center lg:text-left`}>
                     Popular search
                   </span>
 
-                  {popularSearchLinks.map((l, i) => {
-                    const lf = l?.fields || {};
-                    const label = lf.heading || lf.internalTitle || lf.title || "";
-                    if (!label) return null;
-                    return (
-                      <button
-                        key={`${label}-${i}`}
-                        type="button"
-                        onClick={() => handlePopularSearchClick(label)}
-                        className={`
-                          h-[26px] px-3 rounded-full
-                          ${isLightTheme ? 'bg-black/10 hover:bg-black/15' : 'bg-white/10 hover:bg-white/15'}
-                          ${themeClasses.panelTextSecondary} text-[12px]
-                          transition
-                        `}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
+                  <div className="flex items-center justify-center gap-2 flex-wrap">
+                    {popularSearchLinks.map((l, i) => {
+                      const lf = l?.fields || {};
+                      const label = lf.heading || lf.internalTitle || lf.title || "";
+                      if (!label) return null;
+                      return (
+                        <button
+                          key={`${label}-${i}`}
+                          type="button"
+                          onClick={() => handlePopularSearchClick(label)}
+                          className={`
+                            h-[26px] px-3 rounded-full
+                            ${isLightTheme ? 'bg-black/10 hover:bg-black/15' : 'bg-white/10 hover:bg-white/15'}
+                            ${themeClasses.panelTextSecondary} text-[12px]
+                            transition
+                          `}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </motion.div>
               )}
 
               {/* recent search history */}
               {history.length > 0 && (
                 <motion.div 
-                  className="mx-auto w-full max-w-[560px]"
+                  className="mx-auto w-full max-w-[560px] px-2 lg:px-0"
                   variants={itemVariants}
                 >
                   {history.slice(0, 4).map((term, i) => (
@@ -689,14 +691,14 @@ export default function Header({ data }) {
                       key={`${term}-${i}`}
                       type="button"
                       onClick={() => handleSearchSubmit(term)}
-                      className={`group flex items-center gap-3 py-1.5 ${themeClasses.panelTextSecondary} hover:${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[14px]`}
+                      className={`group flex items-center gap-3 py-1.5 w-full text-left ${themeClasses.panelTextSecondary} hover:${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[14px]`}
                     >
                       <svg
                         width="12"
                         height="12"
                         viewBox="0 0 19 19"
                         fill="none"
-                        className="opacity-70 group-hover:opacity-100"
+                        className="opacity-70 group-hover:opacity-100 flex-shrink-0"
                       >
                         <path
                           d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
@@ -706,7 +708,7 @@ export default function Header({ data }) {
                           strokeLinejoin="round"
                         />
                       </svg>
-                      <span>{term}</span>
+                      <span className="truncate">{term}</span>
                     </button>
                   ))}
                 </motion.div>
