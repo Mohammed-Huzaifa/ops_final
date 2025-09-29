@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useContentful } from "../lib/ContentfulContext";
 import Image from "next/image";
-import { GlassCard } from "@developer-hub/liquid-glass";
 
 export default function ContactModal({ locale, isOpen, onClose, contactData }) {
   const [formData, setFormData] = useState({
@@ -112,57 +111,41 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
   }, [isOpen]);
 
   return (
-    <div
-      className={`fixed inset-0 z-[9999] flex justify-center items-end transition-transform duration-500 ${
-        isOpen ? "translate-y-0" : "translate-y-full"
-      } ${!isOpen ? "pointer-events-none" : ""}`}
-      style={{ visibility: isOpen ? "visible" : "hidden" }}
-    >
-      {/* Transparent background overlay for clicking outside to close */}
+    <>
+      <style dangerouslySetInnerHTML={{
+        __html: `
+          .group:hover .hover-gradient {
+            opacity: 0.3 !important;
+          }
+        `
+      }} />
       <div
-        className="absolute inset-0 bg-transparent"
-        onClick={() => {
-          clearState();
-          onClose();
-        }}
-      />
-
-      {/* Modal content with glass backdrop */}
-      <div className="w-full bg-transparent rounded-t-[32px] overflow-hidden relative max-h-[calc(100vh-85px)] md:max-h-[calc(100vh-100px)] xl:max-h-[calc(100vh-110px)] overflow-y-auto">
-        {/* Glass backdrop layer - moves with the modal */}
+        className={`fixed inset-0 z-[9999] flex justify-center items-end transition-transform duration-500 ${
+          isOpen ? "translate-y-0" : "translate-y-full"
+        } ${!isOpen ? "pointer-events-none" : ""}`}
+        style={{ visibility: isOpen ? "visible" : "hidden" }}
+      >
+        {/* Transparent background overlay for clicking outside to close */}
         <div
-          className="absolute inset-0 w-full h-full rounded-t-[32px]"
-          style={{
-            // backdropFilter: "blur(4px) saturate(180%)",
-            // WebkitBackdropFilter: "blur(4px) saturate(180%)",
-            background: "rgba(255, 255, 255, 0.05)",
-            boxShadow: "0px 14px 50px 30px rgba(0, 0, 0, 0.15)",
-            border: "1px solid rgba(255, 255, 255, 0.2)",
-            borderBottom: "none",
+          className="absolute inset-0 bg-transparent"
+          onClick={() => {
+            clearState();
+            onClose();
           }}
         />
 
-        {/* Content layer */}
-        <GlassCard
-          // blurAmount={4}
-          displacementScale={80}
-          // cornerRadius={32}
-          padding="0px 0px"
-          className="w-full h-full rounded-t-[32px]"
-          style={{
-            backgroundColor: "rgba(0, 0, 0, 0.8)",
-          }}
-          children={
-            <div className="relative z-10 flex w-screen h-full mx-auto">
-              <div className="w-full h-full rounded-t-[32px]">
-                <div
-                  className="w-full h-full rounded-t-[32px] flex items-start md:items-center justify-center px-4 sm:px-8 md:px-12 py-6 md:py-4"
-                  style={{
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
-                    borderBottom: "none",
-                    boxSizing: "border-box",
-                  }}
-                >
+        {/* Modal content with backdrop blur */}
+        <div className="w-full rounded-t-[32px] overflow-hidden relative max-h-[calc(100vh-85px)] md:max-h-[calc(100vh-100px)] xl:max-h-[calc(100vh-110px)] overflow-y-auto bg-[#0A0A0A]/30 backdrop-blur-lg">
+        <div className="relative z-10 flex w-screen h-full mx-auto">
+          <div className="w-full h-full rounded-t-[32px]">
+            <div
+              className="w-full h-full rounded-t-[32px] flex items-start md:items-center justify-center px-4 sm:px-8 md:px-12 py-6 md:py-4"
+              style={{
+                border: "1px solid rgba(255, 255, 255, 0.1)",
+                borderBottom: "none",
+                boxSizing: "border-box",
+              }}
+            >
                   {!isSuccess ? (
                   <form
                     onSubmit={handleSubmit}
@@ -203,7 +186,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           name="name"
                           value={formData.name}
                           onChange={handleChange}
-                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         />
                         {errors.name && (
@@ -227,7 +210,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           name="lastName"
                           value={formData.lastName}
                           onChange={handleChange}
-                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         />
                         {errors.lastName && (
@@ -253,7 +236,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           name="email"
                           value={formData.email}
                           onChange={handleChange}
-                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         />
                         {errors.email && (
@@ -277,7 +260,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           name="company"
                           value={formData.company}
                           onChange={handleChange}
-                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         />
                         {errors.company && (
@@ -298,15 +281,21 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           "What are you interested in?"}
                       </label>
 
-                      <input
-                        type="text"
+                      <select
                         id="interest"
                         name="interest"
                         value={formData.interest}
                         onChange={handleChange}
-                        className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black border-b sm:border-b-2 border-white focus:outline-none bg-white rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                        className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black border-b sm:border-b-2 border-white focus:outline-none bg-white rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
-                      />
+                      >
+                        <option value="">Select an option...</option>
+                        <option value="Data Modernization">Data Modernization</option>
+                        <option value="Migrations via Modernization">Migrations via Modernization</option>
+                        <option value="Managed Cloud Operations">Managed Cloud Operations</option>
+                        <option value="Cloud Native Development">Cloud Native Development</option>
+                        <option value="GenAI and Agentic AI Solutions">GenAI and Agentic AI Solutions</option>
+                      </select>
                     </div>
 
                     <div className="relative w-full mb-2.5 sm:mb-3.5 md:mb-5">
@@ -323,7 +312,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                         value={formData.message}
                         onChange={handleChange}
                         rows={3}
-                        className="w-full px-[10px] py-[5px] sm:py-[6px] md:py-[8px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none resize-none rounded-[4px] h-[52px] sm:h-[60px] md:h-[100px]"
+                        className="w-full px-[10px] py-[5px] sm:py-[6px] md:py-[8px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none resize-none rounded-[4px] h-[52px] sm:h-[60px] md:h-[100px]"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       />
                       {errors.message && (
@@ -354,63 +343,48 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="group flex items-center font-light justify-center gap-x-4 w-full h-full text-[12px] sm:text-[14px] md:text-[16px] leading-[36px] sm:leading-[40px] md:leading-[46px] text-white rounded-[62px] transition-transform disabled:bg-blue-400 relative overflow-hidden bg-transparent border border-white/30 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-                        style={{
-                          fontFamily: "TestSohne, sans-serif",
-                          background: "transparent",
-                          boxShadow: `
-                      0px 4px 8px rgba(0, 0, 0, 0.03), 
-                      inset 5px 5px 8px rgba(0, 0, 0, 0.05),
-                      0 8px 32px rgba(0, 0, 0, 0.1),
-                      inset 0 1px 0 rgba(255, 255, 255, 0.3),
-                      inset 0 -1px 0 rgba(0, 0, 0, 0.1),
-                      inset 4px 4px 8px rgba(255, 255, 255, 0.1),
-                      inset -4px -4px 8px rgba(255, 255, 255, 0.1)
-                    `,
-                          filter: "brightness(0.98) contrast(1.1)",
-                        }}
+                        className="group relative inline-flex items-center justify-center w-full h-full rounded-[32px] transition-[transform,opacity] hover:opacity-150 active:scale-95 bg-transparent overflow-hidden"
+                        style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
-                        {/* Gradient border using pseudo-element */}
+                        {/* Gradient border overlay */}
                         <div
-                          className="absolute inset-0 rounded-[62px] pointer-events-none transition-all duration-300 group-hover:opacity-100"
+                          className="absolute inset-0 rounded-[32px] pointer-events-none"
                           style={{
-                            background:
-                              "linear-gradient(70deg, rgba(18, 15, 63, 0.5) 0%, rgba(89, 179, 228, 0.5) 25%, rgba(255, 255, 255, 0.5) 50%, rgba(89, 179, 228, 0.5) 75%, rgba(18, 15, 63, 0.5) 100%)",
-                            padding: "1px",
-                            mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                            maskComposite: "xor",
-                            WebkitMask:
-                              "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                            WebkitMaskComposite: "xor",
-                            opacity: "0.5",
+                            background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                            padding: '1px',
+                            mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                            maskComposite: 'xor',
+                            WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                            WebkitMaskComposite: 'xor',
+                            zIndex: 2
                           }}
                         />
+                        
+                        {/* Inner shadow overlay */}
                         <div
-                          className="absolute inset-0 rounded-[62px] pointer-events-none transition-all duration-300 group-hover:opacity-100 opacity-0"
+                          className="absolute inset-0 rounded-[32px] pointer-events-none"
                           style={{
-                            background:
-                              "linear-gradient(90deg, rgba(18, 15, 63, 1) 0%, rgba(89, 179, 228, 1) 25%, rgba(255, 255, 255, 1) 50%, rgba(89, 179, 228, 1) 75%, rgba(18, 15, 63, 1) 100%)",
-                            padding: "1px",
-                            mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                            maskComposite: "xor",
-                            WebkitMask:
-                              "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                            WebkitMaskComposite: "xor",
-                            boxShadow:
-                              "inset 4px 4px 8px rgba(255, 255, 255, 0.2), inset -4px -4px 8px rgba(255, 255, 255, 0.2)",
+                            boxShadow: 'inset 0 2px 8px rgba(255, 255, 255, 0.2)',
+                            zIndex: 3
                           }}
                         />
-                        {/* Light fill effect - extremely smooth white to grey blend */}
-                        <span
-                          aria-hidden
-                          className="pointer-events-none absolute inset-0 rounded-[62px] opacity-0 group-hover:opacity-100 motion-safe:group-hover:animate-cornerFill"
+                        
+                        {/* Hover gradient overlay */}
+                        <div
+                          className="absolute inset-0 rounded-[32px] pointer-events-none hover-gradient"
                           style={{
-                            background: "linear-gradient(to left, rgba(255,255,255,0.9) 0%, rgba(240,240,240,0.85) 3%, rgba(220,220,220,0.75) 8%, rgba(180,180,180,0.6) 15%, rgba(150,150,150,0.5) 25%, rgba(130,130,130,0.42) 35%, rgba(120,120,120,0.38) 45%, rgba(115,115,115,0.32) 55%, rgba(110,110,110,0.25) 65%, rgba(105,105,105,0.18) 75%, rgba(100,100,100,0.12) 85%, rgba(95,95,95,0.06) 92%, rgba(90,90,90,0.02) 97%, rgba(90,90,90,0) 100%)",
+                            background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                            zIndex: 1,
+                            opacity: 0,
+                            transition: 'opacity 0.3s ease'
                           }}
                         />
-                        {isSubmitting
-                          ? "Sending..."
-                          : contactData?.fields?.button || "Send Message"}
+                        
+                        <span className="relative z-10 text-white tracking-[1px] text-[12px] sm:text-[14px] md:text-[16px]">
+                          {isSubmitting
+                            ? "Sending..."
+                            : contactData?.fields?.button || "Send Message"}
+                        </span>
                       </button>
                     </div>
 
@@ -461,12 +435,11 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                       </p>
                     </div>
                   )}
-                </div>
-              </div>
             </div>
-          }
-        ></GlassCard>
+          </div>
+        </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

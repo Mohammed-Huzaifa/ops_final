@@ -238,7 +238,7 @@ export default function Partners({ currentData }) {
           </div>
         </section>
       )}
-      <div className="relative z-10 w-full min-h-[400px] flex items-center justify-center">
+      <div className="relative z-10 w-full min-h-[82vh] flex items-center justify-center">
         <div className="hidden md:block">
           <CtaSection data={ctaFields} />
         </div>

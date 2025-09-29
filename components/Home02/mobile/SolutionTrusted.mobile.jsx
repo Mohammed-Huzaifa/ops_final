@@ -45,15 +45,19 @@ export default function SolutionTrustedMobile({
   const [isTransitioning, setIsTransitioning] = React.useState(false);
 
   const goPrev = () => {
+    if (isTransitioning) return; // Prevent rapid clicks
+    
     setIndex((i) => {
       const newIndex = i - 1;
       // If we're at the start of the first set, jump to the end of the last set
       if (newIndex < originalLength) {
         setIsTransitioning(true);
+        // Instant jump to equivalent position in last set
         setTimeout(() => {
-          setIndex(originalLength * 2 - 1);
-          setIsTransitioning(false);
-        }, 350); // Match animation duration
+          setIndex(originalLength * 3 - 1);
+          // Re-enable transitions after jump
+          setTimeout(() => setIsTransitioning(false), 100);
+        }, 0); // Instant jump
         return i; // Keep current position during transition
       }
       return newIndex;
@@ -61,20 +65,46 @@ export default function SolutionTrustedMobile({
   };
 
   const goNext = () => {
+    if (isTransitioning) return; // Prevent rapid clicks
+    
     setIndex((i) => {
       const newIndex = i + 1;
       // If we're at the end of the last set, jump to the start of the first set
-      if (newIndex >= originalLength * 2) {
+      if (newIndex >= originalLength * 3) {
         setIsTransitioning(true);
+        // Instant jump to equivalent position in first set
         setTimeout(() => {
           setIndex(originalLength);
-          setIsTransitioning(false);
-        }, 350); // Match animation duration
+          // Re-enable transitions after jump
+          setTimeout(() => setIsTransitioning(false), 100);
+        }, 0); // Instant jump
         return i; // Keep current position during transition
       }
       return newIndex;
     });
   };
+
+  // Infinite scroll effect - check if we need to jump
+  React.useEffect(() => {
+    if (isTransitioning) return;
+    
+    // If we're at the very beginning (first set), jump to middle set
+    if (index < originalLength) {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setIndex(originalLength + index);
+        setTimeout(() => setIsTransitioning(false), 100);
+      }, 0);
+    }
+    // If we're at the very end (last set), jump to middle set  
+    else if (index >= originalLength * 2) {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setIndex(index - originalLength);
+        setTimeout(() => setIsTransitioning(false), 100);
+      }, 0);
+    }
+  }, [index, originalLength, isTransitioning]);
 
   const offset = -(index * (CARD_W + GAP));
 
@@ -152,7 +182,7 @@ export default function SolutionTrustedMobile({
         />
 
         {/* Carousel viewport */}
-        <div className="relative">
+        <div className="relative" style={{ paddingLeft: "calc(24px + 4rem)", paddingRight: "24px" }}>
           <div
             className="overflow-hidden select-none cursor-grab active:cursor-grabbing"
             style={{
