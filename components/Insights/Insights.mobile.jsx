@@ -41,37 +41,63 @@ export default function InsightsMobile({ page }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const mixed =
-    pf.categoryTagsSection ||
-    pf.categoryAndTagsSection ||
-    pf.filterSection ||
-    [];
+  // Use categoriesList and tagsList directly from pf object
+  const categories = useMemo(() => {
+    const categoriesList = pf.categoriesList || [];
+    return categoriesList
+      .filter((category) => category && typeof category === 'string')
+      .map((category, index) => ({
+        id: `category-${index}`,
+        title: category,
+        slug: category.toLowerCase().replace(/\s+/g, '-'),
+      }))
+      .slice(0, 4); // Limit to 4 categories as before
+  }, [pf.categoriesList]);
 
-  const categories = (mixed || [])
-    .filter((e) => e?.fields?.category || e?.fields?.categorySlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      title: e?.fields?.category || "",
-      slug: e?.fields?.categorySlug || "",
-    }))
-    .filter((category, index, self) => 
-      index === self.findIndex((c) => c.id === category.id)
-    )
-    .slice(0, 4);
-
-  const tags = (mixed || [])
-    .filter((e) => e?.fields?.tag || e?.fields?.tagSlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      title: e?.fields?.tag || "",
-      slug: e?.fields?.tagSlug || "",
-    }))
-    .filter((tag, index, self) => 
-      index === self.findIndex((t) => t.id === tag.id)
-    );
+  const tags = useMemo(() => {
+    const tagsList = pf.tagsList || [];
+    return tagsList
+      .filter((tag) => tag && typeof tag === 'string')
+      .map((tag, index) => ({
+        id: `tag-${index}`,
+        title: tag,
+        slug: tag.toLowerCase().replace(/\s+/g, '-'),
+      }));
+  }, [pf.tagsList]);
 
   // -------- Pagination state (12 posts per page) --------
-  const allPosts = Array.isArray(pf.posts) ? pf.posts : [];
+  const allPosts = useMemo(() => {
+    const posts = Array.isArray(pf.posts) ? pf.posts : [];
+    
+    // Sort posts by date (newest to oldest), posts without dates go to end
+    return posts.sort((a, b) => {
+      const getDate = (post) => {
+        const dateStr = post?.fields?.date;
+        if (dateStr) {
+          const date = new Date(dateStr);
+          if (!isNaN(date.getTime())) {
+            return date;
+          }
+        }
+        return null; // No valid date
+      };
+      
+      const dateA = getDate(a);
+      const dateB = getDate(b);
+      
+      // If both have dates, sort by date (newest first)
+      if (dateA && dateB) {
+        return dateB - dateA;
+      }
+      
+      // If only one has a date, the one with date comes first
+      if (dateA && !dateB) return -1;
+      if (!dateA && dateB) return 1;
+      
+      // If neither has a date, maintain original order
+      return 0;
+    });
+  }, [pf.posts]);
   const pageSize = 12;
   const [pageIndex, setPageIndex] = useState(0);
 
@@ -203,10 +229,16 @@ export default function InsightsMobile({ page }) {
     }
 
     if (selectedTag) {
+      console.log('Mobile: Filtering by tag:', selectedTag);
       filtered = filtered.filter(post => {
         const postTags = getPostTags(post);
-        return postTags.some(tag => isSameString(tag, selectedTag));
+        const hasMatch = postTags.some(tag => isSameString(tag, selectedTag));
+        if (hasMatch) {
+          console.log('Mobile: Found matching post:', post?.fields?.postTitle || post?.fields?.title, 'with tags:', postTags);
+        }
+        return hasMatch;
       });
+      console.log('Mobile: Filtered posts count:', filtered.length);
     }
 
     if (debouncedSearch.trim()) {
@@ -222,30 +254,38 @@ export default function InsightsMobile({ page }) {
 
   // Calculate available tags based on selected category
   const availableTags = useMemo(() => {
+    let tagsToReturn;
+    
     if (!selectedCategory) {
-      return tags;
-    }
-
-    const postsToCheck = allPosts.filter(post => {
-      const postCategories = getPostCategories(post);
-      return postCategories.some(category => isSameString(category, selectedCategory));
-    });
-
-    const tagSet = new Set();
-    postsToCheck.forEach(post => {
-      const postTags = getPostTags(post);
-      postTags.forEach(tag => {
-        if (tag && typeof tag === 'string') {
-          tagSet.add(tag);
-        }
+      tagsToReturn = tags;
+    } else {
+      const postsToCheck = allPosts.filter(post => {
+        const postCategories = getPostCategories(post);
+        return postCategories.some(category => isSameString(category, selectedCategory));
       });
-    });
 
-    return Array.from(tagSet).map(tagString => ({
-      id: tagString,
-      title: tagString,
-      slug: tagString
-    }));
+      const tagSet = new Set();
+      postsToCheck.forEach(post => {
+        const postTags = getPostTags(post);
+        postTags.forEach(tag => {
+          if (tag && typeof tag === 'string') {
+            tagSet.add(tag);
+          }
+        });
+      });
+
+      tagsToReturn = Array.from(tagSet).map(tagString => ({
+        id: tagString,
+        title: tagString,
+        slug: tagString
+      }));
+    }
+    
+    // Filter out any "All" tags to prevent duplication with our manual "All" option
+    return tagsToReturn.filter(tag => 
+      !isSameString(tag.title, 'All') && 
+      !isSameString(tag.slug, 'All')
+    );
   }, [allPosts, selectedCategory, tags]);
 
   // Pagination logic
@@ -525,9 +565,9 @@ export default function InsightsMobile({ page }) {
                           {availableTags.map((tag, i) => (
                             <motion.button
                               key={tag.id || tag.slug || i}
-                              onClick={() => handleTagSelect(tag.slug || tag.title)}
+                              onClick={() => handleTagSelect(tag.title)}
                               className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
-                                selectedTag === (tag.slug || tag.title) 
+                                selectedTag === tag.title 
                                   ? 'bg-white/80 text-[#217598] font-semibold' 
                                   : 'text-[#141414]'
                               }`}
@@ -743,7 +783,7 @@ export default function InsightsMobile({ page }) {
         )}
 
         {/* ===== CTA Section ===== */}
-        <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">
+        <section className="relative z-10 min-h-[82vh] flex items-center justify-center text-white overflow-hidden">
           <video
             className="absolute inset-0 h-full w-full object-cover"
             src="/assets/videos/mask.mp4"

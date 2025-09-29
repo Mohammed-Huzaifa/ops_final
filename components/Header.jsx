@@ -81,6 +81,7 @@ export default function Header({ data }) {
     if (isLightTheme) {
       return {
         background: 'bg-white/60',
+        submenuBackground: 'bg-white/90',
         text: 'text-black',
         textSecondary: 'text-black',
         textHover: 'hover:text-black',
@@ -98,6 +99,7 @@ export default function Header({ data }) {
     } else {
       return {
         background: 'bg-[#0A0A0A]/30',
+        submenuBackground: 'bg-[#0A0A0A]/90',
         text: 'text-white',
         textSecondary: 'text-white/90',
         textHover: 'hover:text-white',
@@ -350,6 +352,9 @@ export default function Header({ data }) {
             font-weight: 400 !important;
             color: ${isLightTheme ? '#666666' : '#A7A4A4'} !important;
           }
+          .group:hover .hover-gradient {
+            opacity: 0.3 !important;
+          }
         `
       }} />
       <div style={{ fontFamily: "TestSohne, sans-serif" }}>
@@ -511,31 +516,49 @@ export default function Header({ data }) {
                 group relative inline-flex
                 h-[50px] w-[230px] items-center justify-center
                 rounded-[32px]
-                transition-[transform,opacity,border-color]
+                transition-[transform,opacity]
                 hover:opacity-150 active:scale-95
-                border-[0.5px] ${themeClasses.buttonBorder} bg-transparent
-                overflow-hidden
+                bg-transparent overflow-hidden
               `}
               style={{ fontFamily: "TestSohne, sans-serif" }}
             >
-              {/* soft gradient wash */}
-              <span
-                className="pointer-events-none absolute inset-0 rounded-[32px]"
+              {/* Gradient border overlay */}
+              <div
+                className="absolute inset-0 rounded-[32px] pointer-events-none"
                 style={{
-                  background:
-                    "linear-gradient(137deg, rgba(89,179,228,1) 100%, rgba(18,15,63,1) 100%)",
-                  opacity: 0.1,
+                  background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                  padding: '1px',
+                  mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                  maskComposite: 'xor',
+                  WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                  WebkitMaskComposite: 'xor',
+                  zIndex: 2
                 }}
               />
-              {/* Hover: compressed smooth gradient — white/blue to 0% by 50% */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-[32px] opacity-0 group-hover:opacity-100 motion-safe:group-hover:animate-cornerFill"
+              
+              {/* Inner shadow overlay */}
+              <div
+                className="absolute inset-0 rounded-[32px] pointer-events-none"
                 style={{
-                  background: "linear-gradient(to left, rgba(255,255,255,0.95) 0%, rgba(240,240,255,0.9) 2%, rgba(220,235,255,0.85) 4%, rgba(200,225,250,0.8) 6%, rgba(180,215,245,0.75) 8%, rgba(160,205,240,0.7) 10%, rgba(140,195,235,0.65) 12%, rgba(120,185,230,0.6) 15%, rgba(100,175,225,0.55) 18%, rgba(85,165,220,0.5) 22%, rgba(70,155,215,0.45) 26%, rgba(60,145,210,0.4) 30%, rgba(50,135,205,0.35) 34%, rgba(45,125,200,0.3) 38%, rgba(40,115,195,0.25) 42%, rgba(35,105,190,0.2) 46%, rgba(30,95,185,0.15) 50%, rgba(28,85,180,0.1) 54%, rgba(26,75,175,0.06) 58%, rgba(24,65,170,0.03) 62%, rgba(22,55,165,0.01) 66%, rgba(20,45,160,0) 70%)",
+                  boxShadow: isLightTheme 
+                    ? 'inset 0 2px 4px rgba(0, 0, 0, 0.1)' 
+                    : 'inset 0 2px 8px rgba(255, 255, 255, 0.2)',
+                  zIndex: 3
                 }}
               />
-              <span className={`relative ${themeClasses.buttonText} tracking-[1px] text-[16px]`}>
+              
+              {/* Hover gradient overlay */}
+              <div
+                className="absolute inset-0 rounded-[32px] pointer-events-none hover-gradient"
+                style={{
+                  background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                  zIndex: 1,
+                  opacity: 0,
+                  transition: 'opacity 0.3s ease'
+                }}
+              />
+              
+              <span className={`relative z-10 ${themeClasses.buttonText} tracking-[1px] text-[16px]`}>
                 {ctaText || "CONTACT"}
               </span>
             </button>
@@ -573,7 +596,7 @@ export default function Header({ data }) {
               className={`
                 hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
                 rounded-none border-0
-                ${themeClasses.panelBg} shadow-[0_24px_80px_rgba(0,0,0,0.55)]
+                ${themeClasses.submenuBackground} backdrop-blur-lg shadow-[0_24px_80px_rgba(0,0,0,0.55)]
               `}
               style={{
                 width: "100vw",
@@ -705,7 +728,7 @@ export default function Header({ data }) {
               className={`
                 hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
                 rounded-none border-0
-                ${themeClasses.panelBg}
+                ${themeClasses.submenuBackground} backdrop-blur-lg
               `}
               style={{
                 width: "100vw",
@@ -1164,7 +1187,7 @@ export default function Header({ data }) {
               transition={{ duration: 0.3 }}
             >
               <motion.div 
-                className={`absolute inset-0 rounded-none ${isLightTheme ? 'bg-white/95' : 'bg-[#0A0A0A]'} ${themeClasses.text} flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]`}
+                className={`absolute inset-0 rounded-none ${themeClasses.submenuBackground} backdrop-blur-lg ${themeClasses.text} flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -1406,7 +1429,7 @@ export default function Header({ data }) {
               </div>
 
               {/* Contact footer */}
-              <div className={`flex-shrink-0 ${isLightTheme ? 'bg-white/95' : 'bg-[#0A0A0A]'} px-5 pt-5 pb-7`}>
+              <div className={`flex-shrink-0 ${themeClasses.submenuBackground} backdrop-blur-lg px-5 pt-5 pb-7`}>
                 <div className="mx-auto w-full max-w-[340px] flex justify-center">
                   <button
                     onClick={() => {
@@ -1416,36 +1439,55 @@ export default function Header({ data }) {
                     className={`
                       group relative inline-flex h-[46px] w-[220px] items-center justify-center
                       rounded-[32px] overflow-hidden
-                      transition-[transform,opacity,border-color]
+                      transition-[transform,opacity]
                       active:scale-95 focus-visible:outline-none focus-visible:ring-2
+                      bg-transparent
                       ${isLightTheme 
-                        ? `border-[0.5px] ${themeClasses.buttonBorder} bg-transparent focus-visible:ring-black/50` 
-                        : 'border-[0.5px] border-white focus-visible:ring-white/60'
+                        ? 'focus-visible:ring-black/50' 
+                        : 'focus-visible:ring-white/60'
                       }
                     `}
                     style={{ fontFamily: "TestSohne, sans-serif" }}
                   >
-                    {/* Base gradient — keep original subtle wash */}
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 rounded-[32px]"
+                    {/* Gradient border overlay */}
+                    <div
+                      className="absolute inset-0 rounded-[32px] pointer-events-none"
                       style={{
-                        background: "linear-gradient(137deg, rgba(89,179,228,1) 0%, rgba(18,15,63,1) 100%)",
-                        opacity: 0.10,
+                        background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                        padding: '1px',
+                        mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                        maskComposite: 'xor',
+                        WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                        WebkitMaskComposite: 'xor',
+                        zIndex: 2
                       }}
                     />
-                    {/* Hover: compressed smooth gradient — white/blue to 0% by 50% */}
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 rounded-[32px] opacity-0 group-hover:opacity-100 motion-safe:group-hover:animate-cornerFill"
+                    
+                    {/* Inner shadow overlay */}
+                    <div
+                      className="absolute inset-0 rounded-[32px] pointer-events-none"
                       style={{
-                        background: "linear-gradient(to left, rgba(255,255,255,0.95) 0%, rgba(240,240,255,0.9) 2%, rgba(220,235,255,0.85) 4%, rgba(200,225,250,0.8) 6%, rgba(180,215,245,0.75) 8%, rgba(160,205,240,0.7) 10%, rgba(140,195,235,0.65) 12%, rgba(120,185,230,0.6) 15%, rgba(100,175,225,0.55) 18%, rgba(85,165,220,0.5) 22%, rgba(70,155,215,0.45) 26%, rgba(60,145,210,0.4) 30%, rgba(50,135,205,0.35) 34%, rgba(45,125,200,0.3) 38%, rgba(40,115,195,0.25) 42%, rgba(35,105,190,0.2) 46%, rgba(30,95,185,0.15) 50%, rgba(28,85,180,0.1) 54%, rgba(26,75,175,0.06) 58%, rgba(24,65,170,0.03) 62%, rgba(22,55,165,0.01) 66%, rgba(20,45,160,0) 70%)",
+                        boxShadow: isLightTheme 
+                          ? 'inset 0 2px 4px rgba(0, 0, 0, 0.1)' 
+                          : 'inset 0 2px 4px rgba(255, 255, 255, 0.2)',
+                        zIndex: 3
+                      }}
+                    />
+                    
+                    {/* Hover gradient overlay */}
+                    <div
+                      className="absolute inset-0 rounded-[32px] pointer-events-none hover-gradient"
+                      style={{
+                        background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                        zIndex: 1,
+                        opacity: 0,
+                        transition: 'opacity 0.3s ease'
                       }}
                     />
 
                     {/* Label */}
                     <span
-                      className={`relative z-[1] tracking-[1px] text-[15px] leading-[16px] ${
+                      className={`relative z-10 tracking-[1px] text-[15px] leading-[16px] ${
                         isLightTheme ? themeClasses.buttonText : 'text-white font-[200]'
                       }`}
                       style={{ fontFamily: "TestSohne, sans-serif" }}

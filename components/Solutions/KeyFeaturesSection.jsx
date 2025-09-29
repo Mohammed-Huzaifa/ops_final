@@ -1,6 +1,50 @@
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion";
 
+// Helper function to render description with bullet points on separate lines
+const renderDescription = (description) => {
+    if (!description) return null;
+    
+    // Check if text contains bullet points
+    const hasBullets = /[•\-\*]/.test(description);
+    
+    if (!hasBullets) {
+        return <span>{description}</span>;
+    }
+    
+    // Split by lines first, then process each line
+    const lines = description.split('\n');
+    const elements = [];
+    
+    lines.forEach((line, index) => {
+        const trimmedLine = line.trim();
+        
+        if (!trimmedLine) return; // Skip empty lines
+        
+        // Check if line starts with a bullet point
+        const bulletMatch = trimmedLine.match(/^([•\-\*])\s*(.+)$/);
+        
+        if (bulletMatch) {
+            // This is a bullet point line
+            elements.push(
+                <div key={`bullet-${index}`} className="mb-1 text-[14px] leading-[20px] flex items-start">
+                    <span className="inline-block w-1.5 h-1.5 bg-current rounded-full mr-2 mt-1.5 flex-shrink-0"></span>
+                    <span className="flex-1">{bulletMatch[2].trim()}</span>
+                </div>
+            );
+        } else {
+            // This is regular text
+            elements.push(
+                <div key={`text-${index}`} className="mb-2">
+                    {trimmedLine}
+                </div>
+            );
+        }
+    });
+    
+    return <div>{elements}</div>;
+};
+
 export default function KeyFeaturesSection({ currentData }) {
     const [activeIndex, setActiveIndex] = useState(0)
 
@@ -41,10 +85,13 @@ export default function KeyFeaturesSection({ currentData }) {
                 className="w-full max-w-[1542px] mx-auto sticky top-0 flex items-center justify-center"
                 style={{ height: "100vh" }}
             >
-                {/* grow on tall screens, min 740px */}
+                {/* grow on tall screens, min 540px, allow content to expand */}
                 <div
                     className="flex max-lg:flex-col items-center space-x-[116px] max-lg:space-x-0 w-full"
-                    style={{ height: "max(540px, 65vh)" }}   // <= key line
+                    style={{ 
+                        minHeight: "540px",
+                        height: "auto"
+                    }}
                 >
                     {/* LEFT */}
                     <div className="w-[40%] max-lg:w-full flex h-full flex-col max-w-[625px] justify-center">
@@ -68,7 +115,7 @@ export default function KeyFeaturesSection({ currentData }) {
                                     key={index}
                                     layout
                                     initial={false}
-                                    animate={{ height: isActive ? 270 : 92 }}
+                                    animate={{ height: isActive ? "auto" : 92 }}
                                     transition={{ duration: 1, ease: "easeInOut" }}
                                     style={{
                                         overflow: "hidden",
@@ -86,15 +133,15 @@ export default function KeyFeaturesSection({ currentData }) {
                                         <p className="font-[300] max-lg:font-[400] text-[24px] max-lg:text-[18px] leading-[135%] max-lg:leading-[28px]">{item.fields.heading}</p>
                                         <AnimatePresence>
                                             {isActive && (
-                                                <motion.p
+                                                <motion.div
                                                     className="mt-5 max-lg:font-[500] text-[16px] max-lg:text-[16px] leading-[26px] max-lg:leading-[22px] font-[500]"
                                                     initial={{ opacity: 0, y: 10 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: 10 }}
                                                     transition={{ duration: 0.3 }}
                                                 >
-                                                    {item.fields.description}
-                                                </motion.p>
+                                                    {renderDescription(item.fields.description)}
+                                                </motion.div>
                                             )}
                                         </AnimatePresence>
                                     </div>

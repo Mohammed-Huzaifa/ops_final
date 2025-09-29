@@ -95,8 +95,9 @@ function TagPill({ children }) {
   );
 }
 
-function LearnMore({ href, as = "a" }) {
+function LearnMore({ href, as = "a" }) {  
   const Component = as;
+
   return (
     <Component
       href={as === "a" ? href : undefined}
@@ -354,6 +355,5 @@ function fmtTag(s) {
     .replace(/\bsaas\b/i, "SaaS")
     .replace(/\bdevops\b/i, "DevOps")
     .replace(/\bapi\b/i, "API")
-    .replace(/\bml\b/i, "ML")
-    .replace(/\b(\w)(\w*)/g, (_, a, b) => a.toUpperCase() + b.toLowerCase());
+    .replace(/\bml\b/i, "ML");
 }
