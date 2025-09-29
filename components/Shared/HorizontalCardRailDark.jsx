@@ -185,7 +185,7 @@ export default function HorizontalCardRailDark({ cards }) {
               ref={idx === 0 ? cardRef : null}
               className="
                 snap-start shrink-0
-                w-[350px] h-[350px]
+                w-[350px] min-h-[250px]
                 p-[29px] rounded-[24px]
                 relative
               "
