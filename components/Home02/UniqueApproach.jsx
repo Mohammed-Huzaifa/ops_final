@@ -79,9 +79,10 @@ export default function UniqueApproach({ data }) {
         setActiveIndex(prev => prev + 1);
         scrollAccumulatorRef.current = 0;
         
+        // Lock for full animation duration including stagger
         setTimeout(() => {
           isTransitioningRef.current = false;
-        }, 600);
+        }, 1200); // Increased from 600ms to account for stagger
       } else if (direction === 'prev' && activeIndex > 0) {
         isTransitioningRef.current = true;
         setActiveIndex(prev => prev - 1);
@@ -89,16 +90,30 @@ export default function UniqueApproach({ data }) {
         
         setTimeout(() => {
           isTransitioningRef.current = false;
-        }, 600);
+        }, 1200);
       }
     };
 
     const onWheel = (e) => {
+      const rect = section.getBoundingClientRect();
       const inSticky = checkIfSticky();
       
       if (!inSticky) {
         scrollAccumulatorRef.current = 0;
         wasScrollingRef.current = true;
+        
+        // Reset based on direction of exit
+        if (rect.bottom < 0) {
+          // Scrolled down past section - set to last card
+          if (activeIndex !== items.length - 1) {
+            setActiveIndex(items.length - 1);
+          }
+        } else if (rect.top > 0) {
+          // Scrolled up past section - set to first card
+          if (activeIndex !== 0) {
+            setActiveIndex(0);
+          }
+        }
         return;
       }
 
@@ -139,7 +154,7 @@ export default function UniqueApproach({ data }) {
 
       scrollAccumulatorRef.current += e.deltaY;
 
-      const threshold = 50;
+      const threshold = 100; // Increased from 50 to require more deliberate scrolling
 
       if (Math.abs(scrollAccumulatorRef.current) >= threshold) {
         const direction = scrollAccumulatorRef.current > 0 ? 'next' : 'prev';
@@ -179,7 +194,7 @@ export default function UniqueApproach({ data }) {
 
       if (isTransitioningRef.current) return;
 
-      const threshold = 50;
+      const threshold = 80; // Increased threshold for touch as well
 
       if (Math.abs(deltaY) >= threshold) {
         const direction = deltaY > 0 ? 'next' : 'prev';
