@@ -20,7 +20,7 @@ export default function AgenticAIPage({ currentData }) {
         loop
         muted
         playsInline
-        className="w-full h-screen object-cover fixed z-[-1]"
+        className="w-full h-screen object-cover fixed z-[-1] overflow-hidden"
       >
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
@@ -104,7 +104,9 @@ export default function AgenticAIPage({ currentData }) {
         />
         <StickyCardsMobile
           className="lg:hidden"
-          data={currentData.ourApproachSection.fields}
+          description={currentData.ourApproachSection.fields.description}
+          heading={currentData.ourApproachSection.fields.heading}
+          cards={currentData.ourApproachSection.fields.childItems}
         />
       </section>
 

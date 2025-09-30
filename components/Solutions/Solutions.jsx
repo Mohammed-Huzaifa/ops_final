@@ -88,7 +88,7 @@ export default function Solutions({ currentData }) {
         loop
         muted
         playsInline
-        className="w-full h-screen object-cover fixed z-[-1]"
+        className="w-full h-screen object-cover fixed z-[-1] overflow-hidden"
       >
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
