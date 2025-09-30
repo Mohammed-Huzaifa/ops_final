@@ -173,10 +173,24 @@ export default function Partners({ currentData }) {
           <div className="w-full flex max-md:flex-col flex-wrap gap-x-[78px] gap-y-[106px] max-md:gap-[38px] items-start">
             {(serviceFields?.childitem || []).map((item, index) => {
               const itemFields = item?.fields || {};
+              const itemCount = (serviceFields?.childitem || []).length;
+              
+              // Determine column width based on item count
+              let columnClass = "max-md:w-full flex max-md:flex-col gap-x-[36px] max-md:gap-[14px] items-start";
+              
+              if (itemCount === 1) {
+                columnClass = "w-full max-w-[500px] mx-auto max-md:w-full flex max-md:flex-col gap-x-[36px] max-md:gap-[14px] items-start";
+              } else if (itemCount === 3) {
+                columnClass = "w-[calc(33.333%_-_52px)] max-md:w-full flex max-md:flex-col gap-x-[36px] max-md:gap-[14px] items-start";
+              } else {
+                // Default 2-column layout
+                columnClass = "w-[calc(50%_-_39px)] max-md:w-full flex max-md:flex-col gap-x-[36px] max-md:gap-[14px] items-start";
+              }
+              
               return (
                 <div
                   key={index}
-                  className="w-[calc(50%_-_39px)] max-md:w-full flex max-md:flex-col gap-x-[36px] max-md:gap-[14px] items-start"
+                  className={columnClass}
                 >
                   {itemFields?.media?.fields?.file?.url && (
                     <Image
