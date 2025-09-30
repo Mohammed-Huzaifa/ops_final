@@ -147,13 +147,13 @@ export default function Solutions({ currentData }) {
             {/* RIGHT (bleeds to screen edge) */}
             {whyChooseSection?.childitem && (
               <>
-                <div className="max-lg:hidden lg:mr-[-8px] min-w-0 overflow-hidden">
+                <div className="max-lg:hidden lg:mr-[calc(50%-50vw)] min-w-0">
                   <HorizontalCardRailDark
                     cards={whyChooseSection.childitem}
                   />
                 </div>
 
-                <div className="lg:hidden min-w-0 overflow-hidden">
+                <div className="lg:hidden min-w-0">
                   <HorizontalCardRailMobileDark
                     cards={whyChooseSection.childitem}
                   />
