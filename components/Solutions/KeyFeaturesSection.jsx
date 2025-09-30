@@ -78,7 +78,7 @@ export default function KeyFeaturesSection({ currentData }) {
         <section
             id="benefits-scroll-section"
             className="text-black  bg-white px-8 relative"
-            style={{ height: `${(currentData?.fields?.childitem?.length || 1) * 100}vh` }}
+            style={{ height: `${(currentData?.fields?.childitem?.length || 1) * 50}vh` }}
         >
             {/* sticky viewport */}
             <div
