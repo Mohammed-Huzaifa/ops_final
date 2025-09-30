@@ -66,7 +66,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* AWS Section */}
-      <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white">
+      <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white overflow-hidden">
         <div className="hidden md:block">
           <AWS awsData={fields.awsSection?.fields} />
         </div>
