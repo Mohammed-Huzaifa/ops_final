@@ -1069,7 +1069,7 @@ export default function Header({ data }) {
                         <motion.img
                           src={`https:${current.icon.fields.file.url}`}
                           alt={label || "Industries"}
-                          className={`absolute right-[-5%] top-0 -translate-y-1/2 w-[580px] h-full object-cover object-left pointer-events-none select-none ${
+                          className={`absolute right-[-5%] top-0 flex items-center justify-center -translate-y-1/2 w-[350px] h-[95%] object-contain object-center pointer-events-none select-none ${
                             isLightTheme ? '' : 'grayscale brightness-0 invert'
                           }`}
                           loading="lazy"

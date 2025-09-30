@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 
-export default function SolutionCards({ cards = [] }) {
+export default function SolutionCards({ cards = [], hideIcon = false, hideCta = false }) {
   const cardItems = (cards || []).map((entry) => entry?.fields || {});
 
   return (
@@ -26,10 +26,16 @@ export default function SolutionCards({ cards = [] }) {
           max-w-[1255px]
           xl:max-w-[1255px]
           2xl:max-w-[1500px]
-          xl:h-[449px] mx-auto rounded-2xl
+          xl:h-[400px] mx-auto rounded-2xl
         `}
       >
-        {cardItems.map((card, index) => (
+        {cardItems.map((card, index) => {
+          const displayTitle = card.title || card.heading || card.internalTitle || card.name || "";
+          const displaySubtitle =
+            card.subtitle !== undefined && card.subtitle !== null
+              ? card.subtitle
+              : (card.description ?? card.subheading ?? card.copy ?? null);
+          return (
           <div
             key={index}
             className={`
@@ -76,64 +82,70 @@ export default function SolutionCards({ cards = [] }) {
               relative z-10 flex flex-col items-start gap-[15px]
               w-full xl:w-[256px] 2xl:w-[312px]
             `}>
-              <div className="flex justify-center items-center w-[68px] h-[68px] overflow-hidden rounded-[24px]">
-                {card.icon?.fields?.file?.url ? (
-                  <Image
-                    src={`https:${card.icon.fields.file.url}`}
-                    alt={card.title || "Solution Icon"}
-                    width={68}
-                    height={68}
-                    className="rounded-[24px] transition-[filter] duration-300 group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(46%)_saturate(506%)_hue-rotate(159deg)_brightness(97%)_contrast(94%)]"
-                  />
-                ) : (
-                  <Image
-                    src={`/assets/images/icon-${index + 1}.png`}
-                    alt={card.title || "Solution Icon"}
-                    width={68}
-                    height={68}
-                    className="rounded-[24px] transition-[filter] duration-300 group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(46%)_saturate(506%)_hue-rotate(159deg)_brightness(97%)_contrast(94%)]"
-                  />
-                )}
-              </div>
+              {!hideIcon && (
+                <div className="flex justify-center items-center w-[68px] h-[68px] overflow-hidden rounded-[24px]">
+                  {card.icon?.fields?.file?.url ? (
+                    <Image
+                      src={`https:${card.icon.fields.file.url}`}
+                      alt={card.title || "Solution Icon"}
+                      width={68}
+                      height={68}
+                      className="rounded-[24px] transition-[filter] duration-300 group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(46%)_saturate(506%)_hue-rotate(159deg)_brightness(97%)_contrast(94%)]"
+                    />
+                  ) : (
+                    <Image
+                      src={`/assets/images/icon-${index + 1}.png`}
+                      alt={card.title || "Solution Icon"}
+                      width={68}
+                      height={68}
+                      className="rounded-[24px] transition-[filter] duration-300 group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(46%)_saturate(506%)_hue-rotate(159deg)_brightness(97%)_contrast(94%)]"
+                    />
+                  )}
+                </div>
+              )}
 
               <h3 className="font-soehne text-white text-[24px] leading-[30px] font-[400] w-full relative z-10">
-                {card.title}
+                {displayTitle}
               </h3>
 
-              {typeof card.subtitle === "string" ? (
-                <p className="font-soehne text-[18px] leading-[26px] font-[400] text-white relative z-10">
-                  {card.subtitle}
+              {typeof displaySubtitle === "string" ? (
+                <p 
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                className="font-soehne text-[16px] leading-[26px] font-[300] text-white relative z-10">
+                  {displaySubtitle}
                 </p>
-              ) : card.subtitle?.nodeType ? (
+              ) : displaySubtitle?.nodeType ? (
                 <div 
                 className="text-[16px] leading-[26px] font-[300] text-white relative z-10"
                 style={{ fontFamily: "TestSöhne, sans-serif" }}
                 >
-                  {documentToReactComponents(card.subtitle)}
+                  {documentToReactComponents(displaySubtitle)}
                 </div>
               ) : null}
             </div>
 
-            <div className="relative z-10 flex justify-end items-center pt-6 w-full">
-              <a
-                href={card?.ctaHref || "#"}
-                className="group/cta text-white font-soehne text-[16px] font-light leading-[20px] tracking-[0.16px] inline-flex items-center justify-center gap-[9px] h-6 w-auto whitespace-nowrap"
-                aria-label={card?.ctaLabel || "CTA"}
-              >
-                <span className="truncate">{card?.ctaLabel}</span>
-                <span className="arrow relative inline-flex items-center justify-center w-6 h-6 shrink-0">
-                  <Image
-                    src="/assets/images/mdi-light_arrow-right.svg"
-                    alt="Arrow"
-                    width={24}
-                    height={24}
-                    className="w-6 h-6"
-                  />
-                </span>
-              </a>
-            </div>
+            {!hideCta && (
+              <div className="relative z-10 flex justify-end items-center pt-6 w-full">
+                <a
+                  href={card?.ctaHref || "#"}
+                  className="group/cta text-white font-soehne text-[16px] font-light leading-[20px] tracking-[0.16px] inline-flex items-center justify-center gap-[9px] h-6 w-auto whitespace-nowrap"
+                  aria-label={card?.ctaLabel || "CTA"}
+                >
+                  <span className="truncate">{card?.ctaLabel}</span>
+                  <span className="arrow relative inline-flex items-center justify-center w-6 h-6 shrink-0">
+                    <Image
+                      src="/assets/images/mdi-light_arrow-right.svg"
+                      alt="Arrow"
+                      width={24}
+                      height={24}
+                      className="w-6 h-6"
+                    />
+                  </span>
+                </a>
+              </div>
+            )}
           </div>
-        ))}
+        );})}
       </div>
 
       {/* Arrow wiggle on hover of the whole card */}
