@@ -92,19 +92,19 @@ export default function GenAIPage({ currentData }) {
 
       <section
         id="genAiStickyCards"
-        className="relative z-10 min-h-[700px] flex flex-col items-center justify-center text-white"
+        className="relative z-10 px-8 min-h-[700px] flex flex-col items-start justify-center text-white"
       >
-        <h2 className="text-white mb-[30px] max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] max-lg:max-w-[280px] font-light">
+        <h2 className="text-white w-full mb-[30px] text-left pr-4 max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px]  font-light">
           {currentData.transformingWayWorkSection.fields.heading}
         </h2>
-        <div className="hidden lg:block">
+        <div className="hidden lg:block mx-auto">
           <SolutionCards
             cards={currentData.transformingWayWorkSection.fields.childItems}
             hideIcon
             hideCta
           />
         </div>
-        <div className="block lg:hidden">
+        <div className="block lg:hidden mx-auto">
           <SolutionCardsMobile
             cards={currentData.transformingWayWorkSection.fields.childItems}
             hideIcon
@@ -116,7 +116,7 @@ export default function GenAIPage({ currentData }) {
       <section className="w-screen lg:h-[800px] max-lg:h-content max-lg:py-[60px] bg-white">
         <div className="h-full items-center justify-center max-lg:items-start mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col">
           {/* Heading → font-light */}
-          <h2 className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] pt-24 text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] max-lg:max-w-[280px] font-light">
+          <h2 className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] md:pt-24 text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] max-lg:max-w-[280px] font-light">
             {currentData.servicesSection.fields.heading}
           </h2>
 
@@ -161,7 +161,7 @@ export default function GenAIPage({ currentData }) {
           <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
             <div className="space-y-6 lg:space-y-8 max-w-[620px]">
               {/* Heading → font-light */}
-              <h2 className="text-[28px] lg:text-[36px] leading-[135%] font-light break-words">
+              <h2 className="text-[24px] md:text-[28px] lg:text-[36px] leading-[135%] font-light break-words">
                 {currentData.deploymentAcceleratorsSection.fields.heading}
                 <br />
                 {currentData.deploymentAcceleratorsSection.fields.subheading}
@@ -191,8 +191,8 @@ export default function GenAIPage({ currentData }) {
         </div>
       </section>
 
-      <section className="w-screen md:h-[550px] max-md:h-content max-md:py-[73px] max-md:pb-[96px] max-md:overflow-hidden bg-white">
-        <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 pt-[100px] max-md:pt-0 flex flex-col items-center max-md:items-start justify-start">
+      <section className="w-screen h-full max-md:py-[73px] max-md:pb-[96px] max-md:overflow-hidden bg-white">
+        <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 py-[100px] max-md:pt-0 flex flex-col items-center max-md:items-start justify-start overflow-hidden">
           {/* Heading → font-light */}
           <h3 className="text-[#120F3F] text-[28px] md:text-[36px] leading-[135%] mb-12 max-md:mb-5 font-light">
             {currentData.awsServicesSection.fields.heading}
@@ -203,7 +203,7 @@ export default function GenAIPage({ currentData }) {
             {currentData.awsServicesSection.fields.description}
           </p>
 
-          <div className="flex items-center gap-x-[60px] justify-between max-md:overflow-scroll no-scrollbar max-md:w-screen max-md:translate-x-[-32px] max-md:pl-8">
+          <div className="flex flex-wrap items-center gap-x-[60px] justify-evenly max-md:overflow-scroll no-scrollbar max-md:w-screen max-md:translate-x-[-32px] max-md:pl-8">
             {currentData.awsServicesSection.fields.childItems.map(
               (item, index) => (
                 <Image
