@@ -52,7 +52,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* Solution Cards Section */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+      <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white">
         <div className="hidden md:block">
           <SolutionCards
             cards={fields.solutionCardsSection?.fields?.cards || []}
@@ -66,7 +66,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* AWS Section */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+      <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white">
         <div className="hidden md:block">
           <AWS awsData={fields.awsSection?.fields} />
         </div>
@@ -76,7 +76,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* Accelerator Section */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">
+      <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white overflow-hidden">
         <div className="hidden md:block">
           <Accelerator data={fields.acceleratorSection?.fields} />
         </div>
@@ -106,7 +106,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* Award Section */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+      <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white">
         <div className="hidden md:block">
           <AwardSection awardData={fields.awardSection?.fields} />
         </div>
@@ -116,7 +116,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* Unique Approach Section */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-white">
+      <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white">
         <div className="hidden md:block">
           {fields.uniqueApproach?.fields && (
             <UniqueApproach data={fields.uniqueApproach.fields} />
@@ -130,7 +130,7 @@ export default function HomePage02({ page }) {
       </section>
 
       {/* CTA Section */}
-      <section className="relative z-10 min-h-[82vh] flex items-center justify-center text-white">
+      <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white">
         <div className="hidden md:block">
           <CtaSection data={fields.ctaSection?.fields} />
         </div>

@@ -25,7 +25,7 @@ export default function AgenticAIPage({ currentData }) {
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
       <div className="h-[135px]"></div>
-      <section className="h-content w-screen mb-[220px] max-md:mb-[140px]">
+      <section className="h-content w-screen mb-[150px] max-md:mb-[140px]">
         <div className="mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center md:justify-start md:pt-[100px] gap-y-[30px] text-start text-white">
           <div className="max-w-[970px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px]">
             <Image
@@ -113,7 +113,7 @@ export default function AgenticAIPage({ currentData }) {
         currentData={currentData.aiSolutionsSection}
       />
 
-      <section className="w-full md:h-[800px] max-md:h-content max-md:py-16 bg-white">
+      <section className="w-full md:h-[600px] max-md:h-content max-md:py-16 bg-white">
         <div className="h-full mx-auto max-w-[1368px] px-8 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center max-md:text-start">
           <div>
             {/* Heading → font-light */}
@@ -166,7 +166,7 @@ export default function AgenticAIPage({ currentData }) {
         </div>
       </section>
 
-      <section className="w-full lg:h-[645px] max-lg:content max-lg:py-[50px] bg-white">
+      <section className="w-full lg:h-[600px] max-lg:content max-lg:py-[50px] bg-white">
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center items-center max-lg:items-start text-center max-lg:text-start">
           {/* Heading → font-light */}
           <h2

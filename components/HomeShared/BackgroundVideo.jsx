@@ -130,7 +130,7 @@ export default function BackgroundVideo() {
         preload="auto"
         disablePictureInPicture
         controls={false}
-        className={`absolute inset-0 w-full h-full object-cover [transition:none] ${
+        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${
           showBottom ? "opacity-0" : "opacity-100"
         }`}
         style={{ backgroundColor: "transparent" }}
@@ -148,7 +148,7 @@ export default function BackgroundVideo() {
         preload="auto"
         disablePictureInPicture
         controls={false}
-        className={`absolute inset-0 w-full h-full object-cover [transition:none] ${
+        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${
           showBottom ? "opacity-100" : "opacity-0"
         }`}
         style={{ backgroundColor: "transparent" }}
