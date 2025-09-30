@@ -98,7 +98,7 @@ export default function AboutUsPage({ currentData }) {
       </section>
 
       <section id="aboutUsHero2" className="w-full">
-        <div className="max-md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
+        <div className="max-md:hidden h-full px-8 py-[100px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
           <div className="flex flex-col gap-y-8 max-w-[700px] items-start">
             <h3 className="text-[36px] font-[300] leading-[135%]">
               {currentData.heroSection.fields.subheading}

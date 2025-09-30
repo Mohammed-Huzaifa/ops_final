@@ -24,8 +24,10 @@ export default function SolutionTrusted({
       url: (c?.fields?.link || c?.fields?.url || "").trim(),
     })) ?? [];
 
-  // Create infinite loop by duplicating cards
-  const cards = [...originalCards, ...originalCards, ...originalCards];
+  // Create a large repeating strip to allow seamless wrap without visible jumps
+  const REPS = 9; // wider buffer so normalization is rarer and imperceptible
+  const cards = Array.from({ length: REPS })
+    .flatMap(() => originalCards);
 
   const headingHtml = headingRaw.replace(
     /(world[Ã¢â‚¬â„¢']s)\s+/i,
@@ -36,73 +38,46 @@ export default function SolutionTrusted({
   const GAP = 22;
   const VISIBLE = 3;
 
-  const [index, setIndex] = React.useState(originalCards.length); // Start at the middle set
   const [isTransitioning, setIsTransitioning] = React.useState(false);
   const originalLength = originalCards.length;
+  const STEP = CARD_W + GAP;
+  const totalOriginalWidth = originalLength * STEP;
+  const MIDDLE_STRIP_START = totalOriginalWidth * Math.floor(REPS / 2);
+  // Directly animate the absolute offset; we keep it continuous
+  const [offsetPx, setOffsetPx] = React.useState(-MIDDLE_STRIP_START);
+  const [instant, setInstant] = React.useState(false);
+  // No normalization state needed with modulo-based offset
   
   const goPrev = () => {
-    if (isTransitioning) return; // Prevent rapid clicks
-    
-    setIndex((i) => {
-      const newIndex = i - 1;
-      // If we're at the start of the first set, jump to the end of the last set
-      if (newIndex < 0) {
-        setIsTransitioning(true);
-        // Instant jump to equivalent position in last set
-        setTimeout(() => {
-          setIndex(originalLength * 3 - 1);
-          // Re-enable transitions after jump
-          setTimeout(() => setIsTransitioning(false), 100);
-        }, 0); // Instant jump
-        return i; // Keep current position during transition
-      }
-      return newIndex;
-    });
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setOffsetPx((p) => p + STEP); // moving right visually increases x, but our offset is negative so add
+    setTimeout(() => setIsTransitioning(false), 350);
   };
   
   const goNext = () => {
-    if (isTransitioning) return; // Prevent rapid clicks
-    
-    setIndex((i) => {
-      const newIndex = i + 1;
-      // If we're at the end of the last set, jump to the start of the first set
-      if (newIndex >= originalLength * 3) {
-        setIsTransitioning(true);
-        // Instant jump to equivalent position in first set
-        setTimeout(() => {
-          setIndex(originalLength);
-          // Re-enable transitions after jump
-          setTimeout(() => setIsTransitioning(false), 100);
-        }, 0); // Instant jump
-        return i; // Keep current position during transition
-      }
-      return newIndex;
-    });
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setOffsetPx((p) => p - STEP);
+    setTimeout(() => setIsTransitioning(false), 350);
   };
   
-  // Infinite scroll effect - check if we need to jump
+  // After each move completes, if we've drifted too far, recenter by a strip width without animation
   React.useEffect(() => {
     if (isTransitioning) return;
-    
-    // If we're at the very beginning (first set), jump to middle set
-    if (index < originalLength) {
-      setIsTransitioning(true);
-      setTimeout(() => {
-        setIndex(originalLength + index);
-        setTimeout(() => setIsTransitioning(false), 100);
-      }, 0);
+    const leftEdge = -totalOriginalWidth * (REPS - 3) - MIDDLE_STRIP_START; // plenty of buffer
+    const rightEdge = -MIDDLE_STRIP_START + totalOriginalWidth * (REPS - 3);
+    if (offsetPx < leftEdge || offsetPx > rightEdge) {
+      setInstant(true);
+      setOffsetPx((p) => {
+        // Preserve exact phase relative to a single strip
+        const phase = ((p + MIDDLE_STRIP_START) % totalOriginalWidth + totalOriginalWidth) % totalOriginalWidth;
+        return -MIDDLE_STRIP_START - phase;
+      });
+      // turn transition back on next frame
+      requestAnimationFrame(() => setInstant(false));
     }
-    // If we're at the very end (last set), jump to middle set  
-    else if (index >= originalLength * 2) {
-      setIsTransitioning(true);
-      setTimeout(() => {
-        setIndex(index - originalLength);
-        setTimeout(() => setIsTransitioning(false), 100);
-      }, 0);
-    }
-  }, [index, originalLength, isTransitioning]);
-
-  const offset = -(index * (CARD_W + GAP));
+  }, [offsetPx, isTransitioning, totalOriginalWidth, MIDDLE_STRIP_START]);
 
   // gesture helpers (drag + click-cancel on swipe)
   const gestureRef = React.useRef({ startX: 0, swiped: false });
@@ -116,7 +91,7 @@ export default function SolutionTrusted({
   };
   const onPointerMove = (e) => {
     const dx = getClientX(e) - gestureRef.current.startX;
-    if (!gestureRef.current.swiped && Math.abs(dx) > 40) {
+    if (!gestureRef.current.swiped && Math.abs(dx) > 40 && !isTransitioning) {
       if (dx < 0) goNext();
       else goPrev();
       gestureRef.current.swiped = true;
@@ -141,8 +116,10 @@ export default function SolutionTrusted({
     lastWheelRef.current = now;
     e.preventDefault?.();
 
-    if (e.deltaX > 0) goNext();
-    else goPrev();
+    if (!isTransitioning) {
+      if (e.deltaX > 0) goNext();
+      else goPrev();
+    }
   };
 
   /* ========= TRUSTED BRANDS (CMS) ========= */
@@ -168,7 +145,7 @@ export default function SolutionTrusted({
   return (
     <>
       {/* ===== Solutions ===== */}
-      <div className="w-full min-h-[1000px] relative">
+      <div className="w-full min-h-[650px] relative">
         <h2
           className="text-[36px] leading-[135%] font-light tracking-[-0.01em] max-w-[980px] mb-10 text-[#120F3F]"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingHtml) }}
@@ -196,12 +173,8 @@ export default function SolutionTrusted({
             <motion.div
               className="flex"
               style={{ gap: GAP }}
-              animate={{ x: offset }}
-              transition={{ 
-                type: "tween", 
-                duration: isTransitioning ? 0 : 0.35, 
-                ease: "easeOut" 
-              }}
+              animate={{ x: offsetPx }}
+              transition={{ type: "tween", duration: instant ? 0 : 0.35, ease: "easeOut" }}
               drag="x"
               dragElastic={0.06}
               dragMomentum={false}
@@ -302,7 +275,7 @@ export default function SolutionTrusted({
       </div>
 
       {/* ===== Trusted Brands ===== */}
-      <div className="w-full mt-8 min-h-[400px]">
+      <div className="w-full mt-8 min-h-[300px]">
         {trustedHeading ? (
           <h2
             className="text-[36px] leading-[135%] pb-20 font-light tracking-[-0.01em] text-center text-[#120F3F]"

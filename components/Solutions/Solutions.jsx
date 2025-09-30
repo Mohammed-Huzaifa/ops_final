@@ -125,7 +125,7 @@ export default function Solutions({ currentData }) {
       </section>
       <section
         id="solutionHorizontalCards"
-        className="w-screen xl:h-[720px] max-xl:h-content max-xl:py-[73px] overflow-x-clip max-lg:overflow-hidden"
+        className="w-screen xl:h-[550px] max-xl:h-content max-xl:py-[73px] overflow-x-clip max-lg:overflow-hidden"
       >
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex items-center">
           <div className="grid max-lg:gap-[55px] lg:gap-[160px] lg:grid-cols-[38%_minmax(0,1fr)]">

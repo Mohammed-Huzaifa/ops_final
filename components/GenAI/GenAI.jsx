@@ -3,8 +3,8 @@
 import Image from "next/image";
 import React from "react";
 import HorizontalCardRail from "../Shared/HorizontalCardRail";
-import StickyCards from "../Shared/StickyCards";
-import StickyCardsMobile from "../Shared/StickyCardsMobile";
+import SolutionCards from "../Home02/SolutionCards";
+import SolutionCardsMobile from "../Home02/mobile/SolutionCards.mobile";
 import HorizontalCardRailMobile from "../Shared/HorizontalCardRailMobile";
 import CtaSection from "../Home02/CtaSection";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
@@ -22,7 +22,7 @@ export default function GenAIPage({ currentData }) {
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
       <div className="h-[135px]"></div>
-      <section className="h-content w-screen mb-[220px] max-md:mb-[140px]">
+      <section className="h-content w-screen mb-[150px] max-md:mb-[140px]">
         <div className="md:pt-[98px] mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center gap-y-[30px] text-start text-white">
           <div className="max-w-[970px] flex flex-col items-start justify-center gap-y-[30px]">
             <Image
@@ -94,23 +94,23 @@ export default function GenAIPage({ currentData }) {
         id="genAiStickyCards"
         className="relative z-10 min-h-[700px] flex items-center justify-center text-white"
       >
-        <StickyCards
-          className="max-lg:hidden"
-          heading={
-            currentData.transformingWayWorkSection.fields.heading /* optional */
-          }
-          cards={
-            currentData.transformingWayWorkSection.fields
-              .childItems /* this is your array of entries with item.fields.heading */
-          }
-        />
-        <StickyCardsMobile
-          className="lg:hidden"
-          data={currentData.transformingWayWorkSection.fields}
-        />
+        <div className="hidden lg:block">
+          <SolutionCards
+            cards={currentData.transformingWayWorkSection.fields.childItems}
+            hideIcon
+            hideCta
+          />
+        </div>
+        <div className="block lg:hidden">
+          <SolutionCardsMobile
+            cards={currentData.transformingWayWorkSection.fields.childItems}
+            hideIcon
+            hideCta
+          />
+        </div>
       </section>
 
-      <section className="w-screen lg:h-[1165px] max-lg:h-content max-lg:py-[60px] bg-white">
+      <section className="w-screen lg:h-[800px] max-lg:h-content max-lg:py-[60px] bg-white">
         <div className="h-full items-center justify-center max-lg:items-start mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col">
           {/* Heading → font-light */}
           <h2 className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] max-lg:max-w-[280px] font-light">
@@ -153,7 +153,7 @@ export default function GenAIPage({ currentData }) {
         </div>
       </section>
 
-      <section className="w-screen lg:h-[750px] max-lg:py-[73px] bg-white overflow-x-clip max-md:overflow-hidden">
+      <section className="w-screen lg:h-[600px] max-lg:py-[73px] bg-white overflow-x-clip max-md:overflow-hidden">
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex items-center">
           <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
             <div className="space-y-6 lg:space-y-8 max-w-[620px]">
@@ -188,7 +188,7 @@ export default function GenAIPage({ currentData }) {
         </div>
       </section>
 
-      <section className="w-screen md:h-[710px] max-md:h-content max-md:py-[73px] max-md:pb-[96px] max-md:overflow-hidden bg-white">
+      <section className="w-screen md:h-[550px] max-md:h-content max-md:py-[73px] max-md:pb-[96px] max-md:overflow-hidden bg-white">
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 pt-[100px] max-md:pt-0 flex flex-col items-center max-md:items-start justify-start">
           {/* Heading → font-light */}
           <h3 className="text-[#120F3F] text-[28px] md:text-[36px] leading-[135%] mb-12 max-md:mb-5 font-light">

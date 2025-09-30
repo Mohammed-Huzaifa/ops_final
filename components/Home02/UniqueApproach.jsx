@@ -18,6 +18,7 @@ export default function UniqueApproach({ data }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [fadeKey, setFadeKey] = useState(0);
   const [mounted, setMounted] = useState(false);            // NEW
+  const [isSticky, setIsSticky] = useState(false);         // Track when section becomes sticky
 
   useEffect(() => {
     setMounted(true);                                       // NEW: first paint matches SSR
@@ -30,7 +31,23 @@ export default function UniqueApproach({ data }) {
 
     const onScroll = () => {
       const { top, height } = section.getBoundingClientRect();
-      const viewportH = window.innerHeight;                 // uses window (client only)
+      const viewportH = window.innerHeight;
+      
+      // Check if section is sticky (top <= 0 means it's stuck to viewport top)
+      const sectionIsSticky = top <= 0;
+      setIsSticky(sectionIsSticky);
+      
+      // Only start card transitions when section is sticky
+      if (!sectionIsSticky) {
+        // Section is still scrolling down, stay on first card
+        if (activeIndex !== 0) {
+          setActiveIndex(0);
+          setFadeKey((k) => k + 1);
+        }
+        return;
+      }
+      
+      // Calculate progress only when section is sticky
       const progress = Math.min(Math.max((viewportH - top) / height, 0), 1);
       const newIndex = Math.min(Math.floor(progress * items.length), items.length - 1);
       if (newIndex !== activeIndex) {
@@ -92,7 +109,7 @@ export default function UniqueApproach({ data }) {
   };
 
   return (
-    <section ref={containerRef} className="relative w-full min-h-screen py-20 text-white">
+    <section ref={containerRef} className="relative w-full min-h-[75vh] text-white">
       <style jsx>{`
         .card-hover:hover .hover-gradient {
           opacity: 0.3 !important;
@@ -131,7 +148,7 @@ export default function UniqueApproach({ data }) {
             </div>
           </div>
           {/* Spacer gives scroll room for the step-through */}
-          <div style={{ height: mounted ? `${items.length * 100}vh` : "0px" }} />
+          <div style={{ height: mounted ? `${items.length * 50}vh` : "0px" }} />
         </div>
 
         {/* MOBILE/TABLET: stack cards (shown below xl) */}

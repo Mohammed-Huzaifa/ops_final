@@ -57,7 +57,7 @@ export default function Industries({ currentData }) {
       <div className="h-[135px] bg-white"></div>
 
       {/* Hero Section */}
-      <section className="relative max-md:py-[90px] w-screen">
+      <section className="relative max-md:py-[90px] w-screen min-h-[75vh] flex items-center justify-center">
         <video
           autoPlay
           loop
@@ -126,7 +126,7 @@ export default function Industries({ currentData }) {
       {cardsSection && (
         <section
           id="industriesHorizontalCards"
-          className="w-full xl:h-[700px] max-xl:h-content max-xl:py-[50px] bg-white overflow-x-clip max-lg:overflow-hidden"
+          className="w-full xl:h-[550px] max-xl:h-content max-xl:py-[50px] bg-white overflow-x-clip max-lg:overflow-hidden"
         >
           <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex">
             <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
@@ -165,7 +165,7 @@ export default function Industries({ currentData }) {
 
       {/* First Section - Clear Path */}
       {sections[0]?.fields && (
-        <section className="w-screen md:h-[790px] max-md:h-content max-md:py-16 bg-white overflow-x-clip">
+        <section className="w-screen md:h-[600px] max-md:h-content max-md:py-16 bg-white overflow-x-clip">
           <div className="h-full items-center mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center gap-y-[54px] max-md:gap-y-[36px]">
             <div className="w-full flex max-md:flex-col gap-[90px] max-md:gap-[20px] items-start justify-between">
               <h3 className="text-[#120F3F] text-[36px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[300] w-[42%] max-md:w-full">
@@ -222,7 +222,7 @@ export default function Industries({ currentData }) {
 
       {/* Second Section - Empowering Business */}
       {sections[1]?.fields && (
-        <section className="w-screen lg:h-[808px] max-lg:h-content max-lg:py-16 bg-white ">
+        <section className="w-screen lg:h-[600px] max-lg:h-content max-lg:py-16 lg:pb-16 bg-white ">
           <div className="h-full items-center mx-auto max-w-[1542px] px-8 md:px-8 flex max-md:flex-col justify-between gap-x-[130px] max-md:gap-[36px] max-lg:gap-[48px]">
             {sections[1].fields.media?.fields?.file?.url && (
               <Image

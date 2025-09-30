@@ -83,7 +83,7 @@ export default function KeyFeaturesSection({ currentData }) {
             {/* sticky viewport */}
             <div
                 className="w-full max-w-[1542px] mx-auto sticky top-0 flex items-center justify-center"
-                style={{ height: "100vh" }}
+                style={{ height: "90vh" }}
             >
                 {/* grow on tall screens, min 540px, allow content to expand */}
                 <div
