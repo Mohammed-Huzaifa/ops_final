@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useEffect, useState } from "react";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function UniqueApproachMobile({ data }) {
   if (!data) return null;
@@ -17,27 +18,172 @@ export default function UniqueApproachMobile({ data }) {
   // -------- Scroll index --------
   const sectionRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [fadeKey, setFadeKey] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isSticky, setIsSticky] = useState(false);
+  const accumulatedDeltaRef = useRef(0);
+  const touchStartYRef = useRef(0);
+  const scrollBlockedRef = useRef(false);
+  const lastWheelTimeRef = useRef(0);
+  const wheelTimeoutRef = useRef(null);
 
   useEffect(() => {
     if (!sectionRef.current || !items.length) return;
 
     const el = sectionRef.current;
-    const onScroll = () => {
-      const { top, height } = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const progress = Math.min(Math.max((vh - top) / height, 0), 1);
-      const idx = Math.min(Math.floor(progress * items.length), items.length - 1);
-      if (idx !== activeIndex) {
-        setActiveIndex(idx);
-        setFadeKey((k) => k + 1);
+
+    const onScroll = (e) => {
+      const { top } = el.getBoundingClientRect();
+      const sectionIsSticky = top <= 0;
+      setIsSticky(sectionIsSticky);
+      
+      // Block all scrolling when section is sticky and transitioning
+      if (sectionIsSticky && isTransitioning && e) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
       }
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const onWheel = (e) => {
+      const { top } = el.getBoundingClientRect();
+      const bottom = top + el.offsetHeight;
+      const isInViewport = top <= 0 && bottom >= 0;
+
+      if (!isInViewport) return;
+
+      // Always prevent default when in viewport to control scrolling
+      e.preventDefault();
+
+      // If mid-transition, completely block input
+      if (isTransitioning) {
+        return;
+      }
+
+      const deltaY = e.deltaY;
+      const now = Date.now();
+      const timeSinceLastWheel = now - lastWheelTimeRef.current;
+      
+      // Clear any existing timeout
+      if (wheelTimeoutRef.current) {
+        clearTimeout(wheelTimeoutRef.current);
+      }
+
+      // If wheel events are coming too fast, accumulate them
+      if (timeSinceLastWheel < 50) {
+        accumulatedDeltaRef.current += deltaY;
+      } else {
+        // Reset accumulation for new gesture
+        accumulatedDeltaRef.current = deltaY;
+      }
+      
+      lastWheelTimeRef.current = now;
+
+      // Set a timeout to process accumulated delta
+      wheelTimeoutRef.current = setTimeout(() => {
+        const threshold = 40; // Lower threshold for more responsive feel
+        
+        if (accumulatedDeltaRef.current >= threshold) {
+          if (activeIndex < items.length - 1) {
+            setIsTransitioning(true);
+            setActiveIndex((prev) => prev + 1);
+            accumulatedDeltaRef.current = 0;
+            setTimeout(() => setIsTransitioning(false), 800);
+          } else {
+            // at end; allow natural scroll to pass through
+            accumulatedDeltaRef.current = 0;
+            // Re-enable page scrolling
+            document.body.style.overflow = '';
+          }
+        } else if (accumulatedDeltaRef.current <= -threshold) {
+          if (activeIndex > 0) {
+            setIsTransitioning(true);
+            setActiveIndex((prev) => prev - 1);
+            accumulatedDeltaRef.current = 0;
+            setTimeout(() => setIsTransitioning(false), 800);
+          } else {
+            // at start; allow natural scroll upward
+            accumulatedDeltaRef.current = 0;
+            // Re-enable page scrolling
+            document.body.style.overflow = '';
+          }
+        } else {
+          // Not enough movement, reset
+          accumulatedDeltaRef.current = 0;
+        }
+      }, 100); // Wait 100ms to accumulate fast wheel events
+    };
+
+    const onTouchStart = (e) => {
+      const { top } = el.getBoundingClientRect();
+      const bottom = top + el.offsetHeight;
+      const isInViewport = top <= 0 && bottom >= 0;
+      if (!isInViewport) return;
+      touchStartYRef.current = e.touches?.[0]?.clientY || 0;
+    };
+
+    const onTouchMove = (e) => {
+      const { top } = el.getBoundingClientRect();
+      const bottom = top + el.offsetHeight;
+      const isInViewport = top <= 0 && bottom >= 0;
+      if (!isInViewport) return;
+
+      const currentY = e.touches?.[0]?.clientY || 0;
+      const deltaY = touchStartYRef.current - currentY; // finger up => positive delta
+
+      if (isTransitioning) {
+        e.preventDefault();
+        return;
+      }
+
+      const threshold = 60;
+      accumulatedDeltaRef.current += deltaY;
+
+      if (accumulatedDeltaRef.current >= threshold) {
+        if (activeIndex < items.length - 1) {
+          e.preventDefault();
+          setIsTransitioning(true);
+          setActiveIndex((prev) => prev + 1);
+          accumulatedDeltaRef.current = 0;
+          setTimeout(() => setIsTransitioning(false), 700);
+        } else {
+          accumulatedDeltaRef.current = 0;
+        }
+      } else if (accumulatedDeltaRef.current <= -threshold) {
+        if (activeIndex > 0) {
+          e.preventDefault();
+          setIsTransitioning(true);
+          setActiveIndex((prev) => prev - 1);
+          accumulatedDeltaRef.current = 0;
+          setTimeout(() => setIsTransitioning(false), 700);
+        } else {
+          accumulatedDeltaRef.current = 0;
+        }
+      }
+    };
+
+    // Attach listeners
+    window.addEventListener("scroll", onScroll, { passive: false });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+
+    // Run once after mount
     onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [items.length, activeIndex]);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      // Clear any pending timeouts
+      if (wheelTimeoutRef.current) {
+        clearTimeout(wheelTimeoutRef.current);
+      }
+      // Restore body scroll
+      document.body.style.overflow = '';
+      scrollBlockedRef.current = false;
+    };
+  }, [items.length, activeIndex, isTransitioning, isSticky]);
 
   // -------- Measurements for centering + constant card height --------
   const headerRef = useRef(null);
@@ -54,6 +200,22 @@ export default function UniqueApproachMobile({ data }) {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Handle scroll locking when transition state changes
+  useEffect(() => {
+    if (isSticky && isTransitioning) {
+      document.body.style.overflow = 'hidden';
+      scrollBlockedRef.current = true;
+    } else {
+      document.body.style.overflow = '';
+      scrollBlockedRef.current = false;
+    }
+    
+    return () => {
+      document.body.style.overflow = '';
+      scrollBlockedRef.current = false;
+    };
+  }, [isSticky, isTransitioning]);
 
   const measureRefs = useRef([]);
   const GAP = 12;
@@ -94,7 +256,7 @@ export default function UniqueApproachMobile({ data }) {
       roCard?.disconnect();
       window.removeEventListener("resize", recalc);
     };
-  }, [fadeKey, items.length]);
+  }, [activeIndex, items.length]);
 
   const current = items[activeIndex] || {};
 
@@ -143,7 +305,13 @@ export default function UniqueApproachMobile({ data }) {
 
           {/* Card */}
           <div ref={cardBoxRef} style={{ marginTop: GAP }}>
-            <CardMobile key={fadeKey} item={current} fixedH={fixedCardH} />
+            {/* Debug indicator */}
+            <div className="absolute top-2 right-2 bg-black/50 text-white px-2 py-1 rounded text-xs z-50">
+              Slide {activeIndex + 1} of {items.length}
+            </div>
+            <AnimatePresence mode="wait">
+              <CardMobile key={`mobile-card-${activeIndex}`} item={current} fixedH={fixedCardH} />
+            </AnimatePresence>
           </div>
         </div>
 
@@ -176,12 +344,6 @@ export default function UniqueApproachMobile({ data }) {
         ))}
       </div>
 
-      <style jsx>{`
-        @keyframes uaFadeIn {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-      `}</style>
     </section>
   );
 }
@@ -219,7 +381,16 @@ function CardMobile({ item = {}, fixedH }) {
         }}
       />
       
-      <div className="p-[22px] opacity-0 animate-[uaFadeIn_800ms_ease_forwards] h-full relative z-10">
+      <motion.div 
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -10 }}
+        transition={{ 
+          duration: 0.6,
+          ease: "easeInOut"
+        }}
+        className="p-[22px] h-full relative z-10"
+      >
         <HeaderRow item={item} />
         {item?.subtitle && (
           <div
@@ -231,7 +402,7 @@ function CardMobile({ item = {}, fixedH }) {
               : documentToReactComponents(item.subtitle)}
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }
