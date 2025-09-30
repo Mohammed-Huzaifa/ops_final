@@ -88,7 +88,7 @@ export default function Solutions({ currentData }) {
         loop
         muted
         playsInline
-        className="w-full h-screen object-cover fixed z-[-1]"
+        className="w-full h-screen object-cover fixed z-[-1] overflow-hidden"
       >
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
@@ -125,10 +125,10 @@ export default function Solutions({ currentData }) {
       </section>
       <section
         id="solutionHorizontalCards"
-        className="w-screen xl:h-[550px] max-xl:h-content max-xl:py-[73px] overflow-x-clip max-lg:overflow-hidden"
+        className="w-full xl:h-[550px] max-xl:h-content max-xl:py-[73px] overflow-hidden"
       >
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex items-center">
-          <div className="grid max-lg:gap-[55px] lg:gap-[160px] lg:grid-cols-[38%_minmax(0,1fr)]">
+          <div className="grid max-lg:gap-[55px] lg:gap-[160px] lg:grid-cols-[38%_minmax(0,1fr)] w-full">
             {/* LEFT (38% of container) */}
             <div className="space-y-[20px] lg:space-y-8 text-white">
               {whyChooseSection?.heading && (

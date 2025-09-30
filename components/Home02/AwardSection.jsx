@@ -47,7 +47,7 @@ export default function AwardSection({ awardData }) {
         }
       `}</style>
       {/* Main frame: 1428 × 520 */}
-      <div className="mx-auto max-w-[1428px] min-h-[520px] px-6 md:px-10 lg:px-12 flex items-center gap-10 lg:gap-16">
+      <div className="mx-auto max-w-[1428px] min-h-[520px] py-8 px-6 md:px-10 lg:px-12 flex items-center gap-10 lg:gap-16">
         {/* LEFT: Heading + Glass card */}
         <div className="flex-1">
           {/* Heading (60/68) */}
