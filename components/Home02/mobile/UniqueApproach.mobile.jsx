@@ -1,242 +1,51 @@
 "use client";
 
-import { useMemo, useRef, useEffect, useState } from "react";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+import { useMemo, useRef, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function UniqueApproachMobile({ data }) {
   if (!data) return null;
 
   const { heading, subheading, cards } = data;
-
-  // Normalize like desktop
   const items = useMemo(
     () => (Array.isArray(cards) ? cards.map((c) => (c?.fields ? c.fields : c)) : []),
     [cards]
   );
 
-  // -------- Scroll index --------
   const sectionRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [isSticky, setIsSticky] = useState(false);
-  const accumulatedDeltaRef = useRef(0);
-  const touchStartYRef = useRef(0);
-  const scrollBlockedRef = useRef(false);
-  const lastWheelTimeRef = useRef(0);
-  const wheelTimeoutRef = useRef(null);
+  const isTransitioningRef = useRef(false);
+  const scrollAccumulatorRef = useRef(0);
+  const lastScrollTimeRef = useRef(0);
+  const wasScrollingRef = useRef(true);
+  const scrollCheckTimeoutRef = useRef(null);
 
-  useEffect(() => {
-    if (!sectionRef.current || !items.length) return;
-
-    const el = sectionRef.current;
-
-    const onScroll = (e) => {
-      const { top } = el.getBoundingClientRect();
-      const sectionIsSticky = top <= 0;
-      setIsSticky(sectionIsSticky);
-      
-      // Block all scrolling when section is sticky and transitioning
-      if (sectionIsSticky && isTransitioning && e) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      }
-    };
-
-    const onWheel = (e) => {
-      const { top } = el.getBoundingClientRect();
-      const bottom = top + el.offsetHeight;
-      const isInViewport = top <= 0 && bottom >= 0;
-
-      if (!isInViewport) return;
-
-      // Always prevent default when in viewport to control scrolling
-      e.preventDefault();
-
-      // If mid-transition, completely block input
-      if (isTransitioning) {
-        return;
-      }
-
-      const deltaY = e.deltaY;
-      const now = Date.now();
-      const timeSinceLastWheel = now - lastWheelTimeRef.current;
-      
-      // Clear any existing timeout
-      if (wheelTimeoutRef.current) {
-        clearTimeout(wheelTimeoutRef.current);
-      }
-
-      // If wheel events are coming too fast, accumulate them
-      if (timeSinceLastWheel < 50) {
-        accumulatedDeltaRef.current += deltaY;
-      } else {
-        // Reset accumulation for new gesture
-        accumulatedDeltaRef.current = deltaY;
-      }
-      
-      lastWheelTimeRef.current = now;
-
-      // Set a timeout to process accumulated delta
-      wheelTimeoutRef.current = setTimeout(() => {
-        const threshold = 40; // Lower threshold for more responsive feel
-        
-        if (accumulatedDeltaRef.current >= threshold) {
-          if (activeIndex < items.length - 1) {
-            setIsTransitioning(true);
-            setActiveIndex((prev) => prev + 1);
-            accumulatedDeltaRef.current = 0;
-            setTimeout(() => setIsTransitioning(false), 800);
-          } else {
-            // at end; allow natural scroll to pass through
-            accumulatedDeltaRef.current = 0;
-            // Re-enable page scrolling
-            document.body.style.overflow = '';
-          }
-        } else if (accumulatedDeltaRef.current <= -threshold) {
-          if (activeIndex > 0) {
-            setIsTransitioning(true);
-            setActiveIndex((prev) => prev - 1);
-            accumulatedDeltaRef.current = 0;
-            setTimeout(() => setIsTransitioning(false), 800);
-          } else {
-            // at start; allow natural scroll upward
-            accumulatedDeltaRef.current = 0;
-            // Re-enable page scrolling
-            document.body.style.overflow = '';
-          }
-        } else {
-          // Not enough movement, reset
-          accumulatedDeltaRef.current = 0;
-        }
-      }, 100); // Wait 100ms to accumulate fast wheel events
-    };
-
-    const onTouchStart = (e) => {
-      const { top } = el.getBoundingClientRect();
-      const bottom = top + el.offsetHeight;
-      const isInViewport = top <= 0 && bottom >= 0;
-      if (!isInViewport) return;
-      touchStartYRef.current = e.touches?.[0]?.clientY || 0;
-    };
-
-    const onTouchMove = (e) => {
-      const { top } = el.getBoundingClientRect();
-      const bottom = top + el.offsetHeight;
-      const isInViewport = top <= 0 && bottom >= 0;
-      if (!isInViewport) return;
-
-      const currentY = e.touches?.[0]?.clientY || 0;
-      const deltaY = touchStartYRef.current - currentY; // finger up => positive delta
-
-      if (isTransitioning) {
-        e.preventDefault();
-        return;
-      }
-
-      const threshold = 60;
-      accumulatedDeltaRef.current += deltaY;
-
-      if (accumulatedDeltaRef.current >= threshold) {
-        if (activeIndex < items.length - 1) {
-          e.preventDefault();
-          setIsTransitioning(true);
-          setActiveIndex((prev) => prev + 1);
-          accumulatedDeltaRef.current = 0;
-          setTimeout(() => setIsTransitioning(false), 700);
-        } else {
-          accumulatedDeltaRef.current = 0;
-        }
-      } else if (accumulatedDeltaRef.current <= -threshold) {
-        if (activeIndex > 0) {
-          e.preventDefault();
-          setIsTransitioning(true);
-          setActiveIndex((prev) => prev - 1);
-          accumulatedDeltaRef.current = 0;
-          setTimeout(() => setIsTransitioning(false), 700);
-        } else {
-          accumulatedDeltaRef.current = 0;
-        }
-      }
-    };
-
-    // Attach listeners
-    window.addEventListener("scroll", onScroll, { passive: false });
-    window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-
-    // Run once after mount
-    onScroll();
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      // Clear any pending timeouts
-      if (wheelTimeoutRef.current) {
-        clearTimeout(wheelTimeoutRef.current);
-      }
-      // Restore body scroll
-      document.body.style.overflow = '';
-      scrollBlockedRef.current = false;
-    };
-  }, [items.length, activeIndex, isTransitioning, isSticky]);
-
-  // -------- Measurements for centering + constant card height --------
+  // Measurements for centering
   const headerRef = useRef(null);
   const cardBoxRef = useRef(null);
-
-  const [headerH, setHeaderH] = useState(0);
   const [fixedCardH, setFixedCardH] = useState(0);
-
   const [wrapperTop, setWrapperTop] = useState(0);
   const [spacerH, setSpacerH] = useState(0);
-
-  // NEW: hydration-safe flag
   const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
-  // Handle scroll locking when transition state changes
-  useEffect(() => {
-    if (isSticky && isTransitioning) {
-      document.body.style.overflow = 'hidden';
-      scrollBlockedRef.current = true;
-    } else {
-      document.body.style.overflow = '';
-      scrollBlockedRef.current = false;
-    }
-    
-    return () => {
-      document.body.style.overflow = '';
-      scrollBlockedRef.current = false;
-    };
-  }, [isSticky, isTransitioning]);
+  useEffect(() => setMounted(true), []);
 
   const measureRefs = useRef([]);
   const GAP = 12;
 
   const recalc = () => {
     const h = headerRef.current?.getBoundingClientRect().height || 0;
-
     let maxH = 0;
     measureRefs.current.forEach((n) => {
       if (!n) return;
       maxH = Math.max(maxH, n.getBoundingClientRect().height);
     });
-
     if (!maxH) {
       maxH = cardBoxRef.current?.getBoundingClientRect().height || 260;
     }
-
     const vh = window.innerHeight || 0;
     const totalBlockH = h + GAP + maxH;
-
-    setHeaderH(Math.round(h));
     setFixedCardH(Math.round(maxH));
     setWrapperTop(Math.max(0, Math.floor((vh - totalBlockH) / 2)));
     setSpacerH(Math.max(0, items.length * vh - totalBlockH));
@@ -246,11 +55,9 @@ export default function UniqueApproachMobile({ data }) {
     recalc();
     const roHeader = headerRef.current ? new ResizeObserver(recalc) : null;
     const roCard = cardBoxRef.current ? new ResizeObserver(recalc) : null;
-
     roHeader?.observe(headerRef.current);
     roCard?.observe(cardBoxRef.current);
     window.addEventListener("resize", recalc);
-
     return () => {
       roHeader?.disconnect();
       roCard?.disconnect();
@@ -258,14 +65,307 @@ export default function UniqueApproachMobile({ data }) {
     };
   }, [activeIndex, items.length]);
 
+  // Scroll-driven transition logic
+  useEffect(() => {
+    if (!sectionRef.current || !items.length) return;
+
+    const section = sectionRef.current;
+    let touchStartY = 0;
+    let lastScrollY = window.scrollY;
+    let scrollStoppedTimer = null;
+
+    const checkIfSticky = () => {
+      const rect = section.getBoundingClientRect();
+      return rect.top <= 0 && rect.bottom > window.innerHeight;
+    };
+
+    const onScroll = () => {
+      const currentScrollY = window.scrollY;
+      const rect = section.getBoundingClientRect();
+      
+      if (rect.bottom < 0 && activeIndex !== items.length - 1) {
+        setActiveIndex(items.length - 1);
+      }
+      
+      if (rect.top > window.innerHeight && activeIndex !== 0) {
+        setActiveIndex(0);
+      }
+      
+      if (currentScrollY !== lastScrollY) {
+        wasScrollingRef.current = true;
+        lastScrollY = currentScrollY;
+        
+        if (scrollStoppedTimer) {
+          clearTimeout(scrollStoppedTimer);
+        }
+        
+        scrollStoppedTimer = setTimeout(() => {
+          wasScrollingRef.current = false;
+        }, 50);
+      }
+    };
+
+    const canScrollUp = () => activeIndex === 0;
+    const canScrollDown = () => activeIndex === items.length - 1;
+
+    const handleTransition = (direction) => {
+      if (isTransitioningRef.current) return;
+
+      if (direction === 'next' && activeIndex < items.length - 1) {
+        isTransitioningRef.current = true;
+        setActiveIndex(prev => prev + 1);
+        scrollAccumulatorRef.current = 0;
+        setTimeout(() => {
+          isTransitioningRef.current = false;
+        }, 1200);
+      } else if (direction === 'prev' && activeIndex > 0) {
+        isTransitioningRef.current = true;
+        setActiveIndex(prev => prev - 1);
+        scrollAccumulatorRef.current = 0;
+        setTimeout(() => {
+          isTransitioningRef.current = false;
+        }, 1200);
+      }
+    };
+
+    const onWheel = (e) => {
+      const rect = section.getBoundingClientRect();
+      const inSticky = checkIfSticky();
+      
+      if (!inSticky) {
+        scrollAccumulatorRef.current = 0;
+        wasScrollingRef.current = true;
+        
+        if (rect.bottom < 0) {
+          if (activeIndex !== items.length - 1) {
+            setActiveIndex(items.length - 1);
+          }
+        } else if (rect.top > 0) {
+          if (activeIndex !== 0) {
+            setActiveIndex(0);
+          }
+        }
+        return;
+      }
+
+      const scrollingDown = e.deltaY > 0;
+      const scrollingUp = e.deltaY < 0;
+
+      if (scrollingUp && canScrollUp()) {
+        scrollAccumulatorRef.current = 0;
+        wasScrollingRef.current = true;
+        return;
+      }
+
+      if (scrollingDown && canScrollDown()) {
+        scrollAccumulatorRef.current = 0;
+        wasScrollingRef.current = true;
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+      wasScrollingRef.current = false;
+
+      if (isTransitioningRef.current) return;
+
+      const now = Date.now();
+      const timeSinceLastScroll = now - lastScrollTimeRef.current;
+      lastScrollTimeRef.current = now;
+
+      if (timeSinceLastScroll > 150) {
+        scrollAccumulatorRef.current = 0;
+      }
+
+      scrollAccumulatorRef.current += e.deltaY;
+      const threshold = 100;
+
+      if (Math.abs(scrollAccumulatorRef.current) >= threshold) {
+        const direction = scrollAccumulatorRef.current > 0 ? 'next' : 'prev';
+        handleTransition(direction);
+        scrollAccumulatorRef.current = 0;
+      }
+    };
+
+    const onTouchStart = (e) => {
+      if (!checkIfSticky()) return;
+      touchStartY = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e) => {
+      if (!checkIfSticky()) return;
+
+      const currentY = e.touches[0].clientY;
+      const deltaY = touchStartY - currentY;
+      
+      const scrollingDown = deltaY > 0;
+      const scrollingUp = deltaY < 0;
+
+      if (scrollingUp && canScrollUp()) {
+        wasScrollingRef.current = true;
+        return;
+      }
+
+      if (scrollingDown && canScrollDown()) {
+        wasScrollingRef.current = true;
+        return;
+      }
+
+      e.preventDefault();
+
+      if (isTransitioningRef.current) return;
+
+      const threshold = 80;
+
+      if (Math.abs(deltaY) >= threshold) {
+        const direction = deltaY > 0 ? 'next' : 'prev';
+        handleTransition(direction);
+        touchStartY = currentY;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      if (scrollStoppedTimer) {
+        clearTimeout(scrollStoppedTimer);
+      }
+      if (scrollCheckTimeoutRef.current) {
+        clearTimeout(scrollCheckTimeoutRef.current);
+      }
+    };
+  }, [items.length, activeIndex]);
+
   const current = items[activeIndex] || {};
 
+  const CardMobile = ({ it }) => {
+    const iconUrl = it?.icon?.fields?.file?.url ? `https:${it.icon.fields.file.url}` : null;
+    return (
+      <div className="group card relative card-hover rounded-2xl ml-0 w-full max-w-[625px]">
+        {/* Hover gradient overlay */}
+        <div
+          className="absolute inset-0 rounded-2xl pointer-events-none hover-gradient"
+          style={{
+            background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+            zIndex: 1,
+            opacity: 0,
+            transition: "opacity 0.3s ease-in-out",
+          }}
+        />
+        
+        {/* Gradient border overlay */}
+        <div
+          className="absolute inset-0 rounded-2xl pointer-events-none"
+          style={{
+            background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+            padding: '1px',
+            mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+            maskComposite: 'xor',
+            WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+            WebkitMaskComposite: 'xor',
+            zIndex: 2
+          }}
+        />
+        
+        <article className="relative rounded-2xl bg-black/50 shadow p-6 xl:p-8 flex items-start gap-6 xl:gap-10 w-full max-w-[625px] h-full lg:h-[250px]">
+          <motion.div 
+            className="flex items-start gap-6 xl:gap-10 w-full relative z-10"
+            initial="hidden"
+            animate="visible"
+            variants={{
+              hidden: { opacity: 0 },
+              visible: {
+                opacity: 1,
+                transition: {
+                  staggerChildren: 0.15,
+                  delayChildren: 0.1
+                }
+              }
+            }}
+          >
+            {iconUrl && (
+              <motion.div
+                variants={{
+                  hidden: { opacity: 0, y: 10 },
+                  visible: { 
+                    opacity: 1, 
+                    y: 0,
+                    transition: {
+                      duration: 0.5,
+                      ease: [0.22, 1, 0.36, 1]
+                    }
+                  }
+                }}
+              >
+                <img 
+                  src={iconUrl} 
+                  alt={it?.title || "icon"} 
+                  className="w-[36px] h-[36px] xl:w-[45px] xl:h-[45px] object-contain shrink-0" 
+                />
+              </motion.div>
+            )}
+            <motion.div 
+              className="w-full xl:w-[440px] max-w-full flex flex-col items-start gap-4 xl:gap-6"
+              variants={{
+                hidden: { opacity: 0 },
+                visible: {
+                  opacity: 1,
+                  transition: {
+                    staggerChildren: 0.12
+                  }
+                }
+              }}
+            >
+              <motion.h3 
+                className="text-[24px] leading-[135%] font-light" 
+                style={{ fontFamily: "TestSohne, sans-serif" }}
+                variants={{
+                  hidden: { opacity: 0, y: 10 },
+                  visible: { 
+                    opacity: 1, 
+                    y: 0,
+                    transition: {
+                      duration: 0.5,
+                      ease: [0.22, 1, 0.36, 1]
+                    }
+                  }
+                }}
+              >
+                {it?.title}
+              </motion.h3>
+              <motion.div 
+                className="text-[16px] leading-[24px] xl:text-[16px] xl:leading-[150%] text-white [&_p]:m-0 font-[300]" 
+                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                variants={{
+                  hidden: { opacity: 0, y: 10 },
+                  visible: { 
+                    opacity: 1, 
+                    y: 0,
+                    transition: {
+                      duration: 0.5,
+                      ease: [0.22, 1, 0.36, 1]
+                    }
+                  }
+                }}
+              >
+                {it?.subtitle && documentToReactComponents(it.subtitle)}
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </article>
+      </div>
+    );
+  };
+
   return (
-    <section
-      ref={sectionRef}
-      className="relative w-full text-white pt-4 pb-10"
-      aria-label="Unique Approach (Mobile)"
-    >
+    <section ref={sectionRef} className="relative w-full min-h-[75vh] text-white">
       <style jsx>{`
         .card-hover:hover .hover-gradient {
           opacity: 0.3 !important;
@@ -275,157 +375,67 @@ export default function UniqueApproachMobile({ data }) {
           transition: opacity 0.3s ease;
         }
       `}</style>
-      <div className="mx-auto w-full max-w-[390px] px-4">
-        {/* ONE sticky wrapper */}
-        <div className="sticky z-10" style={{ top: mounted ? wrapperTop : 0 }}>
+      
+      <div className="mx-auto w-full max-w-[490px] px-8">
+        {/* Sticky wrapper */}
+        <div className="sticky z-10" style={{ top: mounted ? wrapperTop - 10 : 0 }}>
           {/* Header */}
-          <div ref={headerRef} className="pb-12">
+          <div ref={headerRef} className="pb-16">
             {heading && (
               <h2
                 className="text-[28px] leading-[34px] font-light pb-2"
-                style={{ fontFamily: "TestSohne, sans-serif" }}
+                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
               >
-                {typeof heading === "string"
-                  ? heading
-                  : documentToReactComponents(heading)}
+                {heading}
               </h2>
             )}
-
             {subheading && (
               <div
-                className="mt-3 text-[20px] leading-[150%] font-[300] max-w-[336px]"
-                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                className="mt-3 text-[16px] leading-[22px] font-normal max-w-full"
+                style={{ fontFamily: "TestSöhne, sans-serif", fontWeight: 300 }}
               >
-                {typeof subheading === "string"
-                  ? subheading
-                  : documentToReactComponents(subheading)}
+                {documentToReactComponents(subheading)}
               </div>
             )}
           </div>
 
-          {/* Card */}
+          {/* Card with AnimatePresence */}
           <div ref={cardBoxRef} style={{ marginTop: GAP }}>
-            {/* Debug indicator */}
-            <div className="absolute top-2 right-2 bg-black/50 text-white px-2 py-1 rounded text-xs z-50">
-              Slide {activeIndex + 1} of {items.length}
-            </div>
             <AnimatePresence mode="wait">
-              <CardMobile key={`mobile-card-${activeIndex}`} item={current} fixedH={fixedCardH} />
+              <motion.div
+                key={activeIndex}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ 
+                  duration: 0.5,
+                  ease: [0.22, 1, 0.36, 1]
+                }}
+              >
+                <CardMobile it={current} />
+              </motion.div>
             </AnimatePresence>
           </div>
         </div>
 
-        {/* Spacer */}
+        {/* Spacer for scroll steps */}
         <div style={{ height: mounted ? `${spacerH}px` : "0px" }} />
       </div>
 
-      {/* Hidden measurers */}
+      {/* Hidden measurers (for stable height) */}
       <div className="absolute -left-[9999px] top-0 w-[360px] pointer-events-none select-none">
         {items.map((it, i) => (
           <div
             key={i}
             ref={(el) => (measureRefs.current[i] = el)}
-            className="rounded-[14px] border-[0.5px] border-transparent"
+            className="rounded-2xl border-[0.5px] border-transparent"
           >
-            <div className="p-[22px]">
-              <HeaderRow item={it} />
-              {it?.subtitle && (
-                <div
-                  className="mt-3 text-[16px] leading-[22px] font-light"
-                  style={{ fontFamily: "TestSohne, sans-serif" }}
-                >
-                  {typeof it.subtitle === "string"
-                    ? it.subtitle
-                    : documentToReactComponents(it.subtitle)}
-                </div>
-              )}
+            <div className="p-6">
+              <CardMobile it={it} />
             </div>
           </div>
         ))}
       </div>
-
     </section>
-  );
-}
-
-/* ------------------------- Mobile Card ------------------------- */
-function CardMobile({ item = {}, fixedH }) {
-  const iconUrl = item?.icon?.fields?.file?.url ? `https:${item.icon.fields.file.url}` : null;
-
-  return (
-    <div
-      className="card card-hover rounded-[14px] bg-black/50 shadow-[2.85px_2.85px_4.56px_rgba(0,0,0,0.05)_inset] relative"
-      style={{ height: fixedH || undefined, position: 'relative' }}
-    >
-      {/* Hover gradient overlay */}
-      <div
-        className="absolute inset-0 rounded-[14px] pointer-events-none hover-gradient"
-        style={{
-          background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
-          zIndex: 1,
-          opacity: 0,
-        }}
-      />
-      
-      {/* Gradient border overlay */}
-      <div
-        className="absolute inset-0 rounded-[14px] pointer-events-none"
-        style={{
-          background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
-          padding: '1px',
-          mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-          maskComposite: 'xor',
-          WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-          WebkitMaskComposite: 'xor',
-          zIndex: 2
-        }}
-      />
-      
-      <motion.div 
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -10 }}
-        transition={{ 
-          duration: 0.6,
-          ease: "easeInOut"
-        }}
-        className="p-[22px] h-full relative z-10"
-      >
-        <HeaderRow item={item} />
-        {item?.subtitle && (
-          <div
-            className="mt-3 text-[16px] leading-[150%] font-[300]"
-            style={{ fontFamily: "TestSöhne, sans-serif" }}
-          >
-            {typeof item.subtitle === "string"
-              ? item.subtitle
-              : documentToReactComponents(item.subtitle)}
-          </div>
-        )}
-      </motion.div>
-    </div>
-  );
-}
-
-/** Icon + Title row */
-function HeaderRow({ item = {} }) {
-  const iconUrl = item?.icon?.fields?.file?.url ? `https:${item.icon.fields.file.url}` : null;
-
-  return (
-    <div className="flex items-start gap-3">
-      {iconUrl && (
-        <img
-          src={iconUrl}
-          alt={item?.title || "icon"}
-          className="w-[26px] h-[26px] object-contain shrink-0"
-        />
-      )}
-      <h3
-        className="text-[20px] leading-[28px] font-[200] max-w-[266px]"
-        style={{ fontFamily: "TestSohne, sans-serif" }}
-      >
-        {typeof item.title === "string" ? item.title : item.title}
-      </h3>
-    </div>
   );
 }

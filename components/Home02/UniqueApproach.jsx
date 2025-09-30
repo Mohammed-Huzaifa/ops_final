@@ -384,11 +384,6 @@ export default function UniqueApproach({ data }) {
         <div className="relative hidden xl:block">
           <div className="xl:sticky xl:top-0">
             <div className="xl:h-screen xl:flex xl:items-center xl:justify-start relative">
-              {/* Debug indicator */}
-              <div className="absolute top-8 left-4 bg-black/70 text-white px-3 py-1.5 rounded text-sm z-50 font-mono">
-                {activeIndex + 1} / {items.length}
-              </div>
-              
               <AnimatePresence mode="wait">
                 {items.length > 0 && (
                   <motion.div

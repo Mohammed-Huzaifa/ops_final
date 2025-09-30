@@ -39,7 +39,7 @@ export default function AwardSectionMobile({ awardData }) {
         }
       `}</style>
       {/* Main mobile frame: max 400, px-8 py-16, gap 22 */}
-      <div className="mx-auto max-w-[400px] px-8 py-16 flex flex-col items-center gap-[22px]">
+      <div className="mx-auto max-w-[490px] px-8 py-16 flex flex-col items-center gap-[22px]">
         {/* Heading — 28/34, 300 */}
         <h2
           className="w-full text-center text-[28px] leading-[34px] font-[200]"

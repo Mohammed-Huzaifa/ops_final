@@ -77,29 +77,22 @@ export default function KeyFeaturesSection({ currentData }) {
     return (
         <section
             id="benefits-scroll-section"
-            className="text-black  bg-white px-8 relative"
-            style={{ height: `${(currentData?.fields?.childitem?.length || 1) * 50}vh` }}
+            className="text-black bg-white px-8 relative max-lg:!h-auto max-lg:min-h-[300vh] pt-16"
+            style={{ height: `${(currentData?.fields?.childitem?.length || 1) * 100}vh` }}
         >
             {/* sticky viewport */}
             <div
-                className="w-full max-w-[1542px] mx-auto sticky top-0 flex items-center justify-center"
-                style={{ height: "90vh" }}
+                className="w-full max-w-[1542px] mx-auto sticky top-0 flex items-center max-lg:items-start justify-center max-lg:!h-auto"
+                style={{ height: "100vh" }}
             >
-                {/* grow on tall screens, min 540px, allow content to expand */}
-                <div
-                    className="flex max-lg:flex-col items-center space-x-[116px] max-lg:space-x-0 w-full"
-                    style={{ 
-                        minHeight: "540px",
-                        height: "auto"
-                    }}
-                >
+                <div className="flex max-lg:flex-col items-start space-x-[116px] max-lg:space-x-0 w-full">
                     {/* LEFT */}
                     <div className="w-[40%] max-lg:w-full flex h-full flex-col max-w-[625px] justify-center">
                         <div className="text-[18px] leading-[150%] max-lg:leading-[28px] max-lg:mb-[12px] mb-8 font-[400]">
                             {currentData?.fields?.heading || ''}
                         </div>
                         <p
-                            className="text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] text-[#120F3F] font-[300]"
+                            className="text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] text-[#120F3F] font-[300] pb-8"
                             
                         >
                             {currentData?.fields?.description || ''}
@@ -107,15 +100,19 @@ export default function KeyFeaturesSection({ currentData }) {
                     </div>
 
                     {/* RIGHT */}
-                    <div className="w-[60%] max-lg:w-full flex h-full flex-col justify-center">
-                        {(currentData?.fields?.childitem || []).map((item, index) => {
-                            const isActive = index === activeIndex
-                            return (
+                    <div className="w-[60%] max-lg:w-full flex flex-col justify-center">
+                        <div className="max-h-[90vh] max-lg:max-h-none overflow-y-auto max-lg:overflow-visible">
+                            {(currentData?.fields?.childitem || []).map((item, index) => {
+                                const isActive = index === activeIndex
+                                return (
                                 <motion.div
                                     key={index}
                                     layout
                                     initial={false}
-                                    animate={{ height: isActive ? "auto" : 92 }}
+                                    animate={{ 
+                                        height: isActive ? "auto" : 92,
+                                        minHeight: isActive ? "auto" : 92
+                                    }}
                                     transition={{ duration: 1, ease: "easeInOut" }}
                                     style={{
                                         overflow: "hidden",
@@ -134,7 +131,7 @@ export default function KeyFeaturesSection({ currentData }) {
                                         <AnimatePresence>
                                             {isActive && (
                                                 <motion.div
-                                                    className="mt-5 max-lg:font-[500] text-[16px] max-lg:text-[16px] leading-[26px] max-lg:leading-[22px] font-[500]"
+                                                    className="mt-5 max-lg:font-[500] text-[16px] max-lg:text-[16px] leading-[26px] max-lg:leading-[22px] font-[500] max-lg:pb-6"
                                                     initial={{ opacity: 0, y: 10 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: 10 }}
@@ -148,6 +145,7 @@ export default function KeyFeaturesSection({ currentData }) {
                                 </motion.div>
                             )
                         })}
+                        </div>
                     </div>
                 </div>
             </div>

@@ -47,7 +47,7 @@ export default function Partners({ currentData }) {
         loop
         muted
         playsInline
-        className="w-full h-screen object-cover fixed z-[-1]"
+        className="w-full h-screen object-cover fixed z-[-1] overflow-hidden"
       >
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
@@ -149,7 +149,10 @@ export default function Partners({ currentData }) {
           heading={verticalFields?.heading}
           cards={verticalFields?.childitem || []}
         />
-        <StickyCardsMobile className="lg:hidden" data={verticalFields} />
+        <StickyCardsMobile className="lg:hidden"
+          heading={verticalFields?.heading}
+          cards={verticalFields?.childitem || []}
+        />
       </section>
 
       <section className="w-full lg:h-[800px] max-lg:py-16 max-md:h-content bg-white">
