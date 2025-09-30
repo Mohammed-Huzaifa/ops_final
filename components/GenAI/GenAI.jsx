@@ -94,7 +94,7 @@ export default function GenAIPage({ currentData }) {
         id="genAiStickyCards"
         className="relative z-10 px-8 min-h-[700px] flex flex-col items-start justify-center text-white"
       >
-        <h2 className="text-white w-full mb-[30px] text-left pr-4 max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px]  font-light">
+        <h2 className="text-white w-full mb-[30px] text-left md:text-center pr-4 max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px]  font-light">
           {currentData.transformingWayWorkSection.fields.heading}
         </h2>
         <div className="hidden lg:block mx-auto">
