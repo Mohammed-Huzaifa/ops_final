@@ -92,8 +92,11 @@ export default function GenAIPage({ currentData }) {
 
       <section
         id="genAiStickyCards"
-        className="relative z-10 min-h-[700px] flex items-center justify-center text-white"
+        className="relative z-10 min-h-[700px] flex flex-col items-center justify-center text-white"
       >
+        <h2 className="text-white mb-[30px] max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] max-lg:max-w-[280px] font-light">
+          {currentData.transformingWayWorkSection.fields.heading}
+        </h2>
         <div className="hidden lg:block">
           <SolutionCards
             cards={currentData.transformingWayWorkSection.fields.childItems}
@@ -113,7 +116,7 @@ export default function GenAIPage({ currentData }) {
       <section className="w-screen lg:h-[800px] max-lg:h-content max-lg:py-[60px] bg-white">
         <div className="h-full items-center justify-center max-lg:items-start mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col">
           {/* Heading → font-light */}
-          <h2 className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] max-lg:max-w-[280px] font-light">
+          <h2 className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] pt-24 text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] max-lg:max-w-[280px] font-light">
             {currentData.servicesSection.fields.heading}
           </h2>
 
