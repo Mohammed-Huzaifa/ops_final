@@ -31,7 +31,7 @@ export default async function PostPage({ params }) {
     });
     console.log('Fallback [in] count:', fallback.items?.length || 0);
     // Optionally render 404 or a friendly message
-    return <div>No post page found for tag “{tagId}”.</div>;
+    return <div>No post page found for tag "{tagId}".</div>;
   }
 
   return (

@@ -18,7 +18,7 @@ function titleOf(it) {
 }
 function hrefOf(it) {
   const slug = it?.fields?.slug;
-  return slug ? `/post/${slug}` : "#";
+  return slug ? `/blog/${slug}` : "#";
 }
 function imageUrlOf(it) {
   const url = it?.fields?.image?.fields?.file?.url;

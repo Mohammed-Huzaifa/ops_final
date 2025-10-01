@@ -5,7 +5,6 @@ import RichTextRenderer from "../RichTextRenderer";
 
 
 export default function Post(currentData) {
-    console.log("POST PAGE", currentData)
 
     // Early return if no data
     if (!currentData?.currentData) {
@@ -21,12 +20,19 @@ export default function Post(currentData) {
     const data = currentData.currentData;
     const rawDate = data?.date; // "18/11/2023"
 
-    // Safe date parsing with fallback
+    // Safe date parsing with fallback for ISO format
     let formattedDate = "No date";
     if (rawDate) {
         try {
-            const dateObj = parse(rawDate, "dd/MM/yyyy", new Date());
-            formattedDate = format(dateObj, "MMM d, yyyy");
+            // Handle ISO date format (2025-09-30T17:42:56.248Z)
+            const dateObj = new Date(rawDate);
+            if (!isNaN(dateObj.getTime())) {
+                formattedDate = format(dateObj, "MMM dd, yyyy");
+            } else {
+                // Fallback to original parsing for dd/MM/yyyy format
+                const parsedDate = parse(rawDate, "dd/MM/yyyy", new Date());
+                formattedDate = format(parsedDate, "MMM dd, yyyy");
+            }
         } catch (error) {
             console.warn("Date parsing failed:", error);
             formattedDate = rawDate; // fallback to original string
@@ -59,36 +65,37 @@ export default function Post(currentData) {
                 </div>
 
                 <div
-                    className="mx-auto px-[124px] max-xl:px-6 flex flex-col justify-start pt-[64px] max-xl:pt-[28px] pb-[36px] max-xl:pb-[30px] relative w-full rounded-[32px] xl:h-[390px] max-xl:h-full items-center lg:!py-24 max-w-[1900px]"
+                    className="mx-auto px-[124px] max-xl:px-6 flex flex-col justify-start pt-[64px] max-xl:pt-[28px] pb-[36px] max-xl:pb-[30px] relative w-full rounded-[32px] xl:h-full max-xl:h-full lg:items-start max-lg:items-center lg:!py-24 max-w-[1900px]"
                     style={{
                         backgroundImage: 'url("/assets/images/postBackground.png")',
                         backgroundPosition: 'center',
                         backgroundSize: 'cover'
                     }}
                 >
-                    {data?.tags && data.tags.length > 0 && (
-                        <div className="flex items-center gap-[12px] max-xl:gap-[6px] mb-10 max-xl:mb-[10px]">
-                            {data.tags.map((item, index) => (
-                                <div
-                                    key={index}
-                                    className="px-[20px] max-xl:px-2 h-[45px] max-xl:h-[21px] rounded-[30px] text-[18px] max-xl:text-[10px] leading-[45px] max-xl:leading-[21px] text-white font-[300]"
-                                    style={{
-                                        border: '1.5px solid #F2F2F2',
-                                        background: 'rgba(0, 0, 0, 0.00)',
-                                        boxShadow: '0 6px 12px 0 rgba(0, 0, 0, 0.03), 7.5px 7.5px 12px 0 rgba(0, 0, 0, 0.05) inset'
-                                    }}
-                                >
-                                    {item?.fields?.internalTitle || 'Tag'}
-                                </div>
-                            ))}
-                        </div>
-                    )}
+                    {/* Content container with max-width constraint */}
+                    <div className="w-full max-w-[700px] lg:self-start max-lg:self-center">
+                        {data?.tagsList && data.tagsList.length > 0 && (
+                            <div className="flex items-center gap-3 mb-10 max-xl:mb-[10px] lg:justify-start max-lg:justify-center">
+                                {data.tagsList.map((tag, index) => (
+                                    <span
+                                        key={index}
+                                        className="inline-flex items-center justify-center h-[33.75px] px-[15.75px] rounded-[22.5px] border border-[#F2F2F2] bg-black text-white text-[14px] leading-[150%] font-normal"
+                                        style={{
+                                            fontFamily: "Test Sohne Breit, TestSohne, sans-serif"
+                                        }}
+                                    >
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
 
-                    {data?.postTitle && (
-                        <h1 className="max-w-[900px] text-start text-[60px] max-xl:text-[48px] max-lg:text-[32px] max-md:text-[28px] leading-[135%] max-xl:leading-[52px] max-lg:leading-[40px] max-md:leading-[36px] !font-[300] text-white">
-                            {data.postTitle}
-                        </h1>
-                    )}
+                        {data?.postTitle && (
+                            <h1 className="lg:text-start max-lg:text-center text-[60px] max-xl:text-[48px] max-lg:text-[32px] max-md:text-[28px] leading-[135%] max-xl:leading-[52px] max-lg:leading-[40px] max-md:leading-[36px] !font-[300] text-white">
+                                {data.postTitle}
+                            </h1>
+                        )}
+                    </div>
 
                     <div className="absolute right-[50px] max-xl:right-[30px] max-lg:right-[20px] bottom-[34px] max-xl:bottom-[15px] max-lg:bottom-[10px] text-[20px] max-xl:text-[12px] max-lg:text-[10px] leading-[30px] max-lg:leading-[16px] font-[300] text-white">
                         {formattedDate}
