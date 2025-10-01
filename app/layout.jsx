@@ -82,13 +82,61 @@ export default async function RootLayout({ children }) {
   const country = headersList.get('x-country') || 'us';
 
   const client = getContentfulClient();
-  const [footerData, headerData, legalData, contactData] = await Promise.all([
-    client.getEntries({ content_type: "footer", include: 3 }),
-    // include:3 ensures we get navigationMenu -> menu (Menu Item) -> links (Link) -> icon (Asset)
-    client.getEntries({ content_type: "navigationMenu", include: 3 }),
-    client.getEntry("3ltHVrZlQbb3Z4c1z0KIwe"),
-    client.getEntry("6vNlhaoQOS6EgvmlV0KnS1"),
-  ]);
+  // Debug: instrumented Contentful fetches
+  const reqs = [
+    {
+      key: 'footer',
+      meta: { type: 'getEntries', params: { content_type: 'footer', include: 3 } },
+      run: () => client.getEntries({ content_type: "footer", include: 3 })
+    },
+    {
+      key: 'navigationMenu',
+      meta: { type: 'getEntries', params: { content_type: 'navigationMenu', include: 3 } },
+      run: () => client.getEntries({ content_type: "navigationMenu", include: 3 })
+    },
+    {
+      key: 'legal',
+      meta: { type: 'getEntry', id: '3ltHVrZlQbb3Z4c1z0KIwe' },
+      run: () => client.getEntry("3ltHVrZlQbb3Z4c1z0KIwe")
+    },
+    // {
+    //   key: 'contact',
+    //   meta: { type: 'getEntry', id: '6vNlhaoQOS6EgvmlV0KnS1' },
+    //   run: () => client.getEntry("6vNlhaoQOS6EgvmlV0KnS1")
+    // }
+  ];
+
+  const startedAt = Date.now();
+  console.log('[CF] Starting fetch batch', { startedAt, country });
+
+  const settled = await Promise.allSettled(
+    reqs.map((r) => {
+      const t = Date.now();
+      console.log(`[CF] → start ${r.key}`, r.meta);
+      return r.run().then((result) => ({ result, key: r.key, started: t, meta: r.meta }))
+        .catch((err) => { throw { err, key: r.key, started: t, meta: r.meta }; });
+    })
+  );
+
+  let footerData = null, headerData = null, legalData = null, contactData = null;
+  settled.forEach((s, i) => {
+    const k = reqs[i].key;
+    if (s.status === 'fulfilled') {
+      const ms = Date.now() - s.value.started;
+      console.log(`[CF] ✓ ${k} success`, { ms, meta: s.value.meta, summary: k === 'navigationMenu' || k === 'footer' ? { items: s.value.result?.items?.length || 0 } : { id: s.value.result?.sys?.id } });
+      if (k === 'footer') footerData = s.value.result;
+      if (k === 'navigationMenu') headerData = s.value.result;
+      if (k === 'legal') legalData = s.value.result;
+      if (k === 'contact') contactData = s.value.result;
+    } else {
+      const ms = Date.now() - (s.reason?.started || startedAt);
+      console.error(`[CF] ✗ ${k} failed`, { ms, meta: s.reason?.meta, error: s.reason?.err || s.reason });
+    }
+  });
+
+  console.log('[CF] Fetch batch complete', { ms: Date.now() - startedAt });
+
+  console.log('headerData', headerData);
 
   const headerEntry = headerData?.items?.[0] || null;
 
@@ -99,10 +147,10 @@ export default async function RootLayout({ children }) {
         <SmoothScroll>
           <ContentfulProvider>
             <Providers country={country}>
-              <Header data={headerEntry} contactData={contactData} />
+              <Header data={headerEntry}  />
               {children}
-              <Footer data={footerData.items[0].fields} />
-              <LegalLine data={legalData.fields} />
+              <Footer data={footerData?.items?.[0]?.fields || {}} />
+              <LegalLine data={legalData?.fields || {}} />
             </Providers>
           </ContentfulProvider>
         </SmoothScroll>

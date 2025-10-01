@@ -72,7 +72,7 @@ export default function CtaSectionMobile({ data }) {
           isOpen={isContactModalOpen}
           onClose={() => setIsContactModalOpen(false)}
           contactData={{
-            fields: contactForm?.fields
+            fields: data
           }}
         />
       </div>

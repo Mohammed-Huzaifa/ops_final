@@ -66,12 +66,12 @@ export default function Partners({ currentData }) {
           />
         </video>
         <div className="relative h-full px-8 max-w-[1120px] mx-auto max-md:min-h-screen pb-[156px] flex flex-col items-center justify-center md:justify-start md:pt-[66px] gap-y-[35px] max-md:gap-y-[38px] text-center text-black">
-          {heroFields?.icon?.fields?.file?.url && (
+          {heroFields?.mediaItems[0].fields.file.url && (
             <Image
               width={228}
               height={80}
               className="w-[230px] max-md:w-[150px] h-auto object-contain"
-              src={`https:${heroFields.icon.fields.file.url}`}
+              src={`https:${heroFields.mediaItems[0].fields.file.url}`}
               alt="Partner Logo"
             />
           )}
@@ -88,16 +88,16 @@ export default function Partners({ currentData }) {
             {heroFields?.url || ""}
           </h1>
 
-          {heroFields?.subheading?.content?.[0]?.content?.[0]?.value && (
+          {heroFields?.description && (
             <p
               style={{ fontFamily: "TestSöhne, sans-serif" }}
               className="text-[16px] font-[300] leading-[26px] max-w-[534px] max-md:mt-[-16px]"
             >
-              {heroFields.subheading.content[0].content[0].value}
+              {heroFields.description}
             </p>
           )}
 
-          {heroFields?.ctaLabel && (
+          {heroFields?.button && (
             <button
               style={{ fontFamily: "TestSohne, sans-serif" }}
               className="group flex items-center gap-x-[10px] text-[16px] font-[200] leading-[120%]"
@@ -112,7 +112,7 @@ export default function Partners({ currentData }) {
                 window.scrollTo({ top: y, behavior: "smooth" });
               }}
             >
-              {heroFields.ctaLabel}
+              {heroFields.button}
               <span className="relative h-[13px] w-[14px] overflow-hidden">
                 {/* Stack of two arrows slides up on hover/focus/active */}
                 <span className="absolute inset-0 flex flex-col transition-transform duration-300 ease-out group-hover:-translate-y-[15px] group-focus-visible:-translate-y-[15px] group-active:-translate-y-[15px]">

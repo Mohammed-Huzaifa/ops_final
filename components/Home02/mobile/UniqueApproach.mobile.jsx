@@ -4,14 +4,13 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 import { useMemo, useRef, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function UniqueApproachMobile({ data }) {
-  if (!data) return null;
-
-  const { heading, subheading, cards } = data;
+export default function UniqueApproachMobile({ heading, subheading, cards }) {
   const items = useMemo(
     () => (Array.isArray(cards) ? cards.map((c) => (c?.fields ? c.fields : c)) : []),
     [cards]
   );
+
+  if (!items.length) return null;
 
   const sectionRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -21,7 +20,6 @@ export default function UniqueApproachMobile({ data }) {
   const wasScrollingRef = useRef(true);
   const scrollCheckTimeoutRef = useRef(null);
 
-  // Measurements for centering
   const headerRef = useRef(null);
   const cardBoxRef = useRef(null);
   const [fixedCardH, setFixedCardH] = useState(0);
@@ -65,7 +63,6 @@ export default function UniqueApproachMobile({ data }) {
     };
   }, [activeIndex, items.length]);
 
-  // Scroll-driven transition logic
   useEffect(() => {
     if (!sectionRef.current || !items.length) return;
 
@@ -249,7 +246,6 @@ export default function UniqueApproachMobile({ data }) {
     const iconUrl = it?.icon?.fields?.file?.url ? `https:${it.icon.fields.file.url}` : null;
     return (
       <div className="group card relative card-hover rounded-2xl ml-0 w-full max-w-[625px]">
-        {/* Hover gradient overlay */}
         <div
           className="absolute inset-0 rounded-2xl pointer-events-none hover-gradient"
           style={{
@@ -260,7 +256,6 @@ export default function UniqueApproachMobile({ data }) {
           }}
         />
         
-        {/* Gradient border overlay */}
         <div
           className="absolute inset-0 rounded-2xl pointer-events-none"
           style={{
@@ -342,7 +337,7 @@ export default function UniqueApproachMobile({ data }) {
               </motion.h3>
               <motion.div 
                 className="text-[16px] leading-[24px] xl:text-[16px] xl:leading-[150%] text-white [&_p]:m-0 font-[300]" 
-                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                style={{ fontFamily: "TestSohne, sans-serif" }}
                 variants={{
                   hidden: { opacity: 0, y: 10 },
                   visible: { 
@@ -377,9 +372,7 @@ export default function UniqueApproachMobile({ data }) {
       `}</style>
       
       <div className="mx-auto w-full max-w-[490px] px-8">
-        {/* Sticky wrapper */}
         <div className="sticky z-10" style={{ top: mounted ? wrapperTop - 10 : 0 }}>
-          {/* Header */}
           <div ref={headerRef} className="pb-16">
             {heading && (
               <h2
@@ -392,14 +385,13 @@ export default function UniqueApproachMobile({ data }) {
             {subheading && (
               <div
                 className="mt-3 text-[16px] leading-[22px] font-normal max-w-full"
-                style={{ fontFamily: "TestSöhne, sans-serif", fontWeight: 300 }}
+                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
               >
                 {documentToReactComponents(subheading)}
               </div>
             )}
           </div>
 
-          {/* Card with AnimatePresence */}
           <div ref={cardBoxRef} style={{ marginTop: GAP }}>
             <AnimatePresence mode="wait">
               <motion.div
@@ -418,11 +410,9 @@ export default function UniqueApproachMobile({ data }) {
           </div>
         </div>
 
-        {/* Spacer for scroll steps */}
         <div style={{ height: mounted ? `${spacerH}px` : "0px" }} />
       </div>
 
-      {/* Hidden measurers (for stable height) */}
       <div className="absolute -left-[9999px] top-0 w-[360px] pointer-events-none select-none">
         {items.map((it, i) => (
           <div

@@ -6,14 +6,13 @@ import { useMemo, useRef, useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function UniqueApproach({ data }) {
-  if (!data) return null;
-
-  const { heading, subheading, cards } = data;
+export default function UniqueApproach({ heading, subheading, cards }) {
   const items = useMemo(
     () => (Array.isArray(cards) ? cards.map((c) => (c?.fields ? c.fields : c)) : []),
     [cards]
   );
+
+  if (!items.length) return null;
 
   const containerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -32,34 +31,28 @@ export default function UniqueApproach({ data }) {
     let scrollStoppedTimer = null;
 
     const isPageScrollingStopped = () => {
-      // Page has stopped scrolling when scroll position hasn't changed
       return !wasScrollingRef.current;
     };
 
     const checkIfSticky = () => {
       const rect = section.getBoundingClientRect();
-      
-      // Section is sticky when its top is at or above 0 (stuck to top of viewport)
       return rect.top <= 0 && rect.bottom > window.innerHeight;
     };
 
     const onScroll = () => {
       const currentScrollY = window.scrollY;
       
-      // Detect if scroll position is changing
       if (currentScrollY !== lastScrollY) {
         wasScrollingRef.current = true;
         lastScrollY = currentScrollY;
         
-        // Clear existing timer
         if (scrollStoppedTimer) {
           clearTimeout(scrollStoppedTimer);
         }
         
-        // Set a timer to detect when scrolling stops
         scrollStoppedTimer = setTimeout(() => {
           wasScrollingRef.current = false;
-        }, 50); // 50ms without scroll change = stopped
+        }, 50);
       }
     };
 
@@ -79,10 +72,9 @@ export default function UniqueApproach({ data }) {
         setActiveIndex(prev => prev + 1);
         scrollAccumulatorRef.current = 0;
         
-        // Lock for full animation duration including stagger
         setTimeout(() => {
           isTransitioningRef.current = false;
-        }, 1200); // Increased from 600ms to account for stagger
+        }, 1200);
       } else if (direction === 'prev' && activeIndex > 0) {
         isTransitioningRef.current = true;
         setActiveIndex(prev => prev - 1);
@@ -102,14 +94,11 @@ export default function UniqueApproach({ data }) {
         scrollAccumulatorRef.current = 0;
         wasScrollingRef.current = true;
         
-        // Reset based on direction of exit
         if (rect.bottom < 0) {
-          // Scrolled down past section - set to last card
           if (activeIndex !== items.length - 1) {
             setActiveIndex(items.length - 1);
           }
         } else if (rect.top > 0) {
-          // Scrolled up past section - set to first card
           if (activeIndex !== 0) {
             setActiveIndex(0);
           }
@@ -117,28 +106,24 @@ export default function UniqueApproach({ data }) {
         return;
       }
 
-      // We're in sticky zone
       const scrollingDown = e.deltaY > 0;
       const scrollingUp = e.deltaY < 0;
 
-      // Check if we should allow passthrough at boundaries
       if (scrollingUp && canScrollUp()) {
         scrollAccumulatorRef.current = 0;
-        wasScrollingRef.current = true; // Allow page to start scrolling again
+        wasScrollingRef.current = true;
         return;
       }
 
       if (scrollingDown && canScrollDown()) {
         scrollAccumulatorRef.current = 0;
-        wasScrollingRef.current = true; // Allow page to start scrolling again
+        wasScrollingRef.current = true;
         return;
       }
 
-      // We're in the middle of the card sequence - prevent scrolling and handle transitions
       e.preventDefault();
       e.stopPropagation();
 
-      // Once we prevent default, the page scroll stops, so mark it as stopped
       wasScrollingRef.current = false;
 
       if (isTransitioningRef.current) return;
@@ -147,14 +132,13 @@ export default function UniqueApproach({ data }) {
       const timeSinceLastScroll = now - lastScrollTimeRef.current;
       lastScrollTimeRef.current = now;
 
-      // Reset accumulator on new gesture
       if (timeSinceLastScroll > 150) {
         scrollAccumulatorRef.current = 0;
       }
 
       scrollAccumulatorRef.current += e.deltaY;
 
-      const threshold = 100; // Increased from 50 to require more deliberate scrolling
+      const threshold = 100;
 
       if (Math.abs(scrollAccumulatorRef.current) >= threshold) {
         const direction = scrollAccumulatorRef.current > 0 ? 'next' : 'prev';
@@ -179,7 +163,6 @@ export default function UniqueApproach({ data }) {
       const scrollingDown = deltaY > 0;
       const scrollingUp = deltaY < 0;
 
-      // Check boundaries
       if (scrollingUp && canScrollUp()) {
         wasScrollingRef.current = true;
         return;
@@ -194,7 +177,7 @@ export default function UniqueApproach({ data }) {
 
       if (isTransitioningRef.current) return;
 
-      const threshold = 80; // Increased threshold for touch as well
+      const threshold = 80;
 
       if (Math.abs(deltaY) >= threshold) {
         const direction = deltaY > 0 ? 'next' : 'prev';
@@ -203,7 +186,6 @@ export default function UniqueApproach({ data }) {
       }
     };
 
-    // Attach listeners
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -227,7 +209,6 @@ export default function UniqueApproach({ data }) {
     const iconUrl = it?.icon?.fields?.file?.url ? `https:${it.icon.fields.file.url}` : null;
     return (
       <div className="group card relative card-hover rounded-2xl ml-0 w-full max-w-[625px]">
-        {/* Hover gradient overlay */}
         <div
           className="absolute inset-0 rounded-2xl pointer-events-none hover-gradient"
           style={{
@@ -237,7 +218,6 @@ export default function UniqueApproach({ data }) {
           }}
         />
         
-        {/* Gradient border overlay */}
         <div
           className="absolute inset-0 rounded-2xl pointer-events-none"
           style={{
@@ -321,7 +301,7 @@ export default function UniqueApproach({ data }) {
               </motion.h3>
               <motion.div 
                 className="text-[16px] leading-[24px] xl:text-[16px] xl:leading-[150%] text-white [&_p]:m-0 font-[300]" 
-                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                style={{ fontFamily: "TestSohne, sans-serif" }}
                 variants={{
                   hidden: { opacity: 0, y: 10 },
                   visible: { 
@@ -356,7 +336,6 @@ export default function UniqueApproach({ data }) {
       `}</style>
       
       <div className="mx-auto w-full max-w-[1428px] px-6 lg:px-12 grid grid-cols-1 xl:grid-cols-[625px_minmax(0,1fr)] gap-8 xl:gap-10">
-        {/* LEFT SIDE - Sticky heading */}
         <aside className="relative">
           <div className="xl:sticky xl:top-0">
             <div className="xl:h-screen xl:flex xl:flex-col xl:justify-center">
@@ -371,7 +350,7 @@ export default function UniqueApproach({ data }) {
               {subheading && (
                 <div 
                   className="mt-4 xl:mt-6 w-full xl:w-[525px] text-[16px] leading-[26px] xl:text-[16px] xl:leading-[150%] text-white [&_p]:m-0 font-[300]" 
-                  style={{ fontFamily: "TestSöhne, sans-serif" }}
+                  style={{ fontFamily: "TestSohne, sans-serif" }}
                 >
                   {documentToReactComponents(subheading)}
                 </div>
@@ -380,7 +359,6 @@ export default function UniqueApproach({ data }) {
           </div>
         </aside>
 
-        {/* RIGHT SIDE - Sticky card with transitions (xl+ only) */}
         <div className="relative hidden xl:block">
           <div className="xl:sticky xl:top-0">
             <div className="xl:h-screen xl:flex xl:items-center xl:justify-start relative">
@@ -403,11 +381,9 @@ export default function UniqueApproach({ data }) {
             </div>
           </div>
           
-          {/* Spacer to create scroll room */}
           <div style={{ height: `${items.length * 80}vh` }} />
         </div>
 
-        {/* MOBILE/TABLET: stacked cards (handled by separate component) */}
         <div className="xl:hidden flex flex-col gap-6">
           {items.map((it, idx) => (
             <Card it={it} key={idx} />

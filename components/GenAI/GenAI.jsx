@@ -10,6 +10,7 @@ import CtaSection from "../Home02/CtaSection";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 
 export default function GenAIPage({ currentData }) {
+  console.log("currentData", currentData);
   return (
     <div style={{ fontFamily: "TestSohne, sans-serif" }}>
       <video
@@ -33,13 +34,11 @@ export default function GenAIPage({ currentData }) {
               alt="GenAI Icon"
             />
 
-            {/* Heading → font-light */}
             <h1 className="text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[200] text-balance">
               {currentData.heroSection.fields.heading}
             </h1>
 
-            {/* Subheading/description → font-medium */}
-            <p className="max-w-[886px] text-[16px] max-md:text-[16px] leading-[150%] max-md:leading-[22px] mb-16 max-md:mb-[38px] font-[300] [font-family:'Test_Söhne',sans-serif]">
+            <p className="max-w-[886px] text-[16px] max-md:text-[16px] leading-[150%] max-md:leading-[22px] mb-16 max-md:mb-[38px] font-[300] [font-family:'TestSohne',sans-serif]">
               {currentData.heroSection.fields.description}
               <br />
               <br />
@@ -51,7 +50,7 @@ export default function GenAIPage({ currentData }) {
               onClick={() => {
                 const el = document.getElementById("genAiStickyCards");
                 if (!el) return;
-                const HEADER_OFFSET = 0; // px
+                const HEADER_OFFSET = 0;
                 const y =
                   el.getBoundingClientRect().top +
                   window.pageYOffset -
@@ -62,10 +61,8 @@ export default function GenAIPage({ currentData }) {
             >
               {currentData.heroSection.fields.button}
 
-              {/* Vertical arrow swap (enters from top) */}
               <span className="relative inline-block h-[13px] w-[14px] overflow-hidden">
                 <span className="absolute inset-0 flex flex-col translate-y-[-13px] transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 group-active:translate-y-0 motion-reduce:transition-none motion-reduce:transform-none">
-                  {/* TOP (enters) */}
                   <Image
                     width={14}
                     height={13}
@@ -74,7 +71,6 @@ export default function GenAIPage({ currentData }) {
                     alt=""
                     aria-hidden="true"
                   />
-                  {/* BOTTOM (initially visible) */}
                   <Image
                     width={14}
                     height={13}
@@ -94,7 +90,7 @@ export default function GenAIPage({ currentData }) {
         id="genAiStickyCards"
         className="relative z-10 px-8 min-h-[700px] flex flex-col items-start justify-center text-white"
       >
-        <h2 className="text-white w-full mb-[30px] text-left md:text-center pr-4 max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px]  font-light">
+        <h2 className="text-white w-full mb-[30px] text-left md:text-center pr-4 max-lg:mb-[14px] text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] font-light">
           {currentData.transformingWayWorkSection.fields.heading}
         </h2>
         <div className="hidden lg:block mx-auto">
@@ -115,13 +111,11 @@ export default function GenAIPage({ currentData }) {
 
       <section className="w-screen lg:h-[800px] max-lg:h-content max-lg:py-[60px] bg-white">
         <div className="h-full items-center justify-center max-lg:items-start mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col">
-          {/* Heading → font-light */}
           <h2 className="text-[#120F3F] mb-[30px] max-lg:mb-[14px] md:pt-24 text-[36px] max-lg:text-[24px] leading-[135%] max-lg:leading-[30px] max-lg:max-w-[280px] font-light">
             {currentData.servicesSection.fields.heading}
           </h2>
 
-          {/* Subheading → font-medium */}
-          <p className="font-[500] mb-[54px] max-lg:mb-0 text-[16px] md:text-[20px] leading-[150%] text-center max-lg:text-start max-lg:text-[#120F3F] [font-family:'Test_Söhne',sans-serif]">
+          <p className="font-[500] mb-[54px] max-lg:mb-0 text-[16px] md:text-[20px] leading-[150%] text-center max-lg:text-start max-lg:text-[#120F3F] [font-family:'TestSohne',sans-serif]">
             {currentData.servicesSection.fields.description}
           </p>
 
@@ -140,12 +134,10 @@ export default function GenAIPage({ currentData }) {
                     alt={item.fields.heading}
                   />
 
-                  {/* Heading → font-light */}
                   <p className="text-[18px] max-md:my-4 md:text-[24px] leading-[135%] font-light mb-[30px] max-lg:mb-2">
                     {item.fields.heading}
                   </p>
 
-                  {/* Subheading → font-medium */}
                   <p className="font-medium text-[16px] leading-[150%]">
                     {item.fields.description}
                   </p>
@@ -160,13 +152,9 @@ export default function GenAIPage({ currentData }) {
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex items-center">
           <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
             <div className="space-y-6 lg:space-y-8 max-w-[620px]">
-              {/* Heading → font-light */}
               <h2 className="text-[24px] md:text-[28px] lg:text-[36px] leading-[135%] font-light break-words">
                 {currentData.deploymentAcceleratorsSection.fields.heading}
-                <br />
-                {currentData.deploymentAcceleratorsSection.fields.subheading}
               </h2>
-              {/* Subheading → font-medium */}
               <p className="font-medium text-[16px] md:text-[18px] leading-[150%] break-words">
                 {currentData.deploymentAcceleratorsSection.fields.description}
               </p>
@@ -180,7 +168,7 @@ export default function GenAIPage({ currentData }) {
               />
             </div>
 
-            <div className="lg:hidden min-w-0  max-md:mt-12">
+            <div className="lg:hidden min-w-0 max-md:mt-12">
               <HorizontalCardRailMobile
                 cards={
                   currentData.deploymentAcceleratorsSection.fields.childItems
@@ -193,28 +181,26 @@ export default function GenAIPage({ currentData }) {
 
       <section className="w-screen h-full max-md:py-[73px] max-md:pb-[96px] max-md:overflow-hidden bg-white">
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 py-[100px] max-md:pt-0 flex flex-col items-center max-md:items-start justify-start overflow-hidden">
-          {/* Heading → font-light */}
           <h3 className="text-[#120F3F] text-[28px] md:text-[36px] leading-[135%] mb-12 max-md:mb-5 font-light">
             {currentData.awsServicesSection.fields.heading}
           </h3>
 
-          {/* Subheading → font-medium */}
           <p className="font-medium text-[16px] md:text-[18px] leading-[150%] mb-[124px] max-md:mb-[45px]">
             {currentData.awsServicesSection.fields.description}
           </p>
 
           <div className="flex flex-wrap items-center gap-x-[60px] justify-evenly max-md:overflow-scroll no-scrollbar max-md:w-screen max-md:translate-x-[-32px] max-md:pl-8">
-            {currentData.awsServicesSection.fields.childItems.map(
+            {currentData.awsServicesSection.fields.mediaItems.map(
               (item, index) => (
                 <Image
                   key={index}
                   width={166}
                   height={145}
-                  src={`https:${item.fields.media.fields.file.url}`}
-                  alt="Amazon Icon"
+                  src={`https:${item.fields.file.url}`}
+                  alt={item.fields.title || "Amazon Service"}
                   className={`object-contain h-[145px] max-md:h-[84px] w-[166px] max-md:w-[114px] max-h-[145px] max-md:max-h-[84px] ${
                     index ===
-                      currentData.awsServicesSection.fields.childItems.length -
+                      currentData.awsServicesSection.fields.mediaItems.length -
                         1 && "mr-8"
                   }`}
                 />

@@ -3,12 +3,8 @@
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import Image from "next/image";
 
-export default function AwardSection({ awardData }) {
-  if (!awardData) return null;
-
-  const { heading, subheading, ctaLabel } = awardData;
-
-  console.log(subheading)
+export default function AwardSection({ heading, subheading, ctaLabel, logo }) {
+  if (!heading) return null;
 
   // Split heading at the word "Regional" and force a line break after it
   const raw = heading || "";
@@ -21,10 +17,9 @@ export default function AwardSection({ awardData }) {
     after = raw.slice(cut).trimStart();
   }
 
-  const awardLogo =
-    awardData.awardLogo?.fields?.file?.url
-      ? "https:" + awardData.awardLogo.fields.file.url
-      : null;
+  const awardLogo = logo?.fields?.file?.url
+    ? "https:" + logo.fields.file.url
+    : null;
 
   return (
     <section className="w-full text-white">
@@ -53,7 +48,7 @@ export default function AwardSection({ awardData }) {
           {/* Heading (60/68) */}
           <h2
             className="text-[36px] leading-[135%] font-[200] mb-16"
-            // style={{ fontFamily: "TestSöhne, sans-serif" }}
+            style={{ fontFamily: "TestSohne, sans-serif" }}
           >
             <span>{before}</span>
             {after && (
@@ -105,7 +100,7 @@ export default function AwardSection({ awardData }) {
               {/* Subheading (20px / 34px) */}
               <div
                 className="text-[16px] leading-[150%] text-white/90 [&>p]:mb-4 [&>p:last-child]:mb-0"
-                style={{ fontFamily: "TestSöhne, sans-serif" }}
+                style={{ fontFamily: "TestSohne, sans-serif" }}
               >
                 {subheading && documentToReactComponents(subheading)}
               </div>
@@ -147,7 +142,6 @@ export default function AwardSection({ awardData }) {
           )}
         </div>
       </div>
-
     </section>
   );
 }

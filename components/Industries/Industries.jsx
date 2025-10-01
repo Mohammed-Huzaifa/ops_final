@@ -79,10 +79,10 @@ export default function Industries({ currentData }) {
             style={{ fontFamily: "TestSöhne, sans-serif" }}
             className="text-[16px] leading-[150%] font-[300]"
           >
-            {heroFields.subheading?.content?.[0]?.content?.[0]?.value || ""}
+            {heroFields.subheading || ""}
           </p>
 
-          {heroFields.ctaLabel && (
+          {heroFields.ctaText && (
             <button
               className="group flex items-center gap-x-[10px] text-[16px] font-[300] leading-[120%]"
               onClick={() => {
@@ -96,7 +96,7 @@ export default function Industries({ currentData }) {
                 window.scrollTo({ top: y, behavior: "smooth" });
               }}
             >
-              {heroFields.ctaLabel}
+              {heroFields.ctaText}
               <span className="relative h-[13px] w-[14px] overflow-hidden">
                 <span className="absolute inset-0 flex flex-col transition-transform duration-300 ease-out group-hover:-translate-y-[15px] group-focus-visible:-translate-y-[15px] group-active:-translate-y-[15px]">
                   <Image

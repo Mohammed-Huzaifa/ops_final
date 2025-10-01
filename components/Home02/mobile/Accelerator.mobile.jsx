@@ -3,11 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 
-export default function AcceleratorMobile({ data }) {
-  if (!data) return null;
-
-  const { subheading } = data;
-  const items = useMemo(() => (data.items || []).map((it) => it?.fields || {}), [data]);
+export default function AcceleratorMobile({ items, heading }) {
+  if (!items) return null;
 
   const SLIDE_W = 274;
   const GAP = 20;
@@ -114,6 +111,7 @@ export default function AcceleratorMobile({ data }) {
     };
   }, [items]);
 
+  // Handle the new content model structure - bullets are already arrays
   const toList = (v) =>
     Array.isArray(v)
       ? v
@@ -169,8 +167,10 @@ export default function AcceleratorMobile({ data }) {
             onTouchEnd={onTouchEnd}
           >
             {items.map((item, i) => {
-              const subs = toList(item.bulletsSub);
-              const bodies = toList(item.bullets);
+              // Extract fields from Contentful entry structure
+              const fields = item.fields || item;
+              const subs = toList(fields.bulletsSub);
+              const bodies = toList(fields.bullets);
               const maxPairs = Math.max(subs.length, bodies.length);
 
               const isActive = i === idx;
@@ -214,7 +214,7 @@ export default function AcceleratorMobile({ data }) {
                       className="relative z-10 text-center text-[18px] leading-[28px] font-normal"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
-                      {item.menuLabel}
+                      {fields.menuLabel}
                     </span>
                   </button>
 
@@ -242,22 +242,22 @@ export default function AcceleratorMobile({ data }) {
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                       onClick={() => goTo(i)}
                     >
-                      {item.featureTitle}
+                      {fields.featureTitle}
                     </h4>
 
                     <div
                       className="text-[14px] font-[500] leading-[22px] text-white/90 relative z-10"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
-                      {rich(item.description)}
+                      {rich(fields.description)}
                     </div>
 
-                    {item.bulletLabel && (
+                    {fields.bulletLabel && (
                       <h5
                         className="text-[16px] leading-[22px] font-[200] text-white/90 relative z-10"
                         // style={{ fontFamily: "TestSöhne, sans-serif" }}
                       >
-                        {item.bulletLabel}
+                        {fields.bulletLabel}
                       </h5>
                     )}
 

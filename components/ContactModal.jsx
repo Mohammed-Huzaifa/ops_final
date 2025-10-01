@@ -168,7 +168,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                       className="w-full text-[22px] sm:text-[28px] md:text-[52px] font-light text-center leading-[28px] sm:leading-[36px] md:leading-[64px] mb-2 sm:mb-3 md:mb-4 text-white"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
-                      {contactData?.fields?.heading || "Contact Us"}
+                      {contactData?.fields?.contactUsHeading || "Contact Us"}
                     </h2>
 
                     <div className="w-full flex flex-col md:flex-row md:items-center md:space-x-[28px] space-y-1.5 md:space-y-0 mb-2 sm:mb-3 md:mb-5">

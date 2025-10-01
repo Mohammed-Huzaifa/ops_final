@@ -6,7 +6,8 @@ import DOMPurify from "isomorphic-dompurify";
 
 export default function Hero({
   headingLine1,
-  subheading,
+  description,
+  heading,
   ctaLabel,
   ctaHref,
   colorScheme = "light",
@@ -33,7 +34,7 @@ export default function Hero({
                      w-full max-w-[1920px]`}
         >
         {/* Heading with manual <br/> from Contentful */}
-        {headingLine1 && (
+        {heading && (
           <motion.h1
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
@@ -43,14 +44,17 @@ export default function Hero({
               text-[72px]
               leading-[135%]
               font-[200] tracking-[1px] mb-2
-              max-w-full break-words                
+              max-w-[775px] break-words
+                            
             "
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(headingLine1) }}
+            dangerouslySetInnerHTML={{ 
+              __html: DOMPurify.sanitize(heading).replace(/Cloud\s+Innovation/gi, 'Cloud&nbsp;Innovation')
+            }}
           />
         )}
 
-        {/* Subheading */}
-        {subheading && (
+        
+        {description && (
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
@@ -61,9 +65,9 @@ export default function Hero({
             "
             style={{ fontFamily: "TestSöhne, sans-serif" }}
           >
-            {typeof subheading === "string"
-              ? subheading
-              : documentToReactComponents(subheading)}
+            {typeof description === "string"
+              ? description
+              : documentToReactComponents(description)}
           </motion.div>
         )}
       </div>
