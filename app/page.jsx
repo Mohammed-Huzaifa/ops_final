@@ -34,22 +34,16 @@ export async function fetchInsightsPage(client) {
       return null;
     }
 
-    // Fetch all insights posts
+    // Fetch all insights posts excluding privacy-policy
     const postsRes = await client.getEntries({
       content_type: "insightsPageSections",
+      "fields.slug[ne]": "privacy-policy",
       include: 3,
       order: "-sys.createdAt", // Most recent first
     });
 
-    const allPosts = postsRes?.items || [];
-    
-    // Filter out privacy-policy post client-side
-    const posts = allPosts.filter(post => {
-      const slug = post?.fields?.slug;
-      return slug !== "privacy-policy";
-    });
-    
-    console.log(`Fetched ${allPosts.length} insights posts, ${posts.length} after filtering`);
+    const posts = postsRes?.items || [];
+    console.log(`Fetched ${posts.length} insights posts`);
 
     // Attach the posts to the insights page structure
     // Insights.jsx expects pf.posts to be the array of posts

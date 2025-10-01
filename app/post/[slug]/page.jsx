@@ -10,29 +10,26 @@ export default async function PostPage({ params }) {
 
   const client = getContentfulClient();
 
-  // Get all insights posts and filter client-side
   const query = {
-    content_type: 'insightsPageSections',
+    content_type: 'insightsPageSections',              // adjust to your actual CT ID
+    'metadata.tags.sys.id[all]': tagId,          // robust for single-tag match
     include: 3,
-    limit: 100
+    limit: 5
   };
 
-  const allPostsRes = await client.getEntries(query);
-  console.log('POST PAGE fetched all posts:', allPostsRes.items?.length || 0);
+  const postRes = await client.getEntries(query);
 
-  // Filter client-side to find posts with matching tags
-  const filteredItems = allPostsRes.items?.filter(item => {
-    const tags = item?.metadata?.tags || [];
-    const tagIds = tags.map(tag => tag?.sys?.id).filter(Boolean);
-    
-    // Check if any of the tag IDs match our search terms
-    return tagIds.includes(tagId);
-  }) || [];
-
-  const postRes = { ...allPostsRes, items: filteredItems };
-  console.log('POST PAGE tagId:', tagId, 'found:', postRes.items?.length || 0);
+  console.log('POST PAGE tagId:', tagId, 'found:', postRes.items[0]?.fields || 0);
 
   if (!postRes.items?.length) {
+    // Helpful debug: try the `[in]` form and log both
+    const fallback = await client.getEntries({
+      content_type: 'insightsPageSections',
+      'metadata.tags.sys.id[in]': tagId,         // CSV if multiple
+      include: 0,
+      limit: 1
+    });
+    console.log('Fallback [in] count:', fallback.items?.length || 0);
     // Optionally render 404 or a friendly message
     return <div>No post page found for tag "{tagId}".</div>;
   }

@@ -25,30 +25,63 @@ export default async function IndustryPage({ params }) {
   // Try multiple query approaches for better debugging
   // console.log('🔍 Searching for tagId:', tagId, 'and kebabTagId:', kebabTagId);
   
-  // Get all industries pages and filter client-side
+  // First try: exact tag match with original tagId
   let query = {
     content_type: 'industriesPage',
+    'metadata.tags.sys.id[all]': tagId,
     include: 3,
-    limit: 100
+    limit: 5
   };
 
   let industriesRes = await client.getEntries(query);
-  console.log('📊 Fetched all industries pages:', industriesRes.items?.length || 0);
+  console.log('📊 Query 1 [all] original results:', industriesRes.items?.length || 0);
 
-  // Filter client-side to find pages with matching tags
-  if (industriesRes.items?.length) {
-    const filteredItems = industriesRes.items.filter(item => {
-      const tags = item?.metadata?.tags || [];
-      const tagIds = tags.map(tag => tag?.sys?.id).filter(Boolean);
-      
-      // Check if any of the tag IDs match our search terms
-      return tagIds.includes(tagId) || 
-             tagIds.includes(kebabTagId) || 
-             tagIds.includes(camelTagId);
-    });
-    
-    industriesRes = { ...industriesRes, items: filteredItems };
-    console.log('📊 Filtered results:', industriesRes.items?.length || 0);
+  // Second try: exact tag match with kebab-case tagId
+  if (!industriesRes.items?.length) {
+    query = {
+      content_type: 'industriesPage',
+      'metadata.tags.sys.id[all]': kebabTagId,
+      include: 3,
+      limit: 5
+    };
+    industriesRes = await client.getEntries(query);
+    console.log('📊 Query 2 [all] kebab results:', industriesRes.items?.length || 0);
+  }
+
+  // Third try: any tag contains original ID
+  if (!industriesRes.items?.length) {
+    query = {
+      content_type: 'industriesPage',
+      'metadata.tags.sys.id[in]': tagId,
+      include: 3,
+      limit: 5
+    };
+    industriesRes = await client.getEntries(query);
+    console.log('📊 Query 3 [in] original results:', industriesRes.items?.length || 0);
+  }
+
+  // Fourth try: any tag contains kebab-case ID
+  if (!industriesRes.items?.length) {
+    query = {
+      content_type: 'industriesPage',
+      'metadata.tags.sys.id[in]': kebabTagId,
+      include: 3,
+      limit: 5
+    };
+    industriesRes = await client.getEntries(query);
+    console.log('📊 Query 4 [in] kebab results:', industriesRes.items?.length || 0);
+  }
+
+  // Fifth try: any tag contains camelCase ID (in case original was kebab)
+  if (!industriesRes.items?.length) {
+    query = {
+      content_type: 'industriesPage',
+      'metadata.tags.sys.id[in]': camelTagId,
+      include: 3,
+      limit: 5
+    };
+    industriesRes = await client.getEntries(query);
+    console.log('📊 Query 5 [in] camel results:', industriesRes.items?.length || 0);
   }
 
   // Third try: check if content type exists at all
