@@ -133,7 +133,38 @@ export default function Insights({ page }) {
   // Helper function for case-insensitive string comparison
   const isSameString = (str1, str2) => {
     if (!str1 || !str2) return false;
-    return str1.toLowerCase() === str2.toLowerCase();
+    // Ensure both values are strings before calling toLowerCase
+    const string1 = typeof str1 === 'string' ? str1 : String(str1);
+    const string2 = typeof str2 === 'string' ? str2 : String(str2);
+    return string1.toLowerCase() === string2.toLowerCase();
+  };
+
+  // Normalize category labels to align singular/plural variants
+  const normalizeCategory = (value) => {
+    if (value == null) return '';
+    const raw = typeof value === 'string' ? value : String(value);
+    // Normalize common separators and whitespace, then lowercase
+    const lower = raw
+      .trim()
+      .toLowerCase()
+      .replace(/-/g, ' ')
+      .replace(/\s+/g, ' ');
+
+    // Map known synonyms/singular-plural variants
+    const alias = {
+      'case studies': 'case study',
+      'case study': 'case study',
+      'case-studies': 'case study',
+    };
+
+    if (alias[lower]) return alias[lower];
+    return lower;
+  };
+
+  // Category-specific comparison using normalization
+  const isSameCategory = (a, b) => {
+    if (!a || !b) return false;
+    return normalizeCategory(a) === normalizeCategory(b);
   };
 
   const getSearchableContent = (post) => {
@@ -154,7 +185,11 @@ export default function Insights({ page }) {
       }
     }
     
-    return `${title} ${excerpt}`.toLowerCase();
+    // Ensure both title and excerpt are strings before concatenating
+    const titleStr = typeof title === 'string' ? title : String(title || '');
+    const excerptStr = typeof excerpt === 'string' ? excerpt : String(excerpt || '');
+    
+    return `${titleStr} ${excerptStr}`.toLowerCase();
   };
 
   // Single-selection state for filters
@@ -185,7 +220,7 @@ export default function Insights({ page }) {
 
     if (urlCategoryQuery) {
       const matchingCategory = categories.find(cat =>
-        isSameString(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
+        isSameCategory(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
       );
       if (matchingCategory) {
         setSelectedCategory(matchingCategory.title || matchingCategory.slug);
@@ -267,7 +302,11 @@ export default function Insights({ page }) {
     if (selectedCategory) {
       filtered = filtered.filter(post => {
         const postCategories = getPostCategories(post);
-        return postCategories.some(category => isSameString(category, selectedCategory));
+        return postCategories.some(category => {
+          // Ensure category is a string before comparison
+          const categoryStr = typeof category === 'string' ? category : String(category || '');
+          return isSameCategory(categoryStr, selectedCategory);
+        });
       });
     }
 
@@ -276,7 +315,11 @@ export default function Insights({ page }) {
       console.log('Filtering by tag:', selectedTag);
       filtered = filtered.filter(post => {
         const postTags = getPostTags(post);
-        const hasMatch = postTags.some(tag => isSameString(tag, selectedTag));
+        const hasMatch = postTags.some(tag => {
+          // Ensure tag is a string before comparison
+          const tagStr = typeof tag === 'string' ? tag : String(tag || '');
+          return isSameString(tagStr, selectedTag);
+        });
         if (hasMatch) {
           console.log('Found matching post:', post?.fields?.postTitle || post?.fields?.title, 'with tags:', postTags);
         }
@@ -308,15 +351,21 @@ export default function Insights({ page }) {
       // If category selected, filter tags based on posts in that category - case insensitive
       const postsToCheck = allPosts.filter(post => {
         const postCategories = getPostCategories(post);
-        return postCategories.some(category => isSameString(category, selectedCategory));
+        return postCategories.some(category => {
+          // Ensure category is a string before comparison
+          const categoryStr = typeof category === 'string' ? category : String(category || '');
+          return isSameCategory(categoryStr, selectedCategory);
+        });
       });
 
       const tagSet = new Set();
       postsToCheck.forEach(post => {
         const postTags = getPostTags(post);
         postTags.forEach(tag => {
-          if (tag && typeof tag === 'string') {
-            tagSet.add(tag);
+          if (tag) {
+            // Convert to string and add to set
+            const tagStr = typeof tag === 'string' ? tag : String(tag);
+            tagSet.add(tagStr);
           }
         });
       });
@@ -365,15 +414,21 @@ export default function Insights({ page }) {
         // We need to calculate if the current tag is valid for the new category - case insensitive
         const postsInCategory = allPosts.filter(post => {
           const postCategories = getPostCategories(post);
-          return postCategories.some(category => isSameString(category, categorySlug));
+          return postCategories.some(category => {
+            // Ensure category is a string before comparison
+            const categoryStr = typeof category === 'string' ? category : String(category || '');
+            return isSameCategory(categoryStr, categorySlug);
+          });
         });
         
         const tagsInCategory = new Set();
         postsInCategory.forEach(post => {
           const postTags = getPostTags(post);
           postTags.forEach(tag => {
-            if (tag && typeof tag === 'string') {
-              tagsInCategory.add(tag.toLowerCase());
+            if (tag) {
+              // Convert to string and add lowercase to set
+              const tagStr = typeof tag === 'string' ? tag : String(tag);
+              tagsInCategory.add(tagStr.toLowerCase());
             }
           });
         });
