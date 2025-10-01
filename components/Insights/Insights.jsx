@@ -139,6 +139,34 @@ export default function Insights({ page }) {
     return string1.toLowerCase() === string2.toLowerCase();
   };
 
+  // Normalize category labels to align singular/plural variants
+  const normalizeCategory = (value) => {
+    if (value == null) return '';
+    const raw = typeof value === 'string' ? value : String(value);
+    // Normalize common separators and whitespace, then lowercase
+    const lower = raw
+      .trim()
+      .toLowerCase()
+      .replace(/-/g, ' ')
+      .replace(/\s+/g, ' ');
+
+    // Map known synonyms/singular-plural variants
+    const alias = {
+      'case studies': 'case study',
+      'case study': 'case study',
+      'case-studies': 'case study',
+    };
+
+    if (alias[lower]) return alias[lower];
+    return lower;
+  };
+
+  // Category-specific comparison using normalization
+  const isSameCategory = (a, b) => {
+    if (!a || !b) return false;
+    return normalizeCategory(a) === normalizeCategory(b);
+  };
+
   const getSearchableContent = (post) => {
     const title = post?.fields?.postTitle || post?.fields?.title || "";
     
@@ -192,7 +220,7 @@ export default function Insights({ page }) {
 
     if (urlCategoryQuery) {
       const matchingCategory = categories.find(cat =>
-        isSameString(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
+        isSameCategory(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
       );
       if (matchingCategory) {
         setSelectedCategory(matchingCategory.title || matchingCategory.slug);
@@ -277,7 +305,7 @@ export default function Insights({ page }) {
         return postCategories.some(category => {
           // Ensure category is a string before comparison
           const categoryStr = typeof category === 'string' ? category : String(category || '');
-          return isSameString(categoryStr, selectedCategory);
+          return isSameCategory(categoryStr, selectedCategory);
         });
       });
     }
@@ -326,7 +354,7 @@ export default function Insights({ page }) {
         return postCategories.some(category => {
           // Ensure category is a string before comparison
           const categoryStr = typeof category === 'string' ? category : String(category || '');
-          return isSameString(categoryStr, selectedCategory);
+          return isSameCategory(categoryStr, selectedCategory);
         });
       });
 
@@ -389,7 +417,7 @@ export default function Insights({ page }) {
           return postCategories.some(category => {
             // Ensure category is a string before comparison
             const categoryStr = typeof category === 'string' ? category : String(category || '');
-            return isSameString(categoryStr, categorySlug);
+            return isSameCategory(categoryStr, categorySlug);
           });
         });
         
