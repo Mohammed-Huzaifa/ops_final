@@ -23,7 +23,7 @@ export default async function IndustryPage({ params }) {
   const client = getContentfulClient();
 
   // Try multiple query approaches for better debugging
-  console.log('🔍 Searching for tagId:', tagId, 'and kebabTagId:', kebabTagId);
+  // console.log('🔍 Searching for tagId:', tagId, 'and kebabTagId:', kebabTagId);
   
   // First try: exact tag match with original tagId
   let query = {
