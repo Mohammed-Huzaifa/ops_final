@@ -18,7 +18,7 @@ export default async function IndustryPage({ params }) {
   const tagId = Array.isArray(slug) ? slug[0] : slug;
   const kebabTagId = camelToKebab(tagId);
   const camelTagId = kebabToCamel(tagId);
-  console.log("INDUSTRY PAGE slug:", slug, "tagId:", tagId, "kebabTagId:", kebabTagId, "camelTagId:", camelTagId)
+  // console.log("INDUSTRY PAGE slug:", slug, "tagId:", tagId, "kebabTagId:", kebabTagId, "camelTagId:", camelTagId)
 
   const client = getContentfulClient();
 
