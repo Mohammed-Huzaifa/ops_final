@@ -22,19 +22,28 @@ export default async function SolutionPage({ params }) {
     limit: 5,
   };
 
-  let solutionRes = await client.getEntries(query);
-  console.log('📊 Query 1 [all] results:', solutionRes.items?.length || 0);
+  // Get all solution pages and filter client-side
+  let query = {
+    content_type: "solutionPage",
+    include: 3,
+    limit: 100
+  };
 
-  // Second try: any tag contains this ID
-  if (!solutionRes.items?.length) {
-    query = {
-      content_type: "solutionPage",
-      "metadata.tags.sys.id[in]": tagId,
-      include: 3,
-      limit: 5,
-    };
-    solutionRes = await client.getEntries(query);
-    console.log('📊 Query 2 [in] results:', solutionRes.items?.length || 0);
+  let solutionRes = await client.getEntries(query);
+  console.log('📊 Fetched all solution pages:', solutionRes.items?.length || 0);
+
+  // Filter client-side to find pages with matching tags
+  if (solutionRes.items?.length) {
+    const filteredItems = solutionRes.items.filter(item => {
+      const tags = item?.metadata?.tags || [];
+      const tagIds = tags.map(tag => tag?.sys?.id).filter(Boolean);
+      
+      // Check if any of the tag IDs match our search terms
+      return tagIds.includes(tagId);
+    });
+    
+    solutionRes = { ...solutionRes, items: filteredItems };
+    console.log('📊 Filtered results:', solutionRes.items?.length || 0);
   }
 
   // Third try: check if content type exists at all

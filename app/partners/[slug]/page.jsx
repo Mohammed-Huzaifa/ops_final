@@ -21,19 +21,28 @@ export default async function PartnerPage({ params }) {
     limit: 5
   };
 
-  let partnerRes = await client.getEntries(query);
-  console.log('📊 Query 1 [all] results:', partnerRes.items?.length || 0);
+  // Get all partner pages and filter client-side
+  let query = {
+    content_type: 'partnerPage',
+    include: 3,
+    limit: 100
+  };
 
-  // Second try: any tag contains this ID
-  if (!partnerRes.items?.length) {
-    query = {
-      content_type: 'partnerPage',
-      'metadata.tags.sys.id[in]': tagId,
-      include: 3,
-      limit: 5
-    };
-    partnerRes = await client.getEntries(query);
-    console.log('📊 Query 2 [in] results:', partnerRes.items?.length || 0);
+  let partnerRes = await client.getEntries(query);
+  console.log('📊 Fetched all partner pages:', partnerRes.items?.length || 0);
+
+  // Filter client-side to find pages with matching tags
+  if (partnerRes.items?.length) {
+    const filteredItems = partnerRes.items.filter(item => {
+      const tags = item?.metadata?.tags || [];
+      const tagIds = tags.map(tag => tag?.sys?.id).filter(Boolean);
+      
+      // Check if any of the tag IDs match our search terms
+      return tagIds.includes(tagId);
+    });
+    
+    partnerRes = { ...partnerRes, items: filteredItems };
+    console.log('📊 Filtered results:', partnerRes.items?.length || 0);
   }
 
   // Third try: check if content type exists at all

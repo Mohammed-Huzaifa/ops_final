@@ -1,8 +1,10 @@
 import AboutUsPage from '../../components/AboutUs/AboutUsPage';
 import { getContentfulClient } from '../../lib/contentful';
 
+export const metadata = { title: "About Us • OpsGuru" };
 
 export default async function AboutPage() {
+
 
     // Try to fetch data from Contentful
     const client = getContentfulClient();

@@ -1,7 +1,12 @@
+"use client";
+
 import Link from 'next/link'
 import Image from 'next/image'
+import { useState } from 'react'
+import ContactModal from './ContactModal'
 
 export default function Footer({ locale, data }) {
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   return (
     <footer className="relative bg-white text-black overflow-x-hidden">
       {/* ===================== MOBILE (<= lg) ===================== */}
@@ -40,7 +45,26 @@ export default function Footer({ locale, data }) {
             <div className="flex items-center gap-4">
               {(data.menu[5].fields.socialIcons ?? []).map((icon, i) => {
                 const raw = data.menu[5].fields.links?.[i]?.fields?.url || '#';
-                const href = raw && !raw.startsWith('http') && !raw.startsWith('/') && raw.includes('@') ? `mailto:${raw}` : raw;
+                const isEmail = raw && !raw.startsWith('http') && !raw.startsWith('/') && raw.includes('@');
+                const href = isEmail ? `mailto:${raw}` : raw;
+                
+                if (isEmail) {
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => setIsContactModalOpen(true)}
+                      className="cursor-pointer"
+                    >
+                      <Image
+                        src={`https:${icon.fields.file.url}`}
+                        alt={icon.fields.title || 'social-icon'}
+                        width={24}
+                        height={24}
+                        className="object-contain"
+                      />
+                    </button>
+                  );
+                }
                 
                 return (
                   <Link
@@ -199,7 +223,26 @@ export default function Footer({ locale, data }) {
                 <div className="flex items-center gap-4">
                   {(data.menu[5].fields.socialIcons ?? []).map((icon, i) => {
                     const raw = data.menu[5].fields.links?.[i]?.fields?.url || '#';
-                    const href = raw && !raw.startsWith('http') && !raw.startsWith('/') && raw.includes('@') ? `mailto:${raw}` : raw;
+                    const isEmail = raw && !raw.startsWith('http') && !raw.startsWith('/') && raw.includes('@');
+                    const href = isEmail ? `mailto:${raw}` : raw;
+                    
+                    if (isEmail) {
+                      return (
+                        <button
+                          key={i}
+                          onClick={() => setIsContactModalOpen(true)}
+                          className="cursor-pointer"
+                        >
+                          <Image
+                            src={`https:${icon.fields.file.url}`}
+                            alt={icon.fields.title || 'social-icon'}
+                            width={24}
+                            height={24}
+                            className="object-contain"
+                          />
+                        </button>
+                      );
+                    }
                     
                     return (
                       <Link
@@ -317,6 +360,13 @@ export default function Footer({ locale, data }) {
           </div>
         </div>
       </div>
+
+      {/* Contact Modal */}
+      <ContactModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        contactData={{}}
+      />
     </footer>
   )
 }

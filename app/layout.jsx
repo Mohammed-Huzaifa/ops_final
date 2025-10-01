@@ -143,6 +143,38 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en">
       <GoogleTagManager gtmId="GTM-KF4MTC7L" />
+      <head>
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `(function(ss) { 
+              window.vtenl = window.vtenl || {}; 
+              function setSettings() { 
+                if (window.vtenl.settings) { return } 
+                window.vtenl.settings = window.vtenlSettings || { enabled: true, hasConsent: true }; 
+              } 
+              window.vtenl.start = function() { 
+                window.vtenl.settings.enabled = true; 
+                window.vtenl.init(); 
+              }; 
+              window.vtenl.init = function() { 
+                setSettings(); 
+                if (!window.vtenl.settings.enabled || window.vtenl[ss]) { return } 
+                fs = document.getElementsByTagName('script')[0]; 
+                function ce(src) { 
+                  var cs = document.createElement('script'); 
+                  cs.src = src; 
+                  cs.async = 1; 
+                  fs.parentNode.insertBefore(cs, fs); 
+                  window.vtenl[ss] = true; 
+                }; 
+                ce('https://api.enlyft.com/v1/vt/' + ss + '.js'); 
+              }; 
+              window.setTimeout(window.vtenl.init, 1000); 
+            })('550f3da1-7b83-486c-9f06-83f4a9fc3ac9');`
+          }}
+        />
+      </head>
       <body className="overflow-x-hidden">
         <SmoothScroll>
           <ContentfulProvider>

@@ -1,6 +1,7 @@
 import AgenticAIPage from '../../components/AgenticAi/AgenticAI';
 import { getContentfulClient } from '../../lib/contentful';
 
+export const metadata = { title: "Agentic AI • OpsGuru" };
 
 export default async function AgenticAi() {
     

@@ -65,7 +65,7 @@ export default function Post(currentData) {
                 </div>
 
                 <div
-                    className="mx-auto px-[124px] max-xl:px-6 flex flex-col justify-start pt-[64px] max-xl:pt-[28px] pb-[36px] max-xl:pb-[30px] relative w-full rounded-[32px] xl:h-[390px] max-xl:h-full lg:items-start max-lg:items-center lg:!py-24 max-w-[1900px]"
+                    className="mx-auto px-[124px] max-xl:px-6 flex flex-col justify-start pt-[64px] max-xl:pt-[28px] pb-[36px] max-xl:pb-[30px] relative w-full rounded-[32px] xl:h-full max-xl:h-full lg:items-start max-lg:items-center lg:!py-24 max-w-[1900px]"
                     style={{
                         backgroundImage: 'url("/assets/images/postBackground.png")',
                         backgroundPosition: 'center',

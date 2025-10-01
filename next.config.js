@@ -23,6 +23,15 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: '/careers',
+        destination: 'https://carbon60.bamboohr.com/careers',
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
