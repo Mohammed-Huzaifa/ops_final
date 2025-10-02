@@ -505,7 +505,7 @@ export default function Insights({ page }) {
           />
           <div className="pointer-events-none absolute inset-0 bg-white/70" />
 
-          <div className="relative z-10 w-full px-4 md:px-8 xl:px-[184px] pt-[160px] pb-12 md:pb-16">
+          <div className="relative z-10 w-full px-8 md:px-8 xl:px-[184px] pt-[160px] pb-12 md:pb-16">
             {/* Heading / Subheading */}
             <div className="w-full md:max-w-[786px] flex flex-col gap-[35px]">
               <h1
@@ -766,7 +766,7 @@ export default function Insights({ page }) {
                           key={`${term}-${i}`}
                           type="button"
                           onClick={() => handleSearchHistorySelect(term)}
-                          className="w-full px-4 py-2 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
+                          className="w-full px-8 py-2 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
                         >
                           <svg
                             width="16"
@@ -801,7 +801,7 @@ export default function Insights({ page }) {
 
         {/* ===== Blog Posts Section (12 posts / page: 3 × 4) ===== */}
         <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
-          <div className="px-4 md:px-8 xl:px-[184px] py-[80px] max-w-[1920px] mx-auto">
+          <div className="px-8 md:px-8 xl:px-[184px] py-[80px] max-w-[1920px] mx-auto">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${selectedCategory || 'all'}-${selectedTag || 'all'}-${pageIndex}`}
@@ -833,7 +833,7 @@ export default function Insights({ page }) {
                           setSearchQuery("");
                           setPageIndex(0);
                         }}
-                        className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
+                        className="inline-flex items-center px-8 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
                         style={{ fontFamily: 'Test Sohne, sans-serif' }}
                       >
                         Clear all filters

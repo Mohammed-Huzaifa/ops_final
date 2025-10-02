@@ -115,7 +115,7 @@ export default function AgenticAIPage({ currentData }) {
         currentData={currentData.aiSolutionsSection}
       />
 
-      <section className="w-full md:h-[600px] max-md:h-content max-md:py-16 bg-white">
+      <section className="w-full md:h-[600px] max-md:h-content max-md:py-[60px] bg-white">
         <div className="h-full mx-auto max-w-[1368px] px-8 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center max-md:text-start">
           <div>
             {/* Heading → font-light */}

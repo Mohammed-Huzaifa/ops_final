@@ -5,10 +5,68 @@ export default function HorizontalCardRailMobile({ cards }) {
   const scrollRef = useRef(null);
   const [hoveredCard, setHoveredCard] = useState(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [maxCardHeight, setMaxCardHeight] = useState(250); // default minimum height
   
   // infinite carousel state
   const originalLength = cards.length;
   const loopedCards = [...cards, ...cards, ...cards]; // Triple the cards for seamless loop
+
+  // Calculate maximum card height
+  useEffect(() => {
+    const calculateMaxHeight = () => {
+      // Create a temporary container to measure card heights
+      const tempContainer = document.createElement('div');
+      tempContainer.style.position = 'absolute';
+      tempContainer.style.left = '-9999px';
+      tempContainer.style.top = '0';
+      tempContainer.style.width = '250px'; // Use mobile card width
+      tempContainer.style.padding = '30px';
+      tempContainer.style.fontFamily = 'TestSohne, sans-serif';
+      document.body.appendChild(tempContainer);
+
+      let maxHeight = 250; // minimum height
+
+      // Measure each original card (not looped)
+      cards.forEach((item) => {
+        const cardDiv = document.createElement('div');
+        cardDiv.style.display = 'flex';
+        cardDiv.style.flexDirection = 'column';
+        cardDiv.style.gap = '22px';
+        cardDiv.style.width = '100%';
+
+        // Create heading element
+        const headingDiv = document.createElement('div');
+        headingDiv.style.fontSize = '18px';
+        headingDiv.style.lineHeight = '28px';
+        headingDiv.style.fontWeight = '500';
+        headingDiv.textContent = item.fields.heading || '';
+        cardDiv.appendChild(headingDiv);
+
+        // Create description element
+        const descDiv = document.createElement('div');
+        descDiv.style.fontSize = '16px';
+        descDiv.style.lineHeight = '22px';
+        descDiv.style.fontWeight = '300';
+        descDiv.style.fontFamily = 'TestSöhne, sans-serif';
+        descDiv.textContent = item.fields.description || '';
+        cardDiv.appendChild(descDiv);
+
+        tempContainer.appendChild(cardDiv);
+        
+        // Measure the height
+        const cardHeight = cardDiv.offsetHeight + 60; // Add padding (30px top + 30px bottom)
+        maxHeight = Math.max(maxHeight, cardHeight);
+        
+        tempContainer.removeChild(cardDiv);
+      });
+
+      document.body.removeChild(tempContainer);
+      setMaxCardHeight(maxHeight);
+    };
+
+    // Calculate height after component mounts
+    setTimeout(calculateMaxHeight, 100);
+  }, [cards]);
 
   const nudge = (dir) => {
     if (!scrollRef.current || isTransitioning) return;
@@ -106,17 +164,33 @@ export default function HorizontalCardRailMobile({ cards }) {
               boxShadow:
                 "0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset",
             }}
-            className={`relative flex flex-col items-start gap-[22px] max-lg:gap-4 w-1/4 min-w-1/4 max-lg:min-w-[264px] aspect-square p-[29px] h-full max-lg:p-[20px] rounded-[24px] border-[1px] border-[#000] ${
+            className={`relative flex flex-col items-start gap-[22px] max-lg:gap-[22px] w-1/4 min-w-1/4 max-lg:min-w-[250px] p-[29px] max-lg:p-[30px] rounded-[24px] border-[1px] border-[#000] ${
               index === 0 && "max-lg:ml-8"
             } ${index === cards.length - 1 && "max-lg:mr-8"}`}
+            style={{ height: `${maxCardHeight}px` }}
             key={index}
             onMouseEnter={() => setHoveredCard(index)}
             onMouseLeave={() => setHoveredCard(null)}
           >
-            <div className="text-[15px] leading-[28px] relative z-10">
+            <div
+              className="absolute inset-0 rounded-[24px] pointer-events-none"
+              style={{
+                background:
+                  "linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)",
+                padding: "1px",
+                mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                maskComposite: "xor",
+                WebkitMask:
+                  "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                WebkitMaskComposite: "xor",
+                zIndex: 2,
+              }}
+            />
+            
+            <div className="text-[18px] leading-[28px] relative z-10 font-medium">
               {item.fields.heading}
             </div>
-            <div className="font-[300] text-[12px] leading-[22px] relative z-10 [font-family:'Test_Söhne',sans-serif]">
+            <div className="font-[300] text-[16px] leading-[22px] relative z-10 [font-family:'Test_Söhne',sans-serif]">
               {item.fields.description}
             </div>
 
@@ -137,10 +211,12 @@ export default function HorizontalCardRailMobile({ cards }) {
         <button
           type="button"
           onClick={() => nudge(-1)}
-          disabled={isTransitioning}
-          className={`inline-flex h-10 w-10 items-center justify-center ${isTransitioning ? 'opacity-50 cursor-not-allowed' : ''}`}
+          className="rounded-[5px] inline-flex h-10 w-10 items-center justify-center"
           aria-label="Scroll left one card"
           title="Previous"
+          style={{
+            background: "rgba(255, 255, 255, 0.30)",
+          }}
         >
           <Image
             width={26}
@@ -153,10 +229,12 @@ export default function HorizontalCardRailMobile({ cards }) {
         <button
           type="button"
           onClick={() => nudge(1)}
-          disabled={isTransitioning}
-          className={`inline-flex h-10 w-10 items-center justify-center ${isTransitioning ? 'opacity-50 cursor-not-allowed' : ''}`}
+          className="rounded-[5px] inline-flex h-10 w-10 items-center justify-center"
           aria-label="Scroll right one card"
           title="Next"
+          style={{
+            background: "rgba(255, 255, 255, 0.30)",
+          }}
         >
           <Image
             width={26}

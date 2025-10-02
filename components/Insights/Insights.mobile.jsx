@@ -408,9 +408,9 @@ export default function InsightsMobile({ page }) {
           />
           <div className="pointer-events-none absolute inset-0 bg-white/70" />
 
-          <div className="relative z-10 w-full px-6 pt-[160px] pb-8">
+          <div className="relative z-10 w-full px-8 pt-[100px] pb-8">
             {/* Breadcrumb Navigation */}
-            <div className="mb-8 text-[14px] leading-[18px]">
+            <div className="max-md:hidden mb-8 text-[14px] leading-[18px]">
               <span className="text-[#7A7A7A]">Insights</span>
             </div>
 
@@ -493,7 +493,7 @@ export default function InsightsMobile({ page }) {
                           {/* Inner pill: opaque (no gradient bleed), no shadow */}
                           <span
                             className="
-                              h-[57px] px-[24px] flex items-center justify-center
+                              h-[57px] px-[16px] flex items-center justify-center
                               rounded-[28.8px]
                               bg-white
                               border border-transparent shadow-none
@@ -523,10 +523,10 @@ export default function InsightsMobile({ page }) {
                 <div className="w-1/2 relative" ref={tagDropdownRef}>
                   <button
                     onClick={() => setIsTagDropdownOpen(!isTagDropdownOpen)}
-                    className="flex items-center justify-between w-full py-3 border-b-2 border-black bg-transparent hover:bg-white/20 transition-colors"
+                    className="flex items-center justify-between w-full h-[48px] py-3 border-b-2 border-black bg-transparent hover:bg-white/20 transition-colors"
                   >
                     <span
-                      className="text-[16px] leading-[24px] text-[#141414]"
+                      className="text-[16px] leading-[24px] text-[#141414] truncate pr-2"
                       style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
                     >
                       {selectedTag || 'All'}
@@ -554,7 +554,7 @@ export default function InsightsMobile({ page }) {
                         <div className="py-2">
                           <motion.button
                             onClick={() => handleTagSelect(null)}
-                            className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
+                            className={`w-full px-8 py-3 text-left hover:bg-white/60 transition-colors ${
                               !selectedTag ? 'bg-white/80 text-[#217598] font-semibold' : 'text-[#141414]'
                             }`}
                             style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
@@ -566,7 +566,7 @@ export default function InsightsMobile({ page }) {
                             <motion.button
                               key={tag.id || tag.slug || i}
                               onClick={() => handleTagSelect(tag.title)}
-                              className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
+                              className={`w-full px-8 py-3 text-left hover:bg-white/60 transition-colors ${
                                 isSameString(selectedTag, tag.title) 
                                   ? 'bg-white/80 text-[#217598] font-semibold' 
                                   : 'text-[#141414]'
@@ -589,13 +589,13 @@ export default function InsightsMobile({ page }) {
                     <input
                       ref={searchInputRef}
                       type="text"
-                      placeholder="Search"
+                      // placeholder="Search"
                       aria-label="Search"
                       value={searchQuery}
                       onChange={handleSearchChange}
                       onFocus={handleSearchFocus}
-                      className="w-full h-[48px] px-4 text-black pr-10 bg-transparent border-b-2 border-black outline-none focus:border-[#217598] transition-colors text-[16px] leading-[24px] placeholder:text-black"
-                      style={{ fontFamily: "Test Sohne, sans-serif", color: "#000" }}
+                      className="w-full h-[48px] px-0 text-black pr-10 bg-transparent border-b-2 rounded-none border-black outline-none focus:border-[#217598] transition-colors text-[16px] leading-[24px] placeholder:text-black overflow-hidden whitespace-nowrap"
+                      style={{ fontFamily: "TestSohne, sans-serif", color: "#000" }}
                     />
                     
                     {/* Search icon or clear button */}
@@ -649,7 +649,7 @@ export default function InsightsMobile({ page }) {
                             key={`${term}-${i}`}
                             type="button"
                             onClick={() => handleSearchHistorySelect(term)}
-                            className="w-full px-4 py-3 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
+                            className="w-full px-8 py-3 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
                           >
                             <svg
                               width="14"
@@ -685,7 +685,7 @@ export default function InsightsMobile({ page }) {
 
         {/* ===== Mobile Blog Posts Section ===== */}
         <section className="relative w-full bg-[#FFFFFF] z-0">
-          <div className="px-4 py-12 max-w-[1240px] mx-auto">
+          <div className="px-8 py-12 max-w-[1240px] mx-auto">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${selectedCategory || 'all'}-${selectedTag || 'all'}-${pageIndex}`}
@@ -716,7 +716,7 @@ export default function InsightsMobile({ page }) {
                           setSearchQuery("");
                           setPageIndex(0);
                         }}
-                        className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
+                        className="inline-flex items-center px-8 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
                         style={{ fontFamily: 'Test Sohne, sans-serif' }}
                       >
                         Clear all filters
@@ -794,7 +794,7 @@ export default function InsightsMobile({ page }) {
           />
           <div className="absolute inset-0 bg-black/60" />
           
-          <div className="relative z-10 w-full max-w-[1542px] mx-auto px-4">
+          <div className="relative z-10 w-full max-w-[1542px] mx-auto px-8">
             <CtaSectionMobile data={pf.ctaSection?.fields} />
           </div>
         </section>

@@ -5,6 +5,8 @@ import { getContentfulClient } from "../../../lib/contentful";
 // Allow dynamic rendering
 export const dynamic = 'force-dynamic';
 
+export const metadata = { title: "Solutions • OpsGuru" };
+
 export default async function SolutionPage({ params }) {
   const { slug } = await params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;

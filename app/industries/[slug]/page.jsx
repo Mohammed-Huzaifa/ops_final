@@ -13,6 +13,8 @@ function kebabToCamel(str) {
   return str.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase());
 }
 
+export const metadata = { title: "Industries • OpsGuru" };
+
 export default async function IndustryPage({ params }) {
   const { slug } = await params;
   const tagId = Array.isArray(slug) ? slug[0] : slug;

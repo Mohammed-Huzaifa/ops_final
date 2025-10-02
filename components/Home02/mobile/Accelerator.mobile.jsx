@@ -6,7 +6,7 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 export default function AcceleratorMobile({ items, heading }) {
   if (!items) return null;
 
-  const SLIDE_W = 274;
+  const SLIDE_W = 329;
   const GAP = 20;
 
   const [idx, setIdx] = useState(0);
@@ -19,9 +19,8 @@ export default function AcceleratorMobile({ items, heading }) {
     setIdx(next);
     if (trackRef.current) {
       // Calculate offset to center the active card
-      const activeCardWidth = 329; // Active card width
-      const normalCardWidth = SLIDE_W; // Normal card width
-      trackRef.current.style.transform = `translateX(calc(50% - ${activeCardWidth/2}px - ${next * (normalCardWidth + GAP)}px))`;
+      const cardWidth = SLIDE_W; // All cards are now the same width
+      trackRef.current.style.transform = `translateX(calc(50% - ${cardWidth/2}px - ${next * (cardWidth + GAP)}px))`;
     }
   };
 
@@ -80,7 +79,7 @@ export default function AcceleratorMobile({ items, heading }) {
     typeof val === "string" ? val : val?.nodeType ? documentToReactComponents(val) : null;
 
   // equal heights across all cards
-  const [cardH, setCardH] = useState(650);
+  const [cardH, setCardH] = useState(620);
   const refs = useRef([]);
 
   useEffect(() => {
@@ -156,11 +155,11 @@ export default function AcceleratorMobile({ items, heading }) {
         {/* fixed-height viewport */}
         <div className="relative w-full h-auto">
           <div
-            className="flex gap-[20px] transition-transform duration-500 ease-out will-change-transform"
+            className="flex gap-[20px] transition-transform duration-700 ease-in-out will-change-transform"
             ref={trackRef}
             style={{
               width: items.length * (SLIDE_W + GAP) - GAP,
-              transform: `translateX(calc(50% - ${329/2}px - ${idx * (SLIDE_W + GAP)}px))`,
+              transform: `translateX(calc(50% - ${SLIDE_W/2}px - ${idx * (SLIDE_W + GAP)}px))`,
             }}
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
@@ -177,13 +176,13 @@ export default function AcceleratorMobile({ items, heading }) {
               const isAdjacent = Math.abs(i - idx) === 1;
               
               return (
-                <div key={i} className={`shrink-0 flex flex-col items-center gap-4 transition-opacity duration-300 ${isActive ? 'opacity-100 w-[329px]' : 'opacity-60 w-[274px]'} ${!isActive && !isAdjacent ? 'opacity-30 w-[274px]' : ''}`}>
+                <div key={i} className={`shrink-0 flex flex-col items-center gap-4 transition-all duration-500 ease-in-out ${isActive ? 'opacity-100' : 'opacity-60'} ${!isActive && !isAdjacent ? 'opacity-30' : ''}`}>
                   {/* Pill */}
                   <button
                     onClick={() => goTo(i)}
                     onMouseEnter={() => setHoveredPill(i)}
                     onMouseLeave={() => setHoveredPill(null)}
-                    className={`pill-hover h-[54px] px-[26px] py-[6px] rounded-[20px] shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset] backdrop-blur-[2px] flex items-center justify-center transition-colors hover:bg-white/10 relative ${isActive ? 'bg-white/20 border border-white/30 w-[329px]' : 'bg-black/50 w-[274px]'}`}
+                    className={`pill-hover h-[54px] px-[26px] py-[6px] rounded-[20px] shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset] backdrop-blur-[2px] flex items-center justify-center transition-colors hover:bg-white/10 relative ${isActive ? 'bg-white/20 border border-white/30' : 'bg-black/50'}`}
                     style={{ position: 'relative' }}
                   >
                     {/* Hover gradient overlay */}
@@ -221,8 +220,8 @@ export default function AcceleratorMobile({ items, heading }) {
                   {/* Card */}
                   <article
                     ref={(el) => (refs.current[i] = el)}
-                    className={`rounded-[24px] bg-black/50 shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset] backdrop-blur-[2px] px-[24px] py-[32px] flex flex-col items-start gap-[20px] relative ${isActive ? 'w-[329px]' : 'w-[274px]'}`}
-                    style={{ height: `${cardH}px`, position: 'relative' }}
+                    className={`rounded-[24px] bg-black/50 shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,5px_5px_8px_0_rgba(0,0,0,0.05)_inset] backdrop-blur-[2px] px-[24px] py-[32px] flex flex-col items-start gap-[20px] relative`}
+                    style={{ height: `${cardH}px`, position: 'relative', width: `${SLIDE_W}px` }}
                   >
                     {/* Gradient border overlay */}
                     <div

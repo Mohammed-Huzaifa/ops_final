@@ -31,12 +31,12 @@ export default function CtaSection({ data }) {
         }}
       />
       <section className="relative w-full py-20 md:py-24 lg:py-32">
-        <div className="mx-auto max-w-[1014px] px-6 flex flex-col items-center text-center">
+        <div className="mx-auto max-w-[1014px] px-8 flex flex-col items-center text-center">
           {/* Headings (keep desktop the same, scale down below lg) */}
           <h2
             className="
             text-white font-[200]
-            text-[36px] leading-[135%]
+            text-[24px] leading-[135%]
             lg:text-[36px] lg:leading-[135%]
           "
             dangerouslySetInnerHTML={{

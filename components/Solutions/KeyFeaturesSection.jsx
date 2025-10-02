@@ -77,12 +77,12 @@ export default function KeyFeaturesSection({ currentData }) {
     return (
         <section
             id="benefits-scroll-section"
-            className="text-black bg-white px-8 relative max-lg:!h-auto max-lg:min-h-[300vh] pt-16"
+            className="text-black bg-white px-8 relative max-lg:!h-auto max-lg:min-h-auto pt-16"
             style={{ height: `${(currentData?.fields?.childitem?.length || 1) * 100}vh` }}
         >
             {/* sticky viewport */}
             <div
-                className="w-full max-w-[1542px] mx-auto sticky top-0 flex items-center max-lg:items-start justify-center max-lg:!h-auto"
+                className="w-full max-w-[1542px] mx-auto sticky top-0 flex items-center max-lg:items-start max-lg:sticky-none max-lg:relative justify-center max-lg:!h-auto"
                 style={{ height: "100vh" }}
             >
                 <div className="flex max-lg:flex-col items-start space-x-[116px] max-lg:space-x-0 w-full">
@@ -104,14 +104,17 @@ export default function KeyFeaturesSection({ currentData }) {
                         <div className="max-h-[90vh] max-lg:max-h-none overflow-y-auto max-lg:overflow-visible">
                             {(currentData?.fields?.childitem || []).map((item, index) => {
                                 const isActive = index === activeIndex
+                                const isMobile = window.innerWidth < 1024
+                                const shouldShowContent = isMobile || isActive
+                                
                                 return (
                                 <motion.div
                                     key={index}
                                     layout
                                     initial={false}
                                     animate={{ 
-                                        height: isActive ? "auto" : 92,
-                                        minHeight: isActive ? "auto" : 92
+                                        height: shouldShowContent ? "auto" : 92,
+                                        minHeight: shouldShowContent ? "auto" : 92
                                     }}
                                     transition={{ duration: 1, ease: "easeInOut" }}
                                     style={{
@@ -121,15 +124,15 @@ export default function KeyFeaturesSection({ currentData }) {
                                 >
                                     <div className="w-full">
                                         <motion.p
-                                            className={`mb-[10px] w-full  ${isActive ? 'h-[5px] max-lg:h-[3px]' : 'h-[2px] max-lg:h-[2px]'}`}
+                                            className={`mb-[10px] w-full  ${shouldShowContent ? 'h-[5px] max-lg:h-[3px]' : 'h-[2px] max-lg:h-[2px]'}`}
                                             style={{
-                                                background: isActive ? 'linear-gradient(270deg, #59B3E4 0%, #43388D 100%)' : 'black'
+                                                background: shouldShowContent ? 'linear-gradient(270deg, #59B3E4 0%, #43388D 100%)' : 'black'
                                             }}
                                             transition={{ duration: 0.3 }}
                                         />
                                         <p className="font-[300] max-lg:font-[400] text-[24px] max-lg:text-[18px] leading-[135%] max-lg:leading-[28px]">{item.fields.heading}</p>
                                         <AnimatePresence>
-                                            {isActive && (
+                                            {shouldShowContent && (
                                                 <motion.div
                                                     className="mt-5 max-lg:font-[500] text-[16px] max-lg:text-[16px] leading-[26px] max-lg:leading-[22px] font-[500] max-lg:pb-6"
                                                     initial={{ opacity: 0, y: 10 }}

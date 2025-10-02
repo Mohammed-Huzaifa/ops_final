@@ -1,6 +1,7 @@
 import GenAIPage from '../../components/GenAI/GenAI';
 import { getContentfulClient } from '../../lib/contentful';
 
+export const metadata = { title: "GenAI • OpsGuru" };
 
 export default async function GenAI() {
     // Try to fetch data from Contentful

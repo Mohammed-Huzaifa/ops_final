@@ -90,7 +90,7 @@ export default function SolutionCardsMobile({ cards = [], hideIcon = false, hide
 
             {/* subtitle — 14/20 */}
             {typeof displaySubtitle === "string" ? (
-              <p className="text-[14px] leading-[20px] text-white/80 font-soehne relative z-10">
+              <p className="text-[14px] leading-[20px] text-white/80 [font-family:'TestSohne',sans-serif] font-[300] relative z-10">
                 {displaySubtitle}
               </p>
             ) : displaySubtitle?.nodeType ? (
