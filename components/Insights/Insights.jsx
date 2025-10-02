@@ -556,7 +556,7 @@ export default function Insights({ page }) {
                         type="radio"
                         name="insights-category"
                         value={c.slug || c.title}
-                        checked={selectedCategory === (c.slug || c.title)}
+                        checked={isSameString(selectedCategory, c.slug) || isSameString(selectedCategory, c.title)}
                         onChange={() => {}} // Disabled - handled by label click
                         className="peer sr-only"
                       />
@@ -664,7 +664,7 @@ export default function Insights({ page }) {
                           type="radio"
                           name="insights-tag"
                           value={t.title}
-                            checked={selectedTag === t.title}
+                            checked={isSameString(selectedTag, t.title)}
                             onChange={() => {}} // Disabled - handled by label click
                           className="peer sr-only"
                         />
@@ -684,7 +684,7 @@ export default function Insights({ page }) {
                                 pointer-events-none absolute left-0 bottom-[-2px]
                                 h-[1px] w-full rounded-full origin-left
                                 transition-transform duration-500 ease-out
-                                ${selectedTag === t.title ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
+                                ${isSameString(selectedTag, t.title) ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
                               `}
                               style={{
                                 background:
