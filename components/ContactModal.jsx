@@ -66,7 +66,20 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
     setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send message');
+      }
+
       setSubmitMessage(
         "Thank you for your message. We will get back to you soon!"
       );
@@ -80,6 +93,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
         interest: "",
       });
     } catch (error) {
+      console.error('Contact form error:', error);
       setSubmitMessage("An error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
