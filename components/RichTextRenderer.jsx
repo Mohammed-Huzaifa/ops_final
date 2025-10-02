@@ -1,7 +1,10 @@
+'use client';
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import { BLOCKS, INLINES, MARKS } from "@contentful/rich-text-types";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import ContactModal from "./ContactModal";
 
 // Function to convert YouTube URL to embed URL
 function getYouTubeEmbedUrl(url) {
@@ -24,7 +27,7 @@ function getYouTubeEmbedUrl(url) {
 }
 
 // Function to create options with video data
-function createOptions(videoUrl) {
+function createOptions(videoUrl, onContactClick) {
   return {
   renderNode: {
     [BLOCKS.PARAGRAPH]: (node, children) => (
@@ -144,18 +147,35 @@ function createOptions(videoUrl) {
         </div>
       );
     },
-    [INLINES.HYPERLINK]: (node, children) => (
-      <Link
-        href={node.data.uri}
-        className="text-[#217598] underline hover:text-[#1a5a7a] transition-colors duration-200"
-        target={node.data.uri.startsWith("http") ? "_blank" : undefined}
-        rel={
-          node.data.uri.startsWith("http") ? "noopener noreferrer" : undefined
-        }
-      >
-        {children}
-      </Link>
-    ),
+    [INLINES.HYPERLINK]: (node, children) => {
+      const url = node.data.uri;
+      
+      // Check if this is a contact link
+      if (url === '/contact' || url === 'https://opsguru.com/contact' || url.includes('/contact')) {
+        return (
+          <button
+            onClick={onContactClick}
+            className="text-[#217598] underline hover:text-[#1a5a7a] transition-colors duration-200 cursor-pointer bg-transparent border-none p-0"
+          >
+            {children}
+          </button>
+        );
+      }
+      
+      // Regular link
+      return (
+        <Link
+          href={url}
+          className="text-[#217598] underline hover:text-[#1a5a7a] transition-colors duration-200"
+          target={url.startsWith("http") ? "_blank" : undefined}
+          rel={
+            url.startsWith("http") ? "noopener noreferrer" : undefined
+          }
+        >
+          {children}
+        </Link>
+      );
+    },
   },
   renderMark: {
     bold: (text) => <strong className="font-[400]">{text}</strong>,
@@ -198,14 +218,27 @@ function createOptions(videoUrl) {
 };
 }
 
-export default function RichTextRenderer({ content, videoUrl }) {
+export default function RichTextRenderer({ content, videoUrl, locale = "en-US" }) {
   if (!content) return null;
 
-  const options = createOptions(videoUrl);
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+
+  const handleContactClick = () => {
+    setIsContactModalOpen(true);
+  };
+
+  const options = createOptions(videoUrl, handleContactClick);
 
   return (
-    <div className="prose prose-lg max-w-none">
-      {documentToReactComponents(content, options)}
-    </div>
+    <>
+      <div className="prose prose-lg max-w-none">
+        {documentToReactComponents(content, options)}
+      </div>
+      <ContactModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        contactData={{}}
+      />
+    </>
   );
 }

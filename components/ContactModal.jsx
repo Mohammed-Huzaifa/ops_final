@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { useContentful } from "../lib/ContentfulContext";
 import Image from "next/image";
 
-export default function ContactModal({ locale, isOpen, onClose, contactData }) {
+export default function ContactModal({ isOpen, onClose, contactData }) {
   const [formData, setFormData] = useState({
     name: "",
     lastName: "",
@@ -170,10 +169,23 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
       };
 
       return () => {
+        // Clean up reCAPTCHA widget
+        if (recaptchaRef.current && window.grecaptcha) {
+          try {
+            window.grecaptcha.reset(recaptchaRef.current);
+          } catch (e) {
+            console.warn('Error resetting reCAPTCHA:', e);
+          }
+        }
+        
+        // Clean up script
         const scriptElement = document.querySelector('script[src="https://www.google.com/recaptcha/api.js"]');
         if (scriptElement) {
           scriptElement.remove();
         }
+        
+        // Reset ref
+        recaptchaRef.current = null;
       };
     }
   }, [isOpen]);
@@ -246,7 +258,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         >
-                          {contactData?.fields?.firstName || "First Name"}
+                          {contactData?.fields?.firstName || "First Name *"}
                         </label>
                         <input
                           type="text"
@@ -270,7 +282,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         >
-                          {contactData?.fields?.lastName || "Last Name"}
+                          {contactData?.fields?.lastName || "Last Name *"}
                         </label>
                         <input
                           type="text"
@@ -296,7 +308,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         >
-                          {contactData?.fields?.email || "Email"}
+                          {contactData?.fields?.email || "Email *"}
                         </label>
                         <input
                           type="text"
@@ -320,7 +332,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         >
-                          {contactData?.fields?.company || "Company"}
+                          {contactData?.fields?.company || "Company *"}
                         </label>
                         <input
                           type="text"
@@ -345,8 +357,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                         className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
-                        {contactData?.fields?.interestedIn ||
-                          "What are you interested in?"}
+                        {contactData?.fields?.interestedIn || "I'm interested in *"}
                       </label>
 
                       <select
@@ -372,7 +383,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                         className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
-                        {contactData?.fields?.message || "Message"}
+                        {contactData?.fields?.message || "Message *"}
                       </label>
                       <textarea
                         id="message"
@@ -402,7 +413,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                               '<a href="/privacy-policy" class="underline ">Privacy Policy</a>'
                             )
                           : `${
-                              contactData?.fields?.description || ""
+                              contactData?.fields?.description || "By submitting your information, you agree to receive emails from OpsGuru. You may unsubscribe from these communications at any time. For more information, please review our Privacy Policy."
                             }<br /><a href="/privacy-policy" class="underline ">Privacy Policy</a>`,
                       }}
                     />
@@ -413,11 +424,17 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                         data-sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
                         data-callback="onRecaptchaSuccess"
                         ref={(el) => {
-                          if (el && !recaptchaRef.current) {
-                            recaptchaRef.current = window.grecaptcha?.render(el, {
-                              sitekey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
-                              callback: window.onRecaptchaSuccess,
-                            });
+                          if (el && !recaptchaRef.current && window.grecaptcha) {
+                            try {
+                              // Clear any existing content in the element
+                              el.innerHTML = '';
+                              recaptchaRef.current = window.grecaptcha.render(el, {
+                                sitekey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
+                                callback: window.onRecaptchaSuccess,
+                              });
+                            } catch (e) {
+                              console.warn('Error rendering reCAPTCHA:', e);
+                            }
                           }
                         }}
                       />
@@ -472,7 +489,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                         <span className="relative z-10 text-white tracking-[1px] text-[12px] sm:text-[14px] md:text-[16px]">
                           {isSubmitting
                             ? "Sending..."
-                            : contactData?.fields?.button || "Send Message"}
+                            : contactData?.fields?.button || "SUBMIT"}
                         </span>
                       </button>
                     </div>
