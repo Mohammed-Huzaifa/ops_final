@@ -1,9 +1,31 @@
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
-import { BLOCKS, INLINES } from "@contentful/rich-text-types";
+import { BLOCKS, INLINES, MARKS } from "@contentful/rich-text-types";
 import Image from "next/image";
 import Link from "next/link";
 
-const options = {
+// Function to convert YouTube URL to embed URL
+function getYouTubeEmbedUrl(url) {
+  if (!url) return null;
+  
+  // Handle various YouTube URL formats
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+    /youtube\.com\/watch\?.*v=([^&\n?#]+)/
+  ];
+  
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) {
+      return `https://www.youtube.com/embed/${match[1]}`;
+    }
+  }
+  
+  return null;
+}
+
+// Function to create options with video data
+function createOptions(videoUrl) {
+  return {
   renderNode: {
     [BLOCKS.PARAGRAPH]: (node, children) => (
       <p
@@ -145,10 +167,41 @@ const options = {
       </code>
     ),
   },
+  renderText: (text) => {
+    // Check if this text contains the video insertion marker
+    if (text.includes('[#insert-video]') && videoUrl) {
+      const embedUrl = getYouTubeEmbedUrl(videoUrl);
+      if (embedUrl) {
+        const parts = text.split('[#insert-video]');
+        return (
+          <>
+            {parts[0]}
+            <div className="my-8 w-full">
+              <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+                <iframe
+                  src={embedUrl}
+                  title="YouTube video"
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute top-0 left-0 w-full h-full rounded-lg"
+                />
+              </div>
+            </div>
+            {parts[1]}
+          </>
+        );
+      }
+    }
+    return text;
+  },
 };
+}
 
-export default function RichTextRenderer({ content }) {
+export default function RichTextRenderer({ content, videoUrl }) {
   if (!content) return null;
+
+  const options = createOptions(videoUrl);
 
   return (
     <div className="prose prose-lg max-w-none">

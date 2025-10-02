@@ -21,6 +21,8 @@ export default async function BlogDetailPage({ params }) {
       notFound();
     }
 
+    console.log('BLOG POST:', blogPost);
+
     // Transform the data to match Post.jsx expectations
     // Post.jsx expects currentData.currentData structure
     const transformedData = {
@@ -35,6 +37,7 @@ export default async function BlogDetailPage({ params }) {
         image: blogPost.fields?.image || blogPost.fields?.featuredImage || null,
         exercpt: blogPost.fields?.exercpt || blogPost.fields?.excerpt || null,
         slug: blogPost.fields?.slug || slug,
+        video: blogPost.fields?.youTubeVideoUrl || null, // Add video field
         // Include the full post data for any additional fields Post.jsx might need
         ...blogPost.fields
       }
