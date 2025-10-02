@@ -451,7 +451,7 @@ export default function InsightsMobile({ page }) {
                   }}
                 >
                   {categories.map((c, i) => {
-                    const isSelected = selectedCategory === (c.slug || c.title);
+                    const isSelected = isSameString(selectedCategory, c.slug) || isSameString(selectedCategory, c.title);
                     return (
                       <label
                         key={c.id || c.slug || i}
@@ -567,7 +567,7 @@ export default function InsightsMobile({ page }) {
                               key={tag.id || tag.slug || i}
                               onClick={() => handleTagSelect(tag.title)}
                               className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
-                                selectedTag === tag.title 
+                                isSameString(selectedTag, tag.title) 
                                   ? 'bg-white/80 text-[#217598] font-semibold' 
                                   : 'text-[#141414]'
                               }`}
