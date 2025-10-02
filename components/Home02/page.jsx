@@ -27,6 +27,7 @@ import { useCountry } from "../../contexts/CountryContext";
 export default function HomePage02({ page }) {
   const fields = page?.fields || {};
 
+
   const { country } = useCountry();
 
   return (
@@ -41,7 +42,7 @@ export default function HomePage02({ page }) {
 
       {/* Hero Section */}
       <section className="relative z-10 min-h-screen flex items-center justify-center">
-        <div className="w-full max-w-[2190px] px-4 xl:px-[135px]">
+        <div className="w-full max-w-[2190px] px-8 xl:px-[135px]">
           <div className="hidden md:block">
             {fields.hero?.fields && <Hero {...fields.hero.fields} />}
           </div>
@@ -54,19 +55,15 @@ export default function HomePage02({ page }) {
       {/* Solution Cards Section */}
       <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white">
         <div className="hidden md:block">
-          <SolutionCards
-            cards={fields.solutionCardsSection?.fields?.cards || []}
-          />
+          <SolutionCards cards={fields.solutionCards || []} />
         </div>
         <div className="block md:hidden">
-          <SolutionCardsMobile
-            cards={fields.solutionCardsSection?.fields?.cards || []}
-          />
+          <SolutionCardsMobile cards={fields.solutionCards || []} />
         </div>
       </section>
 
       {/* AWS Section */}
-      <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white overflow-hidden">
+      <section className="relative z-10 min-h-full md:min-h-[75vh] flex items-center justify-center text-white overflow-hidden">
         <div className="hidden md:block">
           <AWS awsData={fields.awsSection?.fields} />
         </div>
@@ -78,10 +75,16 @@ export default function HomePage02({ page }) {
       {/* Accelerator Section */}
       <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white overflow-hidden">
         <div className="hidden md:block">
-          <Accelerator data={fields.acceleratorSection?.fields} />
+          <Accelerator 
+            items={fields.acceleratorItems} 
+            heading={fields.acceleratorHeading} 
+          />
         </div>
         <div className="block md:hidden">
-          <AcceleratorMobile data={fields.acceleratorSection?.fields} />
+          <AcceleratorMobile 
+            items={fields.acceleratorItems} 
+            heading={fields.acceleratorHeading} 
+          />
         </div>
       </section>
 
@@ -92,14 +95,18 @@ export default function HomePage02({ page }) {
         <div className="max-w-[1920px] mx-auto px-6 sm:px-12 md:px-16 py-20">
           <div className="hidden md:block">
             <SolutionTrusted
-              solutionsSectionData={fields.solutionSection?.fields}
-              trustedBrandSectionData={fields.trustedBrandSection?.fields}
+              solutionsHeading={fields.solutionsHeading}
+              solutionsSectionData={fields.solutionList || []}
+              trustedBrandsHeading={fields.trustedBrandsHeading}
+              trustedBrandSectionData={fields.trustedBrandsLogoList || []}
             />
           </div>
           <div className="block md:hidden">
             <SolutionTrustedMobile
-              solutionsSectionData={fields.solutionSection?.fields}
-              trustedBrandSectionData={fields.trustedBrandSection?.fields}
+              solutionsHeading={fields.solutionsHeading}
+              solutionsSectionData={fields.solutionList || []}
+              trustedBrandsHeading={fields.trustedBrandsHeading}
+              trustedBrandSectionData={fields.trustedBrandsLogoList || []}
             />
           </div>
         </div>
@@ -108,24 +115,38 @@ export default function HomePage02({ page }) {
       {/* Award Section */}
       <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white">
         <div className="hidden md:block">
-          <AwardSection awardData={fields.awardSection?.fields} />
+          <AwardSection 
+            heading={fields.awardHeading}
+            subheading={fields.awardSubheading}
+            ctaLabel={fields.awardCtaLabel}
+            logo={fields.awardLogo}
+          />
         </div>
         <div className="block md:hidden">
-          <AwardSectionMobile awardData={fields.awardSection?.fields} />
+          <AwardSectionMobile 
+            heading={fields.awardHeading}
+            subheading={fields.awardSubheading}
+            ctaLabel={fields.awardCtaLabel}
+            logo={fields.awardLogo}
+          />
         </div>
       </section>
 
       {/* Unique Approach Section */}
       <section className="relative z-10 min-h-[75vh] flex items-center justify-center text-white">
         <div className="hidden md:block">
-          {fields.uniqueApproach?.fields && (
-            <UniqueApproach data={fields.uniqueApproach.fields} />
-          )}
+          <UniqueApproach 
+            heading={fields.uniqueApproachHeading}
+            subheading={fields.uniqueApproachSubheading}
+            cards={fields.uniqueApproachCards || []}
+          />
         </div>
         <div className="block md:hidden">
-          {fields.uniqueApproach?.fields && (
-            <UniqueApproachMobile data={fields.uniqueApproach.fields} />
-          )}
+          <UniqueApproachMobile 
+            heading={fields.uniqueApproachHeading}
+            subheading={fields.uniqueApproachSubheading}
+            cards={fields.uniqueApproachCards || []}
+          />
         </div>
       </section>
 

@@ -10,7 +10,7 @@ function titleOf(it) {
 }
 function hrefOf(it) {
   const slug = it?.fields?.slug;
-  return slug ? `/posts/${slug}` : "#";
+  return slug ? `/post/${slug}` : "#";
 }
 function imageUrlOf(it) {
   const url = it?.fields?.image?.fields?.file?.url;
@@ -70,7 +70,18 @@ function TagPill({ children }) {
   );
 }
 
-function LearnMore({ href }) {
+function LearnMore({ href, isInsideLink = false }) {
+  if (isInsideLink) {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#141414]">
+        Learn more
+        <span className="block translate-x-0 transition-transform duration-200 group-hover:translate-x-0.5">
+          →
+        </span>
+      </span>
+    );
+  }
+  
   return (
     <a
       href={href}
@@ -268,7 +279,7 @@ export default function BlogPostsMobile({ posts = [] }) {
                         </TagPill>
                       ))}
                     </div>
-                    <LearnMore href={hr} />
+                    <LearnMore href={hr} isInsideLink={true} />
                   </div>
                 </div>
               </a>

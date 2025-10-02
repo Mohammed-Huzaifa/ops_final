@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 
-export default function Accelerator({ data }) {
-  if (!data) return null;
+export default function Accelerator({ items, heading }) {
+  if (!items) return null;
 
-  const { heading, subheading } = data;
-  const items = (data.items || []).map((it) => it?.fields || {});
+  // const { heading, subheading } = data;
+  // const items = (data.items || []).map((it) => it?.fields || {});
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState(null);
@@ -27,9 +27,12 @@ export default function Accelerator({ data }) {
   }, [prevIndex]);
 
   return (
-    <section className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-12 md:px-16 py-20 text-white" style={{
-      fontFamily: "TestSohne, sans-serif",
-    }}>
+    <section
+      className="relative w-full max-w-[1440px] mx-auto px-6 sm:px-12 md:px-16 py-20 text-white"
+      style={{
+        fontFamily: "TestSohne, sans-serif",
+      }}
+    >
       <style jsx>{`
         .pill-hover:hover .hover-gradient {
           opacity: 0.3 !important;
@@ -44,10 +47,18 @@ export default function Accelerator({ data }) {
         {/* LEFT: Heading + Subheading + Menu */}
         <div className="flex flex-col">
           <div className="mb-10">
-            <h3 className="text-[36px] leading-[135%] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>
-              {typeof heading === "string" ? heading : documentToReactComponents(heading)}
+            <h3
+              className="text-[36px] leading-[135%] font-light"
+              style={{ fontFamily: "TestSohne, sans-serif" }}
+            >
+              {typeof heading === "string"
+                ? heading
+                : documentToReactComponents(heading)}
             </h3>
-            <h2 className="mt-2 text-[36px] leading-[135%] font-light" style={{ fontFamily: "TestSohne, sans-serif" }}>
+            <h2
+              className="mt-2 text-[36px] leading-[135%] font-light"
+              style={{ fontFamily: "TestSohne, sans-serif" }}
+            >
               {/* {typeof subheading === "string" ? subheading : documentToReactComponents(subheading)} */}
             </h2>
           </div>
@@ -65,41 +76,42 @@ export default function Accelerator({ data }) {
                 onFocus={() => onHover(i)}
                 aria-current={i === currentIndex}
                 className={`pill-hover inline-flex max-w-max rounded-full transition-all duration-[250] hover:scale-[1.06] left-0 hover:left-[1%] relative ${
-                  i === currentIndex
-                    ? "bg-black/50"
-                    : "bg-black/10"
+                  i === currentIndex ? "bg-black/50" : "bg-black/10"
                 } cursor-default font-[200]`}
-                style={{ 
+                style={{
                   fontFamily: "TestSohne, sans-serif",
-                  position: 'relative'
+                  position: "relative",
                 }}
               >
                 {/* Hover gradient overlay */}
                 <div
                   className="absolute inset-0 rounded-full pointer-events-none hover-gradient"
                   style={{
-                    background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                    background:
+                      "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
                     zIndex: 1,
                     opacity: 0,
                   }}
                 />
-                
+
                 {/* Gradient border overlay */}
                 <div
                   className="absolute inset-0 rounded-full pointer-events-none"
                   style={{
-                    background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
-                    padding: '1px',
+                    background:
+                      "linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)",
+                    padding: "1px",
                     mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                    maskComposite: 'xor',
-                    WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                    WebkitMaskComposite: 'xor',
-                    zIndex: 2
+                    maskComposite: "xor",
+                    WebkitMask:
+                      "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                    WebkitMaskComposite: "xor",
+                    zIndex: 2,
                   }}
                 />
-                
+
                 <span className="relative z-10 inline-flex h-[56px] items-center rounded-full px-6 md:px-7 text-[18px] leading-[150%] font-[400] whitespace-nowrap">
-                  {item.menuLabel}
+                  {(item.fields || item).menuLabel}
                 </span>
               </button>
             ))}
@@ -108,18 +120,23 @@ export default function Accelerator({ data }) {
 
         {/* RIGHT: Card with gradient border wrapper */}
         <div className="min-w-0">
-          <div className="relative rounded-[24px] bg-black/50 overflow-hidden min-h-[560px] md:min-h-[640px] lg:min-h-[640px]" style={{ position: 'relative' }}>
+          <div
+            className="relative rounded-[24px] bg-black/50 overflow-hidden min-h-[560px] md:min-h-[640px] lg:min-h-[640px]"
+            style={{ position: "relative" }}
+          >
             {/* Gradient border overlay */}
             <div
               className="absolute inset-0 rounded-[24px] pointer-events-none"
               style={{
-                background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
-                padding: '1px',
+                background:
+                  "linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)",
+                padding: "1px",
                 mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                maskComposite: 'xor',
-                WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                WebkitMaskComposite: 'xor',
-                zIndex: 2
+                maskComposite: "xor",
+                WebkitMask:
+                  "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                WebkitMaskComposite: "xor",
+                zIndex: 2,
               }}
             />
             <FadeIn key={`curr-${currentIndex}`} duration={FADE_MS}>
@@ -132,8 +149,6 @@ export default function Accelerator({ data }) {
             )}
           </div>
         </div>
-
-
       </div>
 
       {/* Gradient only for the box */}
@@ -159,7 +174,10 @@ function FadeIn({ duration, children }) {
     return () => cancelAnimationFrame(id);
   }, []);
   return (
-    <div className="relative transition-opacity" style={{ opacity: op, transitionDuration: `${duration}ms` }}>
+    <div
+      className="relative transition-opacity"
+      style={{ opacity: op, transitionDuration: `${duration}ms` }}
+    >
       {children}
     </div>
   );
@@ -173,7 +191,10 @@ function FadeOutOverlay({ duration, children }) {
     return () => cancelAnimationFrame(id);
   }, []);
   return (
-    <div className="absolute inset-0 z-10 transition-opacity pointer-events-none" style={{ opacity: op, transitionDuration: `${duration}ms` }}>
+    <div
+      className="absolute inset-0 z-10 transition-opacity pointer-events-none"
+      style={{ opacity: op, transitionDuration: `${duration}ms` }}
+    >
       {children}
     </div>
   );
@@ -181,71 +202,73 @@ function FadeOutOverlay({ duration, children }) {
 
 /* Card content */
 function CardInner({ item }) {
-  // Normalize lists (accept array or comma-separated string)
-  const toList = (v) =>
-    Array.isArray(v)
-      ? v
-      : typeof v === "string"
-      ? v
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : [];
+  // Extract fields from Contentful entry structure
+  const fields = item.fields || item;
 
-  const subs = toList(item.bulletsSub);     // NEW: short prefixes (e.g., "Fast-track your market presence:")
-  const bodies = toList(item.bullets).slice(0, 3); // keep your existing cap at 3 items
+  // Handle the new content model structure
+  const bulletsSub = Array.isArray(fields.bulletsSub) ? fields.bulletsSub : [];
+  const bullets = Array.isArray(fields.bullets) ? fields.bullets : [];
 
-  // Pair by index; prefer the longer of the two so we don't miss items
-  const max = Math.max(subs.length, bodies.length);
+  // Pair bulletsSub with bullets by index
+  const bulletPairs = bullets.map((bullet, index) => ({
+    prefix: bulletsSub[index] || "",
+    content: bullet,
+  }));
+
 
   return (
     <div className="px-8 md:px-10 lg:px-12 py-8 md:py-10 lg:py-12 relative z-10">
-      {item.featureTitle && (
-        <h3
-          className="text-[24px] leading-[110%] font-[300] mb-4"
-        >
-          {item.featureTitle}
+      {fields.featureTitle && (
+        <h3 className="text-[24px] leading-[110%] font-[300] mb-4">
+          {fields.featureTitle}
         </h3>
       )}
 
-      {item.description && (
+      {fields.description && (
         <div
           className="text-[18px] leading-[150%] font-[300] mb-6"
           style={{ fontFamily: "TestSöhne, sans-serif" }}
         >
-          {typeof item.description === "string"
-            ? item.description
-            : documentToReactComponents(item.description)}
+          {typeof fields.description === "string"
+            ? fields.description
+            : documentToReactComponents(fields.description)}
         </div>
       )}
 
-      {item.bulletLabel && (
+      {fields.bulletLabel && (
         <h4
           className="text-[16px] leading-[26px] font-[300] mb-3"
           style={{ fontFamily: "TestSöhne, sans-serif" }}
         >
-          {item.bulletLabel}
+          {fields.bulletLabel}
         </h4>
       )}
 
-      {max > 0 && (
+      {bulletPairs.length > 0 && (
         <ul
           className="list-disc list-outside pl-5 space-y-3 text-[16px] leading-[26px] font-[300]"
           style={{ fontFamily: "TestSöhne, sans-serif" }}
         >
-          {Array.from({ length: max }).map((_, i) => {
-            const sub = (subs[i] || "").replace(/:+$/, ""); // ensure single colon
-            const body = bodies[i] || "";
+          {bulletPairs.map((pair, i) => {
+            const prefix = pair.prefix.replace(/:+$/, ""); // ensure single colon
             return (
               <li key={i}>
-                {sub && <strong className="font-[300]">{sub}:</strong>}{" "}
-                {body}
+                {prefix && <strong className="font-[300]">{prefix}:</strong>}{" "}
+                {pair.content}
               </li>
             );
           })}
         </ul>
       )}
+
+      {/* Fallback if no content */}
+      {!fields.featureTitle &&
+        !fields.description &&
+        bulletPairs.length === 0 && (
+          <div className="text-red-500">
+            No content found for this item. Check console for data structure.
+          </div>
+        )}
     </div>
   );
 }
-

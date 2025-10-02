@@ -39,7 +39,6 @@ export default function Insights({ page }) {
   const heading = pf.heading || pf.title || "";
   const subheading = pf.subheading || null;
 
-  console.log("pf", pf);
 
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -139,6 +138,34 @@ export default function Insights({ page }) {
     return string1.toLowerCase() === string2.toLowerCase();
   };
 
+  // Normalize category labels to align singular/plural variants
+  const normalizeCategory = (value) => {
+    if (value == null) return '';
+    const raw = typeof value === 'string' ? value : String(value);
+    // Normalize common separators and whitespace, then lowercase
+    const lower = raw
+      .trim()
+      .toLowerCase()
+      .replace(/-/g, ' ')
+      .replace(/\s+/g, ' ');
+
+    // Map known synonyms/singular-plural variants
+    const alias = {
+      'case studies': 'case study',
+      'case study': 'case study',
+      'case-studies': 'case study',
+    };
+
+    if (alias[lower]) return alias[lower];
+    return lower;
+  };
+
+  // Category-specific comparison using normalization
+  const isSameCategory = (a, b) => {
+    if (!a || !b) return false;
+    return normalizeCategory(a) === normalizeCategory(b);
+  };
+
   const getSearchableContent = (post) => {
     const title = post?.fields?.postTitle || post?.fields?.title || "";
     
@@ -192,7 +219,7 @@ export default function Insights({ page }) {
 
     if (urlCategoryQuery) {
       const matchingCategory = categories.find(cat =>
-        isSameString(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
+        isSameCategory(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
       );
       if (matchingCategory) {
         setSelectedCategory(matchingCategory.title || matchingCategory.slug);
@@ -277,14 +304,13 @@ export default function Insights({ page }) {
         return postCategories.some(category => {
           // Ensure category is a string before comparison
           const categoryStr = typeof category === 'string' ? category : String(category || '');
-          return isSameString(categoryStr, selectedCategory);
+          return isSameCategory(categoryStr, selectedCategory);
         });
       });
     }
 
     // 2. Filter by tag (if selected and valid for category) - case insensitive
     if (selectedTag) {
-      console.log('Filtering by tag:', selectedTag);
       filtered = filtered.filter(post => {
         const postTags = getPostTags(post);
         const hasMatch = postTags.some(tag => {
@@ -293,11 +319,9 @@ export default function Insights({ page }) {
           return isSameString(tagStr, selectedTag);
         });
         if (hasMatch) {
-          console.log('Found matching post:', post?.fields?.postTitle || post?.fields?.title, 'with tags:', postTags);
         }
         return hasMatch;
       });
-      console.log('Filtered posts count:', filtered.length);
     }
 
     // 3. Filter by search query (if provided)
@@ -326,7 +350,7 @@ export default function Insights({ page }) {
         return postCategories.some(category => {
           // Ensure category is a string before comparison
           const categoryStr = typeof category === 'string' ? category : String(category || '');
-          return isSameString(categoryStr, selectedCategory);
+          return isSameCategory(categoryStr, selectedCategory);
         });
       });
 
@@ -389,7 +413,7 @@ export default function Insights({ page }) {
           return postCategories.some(category => {
             // Ensure category is a string before comparison
             const categoryStr = typeof category === 'string' ? category : String(category || '');
-            return isSameString(categoryStr, categorySlug);
+            return isSameCategory(categoryStr, categorySlug);
           });
         });
         
@@ -477,7 +501,7 @@ export default function Insights({ page }) {
           />
           <div className="pointer-events-none absolute inset-0 bg-white/70" />
 
-          <div className="relative z-10 w-full px-4 md:px-8 xl:px-[184px] pt-[160px] pb-12 md:pb-16">
+          <div className="relative z-10 w-full px-8 md:px-8 xl:px-[184px] pt-[160px] pb-12 md:pb-16">
             {/* Heading / Subheading */}
             <div className="w-full md:max-w-[786px] flex flex-col gap-[35px]">
               <h1
@@ -528,7 +552,7 @@ export default function Insights({ page }) {
                         type="radio"
                         name="insights-category"
                         value={c.slug || c.title}
-                        checked={selectedCategory === (c.slug || c.title)}
+                        checked={isSameString(selectedCategory, c.slug) || isSameString(selectedCategory, c.title)}
                         onChange={() => {}} // Disabled - handled by label click
                         className="peer sr-only"
                       />
@@ -636,7 +660,7 @@ export default function Insights({ page }) {
                           type="radio"
                           name="insights-tag"
                           value={t.title}
-                            checked={selectedTag === t.title}
+                            checked={isSameString(selectedTag, t.title)}
                             onChange={() => {}} // Disabled - handled by label click
                           className="peer sr-only"
                         />
@@ -656,7 +680,7 @@ export default function Insights({ page }) {
                                 pointer-events-none absolute left-0 bottom-[-2px]
                                 h-[1px] w-full rounded-full origin-left
                                 transition-transform duration-500 ease-out
-                                ${selectedTag === t.title ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
+                                ${isSameString(selectedTag, t.title) ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
                               `}
                               style={{
                                 background:
@@ -738,7 +762,7 @@ export default function Insights({ page }) {
                           key={`${term}-${i}`}
                           type="button"
                           onClick={() => handleSearchHistorySelect(term)}
-                          className="w-full px-4 py-2 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
+                          className="w-full px-8 py-2 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
                         >
                           <svg
                             width="16"
@@ -773,7 +797,7 @@ export default function Insights({ page }) {
 
         {/* ===== Blog Posts Section (12 posts / page: 3 × 4) ===== */}
         <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
-          <div className="px-4 md:px-8 xl:px-[184px] py-[80px] max-w-[1920px] mx-auto">
+          <div className="px-8 md:px-8 xl:px-[184px] py-[80px] max-w-[1920px] mx-auto">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${selectedCategory || 'all'}-${selectedTag || 'all'}-${pageIndex}`}
@@ -805,7 +829,7 @@ export default function Insights({ page }) {
                           setSearchQuery("");
                           setPageIndex(0);
                         }}
-                        className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
+                        className="inline-flex items-center px-8 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
                         style={{ fontFamily: 'Test Sohne, sans-serif' }}
                       >
                         Clear all filters

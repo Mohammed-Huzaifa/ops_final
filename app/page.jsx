@@ -20,12 +20,45 @@ export async function fetchHomePage02(client) {
 
 // INSIGHTS fetcher (exported so Insights route can reuse it)
 export async function fetchInsightsPage(client) {
-  const res = await client.getEntries({
-    content_type: "insightsPage",
-    include: 3,
-    limit: 1,
-  });
-  return res?.items?.[0] || null;
+  try {
+    // Fetch the insights page configuration
+    const pageRes = await client.getEntries({
+      content_type: "insightsPage",
+      include: 3,
+      limit: 1,
+    });
+    
+    const insightsPage = pageRes?.items?.[0] || null;
+    if (!insightsPage) {
+      console.warn('No insights page found');
+      return null;
+    }
+
+    // Fetch all insights posts excluding privacy-policy
+    const postsRes = await client.getEntries({
+      content_type: "insightsPageSections",
+      "fields.slug[ne]": "privacy-policy",
+      include: 3,
+      order: "-sys.createdAt", // Most recent first
+    });
+
+    const posts = postsRes?.items || [];
+
+    // Attach the posts to the insights page structure
+    // Insights.jsx expects pf.posts to be the array of posts
+    const enhancedInsightsPage = {
+      ...insightsPage,
+      fields: {
+        ...insightsPage.fields,
+        posts: posts // This is what Insights.jsx looks for in pf.posts
+      }
+    };
+
+    return enhancedInsightsPage;
+  } catch (error) {
+    console.error('Error fetching insights page:', error);
+    return null;
+  }
 }
 
 export default async function Page() {

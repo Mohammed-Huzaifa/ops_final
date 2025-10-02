@@ -1,9 +1,34 @@
+'use client';
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
-import { BLOCKS, INLINES } from "@contentful/rich-text-types";
+import { BLOCKS, INLINES, MARKS } from "@contentful/rich-text-types";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import ContactModal from "./ContactModal";
 
-const options = {
+// Function to convert YouTube URL to embed URL
+function getYouTubeEmbedUrl(url) {
+  if (!url) return null;
+  
+  // Handle various YouTube URL formats
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+    /youtube\.com\/watch\?.*v=([^&\n?#]+)/
+  ];
+  
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) {
+      return `https://www.youtube.com/embed/${match[1]}`;
+    }
+  }
+  
+  return null;
+}
+
+// Function to create options with video data
+function createOptions(videoUrl, onContactClick) {
+  return {
   renderNode: {
     [BLOCKS.PARAGRAPH]: (node, children) => (
       <p
@@ -122,18 +147,35 @@ const options = {
         </div>
       );
     },
-    [INLINES.HYPERLINK]: (node, children) => (
-      <Link
-        href={node.data.uri}
-        className="text-[#217598] underline hover:text-[#1a5a7a] transition-colors duration-200"
-        target={node.data.uri.startsWith("http") ? "_blank" : undefined}
-        rel={
-          node.data.uri.startsWith("http") ? "noopener noreferrer" : undefined
-        }
-      >
-        {children}
-      </Link>
-    ),
+    [INLINES.HYPERLINK]: (node, children) => {
+      const url = node.data.uri;
+      
+      // Check if this is a contact link
+      if (url === '/contact' || url === 'https://opsguru.com/contact' || url.includes('/contact')) {
+        return (
+          <button
+            onClick={onContactClick}
+            className="text-[#217598] underline hover:text-[#1a5a7a] transition-colors duration-200 cursor-pointer bg-transparent border-none p-0"
+          >
+            {children}
+          </button>
+        );
+      }
+      
+      // Regular link
+      return (
+        <Link
+          href={url}
+          className="text-[#217598] underline hover:text-[#1a5a7a] transition-colors duration-200"
+          target={url.startsWith("http") ? "_blank" : undefined}
+          rel={
+            url.startsWith("http") ? "noopener noreferrer" : undefined
+          }
+        >
+          {children}
+        </Link>
+      );
+    },
   },
   renderMark: {
     bold: (text) => <strong className="font-[400]">{text}</strong>,
@@ -145,14 +187,58 @@ const options = {
       </code>
     ),
   },
+  renderText: (text) => {
+    // Check if this text contains the video insertion marker
+    if (text.includes('[#insert-video]') && videoUrl) {
+      const embedUrl = getYouTubeEmbedUrl(videoUrl);
+      if (embedUrl) {
+        const parts = text.split('[#insert-video]');
+        return (
+          <>
+            {parts[0]}
+            <div className="my-8 w-full">
+              <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+                <iframe
+                  src={embedUrl}
+                  title="YouTube video"
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute top-0 left-0 w-full h-full rounded-lg"
+                />
+              </div>
+            </div>
+            {parts[1]}
+          </>
+        );
+      }
+    }
+    return text;
+  },
 };
+}
 
-export default function RichTextRenderer({ content }) {
+export default function RichTextRenderer({ content, videoUrl, locale = "en-US" }) {
   if (!content) return null;
 
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+
+  const handleContactClick = () => {
+    setIsContactModalOpen(true);
+  };
+
+  const options = createOptions(videoUrl, handleContactClick);
+
   return (
-    <div className="prose prose-lg max-w-none">
-      {documentToReactComponents(content, options)}
-    </div>
+    <>
+      <div className="prose prose-lg max-w-none">
+        {documentToReactComponents(content, options)}
+      </div>
+      <ContactModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        contactData={{}}
+      />
+    </>
   );
 }

@@ -6,7 +6,6 @@ import Link from "next/link";
 import ContactModal from "../ContactModal";
 
 export default function ServiceTiersSection({ currentData, ctaSection }) {
-  console.log("ctaSection", ctaSection);
   const items = useMemo(
     () =>
       Array.isArray(currentData?.fields?.childitem)
@@ -87,8 +86,8 @@ export default function ServiceTiersSection({ currentData, ctaSection }) {
   
 
   return (
-    <section className="py-[38px] bg-white w-screen h-full">
-      <div className="h-full mx-auto max-w-[1367px] px-4 md:px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
+    <section className="md:py-[38px] bg-white w-screen h-full">
+      <div className="h-full mx-auto max-w-[1367px] px-8 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
         <div className="flex flex-col items-center w-full">
           <h2 className="text-[20px] md:text-[36px] leading-[135%] mb-[50px] font-[300]">
             {currentData?.fields?.heading}
@@ -177,7 +176,7 @@ export default function ServiceTiersSection({ currentData, ctaSection }) {
                           width={38}
                           height={38}
                           className="object-contain"
-                          src="/assets/images/check.png"
+                          src="/assets/images/check.svg"
                           alt="Check"
                         />
                         <p className="text-[20px] leading-[135%] !font-[200]">
@@ -196,7 +195,7 @@ export default function ServiceTiersSection({ currentData, ctaSection }) {
           onClick={() => setIsContactModalOpen(true)}
           className="rounded-[32px] w-[250px] min-h-[50px] mt-8 text-[20px] text-white "
           style={{
-            background: "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)",
+            background: "#120F3F",
             boxShadow:
               "0 4px 4px 0 rgba(0, 0, 0, 0.15) inset, 0 7.176px 16.041px 0 rgba(0, 0, 0, 0.05)",
           }}

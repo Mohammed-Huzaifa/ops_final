@@ -8,10 +8,8 @@ export default function ServiceWorker() {
       // Register service worker
       navigator.serviceWorker.register('/sw.js')
         .then((registration) => {
-          console.log('SW registered: ', registration);
         })
         .catch((registrationError) => {
-          console.log('SW registration failed: ', registrationError);
         });
 
       // Handle service worker updates

@@ -363,7 +363,7 @@ export default function Header({ data }) {
           ref={headerRef}
           className={`
             fixed inset-x-0 top-0 z-[100]
-            h-[100px] px-4 xl:px-[135px] gap-4
+            h-[100px] px-8 xl:px-[135px] gap-4
             flex items-center justify-center
             ${themeClasses.background} backdrop-blur-lg
             transition-colors duration-300
@@ -620,7 +620,7 @@ export default function Header({ data }) {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search content"
                     className={`
-                      w-full h-[60px] lg:h-[74px] !pl-16 lg:!pl-24 pr-4 rounded-full 
+                      w-full h-[60px] lg:h-[74px] !pl-16 lg:!4 pr-4 rounded-full 
                       ${themeClasses.inputText} ${themeClasses.inputBg}
                       outline-none focus:ring-2 ${themeClasses.focusRing}
                       text-[14px] tracking-[0.15em]
@@ -1196,7 +1196,7 @@ export default function Header({ data }) {
                 transition={{ duration: 0.3 }}
               >
               {/* Mobile menu content - keeping original dark theme for now */}
-              <div className="flex items-center justify-between px-4 pt-8 pb-2 flex-shrink-0">
+              <div className="flex items-center justify-between px-8 pt-8 pb-2 flex-shrink-0">
                 <div className="flex items-center gap-2">
                   {logo?.fields?.file?.url ? (
                     <Link href="/" aria-label="Home">
@@ -1229,7 +1229,7 @@ export default function Header({ data }) {
                 WebkitOverflowScrolling: 'touch',
                 overscrollBehavior: 'contain'
               }}>
-                <div className="px-4 pt-6 pb-4 space-y-8">
+                <div className="px-8 pt-6 pb-4 space-y-8">
                   {(menu || [])
                     .filter(m => (m?.fields?.heading || "").trim().toLowerCase() !== "popular search")
                     .map((item, idx) => {
@@ -1251,7 +1251,7 @@ export default function Header({ data }) {
                             <Link
                               href={hrefFor(sectionLabel, f)}
                               onClick={closeAllMenus}
-                              className={`block ${themeClasses.textSecondary} pl-2 pr-1 py-2`}
+                              className={`block ${themeClasses.textSecondary} pr-1 py-2`}
                               style={{ fontFamily: "TestSohne, sans-serif" }}
                             >
                               <span className="text-[16px] leading-[150%] font-[400">{sectionLabel}</span>
@@ -1262,7 +1262,7 @@ export default function Header({ data }) {
                               <button
                                 type="button"
                                 onClick={() => toggleMobileSection(idx)}
-                                className={`group w-full flex items-center justify-between ${themeClasses.text} pl-2 pr-2`}
+                                className={`group w-full flex items-center justify-between ${themeClasses.text}  pr-2`}
                                 style={{ fontFamily: "TestSohne, sans-serif" }}
                               >
                                 <span className="text-[16px] leading-[150%] font-[400] tracking-[0.01em]">{sectionLabel}</span>
@@ -1280,7 +1280,7 @@ export default function Header({ data }) {
                                 {mOpen && (
                                   <motion.div 
                                     key={idx}
-                                    className="mt-5 pl-2 overflow-visible"
+                                    className="mt-5  overflow-visible"
                                     initial="hidden"
                                     animate="visible"
                                     exit="hidden"
@@ -1324,12 +1324,34 @@ export default function Header({ data }) {
                                   ) : sectionIsIndustries ? (
                                     <motion.div 
                                       className="grid grid-cols-2 gap-x-6 gap-y-3"
-                                      variants={containerVariants}
+                                      variants={{
+                                        hidden: { opacity: 0 },
+                                        visible: {
+                                          opacity: 1,
+                                          transition: {
+                                            duration: 0.3,
+                                            staggerChildren: 0.05
+                                          }
+                                        }
+                                      }}
                                     >
                                       {lks.slice(0, 15).map((l, i) => {
                                         const lf = l?.fields || {};
                                         return (
-                                          <motion.div key={i} variants={itemVariants}>
+                                          <motion.div 
+                                            key={i} 
+                                            variants={{
+                                              hidden: { opacity: 0, y: 10 },
+                                              visible: {
+                                                opacity: 1,
+                                                y: 0,
+                                                transition: {
+                                                  duration: 0.2,
+                                                  ease: "easeOut"
+                                                }
+                                              }
+                                            }}
+                                          >
                                             <Link
                                               href={hrefFor(sectionLabel, lf)}
                                               onClick={closeAllMenus}
@@ -1412,7 +1434,7 @@ export default function Header({ data }) {
                         setIsSearchOpen(true);
                         setMobileOpen(false);
                       }}
-                      className={`flex items-center gap-2 ${themeClasses.textSecondary} pl-2`}
+                      className={`flex items-center gap-2 ${themeClasses.textSecondary} `}
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       <svg width="14" height="14" viewBox="0 0 19 19" fill="none">

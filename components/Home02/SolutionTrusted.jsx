@@ -7,30 +7,30 @@ import { motion } from "framer-motion";
 import DOMPurify from "isomorphic-dompurify";
 
 export default function SolutionTrusted({
+  solutionsHeading,
+  trustedBrandsHeading,
   solutionsSectionData,
   trustedBrandSectionData,
 }) {
-  if (!solutionsSectionData) return null;
+  // solutionsSectionData is now an array directly, not an object with .cards
+  if (!solutionsSectionData || !Array.isArray(solutionsSectionData)) return null;
 
   /* ========= SOLUTIONS (CMS) ========= */
-  const headingRaw = solutionsSectionData?.heading || "";
-  const originalCards =
-    (solutionsSectionData?.cards || []).map((c) => ({
-      label: c?.fields?.label || "",
-      image: c?.fields?.image?.fields?.file?.url
-        ? `https:${c.fields.image.fields.file.url}`
-        : "",
-      // NEW: Contentful "link" field, fallback to legacy "url"
-      url: (c?.fields?.link || c?.fields?.url || "").trim(),
-    })) ?? [];
+  const headingRaw = solutionsHeading || "";
+  const originalCards = solutionsSectionData.map((c) => ({
+    label: c?.fields?.label || "",
+    image: c?.fields?.image?.fields?.file?.url
+      ? `https:${c.fields.image.fields.file.url}`
+      : "",
+    url: (c?.fields?.url || "").trim(),
+  }));
 
   // Create a large repeating strip to allow seamless wrap without visible jumps
-  const REPS = 9; // wider buffer so normalization is rarer and imperceptible
-  const cards = Array.from({ length: REPS })
-    .flatMap(() => originalCards);
+  const REPS = 9;
+  const cards = Array.from({ length: REPS }).flatMap(() => originalCards);
 
   const headingHtml = headingRaw.replace(
-    /(world[Ã¢â‚¬â„¢']s)\s+/i,
+    /(world[''s])\s+/i,
     "$1<wbr/> "
   );
 
@@ -43,15 +43,13 @@ export default function SolutionTrusted({
   const STEP = CARD_W + GAP;
   const totalOriginalWidth = originalLength * STEP;
   const MIDDLE_STRIP_START = totalOriginalWidth * Math.floor(REPS / 2);
-  // Directly animate the absolute offset; we keep it continuous
   const [offsetPx, setOffsetPx] = React.useState(-MIDDLE_STRIP_START);
   const [instant, setInstant] = React.useState(false);
-  // No normalization state needed with modulo-based offset
   
   const goPrev = () => {
     if (isTransitioning) return;
     setIsTransitioning(true);
-    setOffsetPx((p) => p + STEP); // moving right visually increases x, but our offset is negative so add
+    setOffsetPx((p) => p + STEP);
     setTimeout(() => setIsTransitioning(false), 350);
   };
   
@@ -62,24 +60,20 @@ export default function SolutionTrusted({
     setTimeout(() => setIsTransitioning(false), 350);
   };
   
-  // After each move completes, if we've drifted too far, recenter by a strip width without animation
   React.useEffect(() => {
     if (isTransitioning) return;
-    const leftEdge = -totalOriginalWidth * (REPS - 3) - MIDDLE_STRIP_START; // plenty of buffer
+    const leftEdge = -totalOriginalWidth * (REPS - 3) - MIDDLE_STRIP_START;
     const rightEdge = -MIDDLE_STRIP_START + totalOriginalWidth * (REPS - 3);
     if (offsetPx < leftEdge || offsetPx > rightEdge) {
       setInstant(true);
       setOffsetPx((p) => {
-        // Preserve exact phase relative to a single strip
         const phase = ((p + MIDDLE_STRIP_START) % totalOriginalWidth + totalOriginalWidth) % totalOriginalWidth;
         return -MIDDLE_STRIP_START - phase;
       });
-      // turn transition back on next frame
       requestAnimationFrame(() => setInstant(false));
     }
   }, [offsetPx, isTransitioning, totalOriginalWidth, MIDDLE_STRIP_START]);
 
-  // gesture helpers (drag + click-cancel on swipe)
   const gestureRef = React.useRef({ startX: 0, swiped: false });
   const lastWheelRef = React.useRef(0);
 
@@ -99,19 +93,18 @@ export default function SolutionTrusted({
   };
   const onClickCapture = (e) => {
     if (gestureRef.current.swiped) {
-      e.preventDefault(); // cancel link if it was a swipe
+      e.preventDefault();
       e.stopPropagation();
       gestureRef.current.swiped = false;
     }
   };
 
-  // Only act on horizontal wheel; let vertical scroll pass through
   const onWheel = (e) => {
     const now = Date.now();
     if (now - lastWheelRef.current < 180) return;
     const ax = Math.abs(e.deltaX);
     const ay = Math.abs(e.deltaY);
-    if (ax <= ay) return; // vertical dominates: do nothing
+    if (ax <= ay) return;
 
     lastWheelRef.current = now;
     e.preventDefault?.();
@@ -123,15 +116,17 @@ export default function SolutionTrusted({
   };
 
   /* ========= TRUSTED BRANDS (CMS) ========= */
-  const trustedHeading = trustedBrandSectionData?.heading || "";
-  const logos =
-    (trustedBrandSectionData?.logos || []).map((e) => ({
-      src: e?.fields?.logo?.fields?.file?.url
-        ? `https:${e.fields.logo.fields.file.url}`
-        : "",
-      href: e?.fields?.ctaLink || "#",
-      alt: e?.fields?.internalTitle || "Brand",
-    })) ?? [];
+  // trustedBrandSectionData is now an array directly, not an object with .logos
+  const trustedHeading = trustedBrandsHeading || "";
+  const logos = Array.isArray(trustedBrandSectionData)
+    ? trustedBrandSectionData.map((e) => ({
+        src: e?.fields?.logo?.fields?.file?.url
+          ? `https:${e.fields.logo.fields.file.url}`
+          : "",
+        href: e?.fields?.ctaLink || "#",
+        alt: e?.fields?.internalTitle || "Brand",
+      }))
+    : [];
   const loopLogos = [...logos, ...logos];
 
   React.useEffect(() => {
@@ -152,7 +147,6 @@ export default function SolutionTrusted({
           style={{ fontFamily: "TestSohne, sans-serif" }}
         />
 
-        {/* Carousel (single visible row: hover + drag + click all work) */}
         <div
           className="relative overflow-visible"
           style={{ 
@@ -215,7 +209,6 @@ export default function SolutionTrusted({
                     </span>
                   </div>
 
-                  {/* Clickable overlay with new Link field */}
                   {card.url ? (
                     <a
                       href={card.url}
@@ -236,7 +229,6 @@ export default function SolutionTrusted({
             </motion.div>
           </div>
 
-          {/* arrows (unchanged) */}
           <div
             className="mt-6 pl-4 flex items-center gap-3 absolute bottom-[0.5rem] left-0"
             style={{ marginTop: "36px" }}

@@ -7,7 +7,7 @@ import { documentToReactComponents } from '@contentful/rich-text-react-renderer'
 export default function HeroMobile({
   headingLine1,
   heading,
-  subheading,
+  description,
   ctaLabel = 'Discover how',
   ctaHref,                // kept for parity; CTA scrolls by default
   colorScheme = 'light'
@@ -43,8 +43,8 @@ export default function HeroMobile({
           />
         )}
 
-        {/* Subheading */}
-        {subheading && (
+        {/* description */}
+        {description && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -52,9 +52,9 @@ export default function HeroMobile({
             className="mt-6 text-[14px] leading-[22px] opacity-90 [font-family:'Test_Söhne',sans-serif] font-[300]"
             // style={{ fontFamily: 'TestSohne, sans-serif' }}
           >
-            {typeof subheading === 'string'
-              ? subheading
-              : documentToReactComponents(subheading)}
+            {typeof description === 'string'
+              ? description
+              : documentToReactComponents(description)}
           </motion.div>
         )}
       </div>

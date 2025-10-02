@@ -3,19 +3,12 @@
 import Image from "next/image";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 
-/**
- * Mobile version of the Award section.
- * Props mirror desktop AwardSection:
- *   awardData = { heading, subheading(RichText), ctaLabel, awardLogo(asset) }
- */
-export default function AwardSectionMobile({ awardData }) {
-  if (!awardData) return null;
+export default function AwardSectionMobile({ heading, subheading, ctaLabel, logo }) {
+  if (!heading) return null;
 
-  const { heading, subheading, ctaLabel } = awardData;
-  const awardLogo =
-    awardData?.awardLogo?.fields?.file?.url
-      ? "https:" + awardData.awardLogo.fields.file.url
-      : null;
+  const awardLogo = logo?.fields?.file?.url
+    ? "https:" + logo.fields.file.url
+    : null;
 
   return (
     <section className="w-full text-white">
@@ -38,12 +31,12 @@ export default function AwardSectionMobile({ awardData }) {
           100% { transform: translateX(0); }
         }
       `}</style>
-      {/* Main mobile frame: max 400, px-8 py-16, gap 22 */}
+      {/* Main mobile frame: max 490, px-8 py-16, gap 22 */}
       <div className="mx-auto max-w-[490px] px-8 py-16 flex flex-col items-center gap-[22px]">
         {/* Heading — 28/34, 300 */}
         <h2
           className="w-full text-center text-[28px] leading-[34px] font-[200]"
-          // style={{ fontFamily: "TestSöhne, sans-serif" }}
+          style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           {heading}
         </h2>
@@ -98,10 +91,11 @@ export default function AwardSectionMobile({ awardData }) {
               zIndex: 2
             }}
           />
+
           {/* Subheading — 16/22 */}
           <div
             className="text-[16px] leading-[22px] font-light text-white/90 relative z-10"
-            style={{ fontFamily: "Test Söhne, sans-serif" }}
+            style={{ fontFamily: "TestSohne, sans-serif" }}
           >
             {subheading && documentToReactComponents(subheading)}
           </div>
@@ -111,6 +105,7 @@ export default function AwardSectionMobile({ awardData }) {
             <a
               href="#"
               className="inline-flex items-center gap-[10px] py-[6px] text-white relative z-10"
+              style={{ fontFamily: "TestSohne, sans-serif" }}
             >
               <span className="text-[16px] leading-[20px] font-light">{ctaLabel}</span>
               <span className="arrow relative inline-flex items-center justify-center w-6 h-6 shrink-0">
@@ -126,7 +121,6 @@ export default function AwardSectionMobile({ awardData }) {
           )}
         </article>
       </div>
-
     </section>
   );
 }
