@@ -23,9 +23,12 @@ export async function generateMetadata() {
     description,
     // Add favicon and other icons
     icons: {
-      icon: "/home-section-1-image.png",
-      shortcut: "/home-section-1-image.png",
-      apple: "/home-section-1-image.png",
+      icon: [
+        { url: "/assets/images/home-section-1-image.png", sizes: "32x32", type: "image/png" },
+        { url: "/assets/images/home-section-1-image.png", sizes: "16x16", type: "image/png" }
+      ],
+      shortcut: "/assets/images/home-section-1-image.png",
+      apple: "/assets/images/home-section-1-image.png",
     },
     // Enhanced Twitter metadata
     twitter: {
