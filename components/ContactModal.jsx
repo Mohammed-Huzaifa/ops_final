@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useContentful } from "../lib/ContentfulContext";
 import Image from "next/image";
 
@@ -18,6 +18,8 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const recaptchaRef = useRef(null);
 
   // Optional media (Contentful Asset) — try multiple shapes
   const mediaAsset = contactData?.fields?.media || contactData?.media || null;
@@ -55,6 +57,11 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
     if (!formData.message.trim())
       newErrors.message = "Please complete this required field.";
 
+    // Validate reCAPTCHA
+    if (!recaptchaToken) {
+      newErrors.recaptcha = "Please complete the reCAPTCHA verification.";
+    }
+
     // If there are errors, stop submit
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -66,7 +73,23 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
     setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...formData,
+          recaptchaToken,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send message');
+      }
+
       setSubmitMessage(
         "Thank you for your message. We will get back to you soon!"
       );
@@ -79,8 +102,21 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
         message: "",
         interest: "",
       });
+      setRecaptchaToken("");
+
+      // Reset reCAPTCHA
+      if (window.grecaptcha && recaptchaRef.current) {
+        window.grecaptcha.reset(recaptchaRef.current);
+      }
     } catch (error) {
+      console.error('Contact form error:', error);
       setSubmitMessage("An error occurred. Please try again.");
+
+      // Reset reCAPTCHA on error
+      setRecaptchaToken("");
+      if (window.grecaptcha && recaptchaRef.current) {
+        window.grecaptcha.reset(recaptchaRef.current);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -96,6 +132,10 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
       message: "",
       interest: "",
     });
+    setRecaptchaToken("");
+    if (window.grecaptcha && recaptchaRef.current) {
+      window.grecaptcha.reset(recaptchaRef.current);
+    }
   };
 
   useEffect(() => {
@@ -107,6 +147,34 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
     if (!isOpen) {
       setIsSuccess(false);
       setSubmitMessage("");
+    }
+  }, [isOpen]);
+
+  // Load reCAPTCHA script
+  useEffect(() => {
+    if (isOpen) {
+      const script = document.createElement('script');
+      script.src = 'https://www.google.com/recaptcha/api.js';
+      script.async = true;
+      script.defer = true;
+      document.body.appendChild(script);
+
+      // Setup callback for reCAPTCHA
+      window.onRecaptchaSuccess = (token) => {
+        setRecaptchaToken(token);
+        setErrors((prev) => {
+          const newErrors = { ...prev };
+          delete newErrors.recaptcha;
+          return newErrors;
+        });
+      };
+
+      return () => {
+        const scriptElement = document.querySelector('script[src="https://www.google.com/recaptcha/api.js"]');
+        if (scriptElement) {
+          scriptElement.remove();
+        }
+      };
     }
   }, [isOpen]);
 
@@ -338,6 +406,27 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                             }<br /><a href="/privacy-policy" class="underline ">Privacy Policy</a>`,
                       }}
                     />
+
+                    <div className="flex flex-col items-center mb-3 sm:mb-4 md:mb-5">
+                      <div
+                        className="g-recaptcha"
+                        data-sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
+                        data-callback="onRecaptchaSuccess"
+                        ref={(el) => {
+                          if (el && !recaptchaRef.current) {
+                            recaptchaRef.current = window.grecaptcha?.render(el, {
+                              sitekey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
+                              callback: window.onRecaptchaSuccess,
+                            });
+                          }
+                        }}
+                      />
+                      {errors.recaptcha && (
+                        <p className="text-[12px] text-[#217598] mt-2">
+                          {errors.recaptcha}
+                        </p>
+                      )}
+                    </div>
 
                     <div className="relative w-[180px] sm:w-[200px] md:w-[250px] h-[40px] sm:h-[45px] md:h-[50px]">
                       <button
