@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { name, lastName, email, company, message, interest } = body;
+    const { name, lastName, email, company, message, interest, recaptchaToken } = body;
 
     // Validate required fields
     if (!name || !lastName || !email || !company || !message) {
@@ -18,6 +18,44 @@ export async function POST(request) {
     if (!emailRegex.test(email)) {
       return NextResponse.json(
         { error: 'Invalid email format' },
+        { status: 400 }
+      );
+    }
+
+    // Validate reCAPTCHA token
+    if (!recaptchaToken) {
+      return NextResponse.json(
+        { error: 'reCAPTCHA verification required' },
+        { status: 400 }
+      );
+    }
+
+    // Verify reCAPTCHA with Google
+    const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY;
+    if (!RECAPTCHA_SECRET_KEY) {
+      console.error('reCAPTCHA secret key missing');
+      return NextResponse.json(
+        { error: 'Server configuration error' },
+        { status: 500 }
+      );
+    }
+
+    const recaptchaVerifyUrl = `https://www.google.com/recaptcha/api/siteverify`;
+    const recaptchaFormData = new URLSearchParams();
+    recaptchaFormData.append('secret', RECAPTCHA_SECRET_KEY);
+    recaptchaFormData.append('response', recaptchaToken);
+
+    const recaptchaResponse = await fetch(recaptchaVerifyUrl, {
+      method: 'POST',
+      body: recaptchaFormData,
+    });
+
+    const recaptchaResult = await recaptchaResponse.json();
+
+    if (!recaptchaResult.success) {
+      console.error('reCAPTCHA verification failed:', recaptchaResult);
+      return NextResponse.json(
+        { error: 'reCAPTCHA verification failed. Please try again.' },
         { status: 400 }
       );
     }
