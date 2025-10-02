@@ -43,7 +43,6 @@ export async function fetchInsightsPage(client) {
     });
 
     const posts = postsRes?.items || [];
-    console.log(`Fetched ${posts.length} insights posts`);
 
     // Attach the posts to the insights page structure
     // Insights.jsx expects pf.posts to be the array of posts

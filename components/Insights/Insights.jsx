@@ -39,7 +39,6 @@ export default function Insights({ page }) {
   const heading = pf.heading || pf.title || "";
   const subheading = pf.subheading || null;
 
-  console.log("pf", pf);
 
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -312,7 +311,6 @@ export default function Insights({ page }) {
 
     // 2. Filter by tag (if selected and valid for category) - case insensitive
     if (selectedTag) {
-      console.log('Filtering by tag:', selectedTag);
       filtered = filtered.filter(post => {
         const postTags = getPostTags(post);
         const hasMatch = postTags.some(tag => {
@@ -321,11 +319,9 @@ export default function Insights({ page }) {
           return isSameString(tagStr, selectedTag);
         });
         if (hasMatch) {
-          console.log('Found matching post:', post?.fields?.postTitle || post?.fields?.title, 'with tags:', postTags);
         }
         return hasMatch;
       });
-      console.log('Filtered posts count:', filtered.length);
     }
 
     // 3. Filter by search query (if provided)

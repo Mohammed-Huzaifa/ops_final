@@ -323,9 +323,6 @@ export default function Home({
       let mainScrollTrigger, mainScrollTriggerDesktop;
 
       if (isMobile) {
-        console.log("Creating MOBILE ScrollTriggers");
-        console.log("Mobile wrapper ref:", wrapperRef.current);
-        console.log("Mobile SVG ref:", svgRef.current);
 
         // Mobile version ScrollTriggers
         if (wrapperRef.current) {
@@ -349,12 +346,6 @@ export default function Home({
                   mainProgress < 0.2
                     ? mainProgress * 10 // Complete the transition within first 5%
                     : 1; // Fully transitioned after 5%
-                console.log(
-                  "accelerated",
-                  acceleratedProgress,
-                  "regular progress",
-                  progress
-                );
                 gsap.set(logoWhiteRef.current, {
                   opacity: 1 - acceleratedProgress,
                 });
@@ -389,9 +380,6 @@ export default function Home({
           });
         }
       } else {
-        console.log("Creating DESKTOP ScrollTriggers");
-        console.log("Desktop wrapper ref:", wrapperRefDesktop.current);
-        console.log("Desktop SVG ref:", svgRefDesktop.current);
 
         // Desktop version ScrollTriggers
         if (wrapperRefDesktop.current) {
@@ -415,12 +403,6 @@ export default function Home({
                   mainProgress < 0.2
                     ? mainProgress * 10 // Complete the transition within first 5%
                     : 1; // Fully transitioned after 5%
-                // console.log(
-                //   "Desktop accelerated",
-                //   acceleratedProgress,
-                //   "regular progress",
-                //   progress
-                // );
                 gsap.set(logoWhiteRef.current, {
                   opacity: 1 - acceleratedProgress,
                 });
@@ -466,7 +448,6 @@ export default function Home({
 
       let textFadeTrigger;
       if (textRef.current) {
-        console.log("looking for text", textRef.current);
 
         // Set initial state
         gsap.set(textRef.current, {
@@ -483,15 +464,12 @@ export default function Home({
             const targetScrollY = 150;
             const fadeDistance = 50;
 
-            console.log("ScrollY:", scrollY, "Target:", targetScrollY);
 
             if (scrollY >= targetScrollY) {
               const progress = Math.min(
                 (scrollY - targetScrollY) / fadeDistance,
                 1
               );
-              console.log("now in scrollY <= targetScrollY", progress);
-              console.log("Fade progress:", progress);
               gsap.set(textRef.current, {
                 opacity: 1 - progress,
               });
@@ -519,15 +497,12 @@ export default function Home({
               const targetScrollY = 600; // Delayed by 300px (was 350)
               const fadeDistance = 200;
 
-              console.log("ScrollY:", scrollY, "Target:", targetScrollY);
 
               if (scrollY >= targetScrollY) {
                 const progress = Math.min(
                   (scrollY - targetScrollY) / fadeDistance,
                   1
                 );
-                console.log("now in scrollY <= targetScrollY", progress);
-                console.log("Fade progress:", progress);
                 gsap.set(mottoRef.current, {
                   opacity: progress, // Fade in: from 0 to 1
                 });
@@ -552,15 +527,12 @@ export default function Home({
               const targetScrollY = 600; // Delayed by 300px (was 350)
               const fadeDistance = 200;
 
-              console.log("ScrollY:", scrollY, "Target:", targetScrollY);
 
               if (scrollY >= targetScrollY) {
                 const progress = Math.min(
                   (scrollY - targetScrollY) / fadeDistance,
                   1
                 );
-                console.log("now in scrollY <= targetScrollY", progress);
-                console.log("Fade progress:", progress);
                 gsap.set(mottoRefDesktop.current, {
                   opacity: progress, // Fade in: from 0 to 1
                 });
@@ -590,7 +562,6 @@ export default function Home({
             end: "top+=1092 top", // End 1092px from the top (300 + 792)
             scrub: true,
             onUpdate: (self) => {
-              console.log("Mobile SVG PROGRESS", self.progress);
               const progress = self.progress;
               gsap.set(svgRef.current, {
                 maskSize: `calc(4520px / ${progress * 20}) calc(7520px / ${progress * 20
@@ -615,7 +586,6 @@ export default function Home({
             end: "top+=1092 top", // End 1092px from the top (300 + 792)
             scrub: true,
             onUpdate: (self) => {
-              console.log("Desktop SVG PROGRESS", self.progress);
               const progress = self.progress;
 
               // Calculate x position: stay at 50% until 75% progress, then move to 85%
@@ -749,7 +719,6 @@ export default function Home({
           scrub: true,
           onUpdate: (self) => {
             const progress = self.progress;
-            console.log('reverse text progress', progress);
             // Reverse fade: from 0 to 1, but timing reversed (starts at 0.23 instead of 0.77)
             const adjustedProgress = progress < 0.77 ? 0 : (progress - 0.77) / 0.23;
             gsap.set(reverseTextRef.current, {

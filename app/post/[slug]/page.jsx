@@ -12,7 +12,6 @@ export default async function PostPage({ params }) {
 
   const blogPost = await getBlogPostBySlug(tagId);
 
-  // console.log('POST PAGE tagId:', tagId, 'found:', blogPost?.fields || 0);
 
   if (!blogPost) {
     return notFound();

@@ -12,7 +12,6 @@ export default function CtaSection({ data }) {
   const { heading, heading2, ctaButton, contactForm } = data;
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
-  console.log("contact form", contactForm);
 
   // Force line break after "to"
   const headingWithBreak = heading

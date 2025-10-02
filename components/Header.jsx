@@ -43,7 +43,6 @@ function splitIntoCols(items = [], cols = 3, rowsPerCol = 5) {
 }
 
 export default function Header({ data }) {
-  console.log('header data', data);
   if (!data) return null;
 
   const { logo, logoDark, menu, button, ctaText, url, ctaForm } = (data && data.fields) || {};

@@ -13,7 +13,6 @@ export default async function PartnerPage({ params }) {
   const client = getContentfulClient();
 
   // Try multiple query approaches for better debugging
-  console.log('🔍 Searching for tagId:', tagId);
   
   // First try: exact tag match
   let query = {
@@ -24,7 +23,6 @@ export default async function PartnerPage({ params }) {
   };
 
   let partnerRes = await client.getEntries(query);
-  console.log('📊 Query 1 [all] results:', partnerRes.items?.length || 0);
 
   // Second try: any tag contains this ID
   if (!partnerRes.items?.length) {
@@ -35,7 +33,6 @@ export default async function PartnerPage({ params }) {
       limit: 5
     };
     partnerRes = await client.getEntries(query);
-    console.log('📊 Query 2 [in] results:', partnerRes.items?.length || 0);
   }
 
   // Third try: check if content type exists at all
@@ -45,10 +42,6 @@ export default async function PartnerPage({ params }) {
       include: 0,
       limit: 10
     });
-    console.log('📊 All partnerPage content:', allContent.items?.length || 0);
-    console.log('📊 Available tags:', allContent.items?.map(item => 
-      item.metadata?.tags?.map(tag => tag.sys.id)
-    ) || []);
   }
 
   if (!partnerRes.items?.length) {

@@ -6,7 +6,6 @@ import Link from "next/link";
 import ContactModal from "../ContactModal";
 
 export default function ServiceTiersSection({ currentData, ctaSection }) {
-  console.log("ctaSection", ctaSection);
   const items = useMemo(
     () =>
       Array.isArray(currentData?.fields?.childitem)

@@ -27,7 +27,6 @@ import { useCountry } from "../../contexts/CountryContext";
 export default function HomePage02({ page }) {
   const fields = page?.fields || {};
 
-  console.log("fields", fields);
 
   const { country } = useCountry();
 

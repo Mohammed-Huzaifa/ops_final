@@ -10,7 +10,6 @@ import CtaSection from "../Home02/CtaSection";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 
 export default function GenAIPage({ currentData }) {
-  console.log("currentData", currentData);
   return (
     <div style={{ fontFamily: "TestSohne, sans-serif" }}>
       <video

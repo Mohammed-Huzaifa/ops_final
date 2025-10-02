@@ -9,7 +9,6 @@ import CtaSection from "../Home02/CtaSection";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 
 export default function Partners({ currentData }) {
-  console.log("currentData", currentData);
 
   // Safety checks to prevent undefined errors
   if (!currentData) {
@@ -39,7 +38,6 @@ export default function Partners({ currentData }) {
   const horizontalFields = horizontalCardsSection?.fields || {};
   const ctaFields = ctaSection?.fields || {};
 
-  console.log("horizontalFields", horizontalFields);
   return (
     <div>
       <video

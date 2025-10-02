@@ -12,7 +12,6 @@ export default function Industries({ currentData }) {
   const [smallDesktop, setSmallDesktop] = useState(false);
   const [mobile, setMobile] = useState(false);
 
-  console.log("INDUSTRIES currentData:", currentData);
 
   useEffect(() => {
     const handleResize = () => {

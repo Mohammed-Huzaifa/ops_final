@@ -229,16 +229,13 @@ export default function InsightsMobile({ page }) {
     }
 
     if (selectedTag) {
-      console.log('Mobile: Filtering by tag:', selectedTag);
       filtered = filtered.filter(post => {
         const postTags = getPostTags(post);
         const hasMatch = postTags.some(tag => isSameString(tag, selectedTag));
         if (hasMatch) {
-          console.log('Mobile: Found matching post:', post?.fields?.postTitle || post?.fields?.title, 'with tags:', postTags);
         }
         return hasMatch;
       });
-      console.log('Mobile: Filtered posts count:', filtered.length);
     }
 
     if (debouncedSearch.trim()) {
