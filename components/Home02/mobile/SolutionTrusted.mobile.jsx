@@ -160,7 +160,7 @@ export default function SolutionTrustedMobile({
   return (
     <>
       {/* ===== Solutions (Mobile) ===== */}
-      <section className="w-full py-10 px-5">
+      <section className="w-full py-10">
         <h2
           className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] mb-6 text-[#120F3F]"
           style={{ fontFamily: "TestSohne, sans-serif" }}
@@ -246,7 +246,7 @@ export default function SolutionTrustedMobile({
             </motion.ul>
           </div>
 
-          <div className="mt-4 flex items-center gap-4 pl-1">
+          <div className="mt-4 flex items-center gap-4 relative right-2">
             <button
               type="button"
               onClick={goPrev}
@@ -293,10 +293,10 @@ export default function SolutionTrustedMobile({
       </section>
 
       {/* ===== Trusted (Mobile) ===== */}
-      <section className="w-full py-10 px-5">
+      <section className="w-full py-10">
         {trustedHeading ? (
           <h2
-            className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] mb-12 text-[#120F3F]"
+            className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] pr-2 mb-12 text-[#120F3F]"
             style={{ fontFamily: "TestSohne, sans-serif" }}
           >
             {trustedHeading}

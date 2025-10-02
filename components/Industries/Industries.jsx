@@ -12,7 +12,6 @@ export default function Industries({ currentData }) {
   const [smallDesktop, setSmallDesktop] = useState(false);
   const [mobile, setMobile] = useState(false);
 
-  console.log("INDUSTRIES currentData:", currentData);
 
   useEffect(() => {
     const handleResize = () => {
@@ -52,7 +51,7 @@ export default function Industries({ currentData }) {
       >
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
-      <div className="h-[135px] bg-white"></div>
+      <div className="h-[100px] bg-white"></div>
 
       {/* Hero Section */}
       <section className="relative max-md:py-[90px] w-screen min-h-[75vh] flex items-center justify-center">
@@ -61,7 +60,7 @@ export default function Industries({ currentData }) {
           loop
           muted
           playsInline
-          className="max-md:mt-[-90px] absolute w-full h-full object-cover z-[-1]"
+          className=" absolute w-full h-full object-cover z-[-1]"
         >
           <source
             src="/assets/videos/OpsGuru-BigBrain_particles_v1_white_bg.mp4"
@@ -378,6 +377,7 @@ export default function Industries({ currentData }) {
 
                               <span className="relative ml-1 mt-[2px] inline-block overflow-hidden h-[24px] w-[24px] max-sm:h-[17px] max-sm:w-[17px]">
                                 <span className="absolute inset-0 flex translate-x-[-24px] max-sm:translate-x-[-17px] transition-transform duration-300 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-0 motion-reduce:transition-none motion-reduce:transform-none">
+                                  {/* Double arrow for the hover effect */}
                                   <Image
                                     width={24}
                                     height={24}

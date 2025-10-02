@@ -107,12 +107,10 @@ export default async function RootLayout({ children }) {
   ];
 
   const startedAt = Date.now();
-  console.log('[CF] Starting fetch batch', { startedAt, country });
 
   const settled = await Promise.allSettled(
     reqs.map((r) => {
       const t = Date.now();
-      console.log(`[CF] → start ${r.key}`, r.meta);
       return r.run().then((result) => ({ result, key: r.key, started: t, meta: r.meta }))
         .catch((err) => { throw { err, key: r.key, started: t, meta: r.meta }; });
     })
@@ -123,7 +121,6 @@ export default async function RootLayout({ children }) {
     const k = reqs[i].key;
     if (s.status === 'fulfilled') {
       const ms = Date.now() - s.value.started;
-      console.log(`[CF] ✓ ${k} success`, { ms, meta: s.value.meta, summary: k === 'navigationMenu' || k === 'footer' ? { items: s.value.result?.items?.length || 0 } : { id: s.value.result?.sys?.id } });
       if (k === 'footer') footerData = s.value.result;
       if (k === 'navigationMenu') headerData = s.value.result;
       if (k === 'legal') legalData = s.value.result;
@@ -134,9 +131,7 @@ export default async function RootLayout({ children }) {
     }
   });
 
-  console.log('[CF] Fetch batch complete', { ms: Date.now() - startedAt });
 
-  console.log('headerData', headerData);
 
   const headerEntry = headerData?.items?.[0] || null;
 

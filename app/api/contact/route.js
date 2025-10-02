@@ -129,7 +129,6 @@ ${message}
     }
 
     const mailgunData = await mailgunResponse.json();
-    console.log('Email sent successfully:', mailgunData);
 
     return NextResponse.json(
       { success: true, message: 'Email sent successfully' },

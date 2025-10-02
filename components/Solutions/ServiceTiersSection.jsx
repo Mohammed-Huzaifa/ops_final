@@ -6,7 +6,6 @@ import Link from "next/link";
 import ContactModal from "../ContactModal";
 
 export default function ServiceTiersSection({ currentData, ctaSection }) {
-  console.log("ctaSection", ctaSection);
   const items = useMemo(
     () =>
       Array.isArray(currentData?.fields?.childitem)
@@ -87,8 +86,8 @@ export default function ServiceTiersSection({ currentData, ctaSection }) {
   
 
   return (
-    <section className="py-[38px] bg-white w-screen h-full">
-      <div className="h-full mx-auto max-w-[1367px] px-4 md:px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
+    <section className="md:py-[38px] bg-white w-screen h-full">
+      <div className="h-full mx-auto max-w-[1367px] px-8 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
         <div className="flex flex-col items-center w-full">
           <h2 className="text-[20px] md:text-[36px] leading-[135%] mb-[50px] font-[300]">
             {currentData?.fields?.heading}

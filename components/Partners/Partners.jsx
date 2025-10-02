@@ -9,7 +9,6 @@ import CtaSection from "../Home02/CtaSection";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 
 export default function Partners({ currentData }) {
-  console.log("currentData", currentData);
 
   // Safety checks to prevent undefined errors
   if (!currentData) {
@@ -39,7 +38,6 @@ export default function Partners({ currentData }) {
   const horizontalFields = horizontalCardsSection?.fields || {};
   const ctaFields = ctaSection?.fields || {};
 
-  console.log("horizontalFields", horizontalFields);
   return (
     <div>
       <video
@@ -51,7 +49,7 @@ export default function Partners({ currentData }) {
       >
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
-      <div className="h-[135px] bg-white"></div>
+      <div className="h-[100px] bg-white"></div>
       <section className="relative h-content w-screen">
         <video
           autoPlay
@@ -65,7 +63,7 @@ export default function Partners({ currentData }) {
             type="video/mp4"
           />
         </video>
-        <div className="relative h-full px-8 max-w-[1120px] mx-auto max-md:min-h-screen pb-[156px] flex flex-col items-center justify-center md:justify-start md:pt-[66px] gap-y-[35px] max-md:gap-y-[38px] text-center text-black">
+        <div className="relative h-full max-md:pt-[60px] px-8 max-w-[1120px] mx-auto max-md:min-h-screen pb-[156px] flex flex-col items-center justify-center md:justify-start md:pt-[66px] gap-y-[35px] max-md:gap-y-[38px] text-center text-black">
           {heroFields?.mediaItems[0].fields.file.url && (
             <Image
               width={228}
@@ -81,11 +79,6 @@ export default function Partners({ currentData }) {
             className="text-[28px] md:text-[60px] leading-[135%] font-[200] max-md:max-w-[337px]"
           >
             {heroFields?.heading || "Partner"}
-            <span className="max-md:hidden"> </span>            
-            <span className="max-md:hidden"> </span>
-            {heroFields?.ctaText || ""}
-            
-            {heroFields?.url || ""}
           </h1>
 
           {heroFields?.description && (
@@ -97,7 +90,7 @@ export default function Partners({ currentData }) {
             </p>
           )}
 
-          {heroFields?.button && (
+          {heroFields?.ctaText && (
             <button
               style={{ fontFamily: "TestSohne, sans-serif" }}
               className="group flex items-center gap-x-[10px] text-[16px] font-[200] leading-[120%]"
@@ -112,7 +105,7 @@ export default function Partners({ currentData }) {
                 window.scrollTo({ top: y, behavior: "smooth" });
               }}
             >
-              {heroFields.button}
+              {heroFields.ctaText}
               <span className="relative h-[13px] w-[14px] overflow-hidden">
                 {/* Stack of two arrows slides up on hover/focus/active */}
                 <span className="absolute inset-0 flex flex-col transition-transform duration-300 ease-out group-hover:-translate-y-[15px] group-focus-visible:-translate-y-[15px] group-active:-translate-y-[15px]">
@@ -156,7 +149,7 @@ export default function Partners({ currentData }) {
       </section>
 
       <section className="w-full lg:h-[800px] max-lg:py-16 max-md:h-content bg-white">
-        <div className="h-full mx-auto max-w-[1368px] px-6 lg:px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center">
+        <div className="h-full mx-auto max-w-[1368px] px-8 flex flex-col justify-center items-center max-md:items-start gap-y-[106px] max-md:gap-y-[36px] text-center">
           <h2
             style={{ fontFamily: "TestSohne, sans-serif" }}
             className="text-[28px] md:text-[36px] max-md:text-start leading-[135%] font-[200] max-w-[880px]"
@@ -225,7 +218,7 @@ export default function Partners({ currentData }) {
       </section>
       {horizontalFields?.heading && (
         <section className="w-full bg-white overflow-x-clip max-lg:overflow-hidden max-lg:py-10 lg:h-[750px]">
-          <div className="h-full mx-auto max-w-[1542px] px-6 lg:px-8 flex">
+          <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex">
             <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
               <div className="space-y-5 lg:space-y-8 max-w-[620px]">
                 {/* Heading → font-light */}

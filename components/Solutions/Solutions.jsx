@@ -60,7 +60,6 @@ const formatTextWithBullets = (text) => {
 };
 
 export default function Solutions({ currentData }) {
-  console.log("SOLUTION PAGE", currentData);
   
   // Early return if no data
   if (!currentData) {

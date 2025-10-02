@@ -5,9 +5,6 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 
 export default function Accelerator({ items, heading }) {
   if (!items) return null;
-  console.log("Accelerator - items:", items, "heading:", heading);
-  console.log("Accelerator - items length:", items.length);
-  console.log("Accelerator - first item:", items[0]);
 
   // const { heading, subheading } = data;
   // const items = (data.items || []).map((it) => it?.fields || {});
@@ -207,11 +204,6 @@ function FadeOutOverlay({ duration, children }) {
 function CardInner({ item }) {
   // Extract fields from Contentful entry structure
   const fields = item.fields || item;
-  console.log("CardInner - item:", item);
-  console.log("CardInner - fields:", fields);
-  console.log("CardInner - fields.bulletsSub:", fields.bulletsSub);
-  console.log("CardInner - fields.bullets:", fields.bullets);
-  console.log("CardInner - fields.description:", fields.description);
 
   // Handle the new content model structure
   const bulletsSub = Array.isArray(fields.bulletsSub) ? fields.bulletsSub : [];
@@ -223,7 +215,6 @@ function CardInner({ item }) {
     content: bullet,
   }));
 
-  console.log("CardInner - bulletPairs:", bulletPairs);
 
   return (
     <div className="px-8 md:px-10 lg:px-12 py-8 md:py-10 lg:py-12 relative z-10">

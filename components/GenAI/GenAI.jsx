@@ -10,7 +10,6 @@ import CtaSection from "../Home02/CtaSection";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 
 export default function GenAIPage({ currentData }) {
-  console.log("currentData", currentData);
   return (
     <div style={{ fontFamily: "TestSohne, sans-serif" }}>
       <video
@@ -138,7 +137,7 @@ export default function GenAIPage({ currentData }) {
                     {item.fields.heading}
                   </p>
 
-                  <p className="font-medium text-[16px] leading-[150%]">
+                  <p className="font-[300] text-[16px] leading-[150%] [font-family:'TestSöhne',sans-serif]">
                     {item.fields.description}
                   </p>
                 </div>
@@ -148,14 +147,14 @@ export default function GenAIPage({ currentData }) {
         </div>
       </section>
 
-      <section className="w-screen lg:h-[600px] max-lg:py-[73px] bg-white overflow-x-clip max-md:overflow-hidden">
+      <section className="w-screen lg:h-[600px] max-lg:py-[60px] bg-white overflow-x-clip max-md:overflow-hidden">
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex items-center">
           <div className="grid items-center lg:grid-cols-[38%_minmax(0,1fr)] w-full max-lg:gap-[22px] lg:gap-[160px] min-w-0">
             <div className="space-y-6 lg:space-y-8 max-w-[620px]">
               <h2 className="text-[24px] md:text-[28px] lg:text-[36px] leading-[135%] font-light break-words">
                 {currentData.deploymentAcceleratorsSection.fields.heading}
               </h2>
-              <p className="font-medium text-[16px] md:text-[18px] leading-[150%] break-words">
+              <p className="font-[500] text-[16px] md:text-[18px] leading-[150%] break-words [font-family:'TestSöhne',sans-serif]">
                 {currentData.deploymentAcceleratorsSection.fields.description}
               </p>
             </div>
@@ -179,17 +178,17 @@ export default function GenAIPage({ currentData }) {
         </div>
       </section>
 
-      <section className="w-screen h-full max-md:py-[73px] max-md:pb-[96px] max-md:overflow-hidden bg-white">
+      <section className="w-screen h-full max-md:py-60px] max-md:pb-[96px] max-md:overflow-hidden bg-white">
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 py-[100px] max-md:pt-0 flex flex-col items-center max-md:items-start justify-start overflow-hidden">
           <h3 className="text-[#120F3F] text-[28px] md:text-[36px] leading-[135%] mb-12 max-md:mb-5 font-light">
             {currentData.awsServicesSection.fields.heading}
           </h3>
 
-          <p className="font-medium text-[16px] md:text-[18px] leading-[150%] mb-[124px] max-md:mb-[45px]">
+          <p className="font-[500] text-[16px] md:text-[18px] leading-[150%] mb-[124px] max-md:mb-[45px] [font-family:'TestSöhne',sans-serif]">
             {currentData.awsServicesSection.fields.description}
           </p>
 
-          <div className="flex flex-wrap items-center gap-x-[60px] justify-evenly max-md:overflow-scroll no-scrollbar max-md:w-screen max-md:translate-x-[-32px] max-md:pl-8">
+          <div className="flex flex-wrap items-center gap-x-[60px] justify-evenly max-md:overflow-scroll no-scrollbar max-md:w-screen max-md:translate-x-[-32px]">
             {currentData.awsServicesSection.fields.mediaItems.map(
               (item, index) => (
                 <Image
@@ -198,7 +197,7 @@ export default function GenAIPage({ currentData }) {
                   height={145}
                   src={`https:${item.fields.file.url}`}
                   alt={item.fields.title || "Amazon Service"}
-                  className={`object-contain h-[145px] max-md:h-[84px] w-[166px] max-md:w-[114px] max-h-[145px] max-md:max-h-[84px] ${
+                  className={`object-contain  h-[145px] max-md:h-[84px] w-[166px] max-md:w-[114px] max-h-[145px] max-md:max-h-[84px] ${
                     index ===
                       currentData.awsServicesSection.fields.mediaItems.length -
                         1 && "mr-8"
