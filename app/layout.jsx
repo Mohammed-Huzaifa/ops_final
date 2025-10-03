@@ -3,7 +3,6 @@ import Footer from "../components/Footer";
 import LegalLine from "../components/LegalLine";
 import SmoothScroll from "../components/SmoothScroll";
 import { getContentfulClient } from "../lib/contentful";
-import { ContentfulProvider } from "../lib/ContentfulContext";
 import HeaderLight from "../components/Home02/HeaderLight";
 import Header from "../components/Header";
 import "../styles/globals.css";
@@ -24,11 +23,11 @@ export async function generateMetadata() {
     // Add favicon and other icons
     icons: {
       icon: [
-        { url: "/assets/images/home-section-1-image.png", sizes: "32x32", type: "image/png" },
-        { url: "/assets/images/home-section-1-image.png", sizes: "16x16", type: "image/png" }
+        { url: "/assets/images/favicon.svg", sizes: "32x32", type: "image/svg" },
+        { url: "/assets/images/favicon.svg", sizes: "16x16", type: "image/svg" }
       ],
-      shortcut: "/assets/images/home-section-1-image.png",
-      apple: "/assets/images/home-section-1-image.png",
+      shortcut: "/assets/images/favicon.svg",
+      apple: "/assets/images/favicon.svg",
     },
     // Enhanced Twitter metadata
     twitter: {
@@ -175,14 +174,12 @@ export default async function RootLayout({ children }) {
       </head>
       <body className="overflow-x-hidden">
         <SmoothScroll>
-          <ContentfulProvider>
-            <Providers country={country}>
-              <Header data={headerEntry}  />
-              {children}
-              <Footer data={footerData?.items?.[0]?.fields || {}} />
-              <LegalLine data={legalData?.fields || {}} />
-            </Providers>
-          </ContentfulProvider>
+          <Providers country={country}>
+            <Header data={headerEntry}  />
+            {children}
+            <Footer data={footerData?.items?.[0]?.fields || {}} />
+            <LegalLine data={legalData?.fields || {}} />
+          </Providers>
         </SmoothScroll>
       </body>
     </html>
