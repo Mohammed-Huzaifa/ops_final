@@ -3,7 +3,6 @@ import Footer from "../components/Footer";
 import LegalLine from "../components/LegalLine";
 import SmoothScroll from "../components/SmoothScroll";
 import { getContentfulClient } from "../lib/contentful";
-import { ContentfulProvider } from "../lib/ContentfulContext";
 import HeaderLight from "../components/Home02/HeaderLight";
 import Header from "../components/Header";
 import "../styles/globals.css";
@@ -175,14 +174,12 @@ export default async function RootLayout({ children }) {
       </head>
       <body className="overflow-x-hidden">
         <SmoothScroll>
-          <ContentfulProvider>
-            <Providers country={country}>
-              <Header data={headerEntry}  />
-              {children}
-              <Footer data={footerData?.items?.[0]?.fields || {}} />
-              <LegalLine data={legalData?.fields || {}} />
-            </Providers>
-          </ContentfulProvider>
+          <Providers country={country}>
+            <Header data={headerEntry}  />
+            {children}
+            <Footer data={footerData?.items?.[0]?.fields || {}} />
+            <LegalLine data={legalData?.fields || {}} />
+          </Providers>
         </SmoothScroll>
       </body>
     </html>
