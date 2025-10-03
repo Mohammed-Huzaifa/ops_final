@@ -30,6 +30,16 @@ const nextConfig = {
         destination: 'https://carbon60.bamboohr.com/careers',
         permanent: true,
       },
+      {
+        source: '/blog',
+        destination: '/insights',
+        permanent: true,
+      },
+      {
+        source: '/blog/:path*',
+        destination: '/insights/:path*',
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

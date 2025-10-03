@@ -3,10 +3,10 @@ import { NextResponse } from 'next/server';
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { name, lastName, email, company, message, interest, recaptchaToken } = body;
+    const { name, lastName, email, company, message, interest, country, recaptchaToken } = body;
 
     // Validate required fields
-    if (!name || !lastName || !email || !company || !message) {
+    if (!name || !lastName || !email || !company || !message || !country) {
       return NextResponse.json(
         { error: 'All required fields must be filled' },
         { status: 400 }
@@ -81,6 +81,7 @@ New contact form submission:
 Name: ${name} ${lastName}
 Email: ${email}
 Company: ${company}
+Country: ${country}
 Interest: ${interest || 'Not specified'}
 
 Message:
@@ -92,6 +93,7 @@ ${message}
       <p><strong>Name:</strong> ${name} ${lastName}</p>
       <p><strong>Email:</strong> ${email}</p>
       <p><strong>Company:</strong> ${company}</p>
+      <p><strong>Country:</strong> ${country}</p>
       <p><strong>Interest:</strong> ${interest || 'Not specified'}</p>
       <h3>Message:</h3>
       <p>${message.replace(/\n/g, '<br>')}</p>
