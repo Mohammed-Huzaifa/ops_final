@@ -135,12 +135,14 @@ export default function AcceleratorMobile({ items, heading }) {
         }
       `}</style>
       {/* Header */}
-      <div className="mx-auto max-w-[340px] inline-flex flex-col items-start gap-[20px]">
+      <div className="mx-auto max-w-[340px] [font-family:'Test_Sohne',sans-serif]  text-center flex-col items-start gap-[20px]">
         <h3
-          className="text-[20px] leading-[28px] font-[400]"
+          className="text-[28px] leading-[34px] font-[200] w-full text-white"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
-          Accelerator
+          {typeof heading === "string"
+            ? heading
+            : documentToReactComponents(heading)}
         </h3>
         <h2
           className="text-[28px] leading-[34px] font-light max-w-[306px]"
