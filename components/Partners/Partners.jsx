@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useLayoutEffect, useRef, useState, useMemo } from "react";
 import HorizontalCardRail from "../Shared/HorizontalCardRail";
 import StickyCards from "../Shared/StickyCards";
 import StickyCardsMobile from "../Shared/StickyCardsMobile";
@@ -9,6 +10,9 @@ import CtaSection from "../Home02/CtaSection";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 
 export default function Partners({ currentData }) {
+  // Dynamic height state for service headings
+  const [headingHeight, setHeadingHeight] = useState('auto');
+  const headingRefs = useRef([]);
 
   // Safety checks to prevent undefined errors
   if (!currentData) {
@@ -37,6 +41,20 @@ export default function Partners({ currentData }) {
   const serviceFields = serviceSection?.fields || {};
   const horizontalFields = horizontalCardsSection?.fields || {};
   const ctaFields = ctaSection?.fields || {};
+
+  // Calculate max height for service headings
+  useLayoutEffect(() => {
+    if (headingRefs.current.length > 0) {
+      const heights = headingRefs.current
+        .filter(ref => ref !== null)
+        .map(ref => ref.offsetHeight);
+      
+      if (heights.length > 0) {
+        const maxHeight = Math.max(...heights);
+        setHeadingHeight(`${maxHeight}px`);
+      }
+    }
+  }, [serviceFields?.childitem]);
 
   return (
     <div>
@@ -197,8 +215,12 @@ export default function Partners({ currentData }) {
 
                   <div className="items-start text-start w-full flex flex-col gap-y-[35px] max-md:gap-y-[10px]">
                     <p
-                      style={{ fontFamily: "TestSohne, sans-serif" }}
-                      className="text-[24px] max-md:text-[20px] leading-[100%] max-md:leading-[28px] font-[400]"
+                      ref={el => headingRefs.current[index] = el}
+                      style={{ 
+                        fontFamily: "TestSohne, sans-serif",
+                        minHeight: headingHeight 
+                      }}
+                      className="text-[24px] max-md:text-[20px] leading-[24px] max-md:leading-[28px] font-[400]"
                     >
                       {itemFields?.heading || "Service"}
                     </p>

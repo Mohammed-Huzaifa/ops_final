@@ -190,6 +190,7 @@ function createOptions(videoUrl, onContactClick) {
   renderText: (text) => {
     // Check if this text contains the video insertion marker
     if (text.includes('[#insert-video]') && videoUrl) {
+      console.log('videoUrl', videoUrl);
       const embedUrl = getYouTubeEmbedUrl(videoUrl);
       if (embedUrl) {
         const parts = text.split('[#insert-video]');
