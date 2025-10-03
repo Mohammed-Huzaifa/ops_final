@@ -23,11 +23,11 @@ export async function generateMetadata() {
     // Add favicon and other icons
     icons: {
       icon: [
-        { url: "/assets/images/home-section-1-image.png", sizes: "32x32", type: "image/png" },
-        { url: "/assets/images/home-section-1-image.png", sizes: "16x16", type: "image/png" }
+        { url: "/assets/images/favicon.svg", sizes: "32x32", type: "image/svg" },
+        { url: "/assets/images/favicon.svg", sizes: "16x16", type: "image/svg" }
       ],
-      shortcut: "/assets/images/home-section-1-image.png",
-      apple: "/assets/images/home-section-1-image.png",
+      shortcut: "/assets/images/favicon.svg",
+      apple: "/assets/images/favicon.svg",
     },
     // Enhanced Twitter metadata
     twitter: {
