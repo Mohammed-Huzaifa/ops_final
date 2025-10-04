@@ -22,6 +22,7 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState("");
   const recaptchaRef = useRef(null);
+  const recaptchaWidgetId = useRef(null);
 
   // Optional media (Contentful Asset) — try multiple shapes
   const mediaAsset = contactData?.fields?.media || contactData?.media || null;
@@ -110,8 +111,8 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
       setRecaptchaToken("");
 
       // Reset reCAPTCHA
-      if (!isRecaptchaDisabled && window.grecaptcha && recaptchaRef.current) {
-        window.grecaptcha.reset(recaptchaRef.current);
+      if (!isRecaptchaDisabled && window.grecaptcha && recaptchaWidgetId.current !== null) {
+        window.grecaptcha.reset(recaptchaWidgetId.current);
       }
     } catch (error) {
       console.error('Contact form error:', error);
@@ -119,8 +120,8 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
 
       // Reset reCAPTCHA on error
       setRecaptchaToken("");
-      if (!isRecaptchaDisabled && window.grecaptcha && recaptchaRef.current) {
-        window.grecaptcha.reset(recaptchaRef.current);
+      if (!isRecaptchaDisabled && window.grecaptcha && recaptchaWidgetId.current !== null) {
+        window.grecaptcha.reset(recaptchaWidgetId.current);
       }
     } finally {
       setIsSubmitting(false);
@@ -139,8 +140,8 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
       country: "",
     });
     setRecaptchaToken("");
-    if (!isRecaptchaDisabled && window.grecaptcha && recaptchaRef.current) {
-      window.grecaptcha.reset(recaptchaRef.current);
+    if (!isRecaptchaDisabled && window.grecaptcha && recaptchaWidgetId.current !== null) {
+      window.grecaptcha.reset(recaptchaWidgetId.current);
     }
   };
 
@@ -156,15 +157,9 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
     }
   }, [isOpen]);
 
-  // Load reCAPTCHA script
+  // Load reCAPTCHA script and render widget
   useEffect(() => {
     if (isOpen && !isRecaptchaDisabled) {
-      const script = document.createElement('script');
-      script.src = 'https://www.google.com/recaptcha/api.js';
-      script.async = true;
-      script.defer = true;
-      document.body.appendChild(script);
-
       // Setup callback for reCAPTCHA
       window.onRecaptchaSuccess = (token) => {
         setRecaptchaToken(token);
@@ -175,27 +170,64 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
         });
       };
 
+      const renderRecaptcha = () => {
+        // Small delay to ensure DOM is ready
+        setTimeout(() => {
+          if (window.grecaptcha && window.grecaptcha.render && recaptchaRef.current && recaptchaWidgetId.current === null) {
+            try {
+              recaptchaWidgetId.current = window.grecaptcha.render(recaptchaRef.current, {
+                sitekey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
+                callback: 'onRecaptchaSuccess',
+              });
+            } catch (e) {
+              console.warn('Error rendering reCAPTCHA:', e);
+            }
+          }
+        }, 100);
+      };
+
+      // Check if grecaptcha is already loaded
+      if (window.grecaptcha && window.grecaptcha.render) {
+        renderRecaptcha();
+      } else {
+        // Load script if not already loaded
+        let script = document.querySelector('script[src="https://www.google.com/recaptcha/api.js"]');
+        if (!script) {
+          script = document.createElement('script');
+          script.src = 'https://www.google.com/recaptcha/api.js';
+          script.async = true;
+          script.defer = true;
+          script.onload = renderRecaptcha;
+          document.body.appendChild(script);
+        } else {
+          // Script exists but grecaptcha might not be ready
+          const checkRecaptcha = setInterval(() => {
+            if (window.grecaptcha && window.grecaptcha.render) {
+              clearInterval(checkRecaptcha);
+              renderRecaptcha();
+            }
+          }, 100);
+          
+          // Clear interval after 5 seconds to prevent memory leak
+          setTimeout(() => clearInterval(checkRecaptcha), 5000);
+        }
+      }
+
       return () => {
         // Clean up reCAPTCHA widget
-        if (!isRecaptchaDisabled && recaptchaRef.current && window.grecaptcha) {
+        if (!isRecaptchaDisabled && recaptchaWidgetId.current !== null && window.grecaptcha) {
           try {
-            window.grecaptcha.reset(recaptchaRef.current);
+            window.grecaptcha.reset(recaptchaWidgetId.current);
           } catch (e) {
             console.warn('Error resetting reCAPTCHA:', e);
           }
         }
         
-        // Clean up script
-        const scriptElement = document.querySelector('script[src="https://www.google.com/recaptcha/api.js"]');
-        if (scriptElement) {
-          scriptElement.remove();
-        }
-        
-        // Reset ref
-        recaptchaRef.current = null;
+        // Reset widget ID
+        recaptchaWidgetId.current = null;
       };
     }
-  }, [isOpen]);
+  }, [isOpen, isRecaptchaDisabled]);
 
   return (
     <>
@@ -650,23 +682,8 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
                     {!isRecaptchaDisabled && (
                       <div className="flex flex-col items-center mb-3 sm:mb-4 md:mb-5">
                         <div
+                          ref={recaptchaRef}
                           className="g-recaptcha"
-                          data-sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
-                          data-callback="onRecaptchaSuccess"
-                          ref={(el) => {
-                            if (el && !recaptchaRef.current && window.grecaptcha) {
-                              try {
-                                // Clear any existing content in the element
-                                el.innerHTML = '';
-                                recaptchaRef.current = window.grecaptcha.render(el, {
-                                  sitekey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
-                                  callback: window.onRecaptchaSuccess,
-                                });
-                              } catch (e) {
-                                console.warn('Error rendering reCAPTCHA:', e);
-                              }
-                            }
-                          }}
                         />
                         {errors.recaptcha && (
                           <p className="text-[12px] text-[#217598] mt-2">
