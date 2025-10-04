@@ -31,42 +31,49 @@ export async function POST(request) {
       );
     }
 
-    // Validate reCAPTCHA token
-    if (!recaptchaToken) {
-      return NextResponse.json(
-        { error: "reCAPTCHA verification required" },
-        { status: 400 }
-      );
-    }
+    // Check if reCAPTCHA is disabled for development
+    const isRecaptchaDisabled = process.env.DISABLE_RECAPTCHA === 'true';
 
-    // Verify reCAPTCHA with Google
-    const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY;
-    if (!RECAPTCHA_SECRET_KEY) {
-      console.error("reCAPTCHA secret key missing");
-      return NextResponse.json(
-        { error: "Server configuration error" },
-        { status: 500 }
-      );
-    }
+    // Validate reCAPTCHA token (skip if disabled)
+    if (!isRecaptchaDisabled) {
+      if (!recaptchaToken) {
+        return NextResponse.json(
+          { error: "reCAPTCHA verification required" },
+          { status: 400 }
+        );
+      }
 
-    const recaptchaVerifyUrl = `https://www.google.com/recaptcha/api/siteverify`;
-    const recaptchaFormData = new URLSearchParams();
-    recaptchaFormData.append("secret", RECAPTCHA_SECRET_KEY);
-    recaptchaFormData.append("response", recaptchaToken);
+      // Verify reCAPTCHA with Google
+      const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY;
+      if (!RECAPTCHA_SECRET_KEY) {
+        console.error("reCAPTCHA secret key missing");
+        return NextResponse.json(
+          { error: "Server configuration error" },
+          { status: 500 }
+        );
+      }
 
-    const recaptchaResponse = await fetch(recaptchaVerifyUrl, {
-      method: "POST",
-      body: recaptchaFormData,
-    });
+      const recaptchaVerifyUrl = `https://www.google.com/recaptcha/api/siteverify`;
+      const recaptchaFormData = new URLSearchParams();
+      recaptchaFormData.append("secret", RECAPTCHA_SECRET_KEY);
+      recaptchaFormData.append("response", recaptchaToken);
 
-    const recaptchaResult = await recaptchaResponse.json();
+      const recaptchaResponse = await fetch(recaptchaVerifyUrl, {
+        method: "POST",
+        body: recaptchaFormData,
+      });
 
-    if (!recaptchaResult.success) {
-      console.error("reCAPTCHA verification failed:", recaptchaResult);
-      return NextResponse.json(
-        { error: "reCAPTCHA verification failed. Please try again." },
-        { status: 400 }
-      );
+      const recaptchaResult = await recaptchaResponse.json();
+
+      if (!recaptchaResult.success) {
+        console.error("reCAPTCHA verification failed:", recaptchaResult);
+        return NextResponse.json(
+          { error: "reCAPTCHA verification failed. Please try again." },
+          { status: 400 }
+        );
+      }
+    } else {
+      console.log("reCAPTCHA disabled for development");
     }
 
     // Get HubSpot credentials from environment variables

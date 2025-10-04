@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 
 export default function ContactModal({ isOpen, onClose, contactData }) {
+  const isRecaptchaDisabled = process.env.NEXT_PUBLIC_DISABLE_RECAPTCHA === 'true';
   const [formData, setFormData] = useState({
     name: "",
     lastName: "",
@@ -59,8 +60,8 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
     if (!formData.country.trim())
       newErrors.country = "Please select your country.";
 
-    // Validate reCAPTCHA
-    if (!recaptchaToken) {
+    // Validate reCAPTCHA (skip if disabled)
+    if (!isRecaptchaDisabled && !recaptchaToken) {
       newErrors.recaptcha = "Please complete the reCAPTCHA verification.";
     }
 
@@ -108,7 +109,7 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
       setRecaptchaToken("");
 
       // Reset reCAPTCHA
-      if (window.grecaptcha && recaptchaRef.current) {
+      if (!isRecaptchaDisabled && window.grecaptcha && recaptchaRef.current) {
         window.grecaptcha.reset(recaptchaRef.current);
       }
     } catch (error) {
@@ -117,7 +118,7 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
 
       // Reset reCAPTCHA on error
       setRecaptchaToken("");
-      if (window.grecaptcha && recaptchaRef.current) {
+      if (!isRecaptchaDisabled && window.grecaptcha && recaptchaRef.current) {
         window.grecaptcha.reset(recaptchaRef.current);
       }
     } finally {
@@ -137,7 +138,7 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
       country: "",
     });
     setRecaptchaToken("");
-    if (window.grecaptcha && recaptchaRef.current) {
+    if (!isRecaptchaDisabled && window.grecaptcha && recaptchaRef.current) {
       window.grecaptcha.reset(recaptchaRef.current);
     }
   };
@@ -156,7 +157,7 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
 
   // Load reCAPTCHA script
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !isRecaptchaDisabled) {
       const script = document.createElement('script');
       script.src = 'https://www.google.com/recaptcha/api.js';
       script.async = true;
@@ -175,7 +176,7 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
 
       return () => {
         // Clean up reCAPTCHA widget
-        if (recaptchaRef.current && window.grecaptcha) {
+        if (!isRecaptchaDisabled && recaptchaRef.current && window.grecaptcha) {
           try {
             window.grecaptcha.reset(recaptchaRef.current);
           } catch (e) {
@@ -645,32 +646,34 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
                       }}
                     />
 
-                    <div className="flex flex-col items-center mb-3 sm:mb-4 md:mb-5">
-                      <div
-                        className="g-recaptcha"
-                        data-sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
-                        data-callback="onRecaptchaSuccess"
-                        ref={(el) => {
-                          if (el && !recaptchaRef.current && window.grecaptcha) {
-                            try {
-                              // Clear any existing content in the element
-                              el.innerHTML = '';
-                              recaptchaRef.current = window.grecaptcha.render(el, {
-                                sitekey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
-                                callback: window.onRecaptchaSuccess,
-                              });
-                            } catch (e) {
-                              console.warn('Error rendering reCAPTCHA:', e);
+                    {!isRecaptchaDisabled && (
+                      <div className="flex flex-col items-center mb-3 sm:mb-4 md:mb-5">
+                        <div
+                          className="g-recaptcha"
+                          data-sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
+                          data-callback="onRecaptchaSuccess"
+                          ref={(el) => {
+                            if (el && !recaptchaRef.current && window.grecaptcha) {
+                              try {
+                                // Clear any existing content in the element
+                                el.innerHTML = '';
+                                recaptchaRef.current = window.grecaptcha.render(el, {
+                                  sitekey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
+                                  callback: window.onRecaptchaSuccess,
+                                });
+                              } catch (e) {
+                                console.warn('Error rendering reCAPTCHA:', e);
+                              }
                             }
-                          }
-                        }}
-                      />
-                      {errors.recaptcha && (
-                        <p className="text-[12px] text-[#217598] mt-2">
-                          {errors.recaptcha}
-                        </p>
-                      )}
-                    </div>
+                          }}
+                        />
+                        {errors.recaptcha && (
+                          <p className="text-[12px] text-[#217598] mt-2">
+                            {errors.recaptcha}
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     <div className="relative w-[180px] sm:w-[200px] md:w-[250px] h-[40px] sm:h-[45px] md:h-[50px]">
                       <button
