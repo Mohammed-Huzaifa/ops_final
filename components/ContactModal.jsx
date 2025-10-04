@@ -4,7 +4,8 @@ import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 
 export default function ContactModal({ isOpen, onClose, contactData }) {
-  const isRecaptchaDisabled = process.env.NEXT_PUBLIC_DISABLE_RECAPTCHA === 'true';
+  // Use useState to store the reCAPTCHA disabled state to prevent re-evaluation
+  const [isRecaptchaDisabled] = useState(() => process.env.NEXT_PUBLIC_DISABLE_RECAPTCHA === 'true');
   const [formData, setFormData] = useState({
     name: "",
     lastName: "",
