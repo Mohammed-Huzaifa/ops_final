@@ -175,8 +175,13 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
         setTimeout(() => {
           if (window.grecaptcha && window.grecaptcha.render && recaptchaRef.current && recaptchaWidgetId.current === null) {
             try {
+              const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+              if (!siteKey) {
+                console.error('reCAPTCHA site key is missing!');
+                return;
+              }
               recaptchaWidgetId.current = window.grecaptcha.render(recaptchaRef.current, {
-                sitekey: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
+                sitekey: siteKey,
                 callback: 'onRecaptchaSuccess',
               });
             } catch (e) {
@@ -191,10 +196,10 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
         renderRecaptcha();
       } else {
         // Load script if not already loaded
-        let script = document.querySelector('script[src="https://www.google.com/recaptcha/api.js"]');
+        let script = document.querySelector('script[src="https://www.google.com/recaptcha/api.js?render=explicit"]');
         if (!script) {
           script = document.createElement('script');
-          script.src = 'https://www.google.com/recaptcha/api.js';
+          script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
           script.async = true;
           script.defer = true;
           script.onload = renderRecaptcha;
@@ -683,7 +688,6 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
                       <div className="flex flex-col items-center mb-3 sm:mb-4 md:mb-5">
                         <div
                           ref={recaptchaRef}
-                          className="g-recaptcha"
                         />
                         {errors.recaptcha && (
                           <p className="text-[12px] text-[#217598] mt-2">
