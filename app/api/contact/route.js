@@ -46,9 +46,9 @@ export async function POST(request) {
       // Verify reCAPTCHA with Google
       const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY;
       if (!RECAPTCHA_SECRET_KEY) {
-        console.error("reCAPTCHA secret key missing - ensure RECAPTCHA_SECRET_KEY is set in environment variables");
+        console.error("reCAPTCHA secret key missing");
         return NextResponse.json(
-          { error: "Server configuration error - reCAPTCHA" },
+          { error: "Server configuration error" },
           { status: 500 }
         );
       }
@@ -81,13 +81,9 @@ export async function POST(request) {
     const HUBSPOT_FORM_GUID = process.env.HUBSPOT_FORM_GUID;
 
     if (!HUBSPOT_PORTAL_ID || !HUBSPOT_FORM_GUID) {
-      console.error("HubSpot configuration missing:", {
-        HUBSPOT_PORTAL_ID: HUBSPOT_PORTAL_ID ? "present" : "missing",
-        HUBSPOT_FORM_GUID: HUBSPOT_FORM_GUID ? "present" : "missing",
-        env_keys: Object.keys(process.env).filter(key => key.includes('HUBSPOT'))
-      });
+      console.error("HubSpot configuration missing");
       return NextResponse.json(
-        { error: "Server configuration error - HubSpot" },
+        { error: "Server configuration error" },
         { status: 500 }
       );
     }
