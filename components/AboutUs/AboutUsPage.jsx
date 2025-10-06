@@ -1,10 +1,39 @@
 "use client";
 
 import Image from "next/image";
-import React, { useRef } from "react";
+import React, { useRef, useEffect, useState } from "react";
+import HorizontalCardRailMobile from "../Shared/HorizontalCardRailMobile";
 
 export default function AboutUsPage({ currentData }) {
   const scrollRef = useRef(null);
+  const [fixedHeight, setFixedHeight] = useState('100vh'); // fixed height to prevent mobile scaling
+
+  // Set fixed height on mount to prevent mobile browser UI changes from affecting video
+  useEffect(() => {
+    const setInitialHeight = () => {
+      // Wait a bit to get the true viewport height after any initial browser UI adjustments
+      setTimeout(() => {
+        // Use 100vh as CSS fallback, but override with JavaScript for mobile
+        const vh = window.innerHeight;
+        // Add more extra height to ensure complete coverage when URL bar is hidden
+        const extraHeight = Math.min(vh * 0.15, 150); // 15% extra or 150px max
+        setFixedHeight(`${vh + extraHeight}px`);
+      }, 200);
+    };
+    
+    setInitialHeight();
+    
+    // Optional: Update height only on orientation change, not on scroll
+    const handleOrientationChange = () => {
+      setTimeout(setInitialHeight, 300); // Longer delay for orientation change
+    };
+    
+    window.addEventListener('orientationchange', handleOrientationChange);
+    
+    return () => {
+      window.removeEventListener('orientationchange', handleOrientationChange);
+    };
+  }, []);
 
   const nudge = (dir) => {
     if (!scrollRef.current) return;
@@ -28,11 +57,12 @@ export default function AboutUsPage({ currentData }) {
         muted
         playsInline
         className="w-full h-full object-cover fixed z-[-1]"
+        style={{ height: fixedHeight }}
       >
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
-      <section className="pt-[135px] h-screen max-md:max-h-[680px] w-screen max-md:mb-[76px]">
-        <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-start md:pt-[66px] max-md:justify-start max-md:py-[90px] gap-y-[40px] text-center text-white">
+      <section className="pt-[100px] h-screen max-md:max-h-[680px] w-screen max-md:mb-[76px]">
+        <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-start md:pt-[66px] max-md:justify-start gap-y-[40px] text-center text-white">
           <Image
             width={64}
             height={64}
@@ -98,7 +128,7 @@ export default function AboutUsPage({ currentData }) {
       </section>
 
       <section id="aboutUsHero2" className="w-full">
-        <div className="max-md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
+        <div className="max-md:hidden h-full px-8 py-[100px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
           <div className="flex flex-col gap-y-8 max-w-[700px] items-start">
             <h3 className="text-[36px] font-[300] leading-[135%]">
               {currentData.heroSection.fields.subheading}
@@ -124,7 +154,7 @@ export default function AboutUsPage({ currentData }) {
         <div className="md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
           <div className="flex flex-col gap-y-6 max-w-[700px] items-start">
             <div className="w-full flex gap-6 justify-between">
-              <h3 className="text-[24px] font-[300] leading-[150%] border mt-[110px]">
+              <h3 className="text-[24px] font-[300] leading-[150%] mt-[110px]">
                 {currentData.heroSection.fields.subheading}
               </h3>
               <Image
@@ -136,14 +166,14 @@ export default function AboutUsPage({ currentData }) {
               />
             </div>
 
-            <p className="text-[16px] font-[500] leading-[140%] text-start">
+            <p className="text-[16px] font-[300] leading-[150%] [font-family:'Test_Söhne',sans-serif] text-start">
               {currentData.heroSection.fields.subdescription}
             </p>
           </div>
         </div>
       </section>
       <section className="bg-white w-full">
-        <div className="px-8 max-w-[1274px] py-[100px] max-lg:py-[65px] mx-auto flex flex-col gap-y-[96px] max-lg:gap-y-[42px] items-center max-lg:items-start justify-center">
+        <div className="px-8 max-w-[1274px] py-[100px] max-lg:py-[60px] mx-auto flex flex-col gap-y-[96px] max-lg:gap-y-[42px] items-center max-lg:items-start justify-center">
           <h2 className="text-[36px] max-lg:text-[28px] leading-[135%] max-lg:leading-[34px] font-[300] text-[#120F3F]">
             {currentData.ourValuesSection.fields.heading}
           </h2>
@@ -169,85 +199,48 @@ export default function AboutUsPage({ currentData }) {
       </section>
 
       <section className="bg-white w-full">
-        <div className="px-8 max-w-[1542px] py-[90px] max-xl:py-[74px] mx-auto flex flex-col gap-y-[86px] max-xl:gap-y-[0] items-center max-xl:items-start justify-center">
+        <div className="px-8 max-w-[1542px] py-[90px] max-xl:py-[60px] mx-auto flex flex-col gap-y-[86px] max-xl:gap-y-[0] items-center max-xl:items-start justify-center">
           <h2 className="text-[#120F3F] max-xl:text-black text-[36px] leading-[56px] max-xl:leading-[34px] max-xl:text-[28px] font-light max-xl:mb-[55px]">
             {currentData.whatDifferentSection.fields.heading}
           </h2>
 
-          <div
-            ref={scrollRef}
-            className="max-xl:mb-[22px] flex items-center gap-x-[26px] justify-between w-full max-xl:w-screen max-xl:translate-x-[-32px] overflow-scroll no-scrollbar"
-          >
-            {currentData.whatDifferentSection.fields.childItems.map(
-              (item, index) => (
-                <div
-                  style={{
-                    border: "1px solid #F2F2F2",
-                    background: "rgba(255, 255, 255, 0.30)",
-                    /* LIGHT GLASS */
-                    boxShadow:
-                      "0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset",
-                  }}
-                  className={`flex flex-col items-start gap-[22px] max-xl:gap-4 w-1/4 min-w-1/4 max-xl:min-w-[248px] aspect-square p-[29px] max-xl:p-[20px] rounded-[24px] border  ${
-                    index === 0 && "max-xl:ml-8"
-                  } ${
-                    index ===
-                      currentData.whatDifferentSection.fields.childItems
-                        .length -
-                        1 && "max-xl:mr-8"
-                  }`}
-                  key={index}
-                >
-                  <div className="text-[24px] mb-8 max-xl:text-[14px] leading-[30px] max-xl:leading-[28px] h-[36px] max-xl:h-[28px]">
-                    {item.fields.heading}
-                  </div>
+          {/* Desktop view */}
+          <div className="hidden xl:block">
+            <div
+              ref={scrollRef}
+              className="flex items-center gap-x-[26px] justify-between w-full"
+            >
+              {currentData.whatDifferentSection.fields.childItems.map(
+                (item, index) => (
                   <div
-                    style={{ fontFamily: "TestSöhne, sans-serif" }}
-                    className="text-[16px] max-xl:text-[12px] leading-[26px] max-xl:leading-[22px] max-xl:font-[300]"
+                    style={{
+                      border: "1px solid #F2F2F2",
+                      background: "rgba(255, 255, 255, 0.30)",
+                      /* LIGHT GLASS */
+                      boxShadow:
+                        "0 4px 8px 0 rgba(0, 0, 0, 0.03), 5px 5px 8px 0 rgba(0, 0, 0, 0.05) inset",
+                    }}
+                    className="flex flex-col items-start gap-[22px] w-1/4 min-w-1/4 aspect-square p-[29px] rounded-[24px] border"
+                    key={index}
                   >
-                    {item.fields.description}
+                    <div className="text-[24px] mb-8 leading-[30px] h-[36px]">
+                      {item.fields.heading}
+                    </div>
+                    <div
+                      style={{ fontFamily: "TestSöhne, sans-serif" }}
+                      className="text-[16px] leading-[26px]"
+                    >
+                      {item.fields.description}
+                    </div>
                   </div>
-                </div>
-              )
-            )}
+                )
+              )}
+            </div>
           </div>
 
-          <div className="xl:hidden flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => nudge(-1)}
-              // disabled={!canLeft}
-              className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-              aria-label="Scroll left one card"
-              title="Previous"
-            >
-              <Image
-                width={26}
-                height={24}
-                className="object-contain"
-                src={`/assets/images/arrow-left.png`}
-                alt="Arrow Left"
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => nudge(1)}
-              // disabled={!canRight}
-              className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-              aria-label="Scroll right one card"
-              title="Next"
-            >
-              <Image
-                width={26}
-                height={24}
-                className="object-contain"
-                src={`/assets/images/arrow-right.png`}
-                alt="Arrow Right"
-              />
-            </button>
-
-            {/* Optional: show step for debugging */}
-            {/* <span className="text-xs text-slate-400">step: {step}px</span> */}
+          {/* Mobile view using HorizontalCardRailMobile */}
+          <div className="xl:hidden">
+            <HorizontalCardRailMobile cards={currentData.whatDifferentSection.fields.childItems} />
           </div>
         </div>
       </section>

@@ -3,12 +3,12 @@ import Footer from "../components/Footer";
 import LegalLine from "../components/LegalLine";
 import SmoothScroll from "../components/SmoothScroll";
 import { getContentfulClient } from "../lib/contentful";
-import { ContentfulProvider } from "../lib/ContentfulContext";
 import HeaderLight from "../components/Home02/HeaderLight";
 import Header from "../components/Header";
 import "../styles/globals.css";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { Providers } from "./providers";
+import { headers } from "next/headers";
 
 export async function generateMetadata() {
   const title = "OpsGuru";
@@ -22,9 +22,12 @@ export async function generateMetadata() {
     description,
     // Add favicon and other icons
     icons: {
-      icon: "/home-section-1-image.png",
-      shortcut: "/home-section-1-image.png",
-      apple: "/home-section-1-image.png",
+      icon: [
+        { url: "/assets/images/favicon.svg", sizes: "32x32", type: "image/svg" },
+        { url: "/assets/images/favicon.svg", sizes: "16x16", type: "image/svg" }
+      ],
+      shortcut: "/assets/images/favicon.svg",
+      apple: "/assets/images/favicon.svg",
     },
     // Enhanced Twitter metadata
     twitter: {
@@ -76,30 +79,107 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }) {
+  // Get country from middleware headers
+  const headersList = await headers();
+  const country = headersList.get('x-country') || 'us';
+
   const client = getContentfulClient();
-  const [footerData, headerData, legalData, contactData] = await Promise.all([
-    client.getEntries({ content_type: "footer", include: 3 }),
-    // include:3 ensures we get navigationMenu -> menu (Menu Item) -> links (Link) -> icon (Asset)
-    client.getEntries({ content_type: "navigationMenu", include: 3 }),
-    client.getEntry("3ltHVrZlQbb3Z4c1z0KIwe"),
-    client.getEntry("6vNlhaoQOS6EgvmlV0KnS1"),
-  ]);
+  // Debug: instrumented Contentful fetches
+  const reqs = [
+    {
+      key: 'footer',
+      meta: { type: 'getEntries', params: { content_type: 'footer', include: 3 } },
+      run: () => client.getEntries({ content_type: "footer", include: 3 })
+    },
+    {
+      key: 'navigationMenu',
+      meta: { type: 'getEntries', params: { content_type: 'navigationMenu', include: 3 } },
+      run: () => client.getEntries({ content_type: "navigationMenu", include: 3 })
+    },
+    {
+      key: 'legal',
+      meta: { type: 'getEntry', id: '3ltHVrZlQbb3Z4c1z0KIwe' },
+      run: () => client.getEntry("3ltHVrZlQbb3Z4c1z0KIwe")
+    },
+    // {
+    //   key: 'contact',
+    //   meta: { type: 'getEntry', id: '6vNlhaoQOS6EgvmlV0KnS1' },
+    //   run: () => client.getEntry("6vNlhaoQOS6EgvmlV0KnS1")
+    // }
+  ];
+
+  const startedAt = Date.now();
+
+  const settled = await Promise.allSettled(
+    reqs.map((r) => {
+      const t = Date.now();
+      return r.run().then((result) => ({ result, key: r.key, started: t, meta: r.meta }))
+        .catch((err) => { throw { err, key: r.key, started: t, meta: r.meta }; });
+    })
+  );
+
+  let footerData = null, headerData = null, legalData = null, contactData = null;
+  settled.forEach((s, i) => {
+    const k = reqs[i].key;
+    if (s.status === 'fulfilled') {
+      const ms = Date.now() - s.value.started;
+      if (k === 'footer') footerData = s.value.result;
+      if (k === 'navigationMenu') headerData = s.value.result;
+      if (k === 'legal') legalData = s.value.result;
+      if (k === 'contact') contactData = s.value.result;
+    } else {
+      const ms = Date.now() - (s.reason?.started || startedAt);
+      console.error(`[CF] ✗ ${k} failed`, { ms, meta: s.reason?.meta, error: s.reason?.err || s.reason });
+    }
+  });
+
+
 
   const headerEntry = headerData?.items?.[0] || null;
 
   return (
     <html lang="en">
       <GoogleTagManager gtmId="GTM-KF4MTC7L" />
-      <body>
+      <head>
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `(function(ss) { 
+              window.vtenl = window.vtenl || {}; 
+              function setSettings() { 
+                if (window.vtenl.settings) { return } 
+                window.vtenl.settings = window.vtenlSettings || { enabled: true, hasConsent: true }; 
+              } 
+              window.vtenl.start = function() { 
+                window.vtenl.settings.enabled = true; 
+                window.vtenl.init(); 
+              }; 
+              window.vtenl.init = function() { 
+                setSettings(); 
+                if (!window.vtenl.settings.enabled || window.vtenl[ss]) { return } 
+                fs = document.getElementsByTagName('script')[0]; 
+                function ce(src) { 
+                  var cs = document.createElement('script'); 
+                  cs.src = src; 
+                  cs.async = 1; 
+                  fs.parentNode.insertBefore(cs, fs); 
+                  window.vtenl[ss] = true; 
+                }; 
+                ce('https://api.enlyft.com/v1/vt/' + ss + '.js'); 
+              }; 
+              window.setTimeout(window.vtenl.init, 1000); 
+            })('550f3da1-7b83-486c-9f06-83f4a9fc3ac9');`
+          }}
+        />
+      </head>
+      <body className="overflow-x-hidden">
         <SmoothScroll>
-          <ContentfulProvider>
-            <Providers>
-              <Header data={headerEntry} contactData={contactData} />
-              {children}
-              <Footer data={footerData.items[0].fields} />
-              <LegalLine data={legalData.fields} />
-            </Providers>
-          </ContentfulProvider>
+          <Providers country={country}>
+            <Header data={headerEntry}  />
+            {children}
+            <Footer data={footerData?.items?.[0]?.fields || {}} />
+            <LegalLine data={legalData?.fields || {}} />
+          </Providers>
         </SmoothScroll>
       </body>
     </html>

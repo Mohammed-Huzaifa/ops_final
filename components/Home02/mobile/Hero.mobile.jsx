@@ -6,7 +6,8 @@ import { documentToReactComponents } from '@contentful/rich-text-react-renderer'
 
 export default function HeroMobile({
   headingLine1,
-  subheading,
+  heading,
+  description,
   ctaLabel = 'Discover how',
   ctaHref,                // kept for parity; CTA scrolls by default
   colorScheme = 'light'
@@ -30,20 +31,20 @@ export default function HeroMobile({
       {/* Content wrapper */}
       <div className={`relative z-10 ${textColor} pt-36 pb-24 flex flex-col`}>
         {/* Heading */}
-        {headingLine1 && (
+        {heading && (
           <motion.h1
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="font-light tracking-[0.2px] text-[34px] leading-[48px] sm:text-[42px] sm:leading-[50px] mb-8"
+            className="font-light tracking-[0.2px] text-[42px] leading-[50px] mb-8"
             // allow <wbr/> or <br/> that may come from CMS for manual breaks
-            dangerouslySetInnerHTML={{ __html: headingLine1 }}
+            dangerouslySetInnerHTML={{ __html: heading }}
             style={{ fontFamily: 'TestSohne, sans-serif' }}
           />
         )}
 
-        {/* Subheading */}
-        {subheading && (
+        {/* description */}
+        {description && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -51,9 +52,9 @@ export default function HeroMobile({
             className="mt-6 text-[14px] leading-[22px] opacity-90 [font-family:'Test_Söhne',sans-serif] font-[300]"
             // style={{ fontFamily: 'TestSohne, sans-serif' }}
           >
-            {typeof subheading === 'string'
-              ? subheading
-              : documentToReactComponents(subheading)}
+            {typeof description === 'string'
+              ? description
+              : documentToReactComponents(description)}
           </motion.div>
         )}
       </div>

@@ -1,118 +1,68 @@
-// components/UniqueApproachMobile.jsx
+// components/StickyCardsMobile.jsx
 "use client";
 
-import { useMemo, useRef, useEffect, useState } from "react";
+import { useMemo } from "react";
+import { usePathname } from "next/navigation";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+import { motion } from "framer-motion";
 
-export default function StickyCardsMobile({ data, className = "" }) {
-  console.log("DATA", data);
+/** Coerce whatever comes in into a real array */
+const toArray = (v) => {
+  if (!v) return [];
+  if (Array.isArray(v)) return v;
+  if (v.items && Array.isArray(v.items)) return v.items;
+  if (typeof v.length === "number" && typeof v !== "string") {
+    try {
+      return Array.from(v);
+    } catch {}
+  }
+  if (v instanceof Map || v instanceof Set) return Array.from(v.values());
+  return [];
+};
 
-  if (!data) return null;
+/** Normalize a Contentful entry (item or item.fields) to { title, subtitle, iconUrl } */
+function normalizeCard(raw) {
+  const f = raw?.fields ?? raw ?? {};
+  const title = f.heading ?? f.title ?? f.name ?? null;
+  const subtitle = f.subtitle ?? f.description ?? f.body ?? f.copy ?? null;
+  const asset =
+    f.icon?.fields?.file ??
+    f.image?.fields?.file ??
+    f.logo?.fields?.file ??
+    null;
+  const iconUrl = asset?.url ? `https:${asset.url}` : null;
+  return { title, subtitle, iconUrl };
+}
 
-  const { heading, subheading, description } = data;
+/** Render string / rich-text / ReactNode for subtitle */
+function RenderSubtitle({ sub }) {
+  if (!sub) return null;
+  if (typeof sub === "object" && sub?.nodeType === "document") {
+    return <>{documentToReactComponents(sub)}</>;
+  }
+  if (typeof sub === "string") return <p>{sub}</p>;
+  return sub;
+}
 
-  // ---- Get list from cards OR childItems ----
-  const rawList = data?.cards ?? data?.childItems ?? data?.items ?? [];
-
-  const toArray = (v) => (Array.isArray(v) ? v : v?.items ?? []);
-  const get = (it, key) => (it?.fields ? it.fields[key] : it?.[key]);
-
-  const pickHeading = (raw) => get(raw, "heading") ?? "";
-  const pickDesc = (raw) => get(raw, "description") ?? "";
-
-  const items = useMemo(
-    () =>
-      toArray(rawList)
-        .map((c) => ({
-          heading: pickHeading(c),
-          description: pickDesc(c),
-        }))
-        // keep cards that have heading OR description
-        .filter((x) => !!x.heading || !!x.description),
-    [rawList]
-  );
-
-  // -------- Scroll index --------
-  const sectionRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [fadeKey, setFadeKey] = useState(0);
-
-  useEffect(() => {
-    if (!sectionRef.current || !items.length) return;
-
-    const el = sectionRef.current;
-    const onScroll = () => {
-      const { top, height } = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const progress = Math.min(Math.max((vh - top) / height, 0), 1);
-      const idx = Math.min(Math.floor(progress * items.length), items.length - 1);
-      if (idx !== activeIndex) {
-        setActiveIndex(idx);
-        setFadeKey((k) => k + 1);
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [items.length, activeIndex]);
-
-  // -------- Measurements for centering + constant card height --------
-  const headerRef = useRef(null);
-  const cardBoxRef = useRef(null);
-
-  const [fixedCardH, setFixedCardH] = useState(0);
-  const [wrapperTop, setWrapperTop] = useState(0);
-  const [spacerH, setSpacerH] = useState(0);
-
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  const measureRefs = useRef([]);
-  const GAP = 12;
-
-  const recalc = () => {
-    const h = headerRef.current?.getBoundingClientRect().height || 0;
-
-    let maxH = 0;
-    measureRefs.current.forEach((n) => {
-      if (!n) return;
-      maxH = Math.max(maxH, n.getBoundingClientRect().height);
-    });
-
-    if (!maxH) {
-      maxH = cardBoxRef.current?.getBoundingClientRect().height || 260;
-    }
-
-    const vh = window.innerHeight || 0;
-    const totalBlockH = h + GAP + maxH;
-
-    setFixedCardH(Math.round(maxH));
-    setWrapperTop(Math.max(0, Math.floor((vh - totalBlockH) / 2)));
-    setSpacerH(Math.max(0, items.length * vh - totalBlockH));
-  };
-
-  useEffect(() => {
-    recalc();
-    const roHeader = headerRef.current ? new ResizeObserver(recalc) : null;
-    const roCard = cardBoxRef.current ? new ResizeObserver(recalc) : null;
-
-    roHeader?.observe(headerRef.current);
-    roCard?.observe(cardBoxRef.current);
-    window.addEventListener("resize", recalc);
-
-    return () => {
-      roHeader?.disconnect();
-      roCard?.disconnect();
-      window.removeEventListener("resize", recalc);
-    };
-  }, [fadeKey, items.length]);
-
-  const current = items[activeIndex] || {};
+export default function StickyCardsMobile({ 
+  heading, 
+  description = "", 
+  cards, 
+  data,
+  className = "" 
+}) {
+  const pathname = usePathname();
+  
+  const actualCards = cards || data?.childitem || data?.cards || data?.items || [];
+  const actualHeading = heading || data?.heading;
+  const actualDescription = description || data?.description;
+  
+  const rawList = useMemo(() => toArray(actualCards), [actualCards]);
+  const items = useMemo(() => rawList.map(normalizeCard), [rawList]);
 
   return (
-    <section ref={sectionRef} className={`relative w-full text-white py-[110px] ${className}`}>
-      <style>{`
+    <section className={`relative w-full text-white py-[110px] ${className}`}>
+      <style jsx>{`
         .card-hover:hover .hover-gradient {
           opacity: 0.3 !important;
         }
@@ -121,76 +71,43 @@ export default function StickyCardsMobile({ data, className = "" }) {
           transition: opacity 0.3s ease;
         }
       `}</style>
-      <div className="mx-auto w-full max-w-[490px] px-4">
-        {/* Sticky wrapper */}
-        <div className="sticky z-10" style={{ top: mounted ? wrapperTop - 10 : 0 }}>
-          {/* Header */}
-          <div ref={headerRef} className={`${window.location.pathname.includes('agentic') ? 'pb-[35px]' : 'pb-[82px]'}`}>
-            {heading && (
-              <h2
-                className="text-[28px] leading-[34px] font-light pb-2"
-                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
-              >
-                {typeof heading === "string" ? heading : documentToReactComponents(heading)}
-              </h2>
-            )}
-            {subheading && (
-              <div
-                className="mt-3 text-[22px] leading-[32px] font-normal max-w-full"
-                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
-              >
-                {typeof subheading === "string" ? subheading : documentToReactComponents(subheading)}
-              </div>
-            )}
-            {description && (
-              <div
-                className="mt-3 text-[16px] leading-[22px] font-normal max-w-full"
-                style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
-              >
-                {typeof description === "string" ? description : documentToReactComponents(description)}
-              </div>
-            )}
-          </div>
-
-          {/* Card */}
-          <div ref={cardBoxRef} style={{ marginTop: GAP }}>
-            <CardMobile
-              key={fadeKey}
-              heading={current.heading}
-              description={current.description}
-              fixedH={fixedCardH}
-            />
-          </div>
+      <div className="mx-auto w-full max-w-[490px] px-8">
+        {/* Header */}
+        <div className={`${pathname.includes('agentic') ? 'pb-[35px]' : 'pb-[82px]'}`}>
+          {actualHeading && (
+            <h2
+              className="text-[28px] leading-[34px] font-light pb-2"
+              style={{ fontFamily: "TestSohne, sans-serif", fontWeight: 300 }}
+            >
+              {actualHeading}
+            </h2>
+          )}
+          {actualDescription && (
+            <div
+              className="mt-3 text-[16px] leading-[22px] font-normal max-w-full"
+              style={{ fontFamily: "TestSöhne, sans-serif", fontWeight: 300 }}
+            >
+              {actualDescription}
+            </div>
+          )}
         </div>
 
-        {/* Spacer for scroll steps */}
-        <div style={{ height: mounted ? `${spacerH}px` : "0px" }} />
-      </div>
-
-      {/* Hidden measurers (for stable height) */}
-      <div className="absolute -left-[9999px] top-0 w-[360px] pointer-events-none select-none">
-        {items.map((it, i) => (
-          <div
-            key={i}
-            ref={(el) => (measureRefs.current[i] = el)}
-            className="rounded-[14px] border-[0.5px] border-transparent"
-          >
-            <div className="p-[22px]">
-              <CardText heading={it.heading} description={it.description} />
-            </div>
-          </div>
-        ))}
+        {/* Cards stacked vertically */}
+        <div className="space-y-4">
+          {items.map((item, index) => (
+            <CardMobile key={index} it={item} />
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
 /* ------------------------- Mobile Card ------------------------- */
-function CardMobile({ heading, fixedH, description }) {
+function CardMobile({ it }) {
   return (
     <div
       className="group relative rounded-[14px] border-[0.5px] border-white/20 bg-black/50 shadow-[2.85px_2.85px_4.56px_rgba(0,0,0,0.05)_inset] card-hover"
-      style={{ height: "fit-content" || undefined }}
     >
       {/* Hover gradient overlay */}
       <div
@@ -198,6 +115,8 @@ function CardMobile({ heading, fixedH, description }) {
         style={{
           background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
           zIndex: 1,
+          opacity: 0,
+          transition: "opacity 0.3s ease-in-out",
         }}
       />
       
@@ -216,38 +135,36 @@ function CardMobile({ heading, fixedH, description }) {
       />
       
       <div className="p-[24px] h-full relative z-10">
-        <CardText heading={heading} description={description} />
+        <CardText it={it} />
       </div>
     </div>
   );
 }
 
-function CardText({ heading, description }) {
-  // support any combination: only heading, only description, or both
-  const hasHeading = !!heading;
-  const hasDesc = !!description;
-  if (!hasHeading && !hasDesc) return null;
-
-  const isHeadingString = typeof heading === "string";
-  const isDescString = typeof description === "string";
+function CardText({ it }) {
+  const { iconUrl, title, subtitle } = it || {};
+  
+  const hasTitle = !!title;
+  const hasSubtitle = !!subtitle;
+  if (!hasTitle && !hasSubtitle) return null;
 
   return (
     <>
-      {hasHeading && (
+      {hasTitle && (
         <div
           className="text-[18px] leading-[28px] relative z-10"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
-          {isHeadingString ? heading : documentToReactComponents(heading)}
+          {title}
         </div>
       )}
 
-      {hasDesc && (
+      {hasSubtitle && (
         <div
           className="mt-[12px] font-[300] text-[16px] leading-[22px] relative z-10"
           style={{ fontFamily: "TestSöhne, sans-serif", fontWeight: 300 }}
         >
-          {isDescString ? description : documentToReactComponents(description)}
+          <RenderSubtitle sub={subtitle} />
         </div>
       )}
     </>

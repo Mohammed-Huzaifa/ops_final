@@ -1,8 +1,9 @@
 import PrivacyPolicy from '../../components/PrivacyPolicy/PrivacyPolicy';
 import { getContentfulClient } from '../../lib/contentful';
 
-export default async function PrivacyPolicyPage({ params }) {
-  const { locale, slug } = await params;
+export const metadata = { title: "Privacy Policy • OpsGuru" };
+
+export default async function PrivacyPolicyPage() {
 
   const client = getContentfulClient();
 

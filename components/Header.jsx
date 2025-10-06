@@ -81,6 +81,7 @@ export default function Header({ data }) {
     if (isLightTheme) {
       return {
         background: 'bg-white/60',
+        submenuBackground: 'bg-white/90',
         text: 'text-black',
         textSecondary: 'text-black',
         textHover: 'hover:text-black',
@@ -98,6 +99,7 @@ export default function Header({ data }) {
     } else {
       return {
         background: 'bg-[#0A0A0A]/30',
+        submenuBackground: 'bg-[#0A0A0A]/90',
         text: 'text-white',
         textSecondary: 'text-white/90',
         textHover: 'hover:text-white',
@@ -350,6 +352,9 @@ export default function Header({ data }) {
             font-weight: 400 !important;
             color: ${isLightTheme ? '#666666' : '#A7A4A4'} !important;
           }
+          .group:hover .hover-gradient {
+            opacity: 0.3 !important;
+          }
         `
       }} />
       <div style={{ fontFamily: "TestSohne, sans-serif" }}>
@@ -358,7 +363,7 @@ export default function Header({ data }) {
           ref={headerRef}
           className={`
             fixed inset-x-0 top-0 z-[100]
-            h-[100px] px-4 xl:px-[135px] gap-4
+            h-[100px] px-8 xl:px-[135px] gap-4
             flex items-center justify-center
             ${themeClasses.background} backdrop-blur-lg
             transition-colors duration-300
@@ -511,31 +516,49 @@ export default function Header({ data }) {
                 group relative inline-flex
                 h-[50px] w-[230px] items-center justify-center
                 rounded-[32px]
-                transition-[transform,opacity,border-color]
+                transition-[transform,opacity]
                 hover:opacity-150 active:scale-95
-                border-[0.5px] ${themeClasses.buttonBorder} bg-transparent
-                overflow-hidden
+                bg-transparent overflow-hidden
               `}
               style={{ fontFamily: "TestSohne, sans-serif" }}
             >
-              {/* soft gradient wash */}
-              <span
-                className="pointer-events-none absolute inset-0 rounded-[32px]"
+              {/* Gradient border overlay */}
+              <div
+                className="absolute inset-0 rounded-[32px] pointer-events-none"
                 style={{
-                  background:
-                    "linear-gradient(137deg, rgba(89,179,228,1) 100%, rgba(18,15,63,1) 100%)",
-                  opacity: 0.1,
+                  background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                  padding: '1px',
+                  mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                  maskComposite: 'xor',
+                  WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                  WebkitMaskComposite: 'xor',
+                  zIndex: 2
                 }}
               />
-              {/* Hover: compressed smooth gradient — white/blue to 0% by 50% */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-[32px] opacity-0 group-hover:opacity-100 motion-safe:group-hover:animate-cornerFill"
+              
+              {/* Inner shadow overlay */}
+              <div
+                className="absolute inset-0 rounded-[32px] pointer-events-none"
                 style={{
-                  background: "linear-gradient(to left, rgba(255,255,255,0.95) 0%, rgba(240,240,255,0.9) 2%, rgba(220,235,255,0.85) 4%, rgba(200,225,250,0.8) 6%, rgba(180,215,245,0.75) 8%, rgba(160,205,240,0.7) 10%, rgba(140,195,235,0.65) 12%, rgba(120,185,230,0.6) 15%, rgba(100,175,225,0.55) 18%, rgba(85,165,220,0.5) 22%, rgba(70,155,215,0.45) 26%, rgba(60,145,210,0.4) 30%, rgba(50,135,205,0.35) 34%, rgba(45,125,200,0.3) 38%, rgba(40,115,195,0.25) 42%, rgba(35,105,190,0.2) 46%, rgba(30,95,185,0.15) 50%, rgba(28,85,180,0.1) 54%, rgba(26,75,175,0.06) 58%, rgba(24,65,170,0.03) 62%, rgba(22,55,165,0.01) 66%, rgba(20,45,160,0) 70%)",
+                  boxShadow: isLightTheme 
+                    ? 'inset 0 2px 4px rgba(0, 0, 0, 0.1)' 
+                    : 'inset 0 2px 8px rgba(255, 255, 255, 0.2)',
+                  zIndex: 3
                 }}
               />
-              <span className={`relative ${themeClasses.buttonText} tracking-[1px] text-[16px]`}>
+              
+              {/* Hover gradient overlay */}
+              <div
+                className="absolute inset-0 rounded-[32px] pointer-events-none hover-gradient"
+                style={{
+                  background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                  zIndex: 1,
+                  opacity: 0,
+                  transition: 'opacity 0.3s ease'
+                }}
+              />
+              
+              <span className={`relative z-10 ${themeClasses.buttonText} tracking-[1px] text-[16px]`}>
                 {ctaText || "CONTACT"}
               </span>
             </button>
@@ -571,9 +594,9 @@ export default function Header({ data }) {
               exit="hidden"
               variants={containerVariants}
               className={`
-                hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
+                fixed inset-x-0 z-[120] overflow-hidden
                 rounded-none border-0
-                ${themeClasses.panelBg} shadow-[0_24px_80px_rgba(0,0,0,0.55)]
+                ${themeClasses.submenuBackground} backdrop-blur-lg shadow-[0_24px_80px_rgba(0,0,0,0.55)]
               `}
               style={{
                 width: "100vw",
@@ -586,7 +609,7 @@ export default function Header({ data }) {
                 if (e.key === "Escape") setIsSearchOpen(false);
               }}
             >
-            <div className="h-full w-full px-10 py-8 flex flex-col gap-4">
+            <div className="h-full w-full px-4 lg:px-10 py-6 lg:py-8 flex flex-col gap-4">
               {/* search input */}
               <motion.form onSubmit={handleSubmit} variants={itemVariants}>
                 <div className="relative mx-auto w-full max-w-[880px]">
@@ -597,7 +620,7 @@ export default function Header({ data }) {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search content"
                     className={`
-                      w-full h-[74px] !pl-24 pr-4 rounded-full 
+                      w-full h-[60px] lg:h-[74px] !pl-16 lg:!4 pr-4 rounded-full 
                       ${themeClasses.inputText} ${themeClasses.inputBg}
                       outline-none focus:ring-2 ${themeClasses.focusRing}
                       text-[14px] tracking-[0.15em]
@@ -608,8 +631,8 @@ export default function Header({ data }) {
                       fontWeight: 500
                     }}
                   />
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80 p-4">
-                    <svg width="24" height="24" viewBox="0 0 19 19" fill="none">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-80 p-3 lg:p-4">
+                    <svg width="20" height="20" className="lg:w-6 lg:h-6" viewBox="0 0 19 19" fill="none">
                       <path
                         d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
                         stroke={themeClasses.searchStroke}
@@ -625,40 +648,42 @@ export default function Header({ data }) {
               {/* Popular search */}
               {popularSearchLinks.length > 0 && (
                 <motion.div 
-                  className="mx-auto w-full max-w-[880px] flex items-center justify-center gap-2 flex-wrap"
+                  className="mx-auto w-full max-w-[880px] flex flex-col lg:flex-row lg:items-center justify-center gap-2 lg:gap-2 flex-wrap"
                   variants={itemVariants}
                 >
-                  <span className={`${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[11px] tracking-[0.12em]`}>
+                  <span className={`${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[11px] tracking-[0.12em] text-center lg:text-left`}>
                     Popular search
                   </span>
 
-                  {popularSearchLinks.map((l, i) => {
-                    const lf = l?.fields || {};
-                    const label = lf.heading || lf.internalTitle || lf.title || "";
-                    if (!label) return null;
-                    return (
-                      <button
-                        key={`${label}-${i}`}
-                        type="button"
-                        onClick={() => handlePopularSearchClick(label)}
-                        className={`
-                          h-[26px] px-3 rounded-full
-                          ${isLightTheme ? 'bg-black/10 hover:bg-black/15' : 'bg-white/10 hover:bg-white/15'}
-                          ${themeClasses.panelTextSecondary} text-[12px]
-                          transition
-                        `}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
+                  <div className="flex items-center justify-center gap-2 flex-wrap">
+                    {popularSearchLinks.map((l, i) => {
+                      const lf = l?.fields || {};
+                      const label = lf.heading || lf.internalTitle || lf.title || "";
+                      if (!label) return null;
+                      return (
+                        <button
+                          key={`${label}-${i}`}
+                          type="button"
+                          onClick={() => handlePopularSearchClick(label)}
+                          className={`
+                            h-[26px] px-3 rounded-full
+                            ${isLightTheme ? 'bg-black/10 hover:bg-black/15' : 'bg-white/10 hover:bg-white/15'}
+                            ${themeClasses.panelTextSecondary} text-[12px]
+                            transition
+                          `}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </motion.div>
               )}
 
               {/* recent search history */}
               {history.length > 0 && (
                 <motion.div 
-                  className="mx-auto w-full max-w-[560px]"
+                  className="mx-auto w-full max-w-[560px] px-2 lg:px-0"
                   variants={itemVariants}
                 >
                   {history.slice(0, 4).map((term, i) => (
@@ -666,14 +691,14 @@ export default function Header({ data }) {
                       key={`${term}-${i}`}
                       type="button"
                       onClick={() => handleSearchSubmit(term)}
-                      className={`group flex items-center gap-3 py-1.5 ${themeClasses.panelTextSecondary} hover:${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[14px]`}
+                      className={`group flex items-center gap-3 py-1.5 w-full text-left ${themeClasses.panelTextSecondary} hover:${themeClasses.panelText} [font-family:'Test_Söhne',sans-serif] text-[14px]`}
                     >
                       <svg
                         width="12"
                         height="12"
                         viewBox="0 0 19 19"
                         fill="none"
-                        className="opacity-70 group-hover:opacity-100"
+                        className="opacity-70 group-hover:opacity-100 flex-shrink-0"
                       >
                         <path
                           d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
@@ -683,7 +708,7 @@ export default function Header({ data }) {
                           strokeLinejoin="round"
                         />
                       </svg>
-                      <span>{term}</span>
+                      <span className="truncate">{term}</span>
                     </button>
                   ))}
                 </motion.div>
@@ -705,7 +730,7 @@ export default function Header({ data }) {
               className={`
                 hidden lg:block fixed inset-x-0 z-[120] overflow-hidden
                 rounded-none border-0
-                ${themeClasses.panelBg}
+                ${themeClasses.submenuBackground} backdrop-blur-lg
               `}
               style={{
                 width: "100vw",
@@ -885,8 +910,8 @@ export default function Header({ data }) {
                                        <img
                                          src={`https:${iconUrl}`}
                                          alt={lf.heading || "Partner"}
-                                         className={`w-[100px] lg:w-[128px] h-[35px] lg:h-[35px] object-contain filter ${
-                                           isLightTheme ? '' : 'grayscale brightness-0 invert opacity-95'
+                                         className={`w-[100px] lg:w-[128px] h-[35px] lg:h-[35px] object-contain ${
+                                           isLightTheme ? '' : 'grayscale brightness-0 invert'
                                          }`}
                                          loading="lazy"
                                        />
@@ -1044,7 +1069,7 @@ export default function Header({ data }) {
                         <motion.img
                           src={`https:${current.icon.fields.file.url}`}
                           alt={label || "Industries"}
-                          className={`absolute right-[-5%] top-0 -translate-y-1/2 w-[580px] h-full object-cover object-left pointer-events-none select-none ${
+                          className={`absolute right-[-5%] top-0 flex items-center justify-center -translate-y-1/2 w-[350px] h-[95%] object-contain object-center pointer-events-none select-none ${
                             isLightTheme ? '' : 'grayscale brightness-0 invert'
                           }`}
                           loading="lazy"
@@ -1164,14 +1189,14 @@ export default function Header({ data }) {
               transition={{ duration: 0.3 }}
             >
               <motion.div 
-                className={`absolute inset-0 rounded-none ${isLightTheme ? 'bg-white/95' : 'bg-[#0A0A0A]'} ${themeClasses.text} flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]`}
+                className={`absolute inset-0 rounded-none ${themeClasses.submenuBackground} backdrop-blur-lg ${themeClasses.text} flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.45)]`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
               {/* Mobile menu content - keeping original dark theme for now */}
-              <div className="flex items-center justify-between px-4 pt-8 pb-2 flex-shrink-0">
+              <div className="flex items-center justify-between px-8 pt-8 pb-2 flex-shrink-0">
                 <div className="flex items-center gap-2">
                   {logo?.fields?.file?.url ? (
                     <Link href="/" aria-label="Home">
@@ -1204,7 +1229,7 @@ export default function Header({ data }) {
                 WebkitOverflowScrolling: 'touch',
                 overscrollBehavior: 'contain'
               }}>
-                <div className="px-4 pt-6 pb-4 space-y-8">
+                <div className="px-8 pt-6 pb-4 space-y-8">
                   {(menu || [])
                     .filter(m => (m?.fields?.heading || "").trim().toLowerCase() !== "popular search")
                     .map((item, idx) => {
@@ -1226,7 +1251,7 @@ export default function Header({ data }) {
                             <Link
                               href={hrefFor(sectionLabel, f)}
                               onClick={closeAllMenus}
-                              className={`block ${themeClasses.textSecondary} pl-2 pr-1 py-2`}
+                              className={`block ${themeClasses.textSecondary} pr-1 py-2`}
                               style={{ fontFamily: "TestSohne, sans-serif" }}
                             >
                               <span className="text-[16px] leading-[150%] font-[400">{sectionLabel}</span>
@@ -1237,7 +1262,7 @@ export default function Header({ data }) {
                               <button
                                 type="button"
                                 onClick={() => toggleMobileSection(idx)}
-                                className={`group w-full flex items-center justify-between ${themeClasses.text} pl-2 pr-2`}
+                                className={`group w-full flex items-center justify-between ${themeClasses.text}  pr-2`}
                                 style={{ fontFamily: "TestSohne, sans-serif" }}
                               >
                                 <span className="text-[16px] leading-[150%] font-[400] tracking-[0.01em]">{sectionLabel}</span>
@@ -1255,7 +1280,7 @@ export default function Header({ data }) {
                                 {mOpen && (
                                   <motion.div 
                                     key={idx}
-                                    className="mt-5 pl-2 overflow-visible"
+                                    className="mt-5  overflow-visible"
                                     initial="hidden"
                                     animate="visible"
                                     exit="hidden"
@@ -1280,7 +1305,9 @@ export default function Header({ data }) {
                                               <img
                                                 src={`https:${iconUrl}`}
                                                 alt=""
-                                                className="w-[22px] h-[22px] object-contain"
+                                                className={`w-[22px] h-[22px] object-contain ${
+                                                  sectionIsPartners ? '' : 'grayscale brightness-0 invert'
+                                                }`}
                                                 loading="lazy"
                                               />
                                             ) : (
@@ -1297,12 +1324,34 @@ export default function Header({ data }) {
                                   ) : sectionIsIndustries ? (
                                     <motion.div 
                                       className="grid grid-cols-2 gap-x-6 gap-y-3"
-                                      variants={containerVariants}
+                                      variants={{
+                                        hidden: { opacity: 0 },
+                                        visible: {
+                                          opacity: 1,
+                                          transition: {
+                                            duration: 0.3,
+                                            staggerChildren: 0.05
+                                          }
+                                        }
+                                      }}
                                     >
                                       {lks.slice(0, 15).map((l, i) => {
                                         const lf = l?.fields || {};
                                         return (
-                                          <motion.div key={i} variants={itemVariants}>
+                                          <motion.div 
+                                            key={i} 
+                                            variants={{
+                                              hidden: { opacity: 0, y: 10 },
+                                              visible: {
+                                                opacity: 1,
+                                                y: 0,
+                                                transition: {
+                                                  duration: 0.2,
+                                                  ease: "easeOut"
+                                                }
+                                              }
+                                            }}
+                                          >
                                             <Link
                                               href={hrefFor(sectionLabel, lf)}
                                               onClick={closeAllMenus}
@@ -1336,8 +1385,8 @@ export default function Header({ data }) {
                                                   <img
                                                     src={`https:${iconUrl}`}
                                                     alt={lf.heading || "Partner"}
-                                                    className={`w-[120px] h-[45px] object-contain filter ${
-                                                      isLightTheme ? '' : 'grayscale brightness-0 invert opacity-95'
+                                                    className={`w-[120px] h-[45px] object-contain ${
+                                                      isLightTheme ? 'opacity-95' : 'grayscale brightness-0 invert'
                                                     }`}
                                                     loading="lazy"
                                                   />
@@ -1385,7 +1434,7 @@ export default function Header({ data }) {
                         setIsSearchOpen(true);
                         setMobileOpen(false);
                       }}
-                      className={`flex items-center gap-2 ${themeClasses.textSecondary} pl-2`}
+                      className={`flex items-center gap-2 ${themeClasses.textSecondary} `}
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       <svg width="14" height="14" viewBox="0 0 19 19" fill="none">
@@ -1404,17 +1453,67 @@ export default function Header({ data }) {
               </div>
 
               {/* Contact footer */}
-              <div className={`flex-shrink-0 ${isLightTheme ? 'bg-white/95' : 'bg-[#0A0A0A]'} px-5 pt-5 pb-7`}>
-                <div className="mx-auto w-full max-w-[340px]">
+              <div className={`flex-shrink-0 ${themeClasses.submenuBackground} backdrop-blur-lg px-5 pt-5 pb-7`}>
+                <div className="mx-auto w-full max-w-[340px] flex justify-center">
                   <button
                     onClick={() => {
                       setIsContactModalOpen(true);
                       closeAllMenus();
                     }}
-                    className="block w-full"
+                    className={`
+                      group relative inline-flex h-[46px] w-[220px] items-center justify-center
+                      rounded-[32px] overflow-hidden
+                      transition-[transform,opacity]
+                      active:scale-95 focus-visible:outline-none focus-visible:ring-2
+                      bg-transparent
+                      ${isLightTheme 
+                        ? 'focus-visible:ring-black/50' 
+                        : 'focus-visible:ring-white/60'
+                      }
+                    `}
+                    style={{ fontFamily: "TestSohne, sans-serif" }}
                   >
+                    {/* Gradient border overlay */}
+                    <div
+                      className="absolute inset-0 rounded-[32px] pointer-events-none"
+                      style={{
+                        background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                        padding: '1px',
+                        mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                        maskComposite: 'xor',
+                        WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                        WebkitMaskComposite: 'xor',
+                        zIndex: 2
+                      }}
+                    />
+                    
+                    {/* Inner shadow overlay */}
+                    <div
+                      className="absolute inset-0 rounded-[32px] pointer-events-none"
+                      style={{
+                        boxShadow: isLightTheme 
+                          ? 'inset 0 2px 4px rgba(0, 0, 0, 0.1)' 
+                          : 'inset 0 2px 4px rgba(255, 255, 255, 0.2)',
+                        zIndex: 3
+                      }}
+                    />
+                    
+                    {/* Hover gradient overlay */}
+                    <div
+                      className="absolute inset-0 rounded-[32px] pointer-events-none hover-gradient"
+                      style={{
+                        background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                        zIndex: 1,
+                        opacity: 0,
+                        transition: 'opacity 0.3s ease'
+                      }}
+                    />
+
+                    {/* Label */}
                     <span
-                      className="mx-auto rounded-full h-[44px] w-[220px] bg-[linear-gradient(268deg,#0F0F44_6.31%,#2E9ED1_97.61%)] text-white text-[13px] tracking-[0.04em] flex items-center justify-center"
+                      className={`relative z-10 tracking-[1px] text-[15px] leading-[16px] ${
+                        isLightTheme ? themeClasses.buttonText : 'text-white font-[200]'
+                      }`}
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
                       {ctaText || "CONTACT"}

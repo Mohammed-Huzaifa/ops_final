@@ -4,46 +4,96 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
-/**
- * Mobile version of Solution + Trusted.
- * Props shape mirrors the desktop component.
- */
 export default function SolutionTrustedMobile({
+  solutionsHeading,
+  trustedBrandsHeading,
   solutionsSectionData,
   trustedBrandSectionData,
 }) {
-  if (!solutionsSectionData) return null;
+  // solutionsSectionData is now an array directly
+  if (!solutionsSectionData || !Array.isArray(solutionsSectionData)) return null;
 
   /* ========= SOLUTIONS (CMS) ========= */
-  const headingRaw = solutionsSectionData?.heading || "";
-  const cards =
-    (solutionsSectionData?.cards || []).map((c) => ({
-      label: c?.fields?.label || "",
-      image: c?.fields?.image?.fields?.file?.url
-        ? `https:${c.fields.image.fields.file.url}`
-        : "",
-      url: c?.fields?.url || "",
-    })) ?? [];
+  const headingRaw = solutionsHeading || "";
+  const cards = solutionsSectionData.map((c) => ({
+    label: c?.fields?.label || "",
+    image: c?.fields?.image?.fields?.file?.url
+      ? `https:${c.fields.image.fields.file.url}`
+      : "",
+    url: c?.fields?.url || "",
+  }));
 
-  // Soft wrap like desktop
-  const headingHtml = headingRaw.replace(/(world[’']s)\s+/i, "$1<wbr/> ");
+  const headingHtml = headingRaw.replace(/(world['']s)\s+/i, "$1<wbr/> ");
 
-  // Mobile carousel: show 1 full card, next card peeking
-  const CARD_W = 296; // square card width/height
-  const GAP = 16;     // space between cards
-  const PEEK = 40;    // how much of the next card shows
-  const VISIBLE = 1;  // one full card visible
+  const CARD_W = 296;
+  const GAP = 16;
+  const PEEK = 40;
+  const VISIBLE = 1;
 
   const viewportWidth = CARD_W + GAP + PEEK;
 
-  const [index, setIndex] = React.useState(0);
-  const maxIndex = Math.max(0, cards.length - VISIBLE);
-  const clamp = (v) => Math.min(Math.max(v, 0), maxIndex);
-  const goPrev = () => setIndex((i) => clamp(i - 1));
-  const goNext = () => setIndex((i) => clamp(i + 1));
+  const originalLength = cards.length;
+  const loopedCards = [...cards, ...cards, ...cards];
+  const startIndex = originalLength;
+
+  const [index, setIndex] = React.useState(startIndex);
+  const [isTransitioning, setIsTransitioning] = React.useState(false);
+
+  const goPrev = () => {
+    if (isTransitioning) return;
+    
+    setIndex((i) => {
+      const newIndex = i - 1;
+      if (newIndex < originalLength) {
+        setIsTransitioning(true);
+        setTimeout(() => {
+          setIndex(originalLength * 3 - 1);
+          setTimeout(() => setIsTransitioning(false), 100);
+        }, 0);
+        return i;
+      }
+      return newIndex;
+    });
+  };
+
+  const goNext = () => {
+    if (isTransitioning) return;
+    
+    setIndex((i) => {
+      const newIndex = i + 1;
+      if (newIndex >= originalLength * 3) {
+        setIsTransitioning(true);
+        setTimeout(() => {
+          setIndex(originalLength);
+          setTimeout(() => setIsTransitioning(false), 100);
+        }, 0);
+        return i;
+      }
+      return newIndex;
+    });
+  };
+
+  React.useEffect(() => {
+    if (isTransitioning) return;
+    
+    if (index < originalLength) {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setIndex(originalLength + index);
+        setTimeout(() => setIsTransitioning(false), 100);
+      }, 0);
+    }
+    else if (index >= originalLength * 2) {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setIndex(index - originalLength);
+        setTimeout(() => setIsTransitioning(false), 100);
+      }, 0);
+    }
+  }, [index, originalLength, isTransitioning]);
+
   const offset = -(index * (CARD_W + GAP));
 
-  // drag / swipe / wheel
   const grabbingRef = React.useRef(false);
   const gestureRef = React.useRef({ startX: 0, swiped: false });
   const lastWheelRef = React.useRef(0);
@@ -80,47 +130,49 @@ export default function SolutionTrustedMobile({
 
   const onWheel = (e) => {
     const now = Date.now();
-    if (now - lastWheelRef.current < 250) return;
-    lastWheelRef.current = now;
+    if (now - lastWheelRef.current < 180) return;
+    const ax = Math.abs(e.deltaX);
+    const ay = Math.abs(e.deltaY);
+    if (ax <= ay) return;
 
-    const magX = Math.abs(e.deltaX);
-    const magY = Math.abs(e.deltaY);
-    const forward = magX >= magY ? e.deltaX > 0 : e.deltaY > 0;
-    if (forward) goNext();
+    lastWheelRef.current = now;
+    e.preventDefault?.();
+
+    if (e.deltaX > 0) goNext();
     else goPrev();
   };
 
   /* ========= TRUSTED BRANDS (CMS) ========= */
-  const trustedHeading = trustedBrandSectionData?.heading || "";
-  const logos =
-    (trustedBrandSectionData?.logos || []).map((e) => ({
-      src: e?.fields?.logo?.fields?.file?.url
-        ? `https:${e.fields.logo.fields.file.url}`
-        : "",
-      href: e?.fields?.ctaLink || "#",
-      alt: e?.fields?.internalTitle || "Brand",
-    })) ?? [];
+  // trustedBrandSectionData is now an array directly
+  const trustedHeading = trustedBrandsHeading || "";
+  const logos = Array.isArray(trustedBrandSectionData)
+    ? trustedBrandSectionData.map((e) => ({
+        src: e?.fields?.logo?.fields?.file?.url
+          ? `https:${e.fields.logo.fields.file.url}`
+          : "",
+        href: e?.fields?.ctaLink || "#",
+        alt: e?.fields?.internalTitle || "Brand",
+      }))
+    : [];
 
   const loopLogos = [...logos, ...logos];
 
   return (
     <>
       {/* ===== Solutions (Mobile) ===== */}
-      <section className="w-full py-10 px-5">
-        {/* H1 (28/34) with gradient fill, max width 336px */}
+      <section className="w-full py-10">
         <h2
-          className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] mb-6 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
+          className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] mb-6 text-[#120F3F]"
           style={{ fontFamily: "TestSohne, sans-serif" }}
           dangerouslySetInnerHTML={{ __html: headingHtml }}
         />
 
-        {/* Carousel viewport */}
-        <div className="relative">
+        <div className="relative" style={{ paddingLeft: "calc(0px)", paddingRight: "24px" }}>
           <div
-            className="overflow-hidden select-none cursor-grab active:cursor-grabbing"
+            className="overflow-visible select-none cursor-grab active:cursor-grabbing"
             style={{
               width: `${viewportWidth}px`,
-              touchAction: "pan-y", // allow vertical page scroll; keep horizontal for swipe
+              touchAction: "pan-y",
             }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -137,11 +189,20 @@ export default function SolutionTrustedMobile({
               className="flex"
               style={{ gap: GAP }}
               animate={{ x: offset }}
-              transition={{ type: "tween", duration: 0.35, ease: "easeOut" }}
-              draggable={false}
-              onDragStart={(e) => e.preventDefault()}
+              transition={{ 
+                type: "tween", 
+                duration: isTransitioning ? 0 : 0.35, 
+                ease: "easeOut" 
+              }}
+              drag="x"
+              dragElastic={0.06}
+              dragMomentum={false}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -40) goNext();
+                else if (info.offset.x > 40) goPrev();
+              }}
             >
-              {cards.map((card, i) => (
+              {loopedCards.map((card, i) => (
                 <li
                   key={`${card.label}-${i}`}
                   className="relative shrink-0 rounded-[24px] overflow-hidden bg-black/5"
@@ -163,16 +224,14 @@ export default function SolutionTrustedMobile({
                     />
                   ) : (
                     <div className="absolute inset-0 bg-gray-100" />
-                  )}
+                    )}
 
-                  {/* bottom-right label */}
                   <div className="absolute bottom-4 right-4">
                     <span className="text-white text-[18px] leading-[24px] font-normal">
                       {card.label}
                     </span>
                   </div>
 
-                  {/* full-card link if provided */}
                   {card.url ? (
                     <a
                       href={card.url}
@@ -187,14 +246,12 @@ export default function SolutionTrustedMobile({
             </motion.ul>
           </div>
 
-          {/* arrows under the viewport */}
-          <div className="mt-4 flex items-center gap-4 pl-1">
+          <div className="mt-4 flex items-center gap-4 relative right-2">
             <button
               type="button"
               onClick={goPrev}
               aria-label="Previous"
-              disabled={index === 0}
-              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
+              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" className="rotate-90">
                 <g clipPath="url(#clipL)">
@@ -215,8 +272,7 @@ export default function SolutionTrustedMobile({
               type="button"
               onClick={goNext}
               aria-label="Next"
-              disabled={index === maxIndex}
-              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80 disabled:opacity-40"
+              className="w-10 h-10 grid place-items-center text-[#141414] hover:opacity-80"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" className="-rotate-90">
                 <g clipPath="url(#clipR)">
@@ -237,11 +293,10 @@ export default function SolutionTrustedMobile({
       </section>
 
       {/* ===== Trusted (Mobile) ===== */}
-      <section className="w-full py-10 px-5">
-        {/* H1 (28/34) with gradient, max 336px */}
+      <section className="w-full py-10">
         {trustedHeading ? (
           <h2
-            className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] mb-6 bg-[linear-gradient(270deg,#59B3E4_0%,#120F3F_100%)] bg-clip-text text-transparent"
+            className="max-w-[336px] text-[28px] leading-[34px] font-light tracking-[-0.01em] pr-2 mb-12 text-[#120F3F]"
             style={{ fontFamily: "TestSohne, sans-serif" }}
           >
             {trustedHeading}
@@ -249,9 +304,7 @@ export default function SolutionTrustedMobile({
         ) : null}
 
         {logos.length > 0 && (
-          // Extra gap from heading to carousel
-          <div className="relative mt-10 overflow-x-hidden">
-            {/* gradient edges */}
+          <div className="relative mt-12 overflow-x-hidden">
             <div
               className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 z-10"
               style={{
@@ -280,7 +333,6 @@ export default function SolutionTrustedMobile({
                   >
                     {logo.src ? (
                       <Image
-                        // Smaller logos
                         src={logo.src}
                         alt={logo.alt || "Brand"}
                         width={110}
@@ -299,7 +351,6 @@ export default function SolutionTrustedMobile({
       </section>
 
       <style jsx>{`
-        /* infinite scroll for logos */
         @keyframes marqueeX {
           from {
             transform: translateX(0);
@@ -316,7 +367,6 @@ export default function SolutionTrustedMobile({
           animation-play-state: paused;
         }
 
-        /* Default logos to B/W; reveal color on hover/focus */
         .marquee :global(.logo-img) {
           filter: grayscale(1) saturate(0);
           transition: filter 200ms ease;

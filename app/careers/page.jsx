@@ -15,7 +15,6 @@ export default async function CareersPage({ params }) {
       locale = countryData.country === 'CA' ? 'ca' : 'us'
     }
   } catch (error) {
-    console.log('Failed to fetch country, using default locale:', error)
   }
   
   // Try to fetch insight data
@@ -23,7 +22,6 @@ export default async function CareersPage({ params }) {
   try {
     pageData = await getPageData({ locale, slug, pageType: 'insight' })
   } catch (error) {
-    console.log('Using fallback content for insight page')
   }
   
   return (

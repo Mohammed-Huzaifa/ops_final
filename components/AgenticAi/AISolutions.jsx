@@ -258,7 +258,7 @@ export default function AISolutionsSection({ currentData, locale }) {
   return (
     <section
       ref={sectionRef}
-      className="w-full h-content py-[140px] max-md:py-[70px] bg-white"
+      className="w-full h-content py-[140px] max-md:py-[60px] bg-white"
     >
       <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center items-center max-md:items-start text-center max-md:text-start">
         {!!heading && (

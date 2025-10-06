@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useContentful } from "../lib/ContentfulContext";
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
-import { GlassCard } from "@developer-hub/liquid-glass";
 
-export default function ContactModal({ locale, isOpen, onClose, contactData }) {
+export default function ContactModal({ isOpen, onClose, contactData }) {
+  // Use useState to store the reCAPTCHA disabled state to prevent re-evaluation
+  const [isRecaptchaDisabled] = useState(() => process.env.NEXT_PUBLIC_DISABLE_RECAPTCHA === 'true');
   const [formData, setFormData] = useState({
     name: "",
     lastName: "",
@@ -13,12 +13,16 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
     company: "",
     message: "",
     interest: "",
+    country: "",
   });
   const [errors, setErrors] = useState({});
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const recaptchaRef = useRef(null);
+  const recaptchaWidgetId = useRef(null);
 
   // Optional media (Contentful Asset) — try multiple shapes
   const mediaAsset = contactData?.fields?.media || contactData?.media || null;
@@ -55,6 +59,13 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
       newErrors.company = "Please complete this required field.";
     if (!formData.message.trim())
       newErrors.message = "Please complete this required field.";
+    if (!formData.country.trim())
+      newErrors.country = "Please select your country.";
+
+    // Validate reCAPTCHA (skip if disabled)
+    if (!isRecaptchaDisabled && !recaptchaToken) {
+      newErrors.recaptcha = "Please complete the reCAPTCHA verification.";
+    }
 
     // If there are errors, stop submit
     if (Object.keys(newErrors).length > 0) {
@@ -67,7 +78,23 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
     setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...formData,
+          recaptchaToken,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send message');
+      }
+
       setSubmitMessage(
         "Thank you for your message. We will get back to you soon!"
       );
@@ -79,9 +106,23 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
         company: "",
         message: "",
         interest: "",
+        country: "",
       });
+      setRecaptchaToken("");
+
+      // Reset reCAPTCHA
+      if (!isRecaptchaDisabled && window.grecaptcha && recaptchaWidgetId.current !== null) {
+        window.grecaptcha.reset(recaptchaWidgetId.current);
+      }
     } catch (error) {
+      console.error('Contact form error:', error);
       setSubmitMessage("An error occurred. Please try again.");
+
+      // Reset reCAPTCHA on error
+      setRecaptchaToken("");
+      if (!isRecaptchaDisabled && window.grecaptcha && recaptchaWidgetId.current !== null) {
+        window.grecaptcha.reset(recaptchaWidgetId.current);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -96,7 +137,12 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
       company: "",
       message: "",
       interest: "",
+      country: "",
     });
+    setRecaptchaToken("");
+    if (!isRecaptchaDisabled && window.grecaptcha && recaptchaWidgetId.current !== null) {
+      window.grecaptcha.reset(recaptchaWidgetId.current);
+    }
   };
 
   useEffect(() => {
@@ -111,58 +157,119 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
     }
   }, [isOpen]);
 
-  return (
-    <div
-      className={`fixed inset-0 z-[9999] flex justify-center items-end transition-transform duration-500 ${
-        isOpen ? "translate-y-0" : "translate-y-full"
-      } ${!isOpen ? "pointer-events-none" : ""}`}
-      style={{ visibility: isOpen ? "visible" : "hidden" }}
-    >
-      {/* Transparent background overlay for clicking outside to close */}
-      <div
-        className="absolute inset-0 bg-transparent"
-        onClick={() => {
-          clearState();
-          onClose();
-        }}
-      />
+  // Load reCAPTCHA script and render widget
+  useEffect(() => {
+    if (isOpen && !isRecaptchaDisabled) {
+      // Setup callback for reCAPTCHA
+      window.onRecaptchaSuccess = (token) => {
+        setRecaptchaToken(token);
+        setErrors((prev) => {
+          const newErrors = { ...prev };
+          delete newErrors.recaptcha;
+          return newErrors;
+        });
+      };
 
-      {/* Modal content with glass backdrop */}
-      <div className="w-full bg-transparent rounded-t-[32px] overflow-hidden relative max-h-[calc(100vh-85px)] md:max-h-[calc(100vh-100px)] xl:max-h-[calc(100vh-110px)] overflow-y-auto">
-        {/* Glass backdrop layer - moves with the modal */}
+      const renderRecaptcha = () => {
+        // Small delay to ensure DOM is ready
+        setTimeout(() => {
+          if (window.grecaptcha && window.grecaptcha.render && recaptchaRef.current && recaptchaWidgetId.current === null) {
+            try {
+              const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+              if (!siteKey) {
+                console.error('reCAPTCHA site key is missing!');
+                return;
+              }
+              recaptchaWidgetId.current = window.grecaptcha.render(recaptchaRef.current, {
+                sitekey: siteKey,
+                callback: 'onRecaptchaSuccess',
+              });
+            } catch (e) {
+              console.warn('Error rendering reCAPTCHA:', e);
+            }
+          }
+        }, 100);
+      };
+
+      // Check if grecaptcha is already loaded
+      if (window.grecaptcha && window.grecaptcha.render) {
+        renderRecaptcha();
+      } else {
+        // Load script if not already loaded
+        let script = document.querySelector('script[src="https://www.google.com/recaptcha/api.js?render=explicit"]');
+        if (!script) {
+          script = document.createElement('script');
+          script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+          script.async = true;
+          script.defer = true;
+          script.onload = renderRecaptcha;
+          document.body.appendChild(script);
+        } else {
+          // Script exists but grecaptcha might not be ready
+          const checkRecaptcha = setInterval(() => {
+            if (window.grecaptcha && window.grecaptcha.render) {
+              clearInterval(checkRecaptcha);
+              renderRecaptcha();
+            }
+          }, 100);
+          
+          // Clear interval after 5 seconds to prevent memory leak
+          setTimeout(() => clearInterval(checkRecaptcha), 5000);
+        }
+      }
+
+      return () => {
+        // Clean up reCAPTCHA widget
+        if (!isRecaptchaDisabled && recaptchaWidgetId.current !== null && window.grecaptcha) {
+          try {
+            window.grecaptcha.reset(recaptchaWidgetId.current);
+          } catch (e) {
+            console.warn('Error resetting reCAPTCHA:', e);
+          }
+        }
+        
+        // Reset widget ID
+        recaptchaWidgetId.current = null;
+      };
+    }
+  }, [isOpen, isRecaptchaDisabled]);
+
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{
+        __html: `
+          .group:hover .hover-gradient {
+            opacity: 0.3 !important;
+          }
+        `
+      }} />
+      <div
+        className={`fixed inset-0 z-[9999] flex justify-center items-end transition-transform duration-500 ${
+          isOpen ? "translate-y-0" : "translate-y-full"
+        } ${!isOpen ? "pointer-events-none" : ""}`}
+        style={{ visibility: isOpen ? "visible" : "hidden" }}
+      >
+        {/* Transparent background overlay for clicking outside to close */}
         <div
-          className="absolute inset-0 w-full h-full rounded-t-[32px]"
-          style={{
-            // backdropFilter: "blur(4px) saturate(180%)",
-            // WebkitBackdropFilter: "blur(4px) saturate(180%)",
-            background: "rgba(255, 255, 255, 0.05)",
-            boxShadow: "0px 14px 50px 30px rgba(0, 0, 0, 0.15)",
-            border: "1px solid rgba(255, 255, 255, 0.2)",
-            borderBottom: "none",
+          className="absolute inset-0 bg-transparent"
+          onClick={() => {
+            clearState();
+            onClose();
           }}
         />
 
-        {/* Content layer */}
-        <GlassCard
-          // blurAmount={4}
-          displacementScale={80}
-          // cornerRadius={32}
-          padding="0px 0px"
-          className="w-full h-full rounded-t-[32px]"
-          style={{
-            backgroundColor: "rgba(0, 0, 0, 0.8)",
-          }}
-          children={
-            <div className="relative z-10 flex w-screen h-full mx-auto">
-              <div className="w-full h-full rounded-t-[32px]">
-                <div
-                  className="w-full h-full rounded-t-[32px] flex items-start md:items-center justify-center px-4 sm:px-8 md:px-12 py-6 md:py-4"
-                  style={{
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
-                    borderBottom: "none",
-                    boxSizing: "border-box",
-                  }}
-                >
+        {/* Modal content with backdrop blur */}
+        <div className="w-full rounded-t-[32px] overflow-hidden relative max-h-[calc(100vh-85px)] md:max-h-[calc(100vh-100px)] xl:max-h-[calc(100vh-110px)] overflow-y-auto bg-[#0A0A0A]/30 backdrop-blur-lg">
+        <div className="relative z-10 flex w-screen h-full mx-auto">
+          <div className="w-full h-full rounded-t-[32px]">
+            <div
+              className="w-full h-full rounded-t-[32px] flex items-start md:items-center justify-center px-4 sm:px-8 md:px-12 py-6 md:py-4"
+              style={{
+                border: "1px solid rgba(255, 255, 255, 0.1)",
+                borderBottom: "none",
+                boxSizing: "border-box",
+              }}
+            >
                   {!isSuccess ? (
                   <form
                     onSubmit={handleSubmit}
@@ -185,7 +292,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                       className="w-full text-[22px] sm:text-[28px] md:text-[52px] font-light text-center leading-[28px] sm:leading-[36px] md:leading-[64px] mb-2 sm:mb-3 md:mb-4 text-white"
                       style={{ fontFamily: "TestSohne, sans-serif" }}
                     >
-                      {contactData?.fields?.heading || "Contact Us"}
+                      {contactData?.fields?.contactUsHeading || "Contact Us"}
                     </h2>
 
                     <div className="w-full flex flex-col md:flex-row md:items-center md:space-x-[28px] space-y-1.5 md:space-y-0 mb-2 sm:mb-3 md:mb-5">
@@ -195,7 +302,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         >
-                          {contactData?.fields?.firstName || "First Name"}
+                          {contactData?.fields?.firstName || "First Name *"}
                         </label>
                         <input
                           type="text"
@@ -203,7 +310,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           name="name"
                           value={formData.name}
                           onChange={handleChange}
-                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         />
                         {errors.name && (
@@ -219,7 +326,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         >
-                          {contactData?.fields?.lastName || "Last Name"}
+                          {contactData?.fields?.lastName || "Last Name *"}
                         </label>
                         <input
                           type="text"
@@ -227,7 +334,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           name="lastName"
                           value={formData.lastName}
                           onChange={handleChange}
-                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         />
                         {errors.lastName && (
@@ -245,7 +352,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         >
-                          {contactData?.fields?.email || "Email"}
+                          {contactData?.fields?.email || "Email *"}
                         </label>
                         <input
                           type="text"
@@ -253,7 +360,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           name="email"
                           value={formData.email}
                           onChange={handleChange}
-                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         />
                         {errors.email && (
@@ -269,7 +376,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         >
-                          {contactData?.fields?.company || "Company"}
+                          {contactData?.fields?.company || "Company *"}
                         </label>
                         <input
                           type="text"
@@ -277,7 +384,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                           name="company"
                           value={formData.company}
                           onChange={handleChange}
-                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                          className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                           style={{ fontFamily: "TestSohne, sans-serif" }}
                         />
                         {errors.company && (
@@ -290,23 +397,250 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
 
                     <div className="w-full relative mb-2 sm:mb-3 md:mb-5">
                       <label
+                        htmlFor="country"
+                        className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
+                        style={{ fontFamily: "TestSohne, sans-serif" }}
+                      >
+                        Country *
+                      </label>
+
+                      <select
+                        id="country"
+                        name="country"
+                        value={formData.country}
+                        onChange={handleChange}
+                        className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black border-b sm:border-b-2 border-white focus:outline-none bg-white rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                        style={{ fontFamily: "TestSohne, sans-serif" }}
+                      >
+                        <option value="">Select your country...</option>
+                        <option value="Afghanistan">Afghanistan</option>
+                        <option value="Albania">Albania</option>
+                        <option value="Algeria">Algeria</option>
+                        <option value="Andorra">Andorra</option>
+                        <option value="Angola">Angola</option>
+                        <option value="Antigua and Barbuda">Antigua and Barbuda</option>
+                        <option value="Argentina">Argentina</option>
+                        <option value="Armenia">Armenia</option>
+                        <option value="Australia">Australia</option>
+                        <option value="Austria">Austria</option>
+                        <option value="Azerbaijan">Azerbaijan</option>
+                        <option value="Bahamas">Bahamas</option>
+                        <option value="Bahrain">Bahrain</option>
+                        <option value="Bangladesh">Bangladesh</option>
+                        <option value="Barbados">Barbados</option>
+                        <option value="Belarus">Belarus</option>
+                        <option value="Belgium">Belgium</option>
+                        <option value="Belize">Belize</option>
+                        <option value="Benin">Benin</option>
+                        <option value="Bhutan">Bhutan</option>
+                        <option value="Bolivia">Bolivia</option>
+                        <option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option>
+                        <option value="Botswana">Botswana</option>
+                        <option value="Brazil">Brazil</option>
+                        <option value="Brunei">Brunei</option>
+                        <option value="Bulgaria">Bulgaria</option>
+                        <option value="Burkina Faso">Burkina Faso</option>
+                        <option value="Burundi">Burundi</option>
+                        <option value="Cabo Verde">Cabo Verde</option>
+                        <option value="Cambodia">Cambodia</option>
+                        <option value="Cameroon">Cameroon</option>
+                        <option value="Canada">Canada</option>
+                        <option value="Central African Republic">Central African Republic</option>
+                        <option value="Chad">Chad</option>
+                        <option value="Chile">Chile</option>
+                        <option value="China">China</option>
+                        <option value="Colombia">Colombia</option>
+                        <option value="Comoros">Comoros</option>
+                        <option value="Congo">Congo</option>
+                        <option value="Costa Rica">Costa Rica</option>
+                        <option value="Côte d'Ivoire">Côte d'Ivoire</option>
+                        <option value="Croatia">Croatia</option>
+                        <option value="Cuba">Cuba</option>
+                        <option value="Cyprus">Cyprus</option>
+                        <option value="Czech Republic">Czech Republic</option>
+                        <option value="Democratic Republic of the Congo">Democratic Republic of the Congo</option>
+                        <option value="Denmark">Denmark</option>
+                        <option value="Djibouti">Djibouti</option>
+                        <option value="Dominica">Dominica</option>
+                        <option value="Dominican Republic">Dominican Republic</option>
+                        <option value="Ecuador">Ecuador</option>
+                        <option value="Egypt">Egypt</option>
+                        <option value="El Salvador">El Salvador</option>
+                        <option value="Equatorial Guinea">Equatorial Guinea</option>
+                        <option value="Eritrea">Eritrea</option>
+                        <option value="Estonia">Estonia</option>
+                        <option value="Eswatini">Eswatini</option>
+                        <option value="Ethiopia">Ethiopia</option>
+                        <option value="Fiji">Fiji</option>
+                        <option value="Finland">Finland</option>
+                        <option value="France">France</option>
+                        <option value="Gabon">Gabon</option>
+                        <option value="Gambia">Gambia</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Germany">Germany</option>
+                        <option value="Ghana">Ghana</option>
+                        <option value="Greece">Greece</option>
+                        <option value="Grenada">Grenada</option>
+                        <option value="Guatemala">Guatemala</option>
+                        <option value="Guinea">Guinea</option>
+                        <option value="Guinea-Bissau">Guinea-Bissau</option>
+                        <option value="Guyana">Guyana</option>
+                        <option value="Haiti">Haiti</option>
+                        <option value="Honduras">Honduras</option>
+                        <option value="Hungary">Hungary</option>
+                        <option value="Iceland">Iceland</option>
+                        <option value="India">India</option>
+                        <option value="Indonesia">Indonesia</option>
+                        <option value="Iran">Iran</option>
+                        <option value="Iraq">Iraq</option>
+                        <option value="Ireland">Ireland</option>
+                        <option value="Israel">Israel</option>
+                        <option value="Italy">Italy</option>
+                        <option value="Jamaica">Jamaica</option>
+                        <option value="Japan">Japan</option>
+                        <option value="Jordan">Jordan</option>
+                        <option value="Kazakhstan">Kazakhstan</option>
+                        <option value="Kenya">Kenya</option>
+                        <option value="Kiribati">Kiribati</option>
+                        <option value="Kuwait">Kuwait</option>
+                        <option value="Kyrgyzstan">Kyrgyzstan</option>
+                        <option value="Laos">Laos</option>
+                        <option value="Latvia">Latvia</option>
+                        <option value="Lebanon">Lebanon</option>
+                        <option value="Lesotho">Lesotho</option>
+                        <option value="Liberia">Liberia</option>
+                        <option value="Libya">Libya</option>
+                        <option value="Liechtenstein">Liechtenstein</option>
+                        <option value="Lithuania">Lithuania</option>
+                        <option value="Luxembourg">Luxembourg</option>
+                        <option value="Madagascar">Madagascar</option>
+                        <option value="Malawi">Malawi</option>
+                        <option value="Malaysia">Malaysia</option>
+                        <option value="Maldives">Maldives</option>
+                        <option value="Mali">Mali</option>
+                        <option value="Malta">Malta</option>
+                        <option value="Marshall Islands">Marshall Islands</option>
+                        <option value="Mauritania">Mauritania</option>
+                        <option value="Mauritius">Mauritius</option>
+                        <option value="Mexico">Mexico</option>
+                        <option value="Micronesia">Micronesia</option>
+                        <option value="Moldova">Moldova</option>
+                        <option value="Monaco">Monaco</option>
+                        <option value="Mongolia">Mongolia</option>
+                        <option value="Montenegro">Montenegro</option>
+                        <option value="Morocco">Morocco</option>
+                        <option value="Mozambique">Mozambique</option>
+                        <option value="Myanmar">Myanmar</option>
+                        <option value="Namibia">Namibia</option>
+                        <option value="Nauru">Nauru</option>
+                        <option value="Nepal">Nepal</option>
+                        <option value="Netherlands">Netherlands</option>
+                        <option value="New Zealand">New Zealand</option>
+                        <option value="Nicaragua">Nicaragua</option>
+                        <option value="Niger">Niger</option>
+                        <option value="Nigeria">Nigeria</option>
+                        <option value="North Korea">North Korea</option>
+                        <option value="North Macedonia">North Macedonia</option>
+                        <option value="Norway">Norway</option>
+                        <option value="Oman">Oman</option>
+                        <option value="Pakistan">Pakistan</option>
+                        <option value="Palau">Palau</option>
+                        <option value="Palestine">Palestine</option>
+                        <option value="Panama">Panama</option>
+                        <option value="Papua New Guinea">Papua New Guinea</option>
+                        <option value="Paraguay">Paraguay</option>
+                        <option value="Peru">Peru</option>
+                        <option value="Philippines">Philippines</option>
+                        <option value="Poland">Poland</option>
+                        <option value="Portugal">Portugal</option>
+                        <option value="Qatar">Qatar</option>
+                        <option value="Romania">Romania</option>
+                        <option value="Russia">Russia</option>
+                        <option value="Rwanda">Rwanda</option>
+                        <option value="Saint Kitts and Nevis">Saint Kitts and Nevis</option>
+                        <option value="Saint Lucia">Saint Lucia</option>
+                        <option value="Saint Vincent and the Grenadines">Saint Vincent and the Grenadines</option>
+                        <option value="Samoa">Samoa</option>
+                        <option value="San Marino">San Marino</option>
+                        <option value="São Tomé and Príncipe">São Tomé and Príncipe</option>
+                        <option value="Saudi Arabia">Saudi Arabia</option>
+                        <option value="Senegal">Senegal</option>
+                        <option value="Serbia">Serbia</option>
+                        <option value="Seychelles">Seychelles</option>
+                        <option value="Sierra Leone">Sierra Leone</option>
+                        <option value="Singapore">Singapore</option>
+                        <option value="Slovakia">Slovakia</option>
+                        <option value="Slovenia">Slovenia</option>
+                        <option value="Solomon Islands">Solomon Islands</option>
+                        <option value="Somalia">Somalia</option>
+                        <option value="South Africa">South Africa</option>
+                        <option value="South Korea">South Korea</option>
+                        <option value="South Sudan">South Sudan</option>
+                        <option value="Spain">Spain</option>
+                        <option value="Sri Lanka">Sri Lanka</option>
+                        <option value="Sudan">Sudan</option>
+                        <option value="Suriname">Suriname</option>
+                        <option value="Sweden">Sweden</option>
+                        <option value="Switzerland">Switzerland</option>
+                        <option value="Syria">Syria</option>
+                        <option value="Taiwan">Taiwan</option>
+                        <option value="Tajikistan">Tajikistan</option>
+                        <option value="Tanzania">Tanzania</option>
+                        <option value="Thailand">Thailand</option>
+                        <option value="Timor-Leste">Timor-Leste</option>
+                        <option value="Togo">Togo</option>
+                        <option value="Tonga">Tonga</option>
+                        <option value="Trinidad and Tobago">Trinidad and Tobago</option>
+                        <option value="Tunisia">Tunisia</option>
+                        <option value="Turkey">Turkey</option>
+                        <option value="Turkmenistan">Turkmenistan</option>
+                        <option value="Tuvalu">Tuvalu</option>
+                        <option value="Uganda">Uganda</option>
+                        <option value="Ukraine">Ukraine</option>
+                        <option value="United Arab Emirates">United Arab Emirates</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="United States">United States</option>
+                        <option value="Uruguay">Uruguay</option>
+                        <option value="Uzbekistan">Uzbekistan</option>
+                        <option value="Vanuatu">Vanuatu</option>
+                        <option value="Vatican City">Vatican City</option>
+                        <option value="Venezuela">Venezuela</option>
+                        <option value="Vietnam">Vietnam</option>
+                        <option value="Yemen">Yemen</option>
+                        <option value="Zambia">Zambia</option>
+                        <option value="Zimbabwe">Zimbabwe</option>
+                      </select>
+                      {errors.country && (
+                        <p className="absolute text-[12px] text-[#217598] mt-1">
+                          {errors.country}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="w-full relative mb-2 sm:mb-3 md:mb-5">
+                      <label
                         htmlFor="interest"
                         className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
-                        {contactData?.fields?.interestedIn ||
-                          "What are you interested in?"}
+                        {contactData?.fields?.interestedIn || "I'm interested in *"}
                       </label>
 
-                      <input
-                        type="text"
+                      <select
                         id="interest"
                         name="interest"
                         value={formData.interest}
                         onChange={handleChange}
-                        className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black border-b sm:border-b-2 border-white focus:outline-none bg-white rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
+                        className="w-full px-[10px] py-[3px] sm:py-[5px] md:py-[7px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black border-b sm:border-b-2 border-white focus:outline-none bg-white rounded-[4px] h-[28px] sm:h-[32px] md:h-auto"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
-                      />
+                      >
+                        <option value="">Select an option...</option>
+                        <option value="Data Modernization">Data Modernization</option>
+                        <option value="Migrations via Modernization">Migrations via Modernization</option>
+                        <option value="Managed Cloud Operations">Managed Cloud Operations</option>
+                        <option value="Cloud Native Development">Cloud Native Development</option>
+                        <option value="GenAI and Agentic AI Solutions">GenAI and Agentic AI Solutions</option>
+                      </select>
                     </div>
 
                     <div className="relative w-full mb-2.5 sm:mb-3.5 md:mb-5">
@@ -315,7 +649,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                         className="block text-left text-[10px] text-white leading-[18px] mb-0.5"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
-                        {contactData?.fields?.message || "Message"}
+                        {contactData?.fields?.message || "Message *"}
                       </label>
                       <textarea
                         id="message"
@@ -323,7 +657,7 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                         value={formData.message}
                         onChange={handleChange}
                         rows={3}
-                        className="w-full px-[10px] py-[5px] sm:py-[6px] md:py-[8px] text-[13px] sm:text-[14px] md:text-[16px] font-semibold text-black bg-white border-b sm:border-b-2 border-white focus:outline-none resize-none rounded-[4px] h-[52px] sm:h-[60px] md:h-[100px]"
+                        className="w-full px-[10px] py-[5px] sm:py-[6px] md:py-[8px] text-[13px] sm:text-[14px] md:text-[16px] font-[400] text-black bg-white border-b sm:border-b-2 border-white focus:outline-none resize-none rounded-[4px] h-[52px] sm:h-[60px] md:h-[100px]"
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       />
                       {errors.message && (
@@ -345,72 +679,70 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                               '<a href="/privacy-policy" class="underline ">Privacy Policy</a>'
                             )
                           : `${
-                              contactData?.fields?.description || ""
+                              contactData?.fields?.description || "By submitting your information, you agree to receive emails from OpsGuru. You may unsubscribe from these communications at any time. For more information, please review our Privacy Policy."
                             }<br /><a href="/privacy-policy" class="underline ">Privacy Policy</a>`,
                       }}
                     />
+
+                    {!isRecaptchaDisabled && (
+                      <div className="flex flex-col items-center mb-3 sm:mb-4 md:mb-5">
+                        <div
+                          ref={recaptchaRef}
+                        />
+                        {errors.recaptcha && (
+                          <p className="text-[12px] text-[#217598] mt-2">
+                            {errors.recaptcha}
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     <div className="relative w-[180px] sm:w-[200px] md:w-[250px] h-[40px] sm:h-[45px] md:h-[50px]">
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="group flex items-center font-light justify-center gap-x-4 w-full h-full text-[12px] sm:text-[14px] md:text-[16px] leading-[36px] sm:leading-[40px] md:leading-[46px] text-white rounded-[62px] transition-transform disabled:bg-blue-400 relative overflow-hidden bg-transparent border border-white/30 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-                        style={{
-                          fontFamily: "TestSohne, sans-serif",
-                          background: "transparent",
-                          boxShadow: `
-                      0px 4px 8px rgba(0, 0, 0, 0.03), 
-                      inset 5px 5px 8px rgba(0, 0, 0, 0.05),
-                      0 8px 32px rgba(0, 0, 0, 0.1),
-                      inset 0 1px 0 rgba(255, 255, 255, 0.3),
-                      inset 0 -1px 0 rgba(0, 0, 0, 0.1),
-                      inset 4px 4px 8px rgba(255, 255, 255, 0.1),
-                      inset -4px -4px 8px rgba(255, 255, 255, 0.1)
-                    `,
-                          filter: "brightness(0.98) contrast(1.1)",
-                        }}
+                        className="group relative inline-flex items-center justify-center w-full h-full rounded-[32px] transition-[transform,opacity] hover:opacity-150 active:scale-95 bg-transparent overflow-hidden"
+                        style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
-                        {/* Gradient border using pseudo-element */}
+                        {/* Gradient border overlay */}
                         <div
-                          className="absolute inset-0 rounded-[62px] pointer-events-none transition-all duration-300 group-hover:opacity-100"
+                          className="absolute inset-0 rounded-[32px] pointer-events-none"
                           style={{
-                            background:
-                              "linear-gradient(70deg, rgba(18, 15, 63, 0.5) 0%, rgba(89, 179, 228, 0.5) 25%, rgba(255, 255, 255, 0.5) 50%, rgba(89, 179, 228, 0.5) 75%, rgba(18, 15, 63, 0.5) 100%)",
-                            padding: "1px",
-                            mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                            maskComposite: "xor",
-                            WebkitMask:
-                              "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                            WebkitMaskComposite: "xor",
-                            opacity: "0.5",
+                            background: 'linear-gradient(131deg, transparent 0%, #F2F2F2 12.85%, #818181 42.87%, transparent 100%)',
+                            padding: '1px',
+                            mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                            maskComposite: 'xor',
+                            WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                            WebkitMaskComposite: 'xor',
+                            zIndex: 2
                           }}
                         />
+                        
+                        {/* Inner shadow overlay */}
                         <div
-                          className="absolute inset-0 rounded-[62px] pointer-events-none transition-all duration-300 group-hover:opacity-100 opacity-0"
+                          className="absolute inset-0 rounded-[32px] pointer-events-none"
                           style={{
-                            background:
-                              "linear-gradient(90deg, rgba(18, 15, 63, 1) 0%, rgba(89, 179, 228, 1) 25%, rgba(255, 255, 255, 1) 50%, rgba(89, 179, 228, 1) 75%, rgba(18, 15, 63, 1) 100%)",
-                            padding: "1px",
-                            mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                            maskComposite: "xor",
-                            WebkitMask:
-                              "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                            WebkitMaskComposite: "xor",
-                            boxShadow:
-                              "inset 4px 4px 8px rgba(255, 255, 255, 0.2), inset -4px -4px 8px rgba(255, 255, 255, 0.2)",
+                            boxShadow: 'inset 0 2px 8px rgba(255, 255, 255, 0.2)',
+                            zIndex: 3
                           }}
                         />
-                        {/* Light fill effect - extremely smooth white to grey blend */}
-                        <span
-                          aria-hidden
-                          className="pointer-events-none absolute inset-0 rounded-[62px] opacity-0 group-hover:opacity-100 motion-safe:group-hover:animate-cornerFill"
+                        
+                        {/* Hover gradient overlay */}
+                        <div
+                          className="absolute inset-0 rounded-[32px] pointer-events-none hover-gradient"
                           style={{
-                            background: "linear-gradient(to left, rgba(255,255,255,0.9) 0%, rgba(240,240,240,0.85) 3%, rgba(220,220,220,0.75) 8%, rgba(180,180,180,0.6) 15%, rgba(150,150,150,0.5) 25%, rgba(130,130,130,0.42) 35%, rgba(120,120,120,0.38) 45%, rgba(115,115,115,0.32) 55%, rgba(110,110,110,0.25) 65%, rgba(105,105,105,0.18) 75%, rgba(100,100,100,0.12) 85%, rgba(95,95,95,0.06) 92%, rgba(90,90,90,0.02) 97%, rgba(90,90,90,0) 100%)",
+                            background: "linear-gradient(-45deg, #CBDDE6 0%, #217598 50%, #CBDDE6 100%)",
+                            zIndex: 1,
+                            opacity: 0,
+                            transition: 'opacity 0.3s ease'
                           }}
                         />
-                        {isSubmitting
-                          ? "Sending..."
-                          : contactData?.fields?.button || "Send Message"}
+                        
+                        <span className="relative z-10 text-white tracking-[1px] text-[12px] sm:text-[14px] md:text-[16px]">
+                          {isSubmitting
+                            ? "Sending..."
+                            : contactData?.fields?.button || "SUBMIT"}
+                        </span>
                       </button>
                     </div>
 
@@ -461,12 +793,11 @@ export default function ContactModal({ locale, isOpen, onClose, contactData }) {
                       </p>
                     </div>
                   )}
-                </div>
-              </div>
             </div>
-          }
-        ></GlassCard>
+          </div>
+        </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

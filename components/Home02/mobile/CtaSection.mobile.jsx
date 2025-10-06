@@ -15,13 +15,13 @@ export default function CtaSectionMobile({ data }) {
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   return (
-    <section className="w-full text-white px-6 py-10">
+    <section className="w-full text-white px-8 py-10">
       <div className="mx-auto max-w-[400px] flex flex-col items-center text-center gap-6">
         {/* Heading — New Mobile/H1: 28/34, weight 300, centered, blur(10px) */}
         <h2
-          className="w-full text-[28px] leading-[34px] font-light text-center"
+          className="w-full text-[26px] leading-[34px] font-light text-center"
           style={{
-            fontFamily: "Test Söhne Breit, sans-serif",
+            fontFamily: "TestSohne, sans-serif",
           }}
         >
           {heading || heading2}
@@ -62,7 +62,7 @@ export default function CtaSectionMobile({ data }) {
             <span
                 
                 className="relative z-[1] tracking-[1px] text-[16px] leading-[150%] font-[400] text-white"
-                // style={{ fontFamily: "Test Söhne, sans-serif !important" }}
+                style={{ fontFamily: "TestSohne, sans-serif" }}
             >
                 {label}
             </span>
@@ -72,7 +72,7 @@ export default function CtaSectionMobile({ data }) {
           isOpen={isContactModalOpen}
           onClose={() => setIsContactModalOpen(false)}
           contactData={{
-            fields: contactForm?.fields
+            fields: data
           }}
         />
       </div>

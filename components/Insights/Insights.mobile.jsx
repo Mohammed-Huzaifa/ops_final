@@ -41,37 +41,63 @@ export default function InsightsMobile({ page }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const mixed =
-    pf.categoryTagsSection ||
-    pf.categoryAndTagsSection ||
-    pf.filterSection ||
-    [];
+  // Use categoriesList and tagsList directly from pf object
+  const categories = useMemo(() => {
+    const categoriesList = pf.categoriesList || [];
+    return categoriesList
+      .filter((category) => category && typeof category === 'string')
+      .map((category, index) => ({
+        id: `category-${index}`,
+        title: category,
+        slug: category.toLowerCase().replace(/\s+/g, '-'),
+      }))
+      .slice(0, 4); // Limit to 4 categories as before
+  }, [pf.categoriesList]);
 
-  const categories = (mixed || [])
-    .filter((e) => e?.fields?.category || e?.fields?.categorySlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      title: e?.fields?.category || "",
-      slug: e?.fields?.categorySlug || "",
-    }))
-    .filter((category, index, self) => 
-      index === self.findIndex((c) => c.id === category.id)
-    )
-    .slice(0, 4);
-
-  const tags = (mixed || [])
-    .filter((e) => e?.fields?.tag || e?.fields?.tagSlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      title: e?.fields?.tag || "",
-      slug: e?.fields?.tagSlug || "",
-    }))
-    .filter((tag, index, self) => 
-      index === self.findIndex((t) => t.id === tag.id)
-    );
+  const tags = useMemo(() => {
+    const tagsList = pf.tagsList || [];
+    return tagsList
+      .filter((tag) => tag && typeof tag === 'string')
+      .map((tag, index) => ({
+        id: `tag-${index}`,
+        title: tag,
+        slug: tag.toLowerCase().replace(/\s+/g, '-'),
+      }));
+  }, [pf.tagsList]);
 
   // -------- Pagination state (12 posts per page) --------
-  const allPosts = Array.isArray(pf.posts) ? pf.posts : [];
+  const allPosts = useMemo(() => {
+    const posts = Array.isArray(pf.posts) ? pf.posts : [];
+    
+    // Sort posts by date (newest to oldest), posts without dates go to end
+    return posts.sort((a, b) => {
+      const getDate = (post) => {
+        const dateStr = post?.fields?.date;
+        if (dateStr) {
+          const date = new Date(dateStr);
+          if (!isNaN(date.getTime())) {
+            return date;
+          }
+        }
+        return null; // No valid date
+      };
+      
+      const dateA = getDate(a);
+      const dateB = getDate(b);
+      
+      // If both have dates, sort by date (newest first)
+      if (dateA && dateB) {
+        return dateB - dateA;
+      }
+      
+      // If only one has a date, the one with date comes first
+      if (dateA && !dateB) return -1;
+      if (!dateA && dateB) return 1;
+      
+      // If neither has a date, maintain original order
+      return 0;
+    });
+  }, [pf.posts]);
   const pageSize = 12;
   const [pageIndex, setPageIndex] = useState(0);
 
@@ -205,7 +231,10 @@ export default function InsightsMobile({ page }) {
     if (selectedTag) {
       filtered = filtered.filter(post => {
         const postTags = getPostTags(post);
-        return postTags.some(tag => isSameString(tag, selectedTag));
+        const hasMatch = postTags.some(tag => isSameString(tag, selectedTag));
+        if (hasMatch) {
+        }
+        return hasMatch;
       });
     }
 
@@ -222,30 +251,38 @@ export default function InsightsMobile({ page }) {
 
   // Calculate available tags based on selected category
   const availableTags = useMemo(() => {
+    let tagsToReturn;
+    
     if (!selectedCategory) {
-      return tags;
-    }
-
-    const postsToCheck = allPosts.filter(post => {
-      const postCategories = getPostCategories(post);
-      return postCategories.some(category => isSameString(category, selectedCategory));
-    });
-
-    const tagSet = new Set();
-    postsToCheck.forEach(post => {
-      const postTags = getPostTags(post);
-      postTags.forEach(tag => {
-        if (tag && typeof tag === 'string') {
-          tagSet.add(tag);
-        }
+      tagsToReturn = tags;
+    } else {
+      const postsToCheck = allPosts.filter(post => {
+        const postCategories = getPostCategories(post);
+        return postCategories.some(category => isSameString(category, selectedCategory));
       });
-    });
 
-    return Array.from(tagSet).map(tagString => ({
-      id: tagString,
-      title: tagString,
-      slug: tagString
-    }));
+      const tagSet = new Set();
+      postsToCheck.forEach(post => {
+        const postTags = getPostTags(post);
+        postTags.forEach(tag => {
+          if (tag && typeof tag === 'string') {
+            tagSet.add(tag);
+          }
+        });
+      });
+
+      tagsToReturn = Array.from(tagSet).map(tagString => ({
+        id: tagString,
+        title: tagString,
+        slug: tagString
+      }));
+    }
+    
+    // Filter out any "All" tags to prevent duplication with our manual "All" option
+    return tagsToReturn.filter(tag => 
+      !isSameString(tag.title, 'All') && 
+      !isSameString(tag.slug, 'All')
+    );
   }, [allPosts, selectedCategory, tags]);
 
   // Pagination logic
@@ -368,25 +405,30 @@ export default function InsightsMobile({ page }) {
           />
           <div className="pointer-events-none absolute inset-0 bg-white/70" />
 
-          <div className="relative z-10 w-full px-4 pt-[160px] pb-8">
+          <div className="relative z-10 w-full px-8 pt-[100px] pb-8">
+            {/* Breadcrumb Navigation */}
+            <div className="max-md:hidden mb-8 text-[14px] leading-[18px]">
+              <span className="text-[#7A7A7A]">Insights</span>
+            </div>
+
             {/* Mobile Heading / Subheading */}
             <div className="w-full flex flex-col gap-6">
               <h1
-                className="text-[32px] leading-[40px] font-light tracking-[-0.01em]"
-              style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
-            >
+                className="text-[28px] text-center leading-[135%] font-light tracking-[-0.01em]"
+                style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+              >
                 {heading}
               </h1>
 
               {subheading && (
                 <div
-                  className="text-[16px] leading-[24px] font-normal"
+                  className="text-[16px] text-center leading-[24px] font-normal"
                   style={{ fontFamily: "Test Sohne, sans-serif" }}
                 >
                   {documentToReactComponents(subheading)}
-          </div>
+                </div>
               )}
-        </div>
+            </div>
 
             {/* Horizontal Scroll Categories inside rounded container (match desktop style) */}
             {categories.length > 0 && (
@@ -397,37 +439,64 @@ export default function InsightsMobile({ page }) {
                     "inset 0 0.6px 3.5px rgba(0,0,0,0.15), 0 6.459px 14px rgba(0,0,0,0.10)",
                 }}
               >
-                <div className="flex gap-2 h-full overflow-x-auto scrollbar-hide px-3">
+                <div 
+                  className="flex gap-2 h-full overflow-x-auto scrollbar-hide px-3 snap-x snap-mandatory"
+                  style={{
+                    scrollBehavior: 'smooth',
+                    scrollSnapType: 'x mandatory',
+                    WebkitOverflowScrolling: 'touch'
+                  }}
+                >
                   {categories.map((c, i) => {
-                    const isSelected = selectedCategory === (c.slug || c.title);
+                    const isSelected = isSameString(selectedCategory, c.slug) || isSameString(selectedCategory, c.title);
                     return (
-                      <button
+                      <label
                         key={c.id || c.slug || i}
-                        onClick={() => handleCategorySelect(c.slug || c.title)}
-                        className="flex-shrink-0 flex items-center justify-center cursor-pointer"
-                        type="button"
+                        className="flex-shrink-0 flex items-center justify-center cursor-pointer snap-center"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleCategorySelect(c.slug || c.title);
+                        }}
+                        ref={(el) => {
+                          if (isSelected && el) {
+                            // Center the selected item
+                            setTimeout(() => {
+                              el.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'nearest',
+                                inline: 'center'
+                              });
+                            }, 100);
+                          }
+                        }}
                       >
+                        <input
+                          type="radio"
+                          name="insights-category-mobile"
+                          value={c.slug || c.title}
+                          checked={isSelected}
+                          onChange={() => {}} // Disabled - handled by label click
+                          className="peer sr-only"
+                        />
                         {/* Shows a thin gradient ring ONLY when selected - with smooth animation */}
                         <span
-                          className={`
+                          className="
                             p-[1.1px] rounded-[28.8px]
                             transition-all duration-500 ease-out
-                            ${isSelected 
-                              ? 'bg-[linear-gradient(268deg,#59B3E4_0%,#0E3EAF_100%)]' 
-                              : 'bg-transparent'
-                            }
-                          `}
+                            bg-transparent
+                            peer-checked:bg-[linear-gradient(268deg,#59B3E4_0%,#0E3EAF_100%)]
+                          "
                         >
                           {/* Inner pill: opaque (no gradient bleed), no shadow */}
                           <span
-                            className={`
-                              h-[57px] px-[24px] flex items-center justify-center
+                            className="
+                              h-[57px] px-[16px] flex items-center justify-center
                               rounded-[28.8px]
                               bg-white
                               border border-transparent shadow-none
                               transition-transform duration-500 ease-out
-                              ${isSelected ? 'scale-[1.02]' : 'scale-100'}
-                            `}
+                              peer-checked:scale-[1.02]
+                            "
                           >
                             <span
                               className="text-[18px] leading-[24px] font-normal whitespace-nowrap transition-colors duration-500 ease-out"
@@ -437,180 +506,183 @@ export default function InsightsMobile({ page }) {
                             </span>
                           </span>
                         </span>
-                      </button>
+                      </label>
                     );
                   })}
                 </div>
           </div>
         )}
 
-            {/* Tag Dropdown - Underlined style to match design */}
+            {/* Tag Filter and Search Input - Side by Side */}
             <div className="mt-8 sticky top-[64px] z-20 bg-white/80 backdrop-blur-sm">
-              <div className="relative" ref={tagDropdownRef}>
-                <button
-                  onClick={() => setIsTagDropdownOpen(!isTagDropdownOpen)}
-                  className="flex items-center justify-between w-full py-3 border-b-2 border-black bg-transparent hover:bg-white/20 transition-colors"
-                >
-                  <span
-                    className="text-[20px] leading-[26px] text-[#141414]"
-            style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
-          >
-                    Category: {selectedTag || 'All'}
-                  </span>
-                  <svg
-                    className={`w-5 h-5 transition-transform ${isTagDropdownOpen ? 'rotate-180' : ''}`}
-                    fill="none"
-                    stroke="#141414"
-                    viewBox="0 0 24 24"
+              <div className="flex gap-4">
+                {/* Tag Dropdown - 50% width */}
+                <div className="w-1/2 relative" ref={tagDropdownRef}>
+                  <button
+                    onClick={() => setIsTagDropdownOpen(!isTagDropdownOpen)}
+                    className="flex items-center justify-between w-full h-[48px] py-3 border-b-2 border-black bg-transparent hover:bg-white/20 transition-colors"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-
-                {/* Dropdown Menu */}
-                <AnimatePresence>
-                  {isTagDropdownOpen && (
-                    <motion.div 
-                      className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-sm border border-[#F2F2F2] rounded-[12px] shadow-[0_8px_24px_rgba(0,0,0,0.12)] z-[60] max-h-[240px] overflow-y-auto"
-                      initial="hidden"
-                      animate="visible"
-                      exit="hidden"
-                      variants={containerVariants}
+                    <span
+                      className="text-[16px] leading-[24px] text-[#141414] truncate pr-2"
+                      style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
                     >
-                      <div className="py-2">
-                        <motion.button
-                          onClick={() => handleTagSelect(null)}
-                          className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
-                            !selectedTag ? 'bg-white/80 text-[#217598] font-semibold' : 'text-[#141414]'
-                          }`}
-                          style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
-                          variants={itemVariants}
-                        >
-                          <span className="text-[18px] leading-[24px]">All</span>
-                        </motion.button>
-                        {availableTags.map((tag, i) => (
-                          <motion.button
-                            key={tag.id || tag.slug || i}
-                            onClick={() => handleTagSelect(tag.slug || tag.title)}
-                            className={`w-full px-4 py-3 text-left hover:bg-white/60 transition-colors ${
-                              selectedTag === (tag.slug || tag.title) 
-                                ? 'bg-white/80 text-[#217598] font-semibold' 
-                                : 'text-[#141414]'
-                            }`}
-                  style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
-                  variants={itemVariants}
-                >
-                            <span className="text-[18px] leading-[24px]">{tag.title}</span>
-                          </motion.button>
-              ))}
-            </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-        </div>
-      </div>
-
-            {/* Mobile Search Input - Underlined style */}
-            <div className="mt-8 relative">
-              <div className="relative">
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  placeholder="Search"
-                  aria-label="Search"
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                  onFocus={handleSearchFocus}
-                  className="w-full h-[54px] px-4 pr-12 bg-transparent border-b-2 border-black outline-none focus:border-[#217598] transition-colors text-[20px] leading-[26px]"
-                  style={{ fontFamily: "Test Sohne, sans-serif", color: "#000" }}
-                />
-                
-                {/* Search icon or clear button */}
-                <div className="absolute right-0 top-1/2 -translate-y-1/2">
-                  {searchQuery ? (
-                    <button
-                      onClick={clearSearch}
-                      className="flex items-center justify-center w-6 h-6 hover:opacity-70 transition-opacity"
-                      aria-label="Clear search"
-                      type="button"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
-                        <path
-                          d="M15 5L5 15M5 5L15 15"
-                          stroke="black"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
-                  ) : (
+                      {selectedTag || 'All'}
+                    </span>
                     <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 18 18"
+                      className={`w-4 h-4 transition-transform ${isTagDropdownOpen ? 'rotate-180' : ''}`}
                       fill="none"
-                      className="opacity-40"
+                      stroke="#141414"
+                      viewBox="0 0 24 24"
                     >
-                      <path
-                        d="M13.893 13.92L16.973 17M16 8.5C16 10.4891 15.2098 12.3968 13.8033 13.8033C12.3968 15.2098 10.4891 16 8.5 16C6.51088 16 4.60322 15.2098 3.1967 13.8033C1.79018 12.3968 1 10.4891 1 8.5C1 6.51088 1.79018 4.60322 3.1967 3.1967C4.60322 1.79018 6.51088 1 8.5 1C10.4891 1 12.3968 1.79018 13.8033 3.1967C15.2098 4.60322 16 6.51088 16 8.5Z"
-                        stroke="black"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
-                  )}
-                </div>
-              </div>
+                  </button>
 
-              {/* Search History Dropdown */}
-              {isSearchFocused && searchHistory.length > 0 && (
-                <div
-                  ref={searchDropdownRef}
-                  className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-[#E5E5E5] rounded-lg shadow-lg overflow-hidden"
-                >
-                  <div className="py-2">
-                    {searchHistory.slice(0, 4).map((term, i) => (
-                      <button
-                        key={`${term}-${i}`}
-                        type="button"
-                        onClick={() => handleSearchHistorySelect(term)}
-                        className="w-full px-4 py-3 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
+                  {/* Dropdown Menu */}
+                  <AnimatePresence>
+                    {isTagDropdownOpen && (
+                      <motion.div 
+                        className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-sm border border-[#F2F2F2] rounded-[12px] shadow-[0_8px_24px_rgba(0,0,0,0.12)] z-[60] max-h-[240px] overflow-y-auto"
+                        initial="hidden"
+                        animate="visible"
+                        exit="hidden"
+                        variants={containerVariants}
                       >
+                        <div className="py-2">
+                          <motion.button
+                            onClick={() => handleTagSelect(null)}
+                            className={`w-full px-8 py-3 text-left hover:bg-white/60 transition-colors ${
+                              !selectedTag ? 'bg-white/80 text-[#217598] font-semibold' : 'text-[#141414]'
+                            }`}
+                            style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                            variants={itemVariants}
+                          >
+                            <span className="text-[16px] leading-[24px]">All</span>
+                          </motion.button>
+                          {availableTags.map((tag, i) => (
+                            <motion.button
+                              key={tag.id || tag.slug || i}
+                              onClick={() => handleTagSelect(tag.title)}
+                              className={`w-full px-8 py-3 text-left hover:bg-white/60 transition-colors ${
+                                isSameString(selectedTag, tag.title) 
+                                  ? 'bg-white/80 text-[#217598] font-semibold' 
+                                  : 'text-[#141414]'
+                              }`}
+                              style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
+                              variants={itemVariants}
+                            >
+                              <span className="text-[16px] leading-[24px]">{tag.title}</span>
+                            </motion.button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Search Input - 50% width */}
+                <div className="w-1/2 relative">
+                  <div className="relative">
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      // placeholder="Search"
+                      aria-label="Search"
+                      value={searchQuery}
+                      onChange={handleSearchChange}
+                      onFocus={handleSearchFocus}
+                      className="w-full h-[48px] px-0 text-black pr-10 bg-transparent border-b-2 rounded-none border-black outline-none focus:border-[#217598] transition-colors text-[16px] leading-[24px] placeholder:text-black overflow-hidden whitespace-nowrap"
+                      style={{ fontFamily: "TestSohne, sans-serif", color: "#000" }}
+                    />
+                    
+                    {/* Search icon or clear button */}
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2">
+                      {searchQuery ? (
+                        <button
+                          onClick={clearSearch}
+                          className="flex items-center justify-center w-5 h-5 hover:opacity-70 transition-opacity"
+                          aria-label="Clear search"
+                          type="button"
+                        >
+                          <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+                            <path
+                              d="M15 5L5 15M5 5L15 15"
+                              stroke="black"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </button>
+                      ) : (
                         <svg
                           width="16"
                           height="16"
-                          viewBox="0 0 19 19"
+                          viewBox="0 0 18 18"
                           fill="none"
-                          className="opacity-40 group-hover:opacity-60 transition-opacity"
+                          className=""
                         >
                           <path
-                            d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
-                            stroke="#141414"
+                            d="M13.893 13.92L16.973 17M16 8.5C16 10.4891 15.2098 12.3968 13.8033 13.8033C12.3968 15.2098 10.4891 16 8.5 16C6.51088 16 4.60322 15.2098 3.1967 13.8033C1.79018 12.3968 1 10.4891 1 8.5C1 6.51088 1.79018 4.60322 3.1967 3.1967C4.60322 1.79018 6.51088 1 8.5 1C10.4891 1 12.3968 1.79018 13.8033 3.1967C15.2098 4.60322 16 6.51088 16 8.5Z"
+                            stroke="black"
                             strokeWidth="1.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                           />
                         </svg>
-                        <span
-                          className="text-[16px] leading-[24px] text-[#141414] group-hover:text-black transition-colors"
-                          style={{ fontFamily: "Test Sohne, sans-serif" }}
-                        >
-                          {term}
-                        </span>
-                      </button>
-                    ))}
+                      )}
+                    </div>
                   </div>
+
+                  {/* Search History Dropdown */}
+                  {isSearchFocused && searchHistory.length > 0 && (
+                    <div
+                      ref={searchDropdownRef}
+                      className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-[#E5E5E5] rounded-lg shadow-lg overflow-hidden"
+                    >
+                      <div className="py-2">
+                        {searchHistory.slice(0, 4).map((term, i) => (
+                          <button
+                            key={`${term}-${i}`}
+                            type="button"
+                            onClick={() => handleSearchHistorySelect(term)}
+                            className="w-full px-8 py-3 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
+                          >
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 19 19"
+                              fill="none"
+                              className="opacity-40 group-hover:opacity-60 transition-opacity"
+                            >
+                              <path
+                                d="M14.393 14.42L17.473 17.5M9.5 16C12.538 16 15 13.538 15 10.5C15 7.462 12.538 5 9.5 5C6.462 5 4 7.462 4 10.5C4 13.538 6.462 16 9.5 16Z"
+                                stroke="#141414"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                            <span
+                              className="text-[16px] leading-[24px] text-[#141414] group-hover:text-black transition-colors"
+                              style={{ fontFamily: "Test Sohne, sans-serif" }}
+                            >
+                              {term}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
                     </div>
         </section>
 
         {/* ===== Mobile Blog Posts Section ===== */}
         <section className="relative w-full bg-[#FFFFFF] z-0">
-          <div className="px-4 py-12">
+          <div className="px-8 py-12 max-w-[1240px] mx-auto">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${selectedCategory || 'all'}-${selectedTag || 'all'}-${pageIndex}`}
@@ -641,7 +713,7 @@ export default function InsightsMobile({ page }) {
                           setSearchQuery("");
                           setPageIndex(0);
                         }}
-                        className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
+                        className="inline-flex items-center px-8 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
                         style={{ fontFamily: 'Test Sohne, sans-serif' }}
                       >
                         Clear all filters
@@ -708,7 +780,7 @@ export default function InsightsMobile({ page }) {
         )}
 
         {/* ===== CTA Section ===== */}
-        <section className="relative z-10 min-h-screen flex items-center justify-center text-white overflow-hidden">
+        <section className="relative z-10 min-h-[82vh] flex items-center justify-center text-white overflow-hidden">
           <video
             className="absolute inset-0 h-full w-full object-cover"
             src="/assets/videos/mask.mp4"
@@ -719,10 +791,10 @@ export default function InsightsMobile({ page }) {
           />
           <div className="absolute inset-0 bg-black/60" />
           
-          <div className="relative z-10 w-full">
+          <div className="relative z-10 w-full max-w-[1542px] mx-auto px-8">
             <CtaSectionMobile data={pf.ctaSection?.fields} />
           </div>
-    </section>
+        </section>
       </main>
     </>
   );

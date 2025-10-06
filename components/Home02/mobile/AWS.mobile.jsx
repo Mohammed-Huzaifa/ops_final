@@ -26,7 +26,7 @@ export default function AWSMobile({ awsData }) {
       {/* copy blocks */}
       <div className="mx-auto max-w-[340px] flex flex-col items-start gap-[20px]">
         <h2
-          className="text-[32px] leading-[42px] font-light  w-full"
+          className="text-[28px] leading-[34px] font-light  w-full"
           style={{ fontFamily: "TestSohne, sans-serif" }}
         >
           {renderField(heading)}
@@ -42,7 +42,7 @@ export default function AWSMobile({ awsData }) {
       {Array.isArray(childitem) && childitem.length > 0 && (
         <div className="relative mt-8 w-screen -mx-6 overflow-x-hidden">
           {/* fixed-height viewport so absolute track won't overflow layout */}
-          <div className="relative w-full h-[245px]">
+          <div className="relative w-full h-[150px]">
             {/* absolute track (prevents page width overflow) */}
             <div className="aws-mobile-badges-marquee absolute left-0 top-0 flex items-center gap-6 sm:gap-8 xl:gap-[76.59px]">
               {[...Array(1)]
@@ -88,7 +88,7 @@ export default function AWSMobile({ awsData }) {
             }
             .aws-mobile-badges-marquee {
               will-change: transform;
-              animation: awsMobileMarqueeX 28s linear infinite;
+              animation: awsMobileMarqueeX 10s linear infinite;
             }
             .aws-mobile-badges-marquee:hover {
               animation-play-state: paused;

@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import ContactModal from "../ContactModal";
 
-export default function ServiceTiersSection({ currentData }) {
+export default function ServiceTiersSection({ currentData, ctaSection }) {
   const items = useMemo(
     () =>
       Array.isArray(currentData?.fields?.childitem)
@@ -86,15 +86,15 @@ export default function ServiceTiersSection({ currentData }) {
   
 
   return (
-    <section className="py-[38px] bg-white w-screen h-full">
-      <div className="h-full mx-auto max-w-[1367px] px-6 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
+    <section className="md:py-[38px] bg-white w-screen h-full">
+      <div className="h-full mx-auto max-w-[1367px] px-8 lg:px-[130px] py-[60px] flex flex-col justify-between items-center ">
         <div className="flex flex-col items-center w-full">
-          <h2 className="text-[36px] leading-[135%] mb-[50px] font-[300]">
+          <h2 className="text-[20px] md:text-[36px] leading-[135%] mb-[50px] font-[300]">
             {currentData?.fields?.heading}
           </h2>
 
           {/* Selector rail */}
-          <div className="relative w-full px-[18px]">
+          <div className="relative w-full md:px-[18px]">
             <div
               ref={railRef}
               className="relative mb-[78px] w-full h-[62px] rounded-[50px] overflow-visible flex items-center"
@@ -129,7 +129,7 @@ export default function ServiceTiersSection({ currentData }) {
                       ref={(el) => (btnRefs.current[i] = el)}
                       type="button"
                       onClick={() => setSelectedTier(title)}
-                      className="flex-1 h-[62px] text-center text-[20px] leading-[30px] font-[400]"
+                      className="flex-1 h-[62px] text-center text-[16px] md:text-[20px] leading-[30px] font-[400]"
                       aria-selected={isActive}
                     >
                       <span
@@ -160,7 +160,7 @@ export default function ServiceTiersSection({ currentData }) {
                 >
                   <motion.p
                     variants={itemVariants}
-                    className="text-[18px] leading-[26px] lg:max-w-[460px] font-[500] [font-family:'Test_Söhne',sans-serif]"
+                    className="text-[18px] leading-[26px] lg:max-w-[460px] font-[300] md:font-[500] [font-family:'Test_Söhne',sans-serif]"
                   >
                     {activeItem?.fields?.description ?? ""}
                   </motion.p>
@@ -176,7 +176,7 @@ export default function ServiceTiersSection({ currentData }) {
                           width={38}
                           height={38}
                           className="object-contain"
-                          src="/assets/images/check.png"
+                          src="/assets/images/check.svg"
                           alt="Check"
                         />
                         <p className="text-[20px] leading-[135%] !font-[200]">
@@ -195,7 +195,7 @@ export default function ServiceTiersSection({ currentData }) {
           onClick={() => setIsContactModalOpen(true)}
           className="rounded-[32px] w-[250px] min-h-[50px] mt-8 text-[20px] text-white "
           style={{
-            background: "linear-gradient(270deg, #59B3E4 0%, #120F3F 100%)",
+            background: "#120F3F",
             boxShadow:
               "0 4px 4px 0 rgba(0, 0, 0, 0.15) inset, 0 7.176px 16.041px 0 rgba(0, 0, 0, 0.05)",
           }}
@@ -208,7 +208,7 @@ export default function ServiceTiersSection({ currentData }) {
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
         contactData={{
-          fields: currentData?.fields?.contactForm?.fields || {}
+          fields: ctaSection?.contactForm?.fields || {}
         }}
       />
     </section>

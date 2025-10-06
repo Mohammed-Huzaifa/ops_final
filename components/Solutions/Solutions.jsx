@@ -60,7 +60,6 @@ const formatTextWithBullets = (text) => {
 };
 
 export default function Solutions({ currentData }) {
-  console.log("SOLUTION PAGE", currentData);
   
   // Early return if no data
   if (!currentData) {
@@ -88,13 +87,13 @@ export default function Solutions({ currentData }) {
         loop
         muted
         playsInline
-        className="w-full h-screen object-cover fixed z-[-1]"
+        className="w-full h-screen object-cover fixed z-[-1] overflow-hidden"
       >
         <source src="/assets/videos/mask.mp4" type="video/mp4" />
       </video>
       <div className="h-[135px]"></div>
 
-      <section className="h-content w-screen max-md:py-[90px]">
+      <section className="h-content w-screen max-md:pb-[90px]">
         <div className="md:pt-[98px] md:pb-[250px] mx-auto h-full px-8 w-full max-w-[1542px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px] text-start text-white">
           <div className="max-w-[870px] flex flex-col items-start justify-center gap-y-[30px] max-md:gap-y-[38px]">
             {heroSection?.media?.fields?.file?.url && (
@@ -108,7 +107,7 @@ export default function Solutions({ currentData }) {
             )}
 
             {heroSection?.heading && (
-              <h1 className="text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[300]  text-balance">
+              <h1 className="text-[60px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[200] text-balance">
                 {heroSection.heading}
               </h1>
             )}
@@ -125,10 +124,10 @@ export default function Solutions({ currentData }) {
       </section>
       <section
         id="solutionHorizontalCards"
-        className="w-screen xl:h-[720px] max-xl:h-content max-xl:py-[73px] overflow-x-clip max-lg:overflow-hidden"
+        className="w-full xl:h-[550px] max-xl:h-content max-xl:py-[73px] overflow-hidden"
       >
         <div className="h-full mx-auto max-w-[1542px] px-8 lg:px-8 flex items-center">
-          <div className="grid max-lg:gap-[55px] lg:gap-[160px] lg:grid-cols-[38%_minmax(0,1fr)]">
+          <div className="grid max-lg:gap-[55px] lg:gap-[160px] lg:grid-cols-[38%_minmax(0,1fr)] w-full">
             {/* LEFT (38% of container) */}
             <div className="space-y-[20px] lg:space-y-8 text-white">
               {whyChooseSection?.heading && (
@@ -164,7 +163,7 @@ export default function Solutions({ currentData }) {
         </div>
       </section>
       {serviceTiersSection && (
-        <ServiceTiersSection currentData={serviceTiersSection} />
+        <ServiceTiersSection currentData={serviceTiersSection} ctaSection={ctaSection} />
       )}
 
       {keyFeaturesSection && (

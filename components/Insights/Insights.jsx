@@ -39,42 +39,67 @@ export default function Insights({ page }) {
   const heading = pf.heading || pf.title || "";
   const subheading = pf.subheading || null;
 
-  console.log("pf", pf);
 
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const mixed =
-    pf.categoryTagsSection ||
-    pf.categoryAndTagsSection ||
-    pf.filterSection ||
-    [];
+  // Use categoriesList and tagsList directly from pf object
+  const categories = useMemo(() => {
+    const categoriesList = pf.categoriesList || [];
+    return categoriesList
+      .filter((category) => category && typeof category === 'string')
+      .map((category, index) => ({
+        id: `category-${index}`,
+        title: category,
+        slug: category.toLowerCase().replace(/\s+/g, '-'),
+      }))
+      .slice(0, 4); // Limit to 4 categories as before
+  }, [pf.categoriesList]);
 
-    const categories = (mixed || [])
-    .filter((e) => e?.fields?.category || e?.fields?.categorySlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      title: e?.fields?.category || "",
-      slug: e?.fields?.categorySlug || "",
-    }))
-    .filter((category, index, self) => 
-      index === self.findIndex((c) => c.id === category.id)
-    )
-    .slice(0, 4);
-
-  const tags = (mixed || [])
-    .filter((e) => e?.fields?.tag || e?.fields?.tagSlug)
-    .map((e) => ({
-      id: e?.sys?.id,
-      title: e?.fields?.tag || "",
-      slug: e?.fields?.tagSlug || "",
-    }))
-    .filter((tag, index, self) => 
-      index === self.findIndex((t) => t.id === tag.id)
-    );
+  const tags = useMemo(() => {
+    const tagsList = pf.tagsList || [];
+    return tagsList
+      .filter((tag) => tag && typeof tag === 'string')
+      .map((tag, index) => ({
+        id: `tag-${index}`,
+        title: tag,
+        slug: tag.toLowerCase().replace(/\s+/g, '-'),
+      }));
+  }, [pf.tagsList]);
 
   // -------- Pagination state (12 posts per page) --------
-  const allPosts = Array.isArray(pf.posts) ? pf.posts : [];
+  const allPosts = useMemo(() => {
+    const posts = Array.isArray(pf.posts) ? pf.posts : [];
+    
+    // Sort posts by date (newest to oldest), posts without dates go to end
+    return posts.sort((a, b) => {
+      const getDate = (post) => {
+        const dateStr = post?.fields?.date;
+        if (dateStr) {
+          const date = new Date(dateStr);
+          if (!isNaN(date.getTime())) {
+            return date;
+          }
+        }
+        return null; // No valid date
+      };
+      
+      const dateA = getDate(a);
+      const dateB = getDate(b);
+      
+      // If both have dates, sort by date (newest first)
+      if (dateA && dateB) {
+        return dateB - dateA;
+      }
+      
+      // If only one has a date, the one with date comes first
+      if (dateA && !dateB) return -1;
+      if (!dateA && dateB) return 1;
+      
+      // If neither has a date, maintain original order
+      return 0;
+    });
+  }, [pf.posts]);
   const pageSize = 12;
   const [pageIndex, setPageIndex] = useState(0); // 0-based
   const pageCount = Math.max(1, Math.ceil(allPosts.length / pageSize));
@@ -107,7 +132,38 @@ export default function Insights({ page }) {
   // Helper function for case-insensitive string comparison
   const isSameString = (str1, str2) => {
     if (!str1 || !str2) return false;
-    return str1.toLowerCase() === str2.toLowerCase();
+    // Ensure both values are strings before calling toLowerCase
+    const string1 = typeof str1 === 'string' ? str1 : String(str1);
+    const string2 = typeof str2 === 'string' ? str2 : String(str2);
+    return string1.toLowerCase() === string2.toLowerCase();
+  };
+
+  // Normalize category labels to align singular/plural variants
+  const normalizeCategory = (value) => {
+    if (value == null) return '';
+    const raw = typeof value === 'string' ? value : String(value);
+    // Normalize common separators and whitespace, then lowercase
+    const lower = raw
+      .trim()
+      .toLowerCase()
+      .replace(/-/g, ' ')
+      .replace(/\s+/g, ' ');
+
+    // Map known synonyms/singular-plural variants
+    const alias = {
+      'case studies': 'case study',
+      'case study': 'case study',
+      'case-studies': 'case study',
+    };
+
+    if (alias[lower]) return alias[lower];
+    return lower;
+  };
+
+  // Category-specific comparison using normalization
+  const isSameCategory = (a, b) => {
+    if (!a || !b) return false;
+    return normalizeCategory(a) === normalizeCategory(b);
   };
 
   const getSearchableContent = (post) => {
@@ -128,7 +184,11 @@ export default function Insights({ page }) {
       }
     }
     
-    return `${title} ${excerpt}`.toLowerCase();
+    // Ensure both title and excerpt are strings before concatenating
+    const titleStr = typeof title === 'string' ? title : String(title || '');
+    const excerptStr = typeof excerpt === 'string' ? excerpt : String(excerpt || '');
+    
+    return `${titleStr} ${excerptStr}`.toLowerCase();
   };
 
   // Single-selection state for filters
@@ -159,7 +219,7 @@ export default function Insights({ page }) {
 
     if (urlCategoryQuery) {
       const matchingCategory = categories.find(cat =>
-        isSameString(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
+        isSameCategory(cat.title, urlCategoryQuery) || isSameString(cat.slug, urlCategoryQuery)
       );
       if (matchingCategory) {
         setSelectedCategory(matchingCategory.title || matchingCategory.slug);
@@ -241,7 +301,11 @@ export default function Insights({ page }) {
     if (selectedCategory) {
       filtered = filtered.filter(post => {
         const postCategories = getPostCategories(post);
-        return postCategories.some(category => isSameString(category, selectedCategory));
+        return postCategories.some(category => {
+          // Ensure category is a string before comparison
+          const categoryStr = typeof category === 'string' ? category : String(category || '');
+          return isSameCategory(categoryStr, selectedCategory);
+        });
       });
     }
 
@@ -249,7 +313,14 @@ export default function Insights({ page }) {
     if (selectedTag) {
       filtered = filtered.filter(post => {
         const postTags = getPostTags(post);
-        return postTags.some(tag => isSameString(tag, selectedTag));
+        const hasMatch = postTags.some(tag => {
+          // Ensure tag is a string before comparison
+          const tagStr = typeof tag === 'string' ? tag : String(tag || '');
+          return isSameString(tagStr, selectedTag);
+        });
+        if (hasMatch) {
+        }
+        return hasMatch;
       });
     }
 
@@ -267,33 +338,47 @@ export default function Insights({ page }) {
 
   // Calculate available tags based on selected category (show all tags if no category selected)
   const availableTags = useMemo(() => {
+    let tagsToReturn;
+    
     // If no category selected, use the original tags from the page data
     if (!selectedCategory) {
-      return tags; // Use the original tags array
-    }
-
-    // If category selected, filter tags based on posts in that category - case insensitive
-    const postsToCheck = allPosts.filter(post => {
-      const postCategories = getPostCategories(post);
-      return postCategories.some(category => isSameString(category, selectedCategory));
-    });
-
-    const tagSet = new Set();
-    postsToCheck.forEach(post => {
-      const postTags = getPostTags(post);
-      postTags.forEach(tag => {
-        if (tag && typeof tag === 'string') {
-          tagSet.add(tag);
-        }
+      tagsToReturn = tags; // Use the original tags array
+    } else {
+      // If category selected, filter tags based on posts in that category - case insensitive
+      const postsToCheck = allPosts.filter(post => {
+        const postCategories = getPostCategories(post);
+        return postCategories.some(category => {
+          // Ensure category is a string before comparison
+          const categoryStr = typeof category === 'string' ? category : String(category || '');
+          return isSameCategory(categoryStr, selectedCategory);
+        });
       });
-    });
 
-    // Convert to the same format as the original tags for consistency
-    return Array.from(tagSet).map(tagString => ({
-      id: tagString,
-      title: tagString,
-      slug: tagString
-    }));
+      const tagSet = new Set();
+      postsToCheck.forEach(post => {
+        const postTags = getPostTags(post);
+        postTags.forEach(tag => {
+          if (tag) {
+            // Convert to string and add to set
+            const tagStr = typeof tag === 'string' ? tag : String(tag);
+            tagSet.add(tagStr);
+          }
+        });
+      });
+
+      // Convert to the same format as the original tags for consistency
+      tagsToReturn = Array.from(tagSet).map(tagString => ({
+        id: tagString,
+        title: tagString,
+        slug: tagString
+      }));
+    }
+    
+    // Filter out any "All" tags to prevent duplication with our manual "All" option
+    return tagsToReturn.filter(tag => 
+      !isSameString(tag.title, 'All') && 
+      !isSameString(tag.slug, 'All')
+    );
   }, [allPosts, selectedCategory, tags]);
 
   // Update pagination based on filtered results
@@ -325,15 +410,21 @@ export default function Insights({ page }) {
         // We need to calculate if the current tag is valid for the new category - case insensitive
         const postsInCategory = allPosts.filter(post => {
           const postCategories = getPostCategories(post);
-          return postCategories.some(category => isSameString(category, categorySlug));
+          return postCategories.some(category => {
+            // Ensure category is a string before comparison
+            const categoryStr = typeof category === 'string' ? category : String(category || '');
+            return isSameCategory(categoryStr, categorySlug);
+          });
         });
         
         const tagsInCategory = new Set();
         postsInCategory.forEach(post => {
           const postTags = getPostTags(post);
           postTags.forEach(tag => {
-            if (tag && typeof tag === 'string') {
-              tagsInCategory.add(tag.toLowerCase());
+            if (tag) {
+              // Convert to string and add lowercase to set
+              const tagStr = typeof tag === 'string' ? tag : String(tag);
+              tagsInCategory.add(tagStr.toLowerCase());
             }
           });
         });
@@ -410,7 +501,7 @@ export default function Insights({ page }) {
           />
           <div className="pointer-events-none absolute inset-0 bg-white/70" />
 
-          <div className="relative z-10 w-full px-4 md:px-8 xl:px-[184px] pt-[160px] pb-12 md:pb-16">
+          <div className="relative z-10 w-full px-8 md:px-8 xl:px-[184px] pt-[160px] pb-12 md:pb-16">
             {/* Heading / Subheading */}
             <div className="w-full md:max-w-[786px] flex flex-col gap-[35px]">
               <h1
@@ -461,7 +552,7 @@ export default function Insights({ page }) {
                         type="radio"
                         name="insights-category"
                         value={c.slug || c.title}
-                        checked={selectedCategory === (c.slug || c.title)}
+                        checked={isSameString(selectedCategory, c.slug) || isSameString(selectedCategory, c.title)}
                         onChange={() => {}} // Disabled - handled by label click
                         className="peer sr-only"
                       />
@@ -510,15 +601,50 @@ export default function Insights({ page }) {
                   exit="hidden"
                   variants={containerVariants}
                 >
-                  {/* Keep hidden "All" radio for accessibility and deselection */}
+                  {/* Visible "All" tag option */}
+                  <motion.label
+                    className="cursor-pointer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleTagSelect(null);
+                    }}
+                    variants={itemVariants}
+                  >
                     <input
                       type="radio"
                       name="insights-tag"
-                    checked={!selectedTag}
-                    onChange={() => handleTagSelect(null)}
-                      className="sr-only"
-                      aria-hidden="true"
+                      value=""
+                      checked={!selectedTag}
+                      onChange={() => {}} // Disabled - handled by label click
+                      className="peer sr-only"
                     />
+                    <span className="inline-flex items-center h-[40px] group/tag peer font-[200] peer-checked:font-[400]">
+                      <span
+                        className="relative text-[18px] leading-[26px]"
+                        style={{
+                          fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
+                          color: "#141414",
+                        }}
+                      >
+                        All
+                        
+                        {/* blue gradient underline (hover and active) */}
+                        <span
+                          className={`
+                            pointer-events-none absolute left-0 bottom-[-2px]
+                            h-[1px] w-full rounded-full origin-left
+                            transition-transform duration-500 ease-out
+                            ${!selectedTag ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
+                          `}
+                          style={{
+                            background:
+                              "linear-gradient(268deg,#CBDDE6 1.48%, #78B8D3 98.53%)",
+                          }}
+                        />
+                      </span>
+                    </span>
+                  </motion.label>
+                  
                   {availableTags.length > 0
                     ? availableTags.map((t, i) => (
                         <motion.label
@@ -526,15 +652,15 @@ export default function Insights({ page }) {
                           className="cursor-pointer"
                           onClick={(e) => {
                             e.preventDefault();
-                            handleTagSelect(t.slug || t.title);
+                            handleTagSelect(t.title);
                           }}
                           variants={itemVariants}
                         >
                         <input
                           type="radio"
                           name="insights-tag"
-                          value={t.slug || t.title}
-                            checked={selectedTag === (t.slug || t.title)}
+                          value={t.title}
+                            checked={isSameString(selectedTag, t.title)}
                             onChange={() => {}} // Disabled - handled by label click
                           className="peer sr-only"
                         />
@@ -554,7 +680,7 @@ export default function Insights({ page }) {
                                 pointer-events-none absolute left-0 bottom-[-2px]
                                 h-[1px] w-full rounded-full origin-left
                                 transition-transform duration-500 ease-out
-                                ${selectedTag === (t.slug || t.title) ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
+                                ${isSameString(selectedTag, t.title) ? 'scale-x-100' : 'scale-x-0 group-hover/tag:scale-x-100'}
                               `}
                               style={{
                                 background:
@@ -636,7 +762,7 @@ export default function Insights({ page }) {
                           key={`${term}-${i}`}
                           type="button"
                           onClick={() => handleSearchHistorySelect(term)}
-                          className="w-full px-4 py-2 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
+                          className="w-full px-8 py-2 text-left hover:bg-[#F8F8F8] transition-colors group flex items-center gap-3"
                         >
                           <svg
                             width="16"
@@ -671,7 +797,7 @@ export default function Insights({ page }) {
 
         {/* ===== Blog Posts Section (12 posts / page: 3 × 4) ===== */}
         <section id="insights-sections" className="relative w-full bg-[#FFFFFF]">
-          <div className="px-4 md:px-8 xl:px-[184px] py-[80px] max-w-[1920px] mx-auto">
+          <div className="px-8 md:px-8 xl:px-[184px] py-[80px] max-w-[1920px] mx-auto">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${selectedCategory || 'all'}-${selectedTag || 'all'}-${pageIndex}`}
@@ -703,7 +829,7 @@ export default function Insights({ page }) {
                           setSearchQuery("");
                           setPageIndex(0);
                         }}
-                        className="inline-flex items-center px-6 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
+                        className="inline-flex items-center px-8 py-3 bg-[#217598] text-white rounded-[24px] hover:bg-[#1a5f7a] transition-colors"
                         style={{ fontFamily: 'Test Sohne, sans-serif' }}
                       >
                         Clear all filters
@@ -808,7 +934,7 @@ export default function Insights({ page }) {
           <div className="absolute inset-0 bg-black/60" />
 
           {/* Content */}
-          <div className="relative min-h-[82vh] z-10 w-full">
+          <div className="relative min-h-[82vh] flex items-center justify-center z-10 w-full">
             <div className="hidden md:block">
               <CtaSection data={pf.ctaSection?.fields} />
             </div>
