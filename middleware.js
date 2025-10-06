@@ -1,37 +1,21 @@
 import { NextResponse } from 'next/server'
 
-const locales = ['us', 'ca']
-const defaultLocale = 'us'
-
-function getLocale(request) {
-  const acceptLanguage = request.headers.get('accept-language') || ''
-  const detectedLocale = acceptLanguage.toLowerCase().includes('en-ca') ? 'ca' : 'us'
-  
-  const country = request.geo?.country?.toLowerCase()
-  if (country === 'ca') return 'ca'
-  if (country === 'us') return 'us'
-  
-  return detectedLocale
-}
-
 export function middleware(request) {
-  const pathname = request.nextUrl.pathname
+  // Get country from request headers (Vercel provides geo info)
+  const country = request.geo?.country || 'US'
   
-  const pathnameIsMissingLocale = locales.every(
-    (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
-  )
+  // Only allow US or CA, default to US
+  const mappedCountry = ['US', 'CA'].includes(country) ? country : 'US'
   
-  if (pathnameIsMissingLocale) {
-    const locale = getLocale(request)
-    
-    return NextResponse.redirect(
-      new URL(`/${locale}${pathname}`, request.url)
-    )
-  }
+  // Create response and add country header
+  const response = NextResponse.next()
+  response.headers.set('x-country', mappedCountry)
+  
+  return response
 }
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|assets).*)',
   ],
 }
