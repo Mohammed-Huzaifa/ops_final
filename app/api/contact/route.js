@@ -97,7 +97,7 @@ export async function POST(request) {
         { name: "company", value: company },
         { name: "message", value: message },
         { name: "country", value: country },
-        { name: "interest", value: interest || "" }
+        { name: "Interested", value: interest || "" }
       ],
       context: {
         pageUri: request.headers.get("referer") || "https://opsguru.io",

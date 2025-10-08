@@ -413,6 +413,8 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
                         style={{ fontFamily: "TestSohne, sans-serif" }}
                       >
                         <option value="">Select your country...</option>
+                        <option value="Canada">Canada</option>
+                        <option value="United States">United States</option>
                         <option value="Afghanistan">Afghanistan</option>
                         <option value="Albania">Albania</option>
                         <option value="Algeria">Algeria</option>
@@ -444,7 +446,6 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
                         <option value="Cabo Verde">Cabo Verde</option>
                         <option value="Cambodia">Cambodia</option>
                         <option value="Cameroon">Cameroon</option>
-                        <option value="Canada">Canada</option>
                         <option value="Central African Republic">Central African Republic</option>
                         <option value="Chad">Chad</option>
                         <option value="Chile">Chile</option>
@@ -599,7 +600,6 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
                         <option value="Ukraine">Ukraine</option>
                         <option value="United Arab Emirates">United Arab Emirates</option>
                         <option value="United Kingdom">United Kingdom</option>
-                        <option value="United States">United States</option>
                         <option value="Uruguay">Uruguay</option>
                         <option value="Uzbekistan">Uzbekistan</option>
                         <option value="Vanuatu">Vanuatu</option>
@@ -639,7 +639,9 @@ export default function ContactModal({ isOpen, onClose, contactData }) {
                         <option value="Migrations via Modernization">Migrations via Modernization</option>
                         <option value="Managed Cloud Operations">Managed Cloud Operations</option>
                         <option value="Cloud Native Development">Cloud Native Development</option>
-                        <option value="GenAI and Agentic AI Solutions">GenAI and Agentic AI Solutions</option>
+                        <option value="GenAI">GenAI</option>
+                        <option value="Agentic AI">Agentic AI</option>
+                        <option value="Other">Other</option>
                       </select>
                     </div>
 
