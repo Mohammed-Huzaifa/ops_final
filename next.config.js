@@ -40,11 +40,6 @@ const nextConfig = {
         destination: '/insights/:path*',
         permanent: true,
       },
-      {
-        source: '/contact',
-        destination: '/',
-        permanent: true,
-      },
     ];
   },
   async rewrites() {

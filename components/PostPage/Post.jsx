@@ -37,7 +37,7 @@ export default function Post(currentData) {
     }
   }
 
-  console.log(data.eBookIFrameField)
+  console.log(data)
 
   return (
     <div

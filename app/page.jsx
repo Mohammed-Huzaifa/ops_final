@@ -65,5 +65,6 @@ export default async function Page() {
   const client = getContentfulClient();
   const homePage = await fetchHomePage02(client);
   if (!homePage) return <h1>Home page not found</h1>;
+  
   return <HomePage02 page={homePage} />;
 }
