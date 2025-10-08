@@ -1,7 +1,10 @@
 "use client";
 
 // app/[locale]/homepage02/page.jsx
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import BackgroundVideo from "../HomeShared/BackgroundVideo";
+import ContactModal from "../ContactModal";
 
 // Desktop components
 import Hero from "../../components/Home02/Hero";
@@ -26,9 +29,25 @@ import { useCountry } from "../../contexts/CountryContext";
 
 export default function HomePage02({ page }) {
   const fields = page?.fields || {};
-
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const searchParams = useSearchParams();
 
   const { country } = useCountry();
+
+  // Check if user was redirected from contact page
+  useEffect(() => {
+    const openContact = searchParams.get('openContact');
+    console.log('Open contact parameter:', openContact);
+    
+    if (openContact === 'true') {
+      console.log('Opening contact modal');
+      setIsContactModalOpen(true);
+      // Clean up the URL by removing the query parameter
+      const url = new URL(window.location);
+      url.searchParams.delete('openContact');
+      window.history.replaceState({}, '', url);
+    }
+  }, [searchParams]);
 
   return (
     <main
@@ -159,6 +178,12 @@ export default function HomePage02({ page }) {
           <CtaSectionMobile data={fields.ctaSection?.fields} />
         </div>
       </section>
+
+      {/* Contact Modal */}
+      <ContactModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+      />
     </main>
   );
 }

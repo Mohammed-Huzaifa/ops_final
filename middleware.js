@@ -1,6 +1,14 @@
 import { NextResponse } from 'next/server'
 
 export function middleware(request) {
+  // Handle contact page redirect
+  if (request.nextUrl.pathname === '/contact') {
+    const url = request.nextUrl.clone()
+    url.pathname = '/'
+    url.searchParams.set('openContact', 'true')
+    return NextResponse.redirect(url)
+  }
+
   // Get country from request headers (Vercel provides geo info)
   const country = request.geo?.country || 'US'
   
