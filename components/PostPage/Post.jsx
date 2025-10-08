@@ -37,6 +37,8 @@ export default function Post(currentData) {
     }
   }
 
+  console.log(data.eBookIFrameField)
+
   return (
     <div
       style={{
@@ -73,7 +75,7 @@ export default function Post(currentData) {
           }}
         >
           {/* Content container with max-width constraint */}
-          <div className="w-full max-w-[700px] lg:self-start max-lg:self-center">
+          <div className="w-full max-w-[700px] lg:max-w-[66%] lg:self-start max-lg:self-center">
             {data?.tagsList && data.tagsList.length > 0 && (
               <div className="flex items-center gap-3 mb-10 max-xl:mb-[10px] lg:justify-start max-lg:justify-center">
                 {data.tagsList.map((tag, index) => (
