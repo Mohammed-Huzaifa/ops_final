@@ -1,11 +1,16 @@
+'use client'
 import { parse, format } from "date-fns";
 import Image from "next/image";
 import Link from "next/link";
 import RichTextRenderer from "../RichTextRenderer";
+import { useState, useEffect, useRef } from "react";
 
-export default function Post(currentData) {
+export default function Post({ currentData }) {
+  const [isEbookModalOpen, setIsEbookModalOpen] = useState(false);
+  const ebookContainerRef = useRef(null);
+
   // Early return if no data
-  if (!currentData?.currentData) {
+  if (!currentData) {
     return (
       <div className="mt-[100px] overflow-hidden">
         <div className="h-screen flex items-center justify-center">
@@ -15,8 +20,73 @@ export default function Post(currentData) {
     );
   }
 
-  const data = currentData.currentData;
+  const data = currentData;
   const rawDate = data?.date; // "18/11/2023"
+
+  // Function to execute HubSpot form script
+  const executeHubSpotScript = (scriptContent) => {
+    if (!scriptContent || !ebookContainerRef.current) return;
+
+    // Clear previous content
+    ebookContainerRef.current.innerHTML = '';
+
+    // Create a script element for the external script
+    const externalScript = document.createElement('script');
+    externalScript.src = '//js.hsforms.net/forms/embed/v2.js';
+    externalScript.async = true;
+    externalScript.defer = true;
+
+    // Create a script element for the form creation
+    const formScript = document.createElement('script');
+    formScript.textContent = `
+      hbspt.forms.create({
+        portalId: "6237410",
+        formId: "339c0205-fa9e-4f56-9858-8d4c4f1689e5",
+        region: "na1",
+        target: "#hubspot-form-container"
+      });
+    `;
+
+    // Wait for external script to load before executing form script
+    externalScript.onload = () => {
+      ebookContainerRef.current.appendChild(formScript);
+    };
+
+    // Add external script to head
+    document.head.appendChild(externalScript);
+
+    // Cleanup function
+    return () => {
+      if (externalScript.parentNode) {
+        externalScript.parentNode.removeChild(externalScript);
+      }
+      if (formScript.parentNode) {
+        formScript.parentNode.removeChild(formScript);
+      }
+    };
+  };
+
+  // Prevent body scroll when modal is open
+  useEffect(() => {
+    if (isEbookModalOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isEbookModalOpen]);
+
+  // Execute script when modal opens
+  useEffect(() => {
+    if (isEbookModalOpen && data?.eBookIframe) {
+      const cleanup = executeHubSpotScript(data.eBookIframe);
+      return cleanup;
+    }
+  }, [isEbookModalOpen, data?.eBookIframe]);
 
   // Safe date parsing with fallback for ISO format
   let formattedDate = "No date";
@@ -37,7 +107,9 @@ export default function Post(currentData) {
     }
   }
 
-  console.log(data)
+  console.log('Full data object:', data)
+  console.log('Available fields:', Object.keys(data || {}))
+  console.log('Field types:', Object.entries(data || {}).map(([key, value]) => [key, typeof value, Array.isArray(value) ? 'array' : '']))
 
   return (
     <div
@@ -110,8 +182,11 @@ export default function Post(currentData) {
 
         <div className="mt-[120px] max-xl:mt-10 mx-auto h-full w-full flex max-xl:flex-col max-xl:gap-[74px] items-center justify-between max-w-[1542px]">
           <div>
-            {data?.categories?.[0]?.fields?.category === "Ebooks" && (
-              <button className="flex items-center gap-[26px] text-[24px] max-xl:text-[18px] leading-[30px] font-[300] group">
+            {data?.eBookCta && data?.eBookIframe && (
+              <button 
+                onClick={() => setIsEbookModalOpen(true)}
+                className="flex items-center gap-[26px] text-[24px] max-xl:text-[18px] leading-[30px] font-[300] group"
+              >
                 <p
                   className="
       relative inline-block
@@ -127,7 +202,7 @@ export default function Post(currentData) {
       group-hover:after:w-full
     "
                 >
-                  Download
+                  {data.eBookCta}
                 </p>
                 <Image
                   width={24}
@@ -205,6 +280,58 @@ export default function Post(currentData) {
           )}
         </div>
       </section>
+
+      {/* eBook Modal */}
+      {isEbookModalOpen && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 pt-[100px]"
+          onClick={() => setIsEbookModalOpen(false)}
+        >
+          <div 
+            className="relative bg-white rounded-lg max-w-4xl w-full mx-4 max-h-[calc(90vh-100px)] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Close button */}
+            <button
+              onClick={() => setIsEbookModalOpen(false)}
+              className="absolute top-4 right-4 z-10 bg-white rounded-full p-2 shadow-lg hover:bg-gray-100 transition-colors"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M18 6L6 18M6 6L18 18"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+
+            {/* Modal content */}
+            <div className="h-full overflow-y-auto overflow-x-hidden p-6">
+              {data?.eBookIframe ? (
+                <div className="w-full min-h-[600px]">
+                  <div 
+                    ref={ebookContainerRef}
+                    id="hubspot-form-container"
+                    className="w-full"
+                  />
+                </div>
+              ) : (
+                <div className="p-8 text-center">
+                  <p>eBook content not available</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
