@@ -503,7 +503,7 @@ export default function Insights({ page }) {
 
           <div className="relative z-10 w-full px-8 md:px-8 xl:px-[184px] pt-[160px] pb-12 md:pb-16">
             {/* Heading / Subheading */}
-            <div className="w-full md:max-w-[786px] border flex flex-col gap-[35px]">
+            <div className="w-full md:max-w-[786px] flex flex-col gap-[35px]">
               <h1
                 className="text-[60px] leading-[135%] font-light tracking-[-0.01em]"
                 style={{ fontFamily: "Test Sohne Breit, TestSohne, sans-serif" }}
