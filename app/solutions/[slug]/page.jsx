@@ -66,6 +66,7 @@ export default async function SolutionPage({ params }) {
   }
 }
 
-export async function generateStaticParams() {
-  return []; // keep your SSG behavior the same
-}
+// Remove generateStaticParams - let Next.js handle dynamic routes with ISR
+// export async function generateStaticParams() {
+//   return []; // keep your SSG behavior the same
+// }
