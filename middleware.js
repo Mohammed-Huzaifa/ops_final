@@ -10,10 +10,10 @@ export function middleware(request) {
   }
 
   // Get country from request headers (Vercel provides geo info)
-  const country = request.geo?.country || 'US'
+  const country = request.geo?.country || 'CA'
   
-  // Only allow US or CA, default to US
-  const mappedCountry = ['US', 'CA'].includes(country) ? country : 'US'
+  // Only allow US or CA, default to CA for any other country or undetermined
+  const mappedCountry = ['US', 'CA'].includes(country) ? country : 'CA'
   
   // Create response and add country header
   const response = NextResponse.next()
