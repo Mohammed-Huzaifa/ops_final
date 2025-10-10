@@ -107,10 +107,6 @@ export default function Post({ currentData }) {
     }
   }
 
-  console.log('Full data object:', data)
-  console.log('Available fields:', Object.keys(data || {}))
-  console.log('Field types:', Object.entries(data || {}).map(([key, value]) => [key, typeof value, Array.isArray(value) ? 'array' : '']))
-
   return (
     <div
       style={{
@@ -177,7 +173,12 @@ export default function Post({ currentData }) {
         </div>
 
         <div className="mt-16 max-xl:mt-[30px] max-lg:mt-[20px] xl:pt-[22px] max-lg:pt-[16px] mx-auto h-full w-full max-w-[1240px] px-4 max-lg:px-2">
-          <RichTextRenderer content={data?.contents} videoUrl={data?.youTubeVideoUrl} />
+          <RichTextRenderer 
+            content={data?.contents} 
+            youTubeVideos={data?.youTubeVideos}
+            mediaTextImages={data?.images}
+            youTubeVideoUrl={data?.youTubeVideoUrl}
+          />
         </div>
 
         <div className="mt-[120px] max-xl:mt-10 mx-auto h-full w-full flex max-xl:flex-col max-xl:gap-[74px] items-center justify-between max-w-[1542px]">

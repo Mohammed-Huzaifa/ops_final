@@ -1,92 +1,72 @@
 // app/solutions/[slug]/page.jsx
 import Solutions from "../../../components/Solutions/Solutions";
-import { getContentfulClient } from "../../../lib/contentful";
+import { getSolutionByTag } from "../../../lib/contentful-fetchers";
 import { generateMetadataFromContentful } from "../../../lib/metadata";
+import { notFound } from 'next/navigation';
 
-// Allow dynamic rendering
-export const dynamic = 'force-dynamic';
+// Enable ISR - revalidate every 6 hours
+export const revalidate = 21600;
 
 export const generateMetadata = async ({ params }) => {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
-  
-  const client = getContentfulClient();
-  
-  // Try multiple query approaches for better debugging
-  let query = {
-    content_type: "solutionPage",
-    "metadata.tags.sys.id[all]": tagId,
-    include: 3,
-    limit: 5,
-  };
+  try {
+    const { slug } = params; // Remove await - params is synchronous in generateMetadata
+    
+    if (!slug) {
+      console.warn('[Solutions] No slug provided in params');
+      return {
+        title: 'Solution Not Found',
+        description: 'The requested solution page could not be found'
+      };
+    }
 
-  let solutionRes = await client.getEntries(query);
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const solution = await getSolutionByTag(tagId);
 
-  // Second try: any tag contains this ID
-  if (!solutionRes.items?.length) {
-    query = {
-      content_type: "solutionPage",
-      "metadata.tags.sys.id[in]": tagId,
-      include: 3,
-      limit: 5,
+    if (!solution) {
+      return {
+        title: 'Solution Not Found',
+        description: 'The requested solution page could not be found'
+      };
+    }
+
+    return generateMetadataFromContentful(
+      solution.fields,
+      "Solutions",
+      "Discover OpsGuru's comprehensive cloud solutions and services"
+    );
+  } catch (error) {
+    console.error('[Solutions] Error in generateMetadata:', error);
+    return {
+      title: 'Solution Error',
+      description: 'There was an error loading the solution page'
     };
-    solutionRes = await client.getEntries(query);
   }
-  
-  const solutionData = solutionRes.items[0]?.fields;
-  
-  return generateMetadataFromContentful(
-    solutionData,
-    "Solutions",
-    "Discover OpsGuru's comprehensive cloud solutions and services"
-  );
 };
 
 export default async function SolutionPage({ params }) {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
+  try {
+    const { slug } = await params;
+    
+    if (!slug) {
+      console.warn('[Solutions] No slug provided in params');
+      notFound();
+    }
 
-  const client = getContentfulClient();
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const solution = await getSolutionByTag(tagId);
 
-  // Try multiple query approaches for better debugging
-  
-  // First try: exact tag match
-  let query = {
-    content_type: "solutionPage",
-    "metadata.tags.sys.id[all]": tagId,
-    include: 3,
-    limit: 5,
-  };
+    if (!solution) {
+      notFound();
+    }
 
-  let solutionRes = await client.getEntries(query);
-
-  // Second try: any tag contains this ID
-  if (!solutionRes.items?.length) {
-    query = {
-      content_type: "solutionPage",
-      "metadata.tags.sys.id[in]": tagId,
-      include: 3,
-      limit: 5,
-    };
-    solutionRes = await client.getEntries(query);
+    return <Solutions currentData={solution.fields} />;
+  } catch (error) {
+    console.error('[Solutions] Error in SolutionPage:', error);
+    notFound();
   }
-
-  // Third try: check if content type exists at all
-  if (!solutionRes.items?.length) {
-    const allContent = await client.getEntries({
-      content_type: "solutionPage",
-      include: 0,
-      limit: 10,
-    });
-  }
-
-  if (!solutionRes.items?.length) {
-    return <div>No solution page found for tag "{tagId}". Check console for debugging info.</div>;
-  }
-
-  return <Solutions currentData={solutionRes.items[0].fields} />;
 }
 
-export async function generateStaticParams() {
-  return []; // keep your SSG behavior the same
-}
+// Remove generateStaticParams - let Next.js handle dynamic routes with ISR
+// export async function generateStaticParams() {
+//   return []; // keep your SSG behavior the same
+// }

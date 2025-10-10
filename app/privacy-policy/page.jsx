@@ -1,37 +1,26 @@
 import PrivacyPolicy from '../../components/PrivacyPolicy/PrivacyPolicy';
-import { getContentfulClient } from '../../lib/contentful';
+import { getPrivacyPolicyPage } from '../../lib/contentful-fetchers';
 import { generateMetadataFromContentful } from '../../lib/metadata';
 
+// Enable ISR - revalidate every 24 hours (rarely changes)
+export const revalidate = 86400;
+
 export const generateMetadata = async () => {
-  const client = getContentfulClient();
-  const query = {
-    content_type: 'privacyPolicy',
-    limit: 1
-  };
-  const ppRes = await client.getEntries(query);
-  const privacyData = ppRes.items[0]?.fields;
-  
+  const page = await getPrivacyPolicyPage();
+
   return generateMetadataFromContentful(
-    privacyData,
+    page?.fields,
     "Privacy Policy",
     "OpsGuru's privacy policy and data protection practices"
   );
 };
 
 export default async function PrivacyPolicyPage() {
+  const page = await getPrivacyPolicyPage();
 
-  const client = getContentfulClient();
+  if (!page) return <h1>Privacy Policy not found</h1>;
 
-  const query = {
-    content_type: 'privacyPolicy',
-    limit: 1
-  };
-
-  const ppRes = await client.getEntries(query);
-
-  return (
-    <PrivacyPolicy currentData={ppRes.items[0].fields} />
-  )
+  return <PrivacyPolicy currentData={page.fields} />;
 }
 
 export async function generateStaticParams() {

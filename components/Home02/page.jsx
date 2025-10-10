@@ -37,10 +37,10 @@ export default function HomePage02({ page }) {
   // Check if user was redirected from contact page
   useEffect(() => {
     const openContact = searchParams.get('openContact');
-    console.log('Open contact parameter:', openContact);
+    // console.log('Open contact parameter:', openContact);
     
     if (openContact === 'true') {
-      console.log('Opening contact modal');
+      // console.log('Opening contact modal');
       setIsContactModalOpen(true);
       // Clean up the URL by removing the query parameter
       const url = new URL(window.location);

@@ -6,6 +6,18 @@ module.exports = {
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './layouts/**/*.{js,ts,jsx,tsx,mdx}',
   ],
+  safelist: [
+    // Image sizing classes for RichTextRenderer
+    'w-full',
+    'w-1/3',
+    'w-1/2', 
+    'w-2/3',
+    'md:w-full',
+    'md:w-1/3',
+    'md:w-1/2',
+    'md:w-2/3',
+    'mx-auto',
+  ],
   theme: {
     extend: {
       fontFamily: {

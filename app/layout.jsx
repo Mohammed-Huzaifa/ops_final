@@ -2,13 +2,13 @@
 import Footer from "../components/Footer";
 import LegalLine from "../components/LegalLine";
 import SmoothScroll from "../components/SmoothScroll";
-import { getContentfulClient } from "../lib/contentful";
+import { getGlobalLayoutData } from "../lib/contentful-fetchers";
 import HeaderLight from "../components/Home02/HeaderLight";
 import Header from "../components/Header";
 import "../styles/globals.css";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { Providers } from "./providers";
-import { headers } from "next/headers";
+// Removed headers import to avoid DYNAMIC_SERVER_USAGE
 
 export async function generateMetadata() {
   const title = "OpsGuru";
@@ -78,64 +78,16 @@ export async function generateMetadata() {
   };
 }
 
+// Enable ISR for layout - revalidate every 6 hours
+export const revalidate = 21600;
+
 export default async function RootLayout({ children }) {
-  // Get country from middleware headers
-  const headersList = await headers();
-  const country = headersList.get('x-country') || 'us';
+  // Use default country to avoid dynamic server usage
+  // Country detection can be handled client-side if needed
+  const country = 'us';
 
-  const client = getContentfulClient();
-  // Debug: instrumented Contentful fetches
-  const reqs = [
-    {
-      key: 'footer',
-      meta: { type: 'getEntries', params: { content_type: 'footer', include: 3 } },
-      run: () => client.getEntries({ content_type: "footer", include: 3 })
-    },
-    {
-      key: 'navigationMenu',
-      meta: { type: 'getEntries', params: { content_type: 'navigationMenu', include: 3 } },
-      run: () => client.getEntries({ content_type: "navigationMenu", include: 3 })
-    },
-    {
-      key: 'legal',
-      meta: { type: 'getEntry', id: '3ltHVrZlQbb3Z4c1z0KIwe' },
-      run: () => client.getEntry("3ltHVrZlQbb3Z4c1z0KIwe")
-    },
-    // {
-    //   key: 'contact',
-    //   meta: { type: 'getEntry', id: '6vNlhaoQOS6EgvmlV0KnS1' },
-    //   run: () => client.getEntry("6vNlhaoQOS6EgvmlV0KnS1")
-    // }
-  ];
-
-  const startedAt = Date.now();
-
-  const settled = await Promise.allSettled(
-    reqs.map((r) => {
-      const t = Date.now();
-      return r.run().then((result) => ({ result, key: r.key, started: t, meta: r.meta }))
-        .catch((err) => { throw { err, key: r.key, started: t, meta: r.meta }; });
-    })
-  );
-
-  let footerData = null, headerData = null, legalData = null, contactData = null;
-  settled.forEach((s, i) => {
-    const k = reqs[i].key;
-    if (s.status === 'fulfilled') {
-      const ms = Date.now() - s.value.started;
-      if (k === 'footer') footerData = s.value.result;
-      if (k === 'navigationMenu') headerData = s.value.result;
-      if (k === 'legal') legalData = s.value.result;
-      if (k === 'contact') contactData = s.value.result;
-    } else {
-      const ms = Date.now() - (s.reason?.started || startedAt);
-      console.error(`[CF] ✗ ${k} failed`, { ms, meta: s.reason?.meta, error: s.reason?.err || s.reason });
-    }
-  });
-
-
-
-  const headerEntry = headerData?.items?.[0] || null;
+  // Fetch global layout data using cached fetcher
+  const { footer, header, legal } = await getGlobalLayoutData();
 
   return (
     <html lang="en">
@@ -175,10 +127,10 @@ export default async function RootLayout({ children }) {
       <body className="overflow-x-hidden">
         <SmoothScroll>
           <Providers country={country}>
-            <Header data={headerEntry}  />
+            <Header data={header} />
             {children}
-            <Footer data={footerData?.items?.[0]?.fields || {}} />
-            <LegalLine data={legalData?.fields || {}} />
+            <Footer data={footer?.fields || {}} />
+            <LegalLine data={legal?.fields || {}} />
           </Providers>
         </SmoothScroll>
       </body>

@@ -1,95 +1,71 @@
-import Partners from '../../../components/Partners/Partners'
-import { getContentfulClient } from '../../../lib/contentful';
+import Partners from '../../../components/Partners/Partners';
+import { getPartnerByTag } from '../../../lib/contentful-fetchers';
 import { generateMetadataFromContentful } from '../../../lib/metadata';
+import { notFound } from 'next/navigation';
 
-// Allow dynamic rendering
-export const dynamic = 'force-dynamic';
+// Enable ISR - revalidate every 6 hours
+export const revalidate = 21600;
 
 export const generateMetadata = async ({ params }) => {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
+  try {
+    const { slug } = params; // Remove await - params is synchronous in generateMetadata
+    
+    if (!slug) {
+      console.warn('[Partners] No slug provided in params');
+      return {
+        title: 'Partner Not Found',
+        description: 'The requested partner page could not be found'
+      };
+    }
 
-  const client = getContentfulClient();
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const partner = await getPartnerByTag(tagId);
 
-  // Try multiple query approaches for better debugging
-  
-  // First try: exact tag match
-  let query = {
-    content_type: 'partnerPage',
-    'metadata.tags.sys.id[all]': tagId,
-    include: 3,
-    limit: 5
-  };
+    if (!partner) {
+      return {
+        title: 'Partner Not Found',
+        description: 'The requested partner page could not be found'
+      };
+    }
 
-  let partnerRes = await client.getEntries(query);
-
-  // Second try: any tag contains this ID
-  if (!partnerRes.items?.length) {
-    query = {
-      content_type: 'partnerPage',
-      'metadata.tags.sys.id[in]': tagId,
-      include: 3,
-      limit: 5
+    return generateMetadataFromContentful(
+      partner.fields,
+      "Partners",
+      "Discover OpsGuru's strategic partnerships and technology alliances"
+    );
+  } catch (error) {
+    console.error('[Partners] Error in generateMetadata:', error);
+    return {
+      title: 'Partner Error',
+      description: 'There was an error loading the partner page'
     };
-    partnerRes = await client.getEntries(query);
   }
-  
-  const partnerData = partnerRes.items[0]?.fields;
-  
-  return generateMetadataFromContentful(
-    partnerData,
-    "Partners",
-    "Discover OpsGuru's strategic partnerships and technology alliances"
-  );
 };
 
 export default async function PartnerPage({ params }) {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
+  try {
+    const { slug } = await params;
+    
+    if (!slug) {
+      console.warn('[Partners] No slug provided in params');
+      notFound();
+    }
 
-  const client = getContentfulClient();
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const partner = await getPartnerByTag(tagId);
 
-  // Try multiple query approaches for better debugging
-  
-  // First try: exact tag match
-  let query = {
-    content_type: 'partnerPage',
-    'metadata.tags.sys.id[all]': tagId,
-    include: 3,
-    limit: 5
-  };
+    if (!partner) {
+      notFound();
+    }
 
-  let partnerRes = await client.getEntries(query);
-
-  // Second try: any tag contains this ID
-  if (!partnerRes.items?.length) {
-    query = {
-      content_type: 'partnerPage',
-      'metadata.tags.sys.id[in]': tagId,
-      include: 3,
-      limit: 5
-    };
-    partnerRes = await client.getEntries(query);
+    return <Partners currentData={partner.fields} />;
+  } catch (error) {
+    console.error('[Partners] Error in PartnerPage:', error);
+    notFound();
   }
-
-  // Third try: check if content type exists at all
-  if (!partnerRes.items?.length) {
-    const allContent = await client.getEntries({
-      content_type: 'partnerPage',
-      include: 0,
-      limit: 10
-    });
-  }
-
-  if (!partnerRes.items?.length) {
-    return <div>No partner page found for tag "{tagId}". Check console for debugging info.</div>;
-  }
-
-  return (
-    <Partners currentData={partnerRes.items[0].fields} />
-  )
 }
 
-export async function generateStaticParams() {
-  return []
-}
+// Remove generateStaticParams - let Next.js handle dynamic routes with ISR
+// export async function generateStaticParams() {
+//   return []
+// }
