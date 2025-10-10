@@ -4,8 +4,8 @@ import InsightsMobile from "../../components/Insights/Insights.mobile";
 import { getInsightsPage } from "../../lib/contentful-fetchers";
 import { generateMetadataFromContentful } from "../../lib/metadata";
 
-// Enable ISR - revalidate every 30 minutes (blog listing updates more frequently)
-export const revalidate = 1800;
+// Enable ISR - revalidate every 5 minutes (blog listing updates more frequently)
+export const revalidate = 300;
 
 export const generateMetadata = async () => {
   const page = await getInsightsPage();

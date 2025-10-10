@@ -45,7 +45,7 @@ Reduce from **33,000 calls/day** to **<500 calls/day** (98.5% reduction)
 | **Industries** | 6 hours | Updates appear within 6h | Rarely changes |
 | **Partners** | 6 hours | Updates appear within 6h | Rarely changes |
 | **GenAI / Agentic AI** | 6 hours | Updates appear within 6h | Occasionally updated |
-| **Blog Listing** | 30 minutes | New posts appear within 30min | Updated weekly |
+| **Blog Listing** | 5 minutes | New posts appear within 5min | Updated weekly |
 | **Blog Posts** | 6 hours | Updates appear within 6h | Rarely edited after publish |
 | **Privacy Policy** | 24 hours | Updates appear within 24h | Almost never changes |
 
