@@ -7,36 +7,62 @@ import { notFound } from 'next/navigation';
 export const revalidate = 21600;
 
 export const generateMetadata = async ({ params }) => {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
+  try {
+    const { slug } = await params;
+    
+    if (!slug) {
+      console.warn('[Partners] No slug provided in params');
+      return {
+        title: 'Partner Not Found',
+        description: 'The requested partner page could not be found'
+      };
+    }
 
-  const partner = await getPartnerByTag(tagId);
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const partner = await getPartnerByTag(tagId);
 
-  if (!partner) {
+    if (!partner) {
+      return {
+        title: 'Partner Not Found',
+        description: 'The requested partner page could not be found'
+      };
+    }
+
+    return generateMetadataFromContentful(
+      partner.fields,
+      "Partners",
+      "Discover OpsGuru's strategic partnerships and technology alliances"
+    );
+  } catch (error) {
+    console.error('[Partners] Error in generateMetadata:', error);
     return {
-      title: 'Partner Not Found',
-      description: 'The requested partner page could not be found'
+      title: 'Partner Error',
+      description: 'There was an error loading the partner page'
     };
   }
-
-  return generateMetadataFromContentful(
-    partner.fields,
-    "Partners",
-    "Discover OpsGuru's strategic partnerships and technology alliances"
-  );
 };
 
 export default async function PartnerPage({ params }) {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
+  try {
+    const { slug } = await params;
+    
+    if (!slug) {
+      console.warn('[Partners] No slug provided in params');
+      notFound();
+    }
 
-  const partner = await getPartnerByTag(tagId);
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const partner = await getPartnerByTag(tagId);
 
-  if (!partner) {
+    if (!partner) {
+      notFound();
+    }
+
+    return <Partners currentData={partner.fields} />;
+  } catch (error) {
+    console.error('[Partners] Error in PartnerPage:', error);
     notFound();
   }
-
-  return <Partners currentData={partner.fields} />;
 }
 
 export async function generateStaticParams() {

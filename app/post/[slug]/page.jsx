@@ -7,35 +7,62 @@ import { generateMetadataFromContentful } from '../../../lib/metadata';
 export const revalidate = 21600;
 
 export const generateMetadata = async ({ params }) => {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
-  const blogPost = await getBlogPostBySlug(tagId);
+  try {
+    const { slug } = await params;
+    
+    if (!slug) {
+      console.warn('[Blog] No slug provided in params');
+      return {
+        title: 'Post Not Found',
+        description: 'The requested blog post could not be found'
+      };
+    }
 
-  if (!blogPost) {
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const blogPost = await getBlogPostBySlug(tagId);
+
+    if (!blogPost) {
+      return {
+        title: 'Post Not Found',
+        description: 'The requested blog post could not be found'
+      };
+    }
+
+    return generateMetadataFromContentful(
+      blogPost.fields,
+      "Post",
+      "Read the latest insights and articles from OpsGuru's cloud experts"
+    );
+  } catch (error) {
+    console.error('[Blog] Error in generateMetadata:', error);
     return {
-      title: 'Post Not Found',
-      description: 'The requested blog post could not be found'
+      title: 'Post Error',
+      description: 'There was an error loading the blog post'
     };
   }
-
-  return generateMetadataFromContentful(
-    blogPost.fields,
-    "Post",
-    "Read the latest insights and articles from OpsGuru's cloud experts"
-  );
 };
 
 export default async function PostPage({ params }) {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
+  try {
+    const { slug } = await params;
+    
+    if (!slug) {
+      console.warn('[Blog] No slug provided in params');
+      notFound();
+    }
 
-  const blogPost = await getBlogPostBySlug(tagId);
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const blogPost = await getBlogPostBySlug(tagId);
 
-  if (!blogPost) {
+    if (!blogPost) {
+      notFound();
+    }
+
+    return <Post currentData={blogPost.fields} />;
+  } catch (error) {
+    console.error('[Blog] Error in PostPage:', error);
     notFound();
   }
-
-  return <Post currentData={blogPost.fields} />;
 }
 
 export async function generateStaticParams() {

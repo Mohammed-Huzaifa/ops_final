@@ -8,36 +8,62 @@ import { notFound } from 'next/navigation';
 export const revalidate = 21600;
 
 export const generateMetadata = async ({ params }) => {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
+  try {
+    const { slug } = await params;
+    
+    if (!slug) {
+      console.warn('[Solutions] No slug provided in params');
+      return {
+        title: 'Solution Not Found',
+        description: 'The requested solution page could not be found'
+      };
+    }
 
-  const solution = await getSolutionByTag(tagId);
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const solution = await getSolutionByTag(tagId);
 
-  if (!solution) {
+    if (!solution) {
+      return {
+        title: 'Solution Not Found',
+        description: 'The requested solution page could not be found'
+      };
+    }
+
+    return generateMetadataFromContentful(
+      solution.fields,
+      "Solutions",
+      "Discover OpsGuru's comprehensive cloud solutions and services"
+    );
+  } catch (error) {
+    console.error('[Solutions] Error in generateMetadata:', error);
     return {
-      title: 'Solution Not Found',
-      description: 'The requested solution page could not be found'
+      title: 'Solution Error',
+      description: 'There was an error loading the solution page'
     };
   }
-
-  return generateMetadataFromContentful(
-    solution.fields,
-    "Solutions",
-    "Discover OpsGuru's comprehensive cloud solutions and services"
-  );
 };
 
 export default async function SolutionPage({ params }) {
-  const { slug } = await params;
-  const tagId = Array.isArray(slug) ? slug[0] : slug;
+  try {
+    const { slug } = await params;
+    
+    if (!slug) {
+      console.warn('[Solutions] No slug provided in params');
+      notFound();
+    }
 
-  const solution = await getSolutionByTag(tagId);
+    const tagId = Array.isArray(slug) ? slug[0] : slug;
+    const solution = await getSolutionByTag(tagId);
 
-  if (!solution) {
+    if (!solution) {
+      notFound();
+    }
+
+    return <Solutions currentData={solution.fields} />;
+  } catch (error) {
+    console.error('[Solutions] Error in SolutionPage:', error);
     notFound();
   }
-
-  return <Solutions currentData={solution.fields} />;
 }
 
 export async function generateStaticParams() {
