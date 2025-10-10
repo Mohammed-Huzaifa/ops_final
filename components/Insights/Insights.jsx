@@ -424,7 +424,7 @@ export default function Insights({ page }) {
     return filteredPosts.slice(start, start + pageSize);
   }, [filteredPosts, currentFilteredPageIndex]);
 
-  console.log(paginatedPosts);
+  // console.log(paginatedPosts);
 
   
   const block1 = paginatedPosts.slice(0, 4);

@@ -330,13 +330,13 @@ function createOptions(youTubeVideos, mediaTextImages, onContactClick, legacyVid
             const sizeClasses = getResponsiveImageClasses(mobile, desktop);
             
             // Debug logging
-            console.log(`Image ${imageNumber} sizing:`, { 
-              mobile, 
-              desktop, 
-              sizeClasses,
-              mobileClass: getSizeClass(mobile, 'mobile'),
-              desktopClass: getSizeClass(desktop, 'desktop')
-            });
+            // console.log(`Image ${imageNumber} sizing:`, { 
+            //   mobile, 
+            //   desktop, 
+            //   sizeClasses,
+            //   mobileClass: getSizeClass(mobile, 'mobile'),
+            //   desktopClass: getSizeClass(desktop, 'desktop')
+            // });
             
             const placeholder = `__IMAGE_${imageNumber}_${mobile}_${desktop}__`;
             result = result.replace(fullMarker, placeholder);
