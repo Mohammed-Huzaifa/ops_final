@@ -1,10 +1,47 @@
 import Partners from '../../../components/Partners/Partners'
 import { getContentfulClient } from '../../../lib/contentful';
+import { generateMetadataFromContentful } from '../../../lib/metadata';
 
 // Allow dynamic rendering
 export const dynamic = 'force-dynamic';
 
-export const metadata = { title: "Partners • OpsGuru" };
+export const generateMetadata = async ({ params }) => {
+  const { slug } = await params;
+  const tagId = Array.isArray(slug) ? slug[0] : slug;
+
+  const client = getContentfulClient();
+
+  // Try multiple query approaches for better debugging
+  
+  // First try: exact tag match
+  let query = {
+    content_type: 'partnerPage',
+    'metadata.tags.sys.id[all]': tagId,
+    include: 3,
+    limit: 5
+  };
+
+  let partnerRes = await client.getEntries(query);
+
+  // Second try: any tag contains this ID
+  if (!partnerRes.items?.length) {
+    query = {
+      content_type: 'partnerPage',
+      'metadata.tags.sys.id[in]': tagId,
+      include: 3,
+      limit: 5
+    };
+    partnerRes = await client.getEntries(query);
+  }
+  
+  const partnerData = partnerRes.items[0]?.fields;
+  
+  return generateMetadataFromContentful(
+    partnerData,
+    "Partners",
+    "Discover OpsGuru's strategic partnerships and technology alliances"
+  );
+};
 
 export default async function PartnerPage({ params }) {
   const { slug } = await params;

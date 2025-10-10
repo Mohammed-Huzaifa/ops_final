@@ -1,7 +1,22 @@
 import PrivacyPolicy from '../../components/PrivacyPolicy/PrivacyPolicy';
 import { getContentfulClient } from '../../lib/contentful';
+import { generateMetadataFromContentful } from '../../lib/metadata';
 
-export const metadata = { title: "Privacy Policy • OpsGuru" };
+export const generateMetadata = async () => {
+  const client = getContentfulClient();
+  const query = {
+    content_type: 'privacyPolicy',
+    limit: 1
+  };
+  const ppRes = await client.getEntries(query);
+  const privacyData = ppRes.items[0]?.fields;
+  
+  return generateMetadataFromContentful(
+    privacyData,
+    "Privacy Policy",
+    "OpsGuru's privacy policy and data protection practices"
+  );
+};
 
 export default async function PrivacyPolicyPage() {
 
