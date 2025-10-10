@@ -8,7 +8,7 @@ import Header from "../components/Header";
 import "../styles/globals.css";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { Providers } from "./providers";
-import { headers } from "next/headers";
+// Removed headers import to avoid DYNAMIC_SERVER_USAGE
 
 export async function generateMetadata() {
   const title = "OpsGuru";
@@ -82,9 +82,9 @@ export async function generateMetadata() {
 export const revalidate = 21600;
 
 export default async function RootLayout({ children }) {
-  // Get country from middleware headers
-  const headersList = await headers();
-  const country = headersList.get('x-country') || 'us';
+  // Use default country to avoid dynamic server usage
+  // Country detection can be handled client-side if needed
+  const country = 'us';
 
   // Fetch global layout data using cached fetcher
   const { footer, header, legal } = await getGlobalLayoutData();

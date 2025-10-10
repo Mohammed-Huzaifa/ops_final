@@ -65,6 +65,7 @@ export default async function PartnerPage({ params }) {
   }
 }
 
-export async function generateStaticParams() {
-  return []
-}
+// Remove generateStaticParams - let Next.js handle dynamic routes with ISR
+// export async function generateStaticParams() {
+//   return []
+// }
