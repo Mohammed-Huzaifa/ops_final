@@ -39,9 +39,31 @@ export default function Insights({ page }) {
   const heading = pf.heading || pf.title || "";
   const subheading = pf.subheading || null;
 
-
   const searchParams = useSearchParams();
   const router = useRouter();
+
+  // Country-based filtering state
+  const [userCountry, setUserCountry] = useState('CA'); // Default to Canada
+
+  // Fetch user's country on component mount
+  useEffect(() => {
+    const fetchUserCountry = async () => {
+      try {
+        const response = await fetch('/api/country', {
+          cache: 'no-store'
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setUserCountry(data.country);
+        }
+      } catch (error) {
+        console.warn('Failed to fetch user country:', error);
+        // Keep default to Canada
+      }
+    };
+    
+    fetchUserCountry();
+  }, []);
 
   // Use categoriesList and tagsList directly from pf object
   const categories = useMemo(() => {
@@ -71,8 +93,20 @@ export default function Insights({ page }) {
   const allPosts = useMemo(() => {
     const posts = Array.isArray(pf.posts) ? pf.posts : [];
     
-    // Sort posts by date (newest to oldest), posts without dates go to end
-    return posts.sort((a, b) => {
+    // First filter by country
+    const countryFilteredPosts = posts.filter(post => {
+      const postCountry = post?.fields?.country;
+      if (!postCountry) return true; // Include posts without country field
+      
+      // Include posts that are for 'all' countries
+      if (postCountry === 'all') return true;
+      
+      // Include posts that match the user's country
+      return postCountry === userCountry.toLowerCase();
+    });
+    
+    // Then sort posts by date (newest to oldest), posts without dates go to end
+    return countryFilteredPosts.sort((a, b) => {
       const getDate = (post) => {
         const dateStr = post?.fields?.date;
         if (dateStr) {
@@ -99,7 +133,7 @@ export default function Insights({ page }) {
       // If neither has a date, maintain original order
       return 0;
     });
-  }, [pf.posts]);
+  }, [pf.posts, userCountry]);
   const pageSize = 12;
   const [pageIndex, setPageIndex] = useState(0); // 0-based
   const pageCount = Math.max(1, Math.ceil(allPosts.length / pageSize));
@@ -389,6 +423,8 @@ export default function Insights({ page }) {
     const start = currentFilteredPageIndex * pageSize;
     return filteredPosts.slice(start, start + pageSize);
   }, [filteredPosts, currentFilteredPageIndex]);
+
+  console.log(paginatedPosts);
 
   
   const block1 = paginatedPosts.slice(0, 4);
