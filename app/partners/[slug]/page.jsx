@@ -8,7 +8,7 @@ export const revalidate = 21600;
 
 export const generateMetadata = async ({ params }) => {
   try {
-    const { slug } = await params;
+    const { slug } = params; // Remove await - params is synchronous in generateMetadata
     
     if (!slug) {
       console.warn('[Partners] No slug provided in params');
