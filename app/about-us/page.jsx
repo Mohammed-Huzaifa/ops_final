@@ -1,30 +1,26 @@
 import AboutUsPage from '../../components/AboutUs/AboutUsPage';
-import { getContentfulClient } from '../../lib/contentful';
+import { getAboutUsPage } from '../../lib/contentful-fetchers';
 import { generateMetadataFromContentful } from '../../lib/metadata';
 
+// Enable ISR - revalidate every 6 hours
+export const revalidate = 21600;
+
 export const generateMetadata = async () => {
-  const client = getContentfulClient();
-  const aboutUsRes = await client.getEntries({ content_type: 'aboutUsPage', include: 3 });
-  const aboutUsData = aboutUsRes.items[0]?.fields;
-  
+  const page = await getAboutUsPage();
+
   return generateMetadataFromContentful(
-    aboutUsData,
+    page?.fields,
     "About Us",
     "Learn about OpsGuru's mission, values, and team of cloud experts"
   );
 };
 
 export default async function AboutPage() {
+  const page = await getAboutUsPage();
 
+  if (!page) return <h1>About Us page not found</h1>;
 
-    // Try to fetch data from Contentful
-    const client = getContentfulClient();
-
-    const aboutUsRes = await client.getEntries({ content_type: 'aboutUsPage', include: 3 })
-
-    return (
-        <AboutUsPage currentData={aboutUsRes.items[0].fields} />
-    )
+  return <AboutUsPage currentData={page.fields} />;
 }
 
 export async function generateStaticParams() {
