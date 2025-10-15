@@ -95,6 +95,13 @@ export default async function RootLayout({ children }) {
       <head>
         <script
           type="text/javascript"
+          id="hs-script-loader"
+          async
+          defer
+          src="//js.hs-scripts.com/6237410.js"
+        />
+        <script
+          type="text/javascript"
           dangerouslySetInnerHTML={{
             __html: `(function(ss) { 
               window.vtenl = window.vtenl || {}; 
