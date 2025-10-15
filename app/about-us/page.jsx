@@ -16,7 +16,7 @@ export const generateMetadata = async () => {
 };
 
 export default async function AboutPage() {
-  const page = await getAboutUsPage();
+  const page = getAboutUsPage();
 
   if (!page) return <h1>About Us page not found</h1>;
 

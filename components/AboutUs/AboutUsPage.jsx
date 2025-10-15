@@ -63,27 +63,29 @@ export default function AboutUsPage({ currentData }) {
       </video>
       <section className="pt-[100px] h-screen max-md:max-h-[680px] w-screen max-md:mb-[76px]">
         <div className="h-full px-8 max-w-[1025px] mx-auto flex flex-col items-center justify-start md:pt-[66px] max-md:justify-start gap-y-[40px] text-center text-white">
-          <Image
-            width={64}
-            height={64}
-            src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
-            alt="OpsGuru Logo"
-            className="max-md:w-[28px] max-md:h-[48px]"
-          />
+          {currentData.heroSection?.fields?.media?.fields?.file?.url && (
+            <Image
+              width={64}
+              height={64}
+              src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
+              alt="OpsGuru Logo"
+              className="max-md:w-[28px] max-md:h-[48px]"
+            />
+          )}
 
           <h1 className="text-[60px] max-md:text-[28px] font-[300] leading-[135%] text-white">
-            {currentData.heroSection.fields.heading}
+            {currentData.heroSection?.fields?.heading}
             <br />
-            {currentData.heroSection.fields.ctaText}
+            {currentData.heroSection?.fields?.ctaText}
             <br />
-            {currentData.heroSection.fields.url}
+            {currentData.heroSection?.fields?.url}
           </h1>
 
           <p
             style={{ fontFamily: "TestSöhne, sans-serif" }}
             className="text-[16px] font-[300] leading-[150%] max-md:leading-[22px]"
           >
-            {currentData.heroSection.fields.description}
+            {currentData.heroSection?.fields?.description}
           </p>
 
           <button
@@ -99,7 +101,7 @@ export default function AboutUsPage({ currentData }) {
               window.scrollTo({ top: y, behavior: "smooth" });
             }}
           >
-            {currentData.heroSection.fields.button}
+            {currentData.heroSection?.fields?.button}
 
             {/* Arrow swap on hover */}
             <span className="relative h-[13px] w-[14px] overflow-hidden">
@@ -131,43 +133,47 @@ export default function AboutUsPage({ currentData }) {
         <div className="max-md:hidden h-full px-8 py-[100px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
           <div className="flex flex-col gap-y-8 max-w-[700px] items-start">
             <h3 className="text-[36px] font-[300] leading-[135%]">
-              {currentData.heroSection.fields.subheading}
+              {currentData.heroSection?.fields?.subheading}
             </h3>
 
             <p
               style={{ fontFamily: "TestSöhne, sans-serif" }}
               className="text-[16px] font-[300] leading-[150%] text-start"
             >
-              {currentData.heroSection.fields.subdescription}
+              {currentData.heroSection?.fields?.subdescription}
             </p>
           </div>
 
-          <Image
-            width={250}
-            height={350}
-            src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
-            alt="OpsGuru Logo"
-            className="w-[250px] h-auto"
-          />
+          {currentData.heroSection?.fields?.media?.fields?.file?.url && (
+            <Image
+              width={250}
+              height={350}
+              src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
+              alt="OpsGuru Logo"
+              className="w-[250px] h-auto"
+            />
+          )}
         </div>
 
         <div className="md:hidden h-full px-8 py-[150px] max-md:py-[80px] max-w-[1274px] mx-auto flex items-center justify-between gap-x-[150px] text-center text-white">
           <div className="flex flex-col gap-y-6 max-w-[700px] items-start">
             <div className="w-full flex gap-6 justify-between">
               <h3 className="text-[24px] font-[300] leading-[150%] mt-[110px]">
-                {currentData.heroSection.fields.subheading}
+                {currentData.heroSection?.fields?.subheading}
               </h3>
-              <Image
-                width={116}
-                height={193}
-                src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
-                alt="OpsGuru Logo"
-                className="w-[116px] h-auto"
-              />
+              {currentData.heroSection?.fields?.media?.fields?.file?.url && (
+                <Image
+                  width={116}
+                  height={193}
+                  src={`https:${currentData.heroSection.fields.media.fields.file.url}`}
+                  alt="OpsGuru Logo"
+                  className="w-[116px] h-auto"
+                />
+              )}
             </div>
 
             <p className="text-[16px] font-[300] leading-[150%] [font-family:'Test_Söhne',sans-serif] text-start">
-              {currentData.heroSection.fields.subdescription}
+              {currentData.heroSection?.fields?.subdescription}
             </p>
           </div>
         </div>
@@ -175,21 +181,21 @@ export default function AboutUsPage({ currentData }) {
       <section className="bg-white w-full">
         <div className="px-8 max-w-[1274px] py-[100px] max-lg:py-[60px] mx-auto flex flex-col gap-y-[96px] max-lg:gap-y-[42px] items-center max-lg:items-start justify-center">
           <h2 className="text-[36px] max-lg:text-[28px] leading-[135%] max-lg:leading-[34px] font-[300] text-[#120F3F]">
-            {currentData.ourValuesSection.fields.heading}
+            {currentData.ourValuesSection?.fields?.heading}
           </h2>
 
           <div className="flex flex-wrap justify-between items-center gap-x-[76px] gap-y-[76px] max-lg:gap-[36px] max-lg:flex-col">
-            {currentData.ourValuesSection.fields.childItems.map(
+            {(currentData.ourValuesSection?.fields?.childItems || []).map(
               (item, index) => (
                 <div
                   className="flex flex-col items-start gap-y-[35px] max-lg:gap-[10px] w-[450px] max-lg:w-full"
                   key={index}
                 >
                   <div className="text-[#120F3F] max-lg:text-black text-[24px] max-lg:text-[20px] leading-[150%] font-[400]">
-                    {item.fields.heading}
+                    {item.fields?.heading}
                   </div>
                   <div className="text-[16px] font-[500] max-lg:text-[16px] leading-[150%] max-lg:leading-[22px]">
-                    {item.fields.description}
+                    {item.fields?.description}
                   </div>
                 </div>
               )
@@ -201,7 +207,7 @@ export default function AboutUsPage({ currentData }) {
       <section className="bg-white w-full">
         <div className="px-8 max-w-[1542px] py-[90px] max-xl:py-[60px] mx-auto flex flex-col gap-y-[86px] max-xl:gap-y-[0] items-center max-xl:items-start justify-center">
           <h2 className="text-[#120F3F] max-xl:text-black text-[36px] leading-[56px] max-xl:leading-[34px] max-xl:text-[28px] font-light max-xl:mb-[55px]">
-            {currentData.whatDifferentSection.fields.heading}
+            {currentData.whatDifferentSection?.fields?.heading}
           </h2>
 
           {/* Desktop view */}
@@ -210,7 +216,7 @@ export default function AboutUsPage({ currentData }) {
               ref={scrollRef}
               className="flex items-center gap-x-[26px] justify-between w-full"
             >
-              {currentData.whatDifferentSection.fields.childItems.map(
+              {(currentData.whatDifferentSection?.fields?.childItems || []).map(
                 (item, index) => (
                   <div
                     style={{
@@ -224,13 +230,13 @@ export default function AboutUsPage({ currentData }) {
                     key={index}
                   >
                     <div className="text-[24px] mb-8 leading-[30px] h-[36px]">
-                      {item.fields.heading}
+                      {item.fields?.heading}
                     </div>
                     <div
                       style={{ fontFamily: "TestSöhne, sans-serif" }}
                       className="text-[16px] leading-[26px]"
                     >
-                      {item.fields.description}
+                      {item.fields?.description}
                     </div>
                   </div>
                 )
@@ -240,7 +246,7 @@ export default function AboutUsPage({ currentData }) {
 
           {/* Mobile view using HorizontalCardRailMobile */}
           <div className="xl:hidden">
-            <HorizontalCardRailMobile cards={currentData.whatDifferentSection.fields.childItems} />
+            <HorizontalCardRailMobile cards={currentData.whatDifferentSection?.fields?.childItems || []} />
           </div>
         </div>
       </section>
@@ -248,13 +254,13 @@ export default function AboutUsPage({ currentData }) {
       <section className="bg-white w-full">
         <div className="px-8 max-w-[1465px] py-[90px] max-md:py-[46px] mx-auto flex flex-col items-center justify-center max-md:items-start">
           <h2 className="mb-[104px] max-md:mb-[28px] text-[36px] max-md:text-[28px] font-[300] leading-[135%] max-md:leading-[34px]">
-            {currentData.ourTeamSection.fields.heading}
+            {currentData.ourTeamSection?.fields?.heading}
           </h2>
 
           <div className="w-full flex max-md:flex-col-reverse items-center justify-between space-x-[56px] max-md:space-x-0 mb-[156px] max-md:mb-[28px]">
             <div className="w-1/2 max-md:w-full flex flex-col gap-y-[58px] max-md:gap-y-[8px]">
               <div className="text-[#120F3F] max-md:text-black text-[24px] max-md:text-[18px] font-[300] max-md:font-[400] leading-[135%] max-md:leading-[28px] !max-md:text-black !max-md:bg-none">
-                {currentData.ourTeamSection.fields.childItems[0].fields.heading}
+                {currentData.ourTeamSection?.fields?.childItems?.[0]?.fields?.heading}
               </div>
 
               <p
@@ -262,32 +268,36 @@ export default function AboutUsPage({ currentData }) {
                 className="text-[16px] max-md:text-[16px] leading-[150%] max-md:leading-[22px] font-normal max-md:font-[300]"
               >
                 {
-                  currentData.ourTeamSection.fields.childItems[0].fields
-                    .description
+                  currentData.ourTeamSection?.fields?.childItems?.[0]?.fields
+                    ?.description
                 }
               </p>
             </div>
 
-            <Image
-              width={700}
-              height={370}
-              src={`https:${currentData.ourTeamSection.fields.childItems[0].fields.media.fields.file.url}`}
-              alt="Our Team"
-              className="w-1/2 max-md:w-full h-[370px] max-md:h-auto object-cover rounded-[24px] max-md:aspect-[4/3] max-md:mb-[10px]"
-            />
+            {currentData.ourTeamSection?.fields?.childItems?.[0]?.fields?.media?.fields?.file?.url && (
+              <Image
+                width={700}
+                height={370}
+                src={`https:${currentData.ourTeamSection.fields.childItems[0].fields.media.fields.file.url}`}
+                alt="Our Team"
+                className="w-1/2 max-md:w-full h-[370px] max-md:h-auto object-cover rounded-[24px] max-md:aspect-[4/3] max-md:mb-[10px]"
+              />
+            )}
           </div>
 
           <div className="w-full flex max-md:flex-col items-center justify-between gap-x-[56px]">
-            <Image
-              width={650}
-              height={730}
-              src={`https:${currentData.ourTeamSection.fields.childItems[1].fields.media.fields.file.url}`}
-              alt="Our Team"
-              className="w-[calc(50%_-_28px)] max-md:w-full max-md:aspect-[3/4] h-[730px] max-md:h-auto object-cover rounded-[24px] max-md:mb-[10px]"
-            />
+            {currentData.ourTeamSection?.fields?.childItems?.[1]?.fields?.media?.fields?.file?.url && (
+              <Image
+                width={650}
+                height={730}
+                src={`https:${currentData.ourTeamSection.fields.childItems[1].fields.media.fields.file.url}`}
+                alt="Our Team"
+                className="w-[calc(50%_-_28px)] max-md:w-full max-md:aspect-[3/4] h-[730px] max-md:h-auto object-cover rounded-[24px] max-md:mb-[10px]"
+              />
+            )}
             <div className="w-1/2 max-md:w-full flex flex-col gap-y-[66px] max-md:gap-y-[10px]">
               <div className="text-[#120F3F] max-md:text-black text-[24px] max-md:text-[18px] font-[300] max-md:font-[400] leading-[135%] max-md:leading-[28px] !max-md:text-black !max-md:bg-none">
-                {currentData.ourTeamSection.fields.childItems[1].fields.heading}
+                {currentData.ourTeamSection?.fields?.childItems?.[1]?.fields?.heading}
               </div>
 
               <p
@@ -295,20 +305,20 @@ export default function AboutUsPage({ currentData }) {
                 className="text-[16px] max-md:text-[16px] leading-[150%] max-md:leading-[22px] font-normal max-md:font-[300]"
               >
                 {
-                  currentData.ourTeamSection.fields.childItems[1].fields
-                    .subheading
+                  currentData.ourTeamSection?.fields?.childItems?.[1]?.fields
+                    ?.subheading
                 }
                 <br />
                 <br />
                 {
-                  currentData.ourTeamSection.fields.childItems[1].fields
-                    .description
+                  currentData.ourTeamSection?.fields?.childItems?.[1]?.fields
+                    ?.description
                 }
                 <br />
                 <br />
                 {
-                  currentData.ourTeamSection.fields.childItems[1].fields
-                    .subdescription
+                  currentData.ourTeamSection?.fields?.childItems?.[1]?.fields
+                    ?.subdescription
                 }
               </p>
             </div>
