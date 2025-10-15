@@ -1,6 +1,6 @@
-import NotFound from "../components/NotFound/NotFound";
+"use client";
 
-export const revalidate = 60;
+import NotFound from "../components/NotFound/NotFound";
 
 export default function NotFoundPage() {
   return (
