@@ -8,7 +8,6 @@ import Header from "../components/Header";
 import "../styles/globals.css";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { Providers } from "./providers";
-// Removed headers import to avoid DYNAMIC_SERVER_USAGE
 
 export async function generateMetadata() {
   const title = "OpsGuru";
@@ -20,7 +19,6 @@ export async function generateMetadata() {
   return {
     title,
     description,
-    // Add favicon and other icons
     icons: {
       icon: [
         { url: "/assets/images/favicon.svg", sizes: "32x32", type: "image/svg" },
@@ -29,7 +27,6 @@ export async function generateMetadata() {
       shortcut: "/assets/images/favicon.svg",
       apple: "/assets/images/favicon.svg",
     },
-    // Enhanced Twitter metadata
     twitter: {
       card: "summary_large_image",
       title,
@@ -41,7 +38,6 @@ export async function generateMetadata() {
         },
       ],
     },
-    // Enhanced OpenGraph metadata
     openGraph: {
       title,
       description: ogDescription,
@@ -63,7 +59,6 @@ export async function generateMetadata() {
       ],
       type: "website",
     },
-    // Additional metadata improvements
     robots: {
       index: true,
       follow: true,
@@ -78,16 +73,24 @@ export async function generateMetadata() {
   };
 }
 
-// Enable ISR for layout - revalidate every 6 hours
 export const revalidate = 21600;
 
 export default async function RootLayout({ children }) {
-  // Use default country to avoid dynamic server usage
-  // Country detection can be handled client-side if needed
   const country = 'us';
 
-  // Fetch global layout data using cached fetcher
-  const { footer, header, legal } = await getGlobalLayoutData();
+  // Wrap in try-catch and provide fallback data
+  let footer = null;
+  let header = null;
+  let legal = null;
+
+  try {
+    const data = await getGlobalLayoutData();
+    footer = data?.footer;
+    header = data?.header;
+    legal = data?.legal;
+  } catch (error) {
+    console.error('Error fetching global layout data:', error);
+  }
 
   return (
     <html lang="en">
@@ -115,7 +118,7 @@ export default async function RootLayout({ children }) {
               }; 
               window.vtenl.init = function() { 
                 setSettings(); 
-                if (!window.vtenl.settings.enabled || window.vtenl[ss]) { return } 
+                if (!window.vtenl[ss]) { return } 
                 fs = document.getElementsByTagName('script')[0]; 
                 function ce(src) { 
                   var cs = document.createElement('script'); 
@@ -134,10 +137,10 @@ export default async function RootLayout({ children }) {
       <body className="overflow-x-hidden">
         <SmoothScroll>
           <Providers country={country}>
-            <Header data={header} />
+            {header && <Header data={header} />}
             {children}
-            <Footer data={footer?.fields || {}} />
-            <LegalLine data={legal?.fields || {}} />
+            {footer && <Footer data={footer?.fields || {}} />}
+            {legal && <LegalLine data={legal?.fields || {}} />}
           </Providers>
         </SmoothScroll>
       </body>
