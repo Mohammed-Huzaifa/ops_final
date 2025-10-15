@@ -1,5 +1,7 @@
 import { getContentfulClient } from "../lib/contentful";
 
+// contentful.js page handling may effect how sitemap is generating pages
+
 export default async function sitemap() {
   try {
     const url = process.env.NEXT_PUBLIC_BASE_URL || 'https://opsguru.com';

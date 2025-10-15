@@ -144,12 +144,21 @@ export default function Post({ currentData }) {
         >
           {/* Content container with max-width constraint */}
           <div className="w-full max-w-[700px] lg:max-w-[66%] lg:self-start max-lg:self-center">
-            {data?.tagsList && data.tagsList.length > 0 && (
-              <div className="flex items-center gap-3 mb-10 max-xl:mb-[10px] lg:justify-start max-lg:justify-center">
-                {data.tagsList.map((tag, index) => (
+            {data?.postTitle && (
+              <h1 className="lg:text-start max-lg:text-center text-[60px] max-xl:text-[48px] max-lg:text-[32px] max-md:text-[28px] leading-[135%] max-xl:leading-[52px] max-lg:leading-[40px] max-md:leading-[36px] !font-[300] text-white">
+                {data.postTitle}
+              </h1>
+            )}
+          </div>
+
+          {/* Tags section - positioned below header on mobile with flex-wrap */}
+          {data?.tagsList && data.tagsList.length > 0 && (
+            <div className="w-full max-w-[700px] lg:max-w-[66%] lg:self-start max-lg:self-center mt-6 lg:mt-0 lg:absolute lg:top-0 lg:left-0 lg:right-0 lg:z-10">
+              <div className="flex flex-wrap items-center gap-3 mb-10 max-xl:mb-[10px] lg:justify-start max-lg:justify-center">
+                {data.tagsList.slice(0, 3).map((tag, index) => (
                   <span
                     key={index}
-                    className="inline-flex items-center justify-center h-[33.75px] px-[15.75px] rounded-[22.5px] border border-[#F2F2F2] bg-black text-white text-[14px] leading-[150%] font-normal"
+                    className="inline-flex items-center justify-center h-[33.75px] px-[15.75px] rounded-[22.5px] border border-[#F2F2F2] bg-black text-white text-[14px] leading-[150%] font-normal flex-shrink-0"
                     style={{
                       fontFamily: "Test Sohne Breit, TestSohne, sans-serif",
                     }}
@@ -158,14 +167,8 @@ export default function Post({ currentData }) {
                   </span>
                 ))}
               </div>
-            )}
-
-            {data?.postTitle && (
-              <h1 className="lg:text-start max-lg:text-center text-[60px] max-xl:text-[48px] max-lg:text-[32px] max-md:text-[28px] leading-[135%] max-xl:leading-[52px] max-lg:leading-[40px] max-md:leading-[36px] !font-[300] text-white">
-                {data.postTitle}
-              </h1>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="absolute right-[50px] max-xl:right-[30px] max-lg:right-[20px] bottom-[34px] max-xl:bottom-[15px] max-lg:bottom-[10px] text-[20px] max-xl:text-[12px] max-lg:text-[10px] leading-[30px] max-lg:leading-[16px] font-[300] text-white">
             {formattedDate}
