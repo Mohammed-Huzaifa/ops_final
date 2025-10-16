@@ -8,10 +8,35 @@ import { useEffect, useState } from "react";
 import CtaSection from "../Home02/CtaSection";
 import CtaSectionMobile from "../Home02/mobile/CtaSection.mobile";
 
+// Function to convert YouTube URL to embed URL
+function getYouTubeEmbedUrl(url) {
+  if (!url) return null;
+
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+    /youtube\.com\/watch\?.*v=([^&\n?#]+)/,
+    /youtube\.com\/shorts\/([^&\n?#]+)/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) {
+      return `https://www.youtube.com/embed/${match[1]}`;
+    }
+  }
+
+  return null;
+}
+
+// Function to check if URL is a YouTube Short
+function isYouTubeShort(url) {
+  if (!url) return false;
+  return /youtube\.com\/shorts\//.test(url);
+}
+
 export default function Industries({ currentData }) {
   const [smallDesktop, setSmallDesktop] = useState(false);
   const [mobile, setMobile] = useState(false);
-
 
   useEffect(() => {
     const handleResize = () => {
@@ -39,6 +64,13 @@ export default function Industries({ currentData }) {
   const cardsSection = currentData.cardsSection?.fields;
   const sections = currentData.sections || [];
   const caseStudies = currentData.caseStudies?.fields;
+  const videoSection = currentData.videoSection;
+
+  console.log('videoSection:', videoSection);
+  console.log('videoSection type:', typeof videoSection);
+  console.log('videoSection is array:', Array.isArray(videoSection));
+
+  console.log('currentData:', currentData);
 
   return (
     <div style={{ fontFamily: "TestSohne, sans-serif" }}>
@@ -244,6 +276,71 @@ export default function Industries({ currentData }) {
         </section>
       )}
 
+      {/* Video Section */}
+
+      {videoSection && (
+        <section className="w-screen lg:px-[20%] max-md:h-auto py-16 bg-white overflow-x-clip">
+          <div className="md:h-full max-md:h-auto items-center mx-auto max-w-[1542px] px-8 lg:px-8 flex flex-col justify-center gap-y-[54px] max-md:gap-y-[36px]">
+            {/* Display videos - handle single video (both) or two videos (first desktop, second mobile) */}
+            <div className="w-full flex flex-col gap-[54px] max-md:gap-[36px]">
+              {videoSection
+                .slice(0, 2)
+                .map((videoEntry, index) => {
+                  const video = videoEntry.fields;
+                  const hasTwoVideos = videoSection.length >= 2;
+                  const isDesktopVideo = index === 0;
+                  const isMobileVideo = index === 1;
+                  
+                  // If only one video, show on both desktop and mobile
+                  // If two videos, first for desktop, second for mobile
+                  const visibilityClass = hasTwoVideos 
+                    ? (isDesktopVideo ? 'max-md:hidden' : 'md:hidden')
+                    : '';
+                  
+                  return (
+                    <div 
+                      key={videoEntry.sys.id || index} 
+                      className={`w-full ${visibilityClass}`}
+                    >
+                      {/* Check if heading is a YouTube URL */}
+                      {video?.heading && getYouTubeEmbedUrl(video.heading) ? (
+                        <div className="w-full">
+                          <div
+                            className="relative w-full"
+                            style={{ 
+                              paddingBottom: isYouTubeShort(video.heading) ? "177.78%" : "56.25%" 
+                            }}
+                          >
+                            <iframe
+                              src={getYouTubeEmbedUrl(video.heading)}
+                              title="YouTube video"
+                              frameBorder="0"
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
+                              className="absolute top-0 left-0 w-full h-full rounded-[2rem]"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <h3 className="text-[#120F3F] text-[36px] max-md:text-[28px] leading-[135%] max-md:leading-[34px] font-[300]">
+                          {video?.heading || `Video ${index + 1}`}
+                        </h3>
+                      )}
+                      
+                      {/* Video description */}
+                      {video?.description && (
+                        <p className="text-[18px] leading-[150%] font-[300] mt-4 text-center">
+                          {video.description}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Case Studies Section */}
       {caseStudies &&
         caseStudies.childItems &&
@@ -332,7 +429,8 @@ export default function Industries({ currentData }) {
                             }}
                           >
                             {/* Extract plain text from rich text */}
-                            {item.fields.caseStudyDescription?.content?.[0]?.content?.[0]?.value || ""}
+                            {item.fields.caseStudyDescription?.content?.[0]
+                              ?.content?.[0]?.value || ""}
                           </p>
                         )}
 

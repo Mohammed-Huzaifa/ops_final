@@ -282,7 +282,7 @@ function createOptions(youTubeVideos, mediaTextImages, onContactClick, legacyVid
               replacements.push({
                 placeholder,
                 element: (
-                  <div key={`video-${videoIndex}-${marker.replace(/[\[\]#]/g, '')}`} className="my-8 w-full">
+                  <div key={`video-${videoIndex}-${marker.replace(/[\[\]#]/g, '')}`} className="my-8 w-full lg:px-[20%]">
                     <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
                       <iframe
                         src={embedUrl}
