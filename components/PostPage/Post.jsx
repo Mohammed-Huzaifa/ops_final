@@ -115,7 +115,7 @@ export default function Post({ currentData }) {
       className="mt-[100px] overflow-hidden"
     >
       <section className="h-content w-screen px-8 mb-[87px]">
-        <div className="pt-[58px] max-lg:pt-[28px] mx-auto h-full w-full max-w-[1542px] flex flex-col items-start justify-center">
+        <div className="pt-[58px] max-lg:pt-[28px] mx-auto h-full w-full max-w-[1900px] flex flex-col items-start justify-center">
           <div className="mb-[32px] max-lg:mb-[10px] text-[16px] max-lg:text-[14px] leading-[20px] max-lg:leading-[18px]">
             <span className="text-[#7A7A7A]">
               Insights
@@ -151,9 +151,9 @@ export default function Post({ currentData }) {
             )}
           </div>
 
-          {/* Tags section - positioned below header on mobile with flex-wrap */}
+          {/* Tags section - positioned at top on desktop, below header on mobile */}
           {data?.tagsList && data.tagsList.length > 0 && (
-            <div className="w-full max-w-[700px] lg:max-w-[66%] lg:self-start max-lg:self-center mt-6 lg:mt-0 lg:absolute lg:top-0 lg:left-0 lg:right-0 lg:z-10">
+            <div className="w-full max-w-[700px] lg:max-w-[66%] lg:self-start max-lg:self-center mt-6 lg:mt-0 lg:absolute lg:top-[54px] lg:left-[24px] lg:mb-8 xl:left-[124px] max-xl:left-6 lg:z-10">
               <div className="flex flex-wrap items-center gap-3 mb-10 max-xl:mb-[10px] lg:justify-start max-lg:justify-center">
                 {data.tagsList.slice(0, 3).map((tag, index) => (
                   <span
