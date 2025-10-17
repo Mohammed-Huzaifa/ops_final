@@ -115,7 +115,7 @@ export default function Post({ currentData }) {
       className="mt-[100px] overflow-hidden"
     >
       <section className="h-content w-screen px-8 mb-[87px]">
-        <div className="pt-[58px] max-lg:pt-[28px] mx-auto h-full w-full max-w-[1542px] flex flex-col items-start justify-center">
+        <div className="pt-[58px] max-lg:pt-[28px] mx-auto h-full w-full max-w-[1900px] flex flex-col items-start justify-center">
           <div className="mb-[32px] max-lg:mb-[10px] text-[16px] max-lg:text-[14px] leading-[20px] max-lg:leading-[18px]">
             <span className="text-[#7A7A7A]">
               Insights
@@ -151,9 +151,9 @@ export default function Post({ currentData }) {
             )}
           </div>
 
-          {/* Tags section - positioned below header on mobile with flex-wrap */}
+          {/* Tags section - positioned at top on desktop, below header on mobile */}
           {data?.tagsList && data.tagsList.length > 0 && (
-            <div className="w-full max-w-[700px] lg:max-w-[66%] lg:self-start max-lg:self-center mt-6 lg:mt-0 lg:absolute lg:top-0 lg:left-0 lg:right-0 lg:z-10">
+            <div className="w-full max-w-[700px] lg:max-w-[66%] lg:self-start max-lg:self-center mt-6 lg:mt-0 lg:absolute lg:top-[54px] lg:left-[24px] lg:mb-8 xl:left-[124px] max-xl:left-6 lg:z-10">
               <div className="flex flex-wrap items-center gap-3 mb-10 max-xl:mb-[10px] lg:justify-start max-lg:justify-center">
                 {data.tagsList.slice(0, 3).map((tag, index) => (
                   <span
@@ -184,41 +184,29 @@ export default function Post({ currentData }) {
           />
         </div>
 
-        <div className="mt-[120px] max-xl:mt-10 mx-auto h-full w-full flex max-xl:flex-col max-xl:gap-[74px] items-center justify-between max-w-[1542px]">
-          <div>
-            {data?.eBookCta && data?.eBookIframe && (
-              <button 
-                onClick={() => setIsEbookModalOpen(true)}
-                className="flex items-center gap-[26px] text-[24px] max-xl:text-[18px] leading-[30px] font-[300] group"
-              >
-                <p
-                  className="
-      relative inline-block
-      after:content-['']
-      after:absolute
-      after:left-0
-      after:bottom-[-4px]
-      after:h-[2px]
-      after:w-0
-      after:bg-[linear-gradient(268deg,#CBDDE6_1.48%,#78B8D3_98.53%)]
-      after:transition-all
-      after:duration-500
-      group-hover:after:w-full
-    "
-                >
-                  {data.eBookCta}
-                </p>
-                <Image
-                  width={24}
-                  height={24}
-                  className="object-contain shrink-0"
-                  src="/assets/images/download.png"
-                  alt=""
-                  aria-hidden="true"
-                />
-              </button>
-            )}
-          </div>
+        {/* CTA Button positioned in the middle below rich text */}
+        {data?.eBookCta && data?.eBookIframe && (
+        <div className="flex justify-center mt-12 mb-8">
+          <button
+            onClick={() => setIsEbookModalOpen(true)}
+            className="flex items-center gap-3 px-8 py-4 rounded-full text-white font-medium text-lg hover:opacity-90 transition-opacity"
+            style={{
+              background: 'linear-gradient(to left, rgb(89, 179, 228), rgb(18, 15, 63))'
+            }}
+          >
+            <span className="[font-family: 'TestSohne', sans-serif] font-[200]">{data?.eBookCta || 'Download eBook'}</span>
+            <Image
+              width={24}
+              height={24}
+              className="object-contain shrink-0 brightness-0 invert"
+              src="/assets/images/download.png"
+              alt=""
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+        )}
+        <div className="mt-[120px] max-xl:mt-10 mx-auto h-full w-full flex max-xl:flex-col max-xl:gap-[74px] items-center justify-end max-w-[1542px]">
           {data?.categories?.[0]?.fields?.categorySlug ? (
             <Link
               href={`/insights/cat=${data.categories[0].fields.categorySlug}`}
