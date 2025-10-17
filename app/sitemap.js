@@ -4,7 +4,7 @@ import { getContentfulClient } from "../lib/contentful";
 
 export default async function sitemap() {
   try {
-    const url = process.env.NEXT_PUBLIC_BASE_URL || 'https://opsguru.com';
+    const url = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.opsguru.com';
     const client = getContentfulClient();
 
     const now = new Date();
@@ -100,7 +100,7 @@ export default async function sitemap() {
     return all;
   } catch (error) {
     console.error('Sitemap generation error:', error);
-    const url = process.env.NEXT_PUBLIC_BASE_URL || 'https://opsguru.com';
+    const url = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.opsguru.com';
     const now = new Date();
     return [
       { url: url, lastModified: now, changeFrequency: "monthly", priority: 1 },
